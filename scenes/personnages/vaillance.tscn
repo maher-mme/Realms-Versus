@@ -1,0 +1,76 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Vaillance/vaillance.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(97, 133)
+
+[node name="Vaillance" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.486, 1.000, 0.420, 1)
+projectiles = {
+"neutre": {
+"angle": 28,
+"decalage": [60, -75],
+"degats": 8,
+"duree": 0.9,
+"force": 1.0,
+"frame": 3,
+"gravite": 0,
+"vitesse": [760, 0]
+}
+}
+coups = {
+"attaque": {
+"actif": [1, 4],
+"degats": 8
+},
+"special_bas": {
+"actif": [1, 3],
+"degats": 14,
+"zone": [-85, -70, 170, 80]
+},
+"special_cote": {
+"actif": [1, 5],
+"degats": 12,
+"zone": [10, -85, 115, 75]
+}
+}
+ultime_config = {
+"couleur": "7cff6b",
+"degats": 3,
+"frame": 2,
+"orbite": {
+"angle": 50,
+"decalage": [0, -60],
+"decor": false,
+"degats": 3,
+"duree": 5.0,
+"force": 0.9,
+"nombre": 5,
+"orbite_rayon": 125,
+"orbite_tours": 0.7,
+"retouche": 0.55,
+"vitesse": [0, 0]
+},
+"type": "orbite"
+}
+fiche = "Armure hantée, très lourde · ruée · Ultime : pièces spectrales qui tournent autour d'elle"
+vitesse_course = 315.0
+poids = 1.35
+gravite = 2400.0
+hauteur_special_haut = 10.0
+charge_ultime = 0.9
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.55, 1.55)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-71, -107)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -66)
+shape = SubResource("Corps")

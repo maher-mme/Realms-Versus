@@ -1,0 +1,91 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Mere_Gertrude/mere_gertrude.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(78, 112)
+
+[node name="MereGertrude" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.780, 0.863, 0.659, 1)
+ruee_special_cote = false
+projectiles = {
+"bas": {
+"angle": 70,
+"decalage": [0, -20],
+"degats": 9,
+"duree": 1.5,
+"force": 1.0,
+"frame": 2,
+"gravite": 1400,
+"vitesse": [0, 300]
+},
+"cote": {
+"angle": 30,
+"decalage": [50, -40],
+"degats": 10,
+"duree": 1.5,
+"force": 1.05,
+"frame": 3,
+"gravite": 0,
+"vitesse": [820, 0]
+},
+"neutre": {
+"angle": 60,
+"decalage": [30, -70],
+"degats": 11,
+"duree": 2.0,
+"force": 1.2,
+"frame": 2,
+"gravite": 1600,
+"vitesse": [450, -650]
+}
+}
+coups = {
+"attaque": {
+"degats": 8
+},
+"attaque_bas": {
+"degats": 7
+},
+"attaque_haut": {
+"degats": 9
+}
+}
+ultime_config = {
+"couleur": "b57cff",
+"degats": 25,
+"frame": 5,
+"projectiles": [{
+"angle": 35,
+"decalage": [40, -60],
+"degats": 25,
+"delai": 0.0,
+"dessin": "orbe_ultime",
+"duree": 1.6,
+"force": 1.8,
+"gravite": 0,
+"taille": 1.0,
+"traverse": true,
+"vitesse": [520, 0]
+}],
+"type": "projectiles"
+}
+inclinaison_ejection = 20.0
+poids = 0.85
+vitesse_course = 350.0
+fiche = "Sorcière fragile et lente · orbes dans trois directions · Ultime : orbe géant qui traverse tout"
+charge_ultime = 1.2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-249, -267)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -56)
+shape = SubResource("Corps")

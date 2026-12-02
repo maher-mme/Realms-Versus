@@ -1,0 +1,4 @@
+Extension officielle Godot « webrtc-native » 1.2.2 (github.com/godotengine/webrtc-native, licence MIT),
+réduite aux bibliothèques Windows x86_64 : elle sert au jeu en ligne « par Internet » (WebRTC + STUN),
+voir En_ligne/reseau.gd. Pour exporter vers une autre plateforme, remettre les bibliothèques
+correspondantes du zip de la release (godot-extension-webrtc_native.zip).

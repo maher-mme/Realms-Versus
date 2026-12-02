@@ -1,0 +1,58 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Astra/astra.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(58, 138)
+
+[node name="Astra" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.063, 0.063, 0.094, 1)
+projectiles = {
+"neutre": {
+"angle": 25,
+"decalage": [60, -50],
+"degats": 7,
+"duree": 1.4,
+"force": 0.9,
+"frame": 3,
+"gravite": 0,
+"vitesse": [800, 0]
+}
+}
+coups = {
+"special_cote": {
+"actif": [0, 6],
+"zone": [10, -80, 110, 70]
+}
+}
+ultime_config = {
+"angle": 30,
+"cadence": 0.25,
+"couleur": "b57cff",
+"degats": 16,
+"degats_tic": 2.5,
+"duree": 2.0,
+"force": 1.9,
+"frame": 3,
+"type": "devant",
+"zone": [20, -170, 900, 240]
+}
+fiche = "Vive et légère · ruée, tir d'énergie · Ultime : rayon tenu qui frappe sans arrêt devant soi"
+vitesse_course = 400.0
+poids = 0.92
+hauteur_special_haut = 13.0
+charge_ultime = 0.85
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.35, 1.35)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-94, -133)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -69)
+shape = SubResource("Corps")

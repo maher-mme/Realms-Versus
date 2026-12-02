@@ -1,0 +1,849 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 93,
+			"cellule_largeur": 82,
+			"fichier": "res://personnage/Selene/frames/attaque.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 38,
+					"ancre_y": 84,
+					"hauteur": 84,
+					"largeur": 62,
+					"planche_x": 45,
+					"planche_y": 522
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 75,
+					"planche_x": 169,
+					"planche_y": 520
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 85,
+					"hauteur": 85,
+					"largeur": 76,
+					"planche_x": 300,
+					"planche_y": 520
+				},
+				{
+					"ancre_x": 29,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 78,
+					"planche_x": 432,
+					"planche_y": 519
+				},
+				{
+					"ancre_x": 33,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 58,
+					"planche_x": 549,
+					"planche_y": 521
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 70,
+					"planche_x": 655,
+					"planche_y": 526
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 77,
+			"cellule_largeur": 114,
+			"fichier": "res://personnage/Selene/frames/attaque_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 40,
+					"ancre_y": 73,
+					"hauteur": 73,
+					"largeur": 94,
+					"planche_x": 36,
+					"planche_y": 738
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 67,
+					"hauteur": 67,
+					"largeur": 92,
+					"planche_x": 178,
+					"planche_y": 743
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 73,
+					"hauteur": 73,
+					"largeur": 92,
+					"planche_x": 311,
+					"planche_y": 738
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 65,
+					"hauteur": 65,
+					"largeur": 96,
+					"planche_x": 450,
+					"planche_y": 746
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 58,
+					"hauteur": 58,
+					"largeur": 110,
+					"planche_x": 584,
+					"planche_y": 757
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"attaque_cote": {
+			"boucle": false,
+			"cellule_hauteur": 83,
+			"cellule_largeur": 129,
+			"fichier": "res://personnage/Selene/frames/attaque_cote.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 50,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 104,
+					"planche_x": 40,
+					"planche_y": 831
+				},
+				{
+					"ancre_x": 53,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 100,
+					"planche_x": 176,
+					"planche_y": 831
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 74,
+					"hauteur": 74,
+					"largeur": 110,
+					"planche_x": 308,
+					"planche_y": 836
+				},
+				{
+					"ancre_x": 52,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 118,
+					"planche_x": 455,
+					"planche_y": 838
+				},
+				{
+					"ancre_x": 67,
+					"ancre_y": 73,
+					"hauteur": 73,
+					"largeur": 125,
+					"planche_x": 615,
+					"planche_y": 837
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 94,
+			"cellule_largeur": 87,
+			"fichier": "res://personnage/Selene/frames/attaque_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 46,
+					"ancre_y": 88,
+					"hauteur": 88,
+					"largeur": 82,
+					"planche_x": 38,
+					"planche_y": 630
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 67,
+					"planche_x": 172,
+					"planche_y": 630
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 69,
+					"planche_x": 312,
+					"planche_y": 631
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 84,
+					"hauteur": 84,
+					"largeur": 83,
+					"planche_x": 450,
+					"planche_y": 634
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 64,
+					"planche_x": 596,
+					"planche_y": 636
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 76,
+			"cellule_largeur": 76,
+			"fichier": "res://personnage/Selene/frames/atterrissage.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 43,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 72,
+					"planche_x": 32,
+					"planche_y": 407
+				},
+				{
+					"ancre_x": 31,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 61,
+					"planche_x": 154,
+					"planche_y": 406
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"bord": {
+			"boucle": false,
+			"cellule_hauteur": 62,
+			"cellule_largeur": 83,
+			"fichier": "res://personnage/Selene/frames/bord.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 38,
+					"ancre_y": 57,
+					"hauteur": 57,
+					"largeur": 68,
+					"planche_x": 293,
+					"planche_y": 421
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 58,
+					"hauteur": 58,
+					"largeur": 69,
+					"planche_x": 434,
+					"planche_y": 421
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 57,
+					"hauteur": 57,
+					"largeur": 73,
+					"planche_x": 555,
+					"planche_y": 427
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 49,
+					"hauteur": 49,
+					"largeur": 79,
+					"planche_x": 675,
+					"planche_y": 435
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 52,
+					"hauteur": 52,
+					"largeur": 77,
+					"planche_x": 800,
+					"planche_y": 431
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"chute": {
+			"boucle": false,
+			"cellule_hauteur": 97,
+			"cellule_largeur": 90,
+			"fichier": "res://personnage/Selene/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 43,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 70,
+					"planche_x": 486,
+					"planche_y": 272
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 93,
+					"hauteur": 93,
+					"largeur": 68,
+					"planche_x": 596,
+					"planche_y": 268
+				},
+				{
+					"ancre_x": 40,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 86,
+					"planche_x": 704,
+					"planche_y": 286
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 75,
+					"planche_x": 817,
+					"planche_y": 286
+				},
+				{
+					"ancre_x": 40,
+					"ancre_y": 93,
+					"hauteur": 93,
+					"largeur": 71,
+					"planche_x": 918,
+					"planche_y": 290
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"course": {
+			"boucle": true,
+			"cellule_hauteur": 83,
+			"cellule_largeur": 92,
+			"fichier": "res://personnage/Selene/frames/course.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 37,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 74,
+					"planche_x": 41,
+					"planche_y": 149
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 76,
+					"hauteur": 76,
+					"largeur": 69,
+					"planche_x": 155,
+					"planche_y": 149
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 80,
+					"planche_x": 270,
+					"planche_y": 149
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 80,
+					"planche_x": 391,
+					"planche_y": 157
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 86,
+					"planche_x": 502,
+					"planche_y": 152
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 71,
+					"planche_x": 634,
+					"planche_y": 152
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 69,
+					"hauteur": 69,
+					"largeur": 88,
+					"planche_x": 760,
+					"planche_y": 155
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 69,
+					"hauteur": 69,
+					"largeur": 77,
+					"planche_x": 892,
+					"planche_y": 160
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"garde": {
+			"boucle": true,
+			"cellule_hauteur": 91,
+			"cellule_largeur": 63,
+			"fichier": "res://personnage/Selene/frames/garde.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 34,
+					"ancre_y": 85,
+					"hauteur": 85,
+					"largeur": 59,
+					"planche_x": 43,
+					"planche_y": 1439
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 87,
+					"hauteur": 87,
+					"largeur": 55,
+					"planche_x": 163,
+					"planche_y": 1437
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"projectile_neutre": {
+			"boucle": true,
+			"cellule_hauteur": 49,
+			"cellule_largeur": 47,
+			"fichier": "res://personnage/Selene/frames/projectile_neutre.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 18,
+					"ancre_y": 45,
+					"hauteur": 45,
+					"largeur": 36,
+					"planche_x": 628,
+					"planche_y": 952
+				},
+				{
+					"ancre_x": 21,
+					"ancre_y": 37,
+					"hauteur": 37,
+					"largeur": 43,
+					"planche_x": 713,
+					"planche_y": 952
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"projectile_ultime": {
+			"boucle": true,
+			"cellule_hauteur": 62,
+			"cellule_largeur": 61,
+			"fichier": "res://personnage/Selene/frames/projectile_ultime.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 28,
+					"ancre_y": 58,
+					"hauteur": 58,
+					"largeur": 57,
+					"planche_x": 821,
+					"planche_y": 1340
+				},
+				{
+					"ancre_x": 20,
+					"ancre_y": 47,
+					"hauteur": 47,
+					"largeur": 40,
+					"planche_x": 945,
+					"planche_y": 1350
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 96,
+			"cellule_largeur": 73,
+			"fichier": "res://personnage/Selene/frames/repos.png",
+			"fps": 4,
+			"frames": [
+				{
+					"ancre_x": 44,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 69,
+					"planche_x": 36,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 66,
+					"planche_x": 149,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 69,
+					"planche_x": 261,
+					"planche_y": 12
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 94,
+			"cellule_largeur": 83,
+			"fichier": "res://personnage/Selene/frames/saut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 41,
+					"ancre_y": 85,
+					"hauteur": 85,
+					"largeur": 67,
+					"planche_x": 38,
+					"planche_y": 273
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 79,
+					"planche_x": 139,
+					"planche_y": 275
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 77,
+					"planche_x": 266,
+					"planche_y": 279
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 70,
+					"planche_x": 385,
+					"planche_y": 273
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 80,
+			"cellule_largeur": 127,
+			"fichier": "res://personnage/Selene/frames/special_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 50,
+					"ancre_y": 74,
+					"hauteur": 74,
+					"largeur": 94,
+					"planche_x": 32,
+					"planche_y": 1034
+				},
+				{
+					"ancre_x": 61,
+					"ancre_y": 76,
+					"hauteur": 76,
+					"largeur": 118,
+					"planche_x": 156,
+					"planche_y": 1034
+				},
+				{
+					"ancre_x": 57,
+					"ancre_y": 76,
+					"hauteur": 76,
+					"largeur": 123,
+					"planche_x": 301,
+					"planche_y": 1034
+				},
+				{
+					"ancre_x": 57,
+					"ancre_y": 75,
+					"hauteur": 75,
+					"largeur": 123,
+					"planche_x": 449,
+					"planche_y": 1035
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 67,
+					"hauteur": 67,
+					"largeur": 108,
+					"planche_x": 600,
+					"planche_y": 1043
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 62,
+					"hauteur": 62,
+					"largeur": 105,
+					"planche_x": 762,
+					"planche_y": 1048
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 70,
+			"cellule_largeur": 118,
+			"fichier": "res://personnage/Selene/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 44,
+					"ancre_y": 66,
+					"hauteur": 66,
+					"largeur": 84,
+					"planche_x": 42,
+					"planche_y": 1125
+				},
+				{
+					"ancre_x": 58,
+					"ancre_y": 56,
+					"hauteur": 56,
+					"largeur": 104,
+					"planche_x": 177,
+					"planche_y": 1130
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 50,
+					"hauteur": 50,
+					"largeur": 113,
+					"planche_x": 343,
+					"planche_y": 1133
+				},
+				{
+					"ancre_x": 71,
+					"ancre_y": 50,
+					"hauteur": 50,
+					"largeur": 114,
+					"planche_x": 503,
+					"planche_y": 1131
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 54,
+					"hauteur": 54,
+					"largeur": 110,
+					"planche_x": 693,
+					"planche_y": 1128
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 103,
+			"cellule_largeur": 92,
+			"fichier": "res://personnage/Selene/frames/special_haut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 45,
+					"ancre_y": 97,
+					"hauteur": 97,
+					"largeur": 88,
+					"planche_x": 32,
+					"planche_y": 1212
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 93,
+					"hauteur": 93,
+					"largeur": 78,
+					"planche_x": 174,
+					"planche_y": 1216
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 97,
+					"hauteur": 97,
+					"largeur": 81,
+					"planche_x": 312,
+					"planche_y": 1212
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 99,
+					"hauteur": 99,
+					"largeur": 79,
+					"planche_x": 466,
+					"planche_y": 1210
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 88,
+			"cellule_largeur": 101,
+			"fichier": "res://personnage/Selene/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 41,
+					"ancre_y": 84,
+					"hauteur": 84,
+					"largeur": 71,
+					"planche_x": 39,
+					"planche_y": 934
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 94,
+					"planche_x": 176,
+					"planche_y": 938
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 94,
+					"planche_x": 322,
+					"planche_y": 935
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 97,
+					"planche_x": 455,
+					"planche_y": 938
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 105,
+			"cellule_largeur": 166,
+			"fichier": "res://personnage/Selene/frames/ultime.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 54,
+					"ancre_y": 95,
+					"hauteur": 95,
+					"largeur": 109,
+					"planche_x": 32,
+					"planche_y": 1321
+				},
+				{
+					"ancre_x": 63,
+					"ancre_y": 101,
+					"hauteur": 101,
+					"largeur": 120,
+					"planche_x": 168,
+					"planche_y": 1321
+				},
+				{
+					"ancre_x": 58,
+					"ancre_y": 101,
+					"hauteur": 101,
+					"largeur": 104,
+					"planche_x": 322,
+					"planche_y": 1321
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 95,
+					"hauteur": 95,
+					"largeur": 119,
+					"planche_x": 468,
+					"planche_y": 1325
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 99,
+					"hauteur": 99,
+					"largeur": 162,
+					"planche_x": 612,
+					"planche_y": 1323
+				}
+			],
+			"planche": "Selene-planche.png"
+		},
+		"victoire": {
+			"boucle": true,
+			"cellule_hauteur": 93,
+			"cellule_largeur": 82,
+			"fichier": "res://personnage/Selene/frames/victoire.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 38,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 65,
+					"planche_x": 284,
+					"planche_y": 1434
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 88,
+					"hauteur": 88,
+					"largeur": 78,
+					"planche_x": 409,
+					"planche_y": 1435
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 87,
+					"hauteur": 87,
+					"largeur": 76,
+					"planche_x": 538,
+					"planche_y": 1437
+				}
+			],
+			"planche": "Selene-planche.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 71,
+		"ancre_y": 101,
+		"hauteur": 101,
+		"largeur": 179
+	},
+	"marge_cellule": 2
+}

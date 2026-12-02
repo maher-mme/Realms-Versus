@@ -1,0 +1,22 @@
+🧪 Scripts de vérification et outils de planche de Realms Versus (pas utilisés par le jeu).
+
+Un test se lance depuis le dossier du projet, avec l'exécutable console de Godot :
+  Godot_console.exe --headless --path . --script res://outils/tests/verif_garde.gd
+Il affiche « OK » ou « RATE » par contrôle, et le nombre de ratés à la fin.
+Les tests ne touchent jamais à user://reglages.cfg (Partie.sauvegarde_active = false).
+
+tournoi.gd : tournoi de bots (voir son en-tête, avec --fixed-fps 60).
+analyse_planche.py : rangées et blocs d'une planche PNG (python analyse_planche.py planche.png prefixe [alpha] [vide]).
+repare_zahir.py : exemple de réparation d'une planche dont les rangées se chevauchent.
+mesure_coups.gd : mesure chaque coup de chaque combattant sur un mannequin (portée réelle par dichotomie,
+  dégâts, durée, délai) → user://mesure_coups.json (avec --headless --fixed-fps 60 ; MESURE_DEBUG=1 pour le détail).
+verif_persos.gd : fiche au survol, teinte du doublon, garde accroupie, cube qui penche, pose du coup final (captures en fenêtre).
+verif_boutique.gd : boutique (offerts / à acheter, gains 10-5, achat, tuiles verrouillées, panneau du menu principal, pièces à l'écran de résultats).
+capture_objets.gd : planche-contact des objets dessinés par code (fond uni, grand), en fenêtre, nom du PNG après « -- ».
+verif_reseau.gd + reseau.sh : jeu en ligne à deux instances sur cette machine (ROLE=hote sans fenêtre, ROLE=invite avec
+  fenêtre) : connexion, salon, lancement, touches de l'invité, dégâts et cristal reflétés. Lancer : bash outils/tests/reseau.sh
+capture_menus.gd : captures du menu principal, du panneau en ligne et de l'écran du nombre de joueurs (en fenêtre).
+verif_webrtc.gd + webrtc.sh : jeu en ligne « par Internet » (WebRTC + STUN) à deux instances, textes échangés par fichiers.
+verif_code_reseau.gd : codes de connexion de 7 signes (adresse ↔ code, fautes de frappe).
+ami_bot.gd + hote_bot_test.gd : un invité-robot qui rejoint un hôte et que l'IA de l'hôte pilote (pour essayer seul).
+essai_webrtc.gd : l'extension WebRTC est-elle chargée ?

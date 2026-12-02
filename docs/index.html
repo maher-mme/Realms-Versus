@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realms Versus</title>
+<meta name="description" content="Realms Versus : un jeu de combat façon Smash, 15 combattants, 18 terrains, jusqu'à 4 joueurs, en ligne avec un simple code. Gratuit, pour Windows et Android.">
+<link rel="icon" href="images/icone.svg">
+<style>
+  /* 🎨 Les couleurs du menu du jeu : nuit violette et or */
+  :root {
+    --fond: #0c0818;
+    --fond-2: #15102a;
+    --carte: rgba(255, 255, 255, 0.05);
+    --carte-bord: rgba(255, 255, 255, 0.1);
+    --texte: #ece7f5;
+    --texte-2: #b3abc7;
+    --or: #f2c14e;
+    --or-sombre: #c99a2e;
+    --rouge: #e0362e;
+    --bleu: #3f8cff;
+    --vert: #6cc24a;
+    --violet: #b23ae0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--texte);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+  }
+  a { color: var(--or); }
+  img { max-width: 100%; display: block; }
+  .contenu { width: min(1120px, 100% - 32px); margin: 0 auto; }
+
+  /* 🧭 En-tête */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(12, 8, 24, 0.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--carte-bord);
+  }
+  header .contenu { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; text-decoration: none; color: var(--texte); }
+  .logo img { width: 34px; height: 34px; }
+  nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: var(--texte-2); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--or); }
+
+  /* 🏰 Bandeau d'accueil */
+  .accueil {
+    position: relative; overflow: hidden;
+    background: radial-gradient(1200px 600px at 20% -10%, #3a2a6a 0%, transparent 60%),
+                radial-gradient(900px 500px at 90% 10%, #5a2340 0%, transparent 60%),
+                linear-gradient(180deg, var(--fond-2), var(--fond));
+    padding: 56px 0 40px;
+  }
+  .accueil .contenu { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  .accueil h1 {
+    font-size: clamp(42px, 6vw, 72px); line-height: 1.1; margin: 0 0 14px;
+    color: var(--or); text-shadow: 0 4px 0 #6a4a12, 0 10px 30px rgba(0, 0, 0, 0.6);
+    letter-spacing: 1px;
+  }
+  .accueil p.slogan { font-size: 20px; color: var(--texte); margin: 0 0 8px; }
+  .accueil p.detail { color: var(--texte-2); margin: 0 0 26px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .bouton {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px; border-radius: 14px; font-weight: 700; font-size: 17px;
+    text-decoration: none; color: #1a1206; background: var(--or);
+    box-shadow: 0 6px 0 var(--or-sombre), 0 12px 24px rgba(0, 0, 0, 0.4);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .bouton:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--or-sombre), 0 16px 28px rgba(0, 0, 0, 0.45); }
+  .bouton:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--or-sombre); }
+  .bouton.android { background: var(--vert); box-shadow: 0 6px 0 #3f8a2a, 0 12px 24px rgba(0, 0, 0, 0.4); color: #0b1a06; }
+  .bouton.android:hover { box-shadow: 0 8px 0 #3f8a2a, 0 16px 28px rgba(0, 0, 0, 0.45); }
+  .bouton.web { background: var(--bleu); box-shadow: 0 6px 0 #2456a8, 0 12px 24px rgba(0, 0, 0, 0.4); color: #06101f; }
+  .bouton.web:hover { box-shadow: 0 8px 0 #2456a8, 0 16px 28px rgba(0, 0, 0, 0.45); }
+  .bouton.inactif { filter: saturate(0.55) brightness(0.85); cursor: default; }
+  .bouton.inactif:hover { transform: none; }
+  .bouton small { display: block; font-weight: 400; font-size: 12px; opacity: 0.8; }
+  .bouton svg { width: 22px; height: 22px; flex: none; }
+  .note-web { color: var(--texte-2); font-size: 14px; margin: 10px 0 0; }
+  .vitrine { border-radius: 18px; overflow: hidden; border: 1px solid var(--carte-bord); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55); transform: rotate(-1.5deg); }
+
+  /* 📦 Sections */
+  section { padding: 56px 0; }
+  section h2 { font-size: 32px; margin: 0 0 8px; color: var(--or); }
+  section p.intro { color: var(--texte-2); margin: 0 0 28px; max-width: 70ch; }
+  .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .carte { background: var(--carte); border: 1px solid var(--carte-bord); border-radius: 16px; padding: 20px; }
+  .carte h3 { margin: 0 0 6px; font-size: 18px; }
+  .carte p { margin: 0; color: var(--texte-2); font-size: 15px; }
+  .carte .emoji { font-size: 28px; margin-bottom: 8px; }
+
+  /* 🖼️ Galeries */
+  .galerie { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .galerie figure { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--carte-bord); background: var(--fond-2); }
+  .galerie figcaption { padding: 8px 12px; font-size: 14px; color: var(--texte-2); }
+  .matchs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .matchs img { border-radius: 14px; border: 1px solid var(--carte-bord); }
+
+  /* 👥 Combattants */
+  .combattants { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .combattant {
+    background: var(--carte); border: 1px solid var(--carte-bord); border-radius: 16px;
+    padding: 14px 10px 12px; text-align: center; transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .combattant:hover { transform: translateY(-4px); border-color: var(--or); }
+  .combattant .image { height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+  .combattant img { max-height: 120px; width: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5)); }
+  .combattant strong { display: block; margin-top: 10px; }
+  .combattant span { display: block; font-size: 12px; color: var(--texte-2); line-height: 1.5; margin-top: 4px; }
+
+  /* 📥 Téléchargement */
+  .telecharger { background: linear-gradient(180deg, var(--fond-2), var(--fond)); border-top: 1px solid var(--carte-bord); border-bottom: 1px solid var(--carte-bord); }
+  .plateformes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .plateforme { background: var(--carte); border: 1px solid var(--carte-bord); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .plateforme h3 { margin: 0; font-size: 20px; }
+  .plateforme ul { margin: 0; padding-left: 18px; color: var(--texte-2); font-size: 14px; }
+  .plateforme .bouton { align-self: flex-start; margin-top: 6px; }
+  code { background: rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+
+  /* 🌐 En ligne */
+  .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: etape; }
+  .etape { background: var(--carte); border: 1px solid var(--carte-bord); border-radius: 16px; padding: 18px; }
+  .etape::before { counter-increment: etape; content: counter(etape); display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--or); color: #1a1206; font-weight: 800; margin-bottom: 10px; }
+  .etape p { margin: 0; color: var(--texte-2); font-size: 15px; }
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 26px; letter-spacing: 6px; color: var(--or); }
+
+  footer { padding: 36px 0 48px; color: var(--texte-2); font-size: 14px; border-top: 1px solid var(--carte-bord); }
+  footer p { margin: 6px 0; }
+
+  @media (max-width: 860px) {
+    .accueil .contenu { grid-template-columns: 1fr; }
+    .vitrine { transform: none; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="contenu">
+    <a class="logo" href="#"><img src="images/icone.svg" alt=""> Realms Versus</a>
+    <nav>
+      <a href="#jeu">Le jeu</a>
+      <a href="#combattants">Combattants</a>
+      <a href="#terrains">Terrains</a>
+      <a href="#en-ligne">En ligne</a>
+      <a href="#telecharger">Télécharger</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="accueil">
+    <div class="contenu">
+      <div>
+        <h1>Realms Versus</h1>
+        <p class="slogan">Un jeu de combat façon Smash, à jouer seul contre des bots, à deux, ou en ligne avec un simple code.</p>
+        <p class="detail">15 combattants, 18 terrains, des objets qui tombent du ciel, jusqu'à 4 joueurs. Gratuit.</p>
+        <div class="boutons">
+          <a class="bouton" id="bouton-windows" href="#telecharger">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 11 4.4v7.1H3zm0 13 8 1.1v-7.1H3zm9 1.2 9 1.3v-8.5h-9zm0-16.4v7.2h9V2z"/></svg>
+            <span>Télécharger pour Windows<small>exe, fichier zip</small></span>
+          </a>
+          <a class="bouton android" id="bouton-android" href="#telecharger">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 9.5h12v8a2 2 0 0 1-2 2h-1v3h-2v-3h-2v3H9v-3H8a2 2 0 0 1-2-2zm0-1a6 6 0 0 1 12 0zm3-3a1 1 0 1 0 0 .1zm6 0a1 1 0 1 0 0 .1zM3 10h2v6H3zm16 0h2v6h-2zM7.5 3l1 1.8M16.5 3l-1 1.8" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>Télécharger pour Android<small>fichier apk</small></span>
+          </a>
+          <a class="bouton web" id="bouton-web" href="#telecharger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span>Jouer dans le navigateur<small id="sous-titre-web">sans rien installer</small></span>
+          </a>
+        </div>
+        <p class="note-web" id="note-web" hidden>La version navigateur arrive bientôt : en attendant, télécharge le jeu.</p>
+      </div>
+      <div class="vitrine">
+        <img src="images/match_terrain_de_base.jpg" alt="Un match à quatre sur le Terrain de base" width="1120" height="630">
+      </div>
+    </div>
+  </div>
+
+  <section id="jeu">
+    <div class="contenu">
+      <h2>Le jeu</h2>
+      <p class="intro">Envoie tes adversaires hors du terrain : plus ils encaissent de dégâts, plus ils volent loin. Le dernier debout gagne.</p>
+      <div class="cartes">
+        <div class="carte"><div class="emoji">⚔️</div><h3>15 combattants</h3><p>Chacun avec ses coups, ses spéciaux, son ultime et huit couleurs au choix. Deux fois le même ? Ils se distinguent tout seuls.</p></div>
+        <div class="carte"><div class="emoji">🗺️</div><h3>18 terrains</h3><p>Huit îles en 3D et dix décors en 2D dessinés à la main par le code : volcan, abysses, ruelle néon, toundra des aurores…</p></div>
+        <div class="carte"><div class="emoji">👥</div><h3>Jusqu'à 4 joueurs</h3><p>Chacun pour soi ou 2 contre 2, avec des bots de cinq niveaux, du débutant à l'expert.</p></div>
+        <div class="carte"><div class="emoji">🎁</div><h3>Des objets</h3><p>Bouclier de cristal, plume de vent, ancre, bombe de colle, bloc de glace, sablier… réglables ou désactivables.</p></div>
+        <div class="carte"><div class="emoji">⏱️</div><h3>Trois modes</h3><p>Vies, Temps (le plus de KO avant la fin, mort subite à égalité) et Entraînement face à un mannequin.</p></div>
+        <div class="carte"><div class="emoji">🛒</div><h3>Une boutique</h3><p>Gagne des pièces à chaque match pour débloquer les combattants, et suis tes statistiques par personnage.</p></div>
+      </div>
+      <div class="matchs" style="margin-top: 28px;">
+        <img src="images/match_volcan.jpg" alt="Match sur le Cœur du volcan" loading="lazy" width="1120" height="630">
+        <img src="images/match_aurore.jpg" alt="Match sur la Toundra des aurores" loading="lazy" width="1120" height="630">
+        <img src="images/match_ruelle_neon.jpg" alt="Match dans la Ruelle néon" loading="lazy" width="1120" height="630">
+      </div>
+    </div>
+  </section>
+
+  <section id="combattants">
+    <div class="contenu">
+      <h2>Les combattants</h2>
+      <p class="intro">Trois sont offerts au départ, les autres se débloquent avec les pièces gagnées en jouant.</p>
+      <div class="combattants">
+        <div class="combattant"><div class="image"><img src="images/combattants/petit_cube.png" alt="Petit Cube" loading="lazy"></div><strong>Petit Cube</strong><span>Léger et vif · Ultime : onde d'énergie</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/sylvain.png" alt="Sylvain" loading="lazy"></div><strong>Sylvain</strong><span>Chevalier solide · Ultime : ronces géantes</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/obstinate.png" alt="Obstinate" loading="lazy"></div><strong>Obstinate</strong><span>Équilibré · Ultime : rayon tenu</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/astra.png" alt="Astra" loading="lazy"></div><strong>Astra</strong><span>Vive et légère · Ultime : rayon tenu</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/mere_gertrude.png" alt="Mère Gertrude" loading="lazy"></div><strong>Mère Gertrude</strong><span>Sorcière · Ultime : orbe géant</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/nadir.png" alt="Nadir" loading="lazy"></div><strong>Nadir</strong><span>Guerrier du désert · Ultime : tempête de sable</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/demon_du_feu.png" alt="Démon du feu" loading="lazy"></div><strong>Démon du feu</strong><span>Boules de feu · Ultime : pluie de météores</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/roi_demon.png" alt="Roi démon" loading="lazy"></div><strong>Roi démon</strong><span>Lourd et lent · Ultime : anneau de pointes</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/zahir.png" alt="Zahir" loading="lazy"></div><strong>Zahir</strong><span>Djinn des dunes · Ultime : torrent de sable</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/selene.png" alt="Sélène" loading="lazy"></div><strong>Sélène</strong><span>Phalène, 3 sauts · Ultime : nuée</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/vaillance.png" alt="Vaillance" loading="lazy"></div><strong>Vaillance</strong><span>Armure hantée · Ultime : pièces spectrales</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/cernal.png" alt="Cernal" loading="lazy"></div><strong>Cernal</strong><span>Cerf-esprit · Ultime : racines</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/neree.png" alt="Nérée" loading="lazy"></div><strong>Nérée</strong><span>Sirène-méduse · Ultime : bulle d'abysse</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/grondar.png" alt="Grondar" loading="lazy"></div><strong>Grondar</strong><span>Golem de cristal · Ultime : séisme</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/ghost.png" alt="Ghost" loading="lazy"></div><strong>Ghost</strong><span>Chevalier spectral · Ultime : trou noir</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terrains">
+    <div class="contenu">
+      <h2>Les terrains</h2>
+      <p class="intro">Huit îles volantes en 3D et dix décors en 2D, avec leurs plateformes, leurs pièges et leurs événements.</p>
+      <div class="galerie">
+        <figure><img src="images/terrains/terrain_de_base.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Terrain de base</figcaption></figure>
+        <figure><img src="images/terrains/ile_rougeante.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>L'île rougeante</figcaption></figure>
+        <figure><img src="images/terrains/ile_inondee.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>L'île inondée</figcaption></figure>
+        <figure><img src="images/terrains/arbre_monde.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Arbre Monde</figcaption></figure>
+        <figure><img src="images/terrains/desert.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Désert</figcaption></figure>
+        <figure><img src="images/terrains/neige.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Neige</figcaption></figure>
+        <figure><img src="images/terrains/chateau_noir.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Château noir</figcaption></figure>
+        <figure><img src="images/terrains/grotte.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Grotte</figcaption></figure>
+        <figure><img src="images/terrains/foret_lanternes.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Forêt des lanternes</figcaption></figure>
+        <figure><img src="images/terrains/toits_cite.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Toits de la cité</figcaption></figure>
+        <figure><img src="images/terrains/plage_coraux.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Plage des coraux</figcaption></figure>
+        <figure><img src="images/terrains/volcan.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Cœur du volcan</figcaption></figure>
+        <figure><img src="images/terrains/sanctuaire_nuages.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Sanctuaire des nuages</figcaption></figure>
+        <figure><img src="images/terrains/ruelle_neon.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Ruelle néon</figcaption></figure>
+        <figure><img src="images/terrains/abysses.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Abysses</figcaption></figure>
+        <figure><img src="images/terrains/canyon.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Canyon ardent</figcaption></figure>
+        <figure><img src="images/terrains/aurore.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Toundra des aurores</figcaption></figure>
+        <figure><img src="images/terrains/marais.jpg" alt="" loading="lazy" width="480" height="270"><figcaption>Marais hanté</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="en-ligne">
+    <div class="contenu">
+      <h2>Jouer en ligne</h2>
+      <p class="intro">Pas de compte, pas de serveur à louer, rien à configurer : un code de cinq signes suffit, comme dans Among Us.</p>
+      <div class="etapes">
+        <div class="etape"><p><strong>Héberge</strong> une partie : le jeu te donne un code, par exemple <span class="code">KR7PX</span>.</p></div>
+        <div class="etape"><p><strong>Dis le code</strong> à ton ami, qui le tape dans « Rejoindre ». C'est tout.</p></div>
+        <div class="etape"><p><strong>En attendant</strong>, affronte un bot : dès que ton ami arrive, le salon s'ouvre.</p></div>
+        <div class="etape"><p><strong>Partie au hasard</strong> : rejoins n'importe quel joueur qui attend quelqu'un.</p></div>
+      </div>
+      <p class="intro" style="margin-top: 20px;">Le match passe directement d'un ordinateur à l'autre ; le code ne sert qu'à vous trouver. Sur le même Wi-Fi, ça marche aussi sans Internet.</p>
+    </div>
+  </section>
+
+  <section id="telecharger" class="telecharger">
+    <div class="contenu">
+      <h2>Télécharger</h2>
+      <p class="intro">Version <span id="version">—</span>. Le jeu est gratuit et sans publicité.</p>
+      <div class="plateformes">
+        <div class="plateforme">
+          <h3>🪟 Windows</h3>
+          <ul>
+            <li>Dézippe le dossier où tu veux, puis lance <code>RealmsVersus.exe</code>.</li>
+            <li>Si Windows affiche « Windows a protégé votre ordinateur » : clique sur <em>Informations complémentaires</em>, puis <em>Exécuter quand même</em>. C'est normal pour un jeu indépendant non signé.</li>
+            <li>Clavier ou manette (une manette Bluetooth pour le joueur 2).</li>
+          </ul>
+          <a class="bouton" id="lien-windows" href="#">Télécharger le zip</a>
+        </div>
+        <div class="plateforme">
+          <h3>🤖 Android</h3>
+          <ul>
+            <li>Ouvre le fichier apk sur ton téléphone et accepte l'installation depuis une source inconnue.</li>
+            <li>Commandes tactiles à l'écran, ou une manette Bluetooth.</li>
+          </ul>
+          <a class="bouton android" id="lien-android" href="#">Télécharger l'apk</a>
+        </div>
+        <div class="plateforme">
+          <h3>🌐 Navigateur</h3>
+          <ul>
+            <li>Rien à installer, sur ordinateur (Chrome, Edge ou Firefox).</li>
+            <li>Le premier chargement prend un moment : le jeu entier est téléchargé.</li>
+          </ul>
+          <a class="bouton web" id="lien-web" href="#">Jouer maintenant</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="contenu">
+    <p><strong>Realms Versus</strong> est fait avec <a href="https://godotengine.org">Godot 4</a> par Obstinate. Code et dessins des terrains faits maison.</p>
+    <p>Musique du menu : roalteck. Bruitages : Pixabay. Mode en ligne : extension webrtc-native (licence MIT).</p>
+    <p><a id="lien-code" href="#">Le code source sur GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+  // 🔗 À remplir le jour de la sortie : les liens de téléchargement (page « Releases » de GitHub).
+  // Laisse "" pour un bouton pas encore disponible : il devient gris avec « bientôt ».
+  const LIENS = {
+    version: "2026-12",
+    windows: "",   // ex. "https://github.com/TON-COMPTE/realms-versus/releases/latest/download/RealmsVersus-Windows.zip"
+    android: "",   // ex. "https://github.com/TON-COMPTE/realms-versus/releases/latest/download/RealmsVersus.apk"
+    web: "jeu/index.html", // l'export Web de Godot posé dans docs/jeu/ ("" pour cacher le bouton)
+    code: "",      // ex. "https://github.com/TON-COMPTE/realms-versus"
+  };
+
+  document.getElementById("version").textContent = LIENS.version;
+  function brancher(idBouton, idLien, url, texteInactif) {
+    for (const id of [idBouton, idLien]) {
+      const a = document.getElementById(id);
+      if (!a) continue;
+      if (url) {
+        a.href = url;
+        if (id === idBouton) a.removeAttribute("aria-disabled");
+      } else {
+        a.classList.add("inactif");
+        a.setAttribute("aria-disabled", "true");
+        a.href = "#telecharger";
+        if (id === idLien) a.textContent = texteInactif;
+      }
+    }
+  }
+  brancher("bouton-windows", "lien-windows", LIENS.windows, "Bientôt");
+  brancher("bouton-android", "lien-android", LIENS.android, "Bientôt");
+  brancher("bouton-web", "lien-web", LIENS.web, "Bientôt");
+  if (!LIENS.web) {
+    document.getElementById("sous-titre-web").textContent = "bientôt";
+    document.getElementById("note-web").hidden = false;
+  }
+  const lienCode = document.getElementById("lien-code");
+  if (LIENS.code) lienCode.href = LIENS.code; else lienCode.remove();
+</script>
+</body>
+</html>

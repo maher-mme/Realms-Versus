@@ -1,0 +1,84 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Grondar/grondar.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(117, 133)
+
+[node name="Grondar" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.310, 0.765, 0.969, 1)
+projectiles = {
+"neutre": {
+"angle": 30,
+"decalage": [50, -60],
+"degats": 8,
+"duree": 1.4,
+"force": 1.0,
+"frame": 3,
+"gravite": 500,
+"vitesse": [820, -60]
+}
+}
+coups = {
+"attaque": {
+"actif": [2, 4],
+"degats": 9,
+"force": 1.1,
+"zone": [15, -95, 100, 80]
+},
+"attaque_haut": {
+"actif": [2, 4],
+"degats": 10
+},
+"special_bas": {
+"actif": [1, 3],
+"degats": 15,
+"zone": [-100, -80, 200, 90]
+},
+"special_cote": {
+"actif": [2, 5],
+"degats": 13,
+"force": 1.4,
+"zone": [10, -80, 120, 75]
+}
+}
+ultime_config = {
+"couleur": "4fc3f7",
+"degats": 14,
+"description": "il frappe le sol : des cristaux jaillissent sous tous ceux qui le touchent, où qu'ils soient (en l'air, on est à l'abri)",
+"frame": 4,
+"racines": {
+"angle": 85,
+"au_sol": true,
+"colle": 0,
+"decalage": [0, 0],
+"decor": false,
+"degats": 14,
+"eclosion": 0.15,
+"force": 1.4,
+"secousse": 30,
+"vitesse": [0, 0]
+},
+"type": "racines"
+}
+fiche = "Golem de cristal, le plus lourd et le plus lent · ruée · Ultime : séisme sous chaque adversaire"
+vitesse_course = 300.0
+poids = 1.4
+gravite = 2500.0
+vitesse_saut = 760.0
+hauteur_special_haut = 9.0
+charge_ultime = 0.85
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-93, -126)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -66)
+shape = SubResource("Corps")

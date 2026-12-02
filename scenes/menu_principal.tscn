@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://csgyuq35falya"]
+
+[ext_resource type="Script" uid="uid://mf26dpxpoq67" path="res://scripts/menu_principal.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://cuwie2ngg2p7u" path="res://scripts/fond_menu.gd" id="2_fond"]
+[ext_resource type="Script" uid="uid://b216ktbenk7xw" path="res://scripts/parametres.gd" id="3_parametres"]
+
+[sub_resource type="StyleBoxFlat" id="CadreStats"]
+content_margin_left = 34.0
+content_margin_top = 24.0
+content_margin_right = 34.0
+content_margin_bottom = 24.0
+bg_color = Color(0.03, 0.02, 0.08, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.76, 0.31, 0.9)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="MenuPrincipal" type="Node" unique_id=909044864]
+script = ExtResource("1_menu")
+
+[node name="Fond" type="Node2D" parent="." unique_id=322879512]
+script = ExtResource("2_fond")
+
+[node name="UI" type="Control" parent="." unique_id=1824661607]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Titre" type="Label" parent="UI" unique_id=813124662]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 90.0
+offset_bottom = 190.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 80
+text = "Realms Versus"
+horizontal_alignment = 1
+
+[node name="Liste" type="VBoxContainer" parent="UI" unique_id=413218487]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="Bas" type="VBoxContainer" parent="UI" unique_id=1894108988]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Coin" type="VBoxContainer" parent="UI" unique_id=1045117664]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -66.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Stats" type="PanelContainer" parent="UI" unique_id=1559602876]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CadreStats")
+
+[node name="Colonne" type="VBoxContainer" parent="UI/Stats" unique_id=702052790]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitreStats" type="Label" parent="UI/Stats/Colonne" unique_id=28797916]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.76, 0.31, 1)
+theme_override_font_sizes/font_size = 30
+text = "Stats"
+horizontal_alignment = 1
+
+[node name="Texte" type="Label" parent="UI/Stats/Colonne" unique_id=1511613726]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "Victoires : 0
+Défaites : 0"
+horizontal_alignment = 1
+
+[node name="Retour" type="Label" parent="UI/Stats/Colonne" unique_id=1263959685]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 16
+text = "Échap : retour"
+horizontal_alignment = 1
+
+[node name="Parametres" type="PanelContainer" parent="UI" unique_id=1316085148]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 10.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CadreStats")
+script = ExtResource("3_parametres")

@@ -1,0 +1,69 @@
+# Realms Versus
+
+Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversaires hors du terrain, plus ils encaissent de dégâts, plus ils volent loin. Seul contre des bots, à deux sur le même PC, ou en ligne avec un simple code.
+
+![Match à quatre sur le Terrain de base](docs/images/match_terrain_de_base.jpg)
+
+## Télécharger
+
+- **Windows** : télécharge le zip dans la page [Releases](../../releases/latest), dézippe-le où tu veux et lance `RealmsVersus.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur *Informations complémentaires* puis *Exécuter quand même* (le jeu n'est pas signé, c'est normal pour un jeu indépendant).
+- **Navigateur** : rien à installer, joue directement sur [le site du jeu](https://TON-COMPTE.github.io/realms-versus/) (le premier chargement prend un moment).
+- **Android** : bientôt.
+
+## Le jeu
+
+- **15 combattants**, chacun avec ses coups, ses spéciaux, son ultime et huit couleurs au choix. Quatre sont offerts, les autres se débloquent avec les pièces gagnées en jouant.
+- **18 terrains** : huit îles volantes en 3D et dix décors en 2D entièrement dessinés par le code (volcan, abysses, ruelle néon, toundra des aurores, marais hanté…), avec leurs pièges et leurs événements.
+- **Jusqu'à 4 joueurs** : chacun pour soi ou 2 contre 2, contre des bots de cinq niveaux (du débutant à l'expert), ou avec un deuxième joueur à la manette.
+- **Trois modes** : Vies (le dernier debout gagne), Temps (le plus de KO avant la fin, mort subite à égalité) et Entraînement face à un mannequin.
+- **Des objets** qui tombent du ciel : bouclier de cristal, plume de vent, ancre, bombe de colle, bloc de glace, sablier, aimant… réglables ou désactivables.
+- **Une boutique et des défis du jour** : chaque match rapporte des pièces, trois défis renouvelés chaque jour en rapportent davantage.
+
+| | | |
+|---|---|---|
+| ![Cœur du volcan](docs/images/match_volcan.jpg) | ![Toundra des aurores](docs/images/match_aurore.jpg) | ![Ruelle néon](docs/images/match_ruelle_neon.jpg) |
+
+## Jouer en ligne
+
+Pas de compte, pas de serveur à louer : un code de cinq signes suffit, comme dans Among Us.
+
+1. **Héberge** une partie : le jeu te donne un code, par exemple `KR7PX`.
+2. **Dis le code** à ton ami, qui le tape dans « Rejoindre ».
+3. En attendant, affronte un bot : dès que ton ami arrive, le salon s'ouvre. Chacun y choisit son combattant et sa couleur, l'hôte choisit le terrain et le mode.
+4. **Partie au hasard** : rejoins n'importe quel joueur qui attend quelqu'un.
+
+Le match passe directement d'un ordinateur à l'autre ; le code ne sert qu'à vous trouver. Sur le même Wi-Fi, « Autres façons » marche aussi sans Internet.
+
+## Commandes
+
+Toutes les touches se changent dans *Paramètres → Commandes*.
+
+| Action | Clavier (joueur 1) | Clavier (joueur 2) | Manette |
+|---|---|---|---|
+| Se déplacer | Flèches | A, D (W, S pour haut, bas) | Stick gauche ou croix |
+| Sauter | Espace | F | A |
+| Attaque | J | G | X |
+| Spécial | K | H | B |
+| Ultime (quand la jauge est pleine) | L | T | Y |
+| Garde | M | R | LB ou RB |
+| Pause | Échap | | Start |
+
+Une direction tenue change le coup : Haut + attaque, Bas + spécial, etc. Une manette Bluetooth doit être connectée avant de lancer le jeu pour le joueur 2.
+
+## Lancer depuis le code source
+
+Le projet s'ouvre avec [Godot 4.7.2](https://godotengine.org/download). Ouvre le dossier dans l'éditeur et lance la scène principale, ou en ligne de commande :
+
+```
+Godot_v4.7.2-stable_win64_console.exe --path .
+```
+
+Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.com/godotengine/webrtc-native) (dossier `addons/`). La version navigateur s'exporte avec le préréglage « Web » (voir `docs/LISEZMOI.txt`), le site est dans `docs/`.
+
+## Crédits
+
+- Code, dessins des terrains, découpe des personnages : Obstinate.
+- Musique du menu : roalteck.
+- Bruitages : [Pixabay](https://pixabay.com/) (libres d'utilisation) et sons fabriqués par le code du jeu.
+- Mode en ligne : extension webrtc-native (licence MIT), point de rendez-vous Firebase.
+- Moteur : [Godot Engine](https://godotengine.org/) (licence MIT).

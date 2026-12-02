@@ -1,0 +1,52 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Sylvain/sylvain.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(71, 70)
+
+[node name="Sylvain" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.859, 0.702, 0.549, 1)
+ruee_special_cote = false
+coups = {
+"attaque": {
+"degats": 8
+},
+"attaque_haut": {
+"degats": 9
+},
+"special_cote": {
+"degats": 12
+},
+"special_neutre": {
+"degats": 11
+}
+}
+ultime_config = {
+"angle": 75,
+"couleur": "6fbf4a",
+"degats": 22,
+"force": 1.7,
+"frame": 4,
+"type": "devant",
+"zone": [10, -320, 330, 320]
+}
+inclinaison_ejection = 20.0
+poids = 1.1
+vitesse_course = 360.0
+fiche = "Chevalier solide, un peu lourd · coup d'épée, tourbillon d'épée · Ultime : ronces géantes devant lui"
+charge_ultime = 1.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-251, -293)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -35)
+shape = SubResource("Corps")

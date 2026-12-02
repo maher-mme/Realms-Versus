@@ -1,0 +1,58 @@
+Bruitages du jeu : dépose ici un fichier .wav, .ogg ou .mp3 portant l'un des noms
+ci-dessous. Il remplace le son fabriqué par le code. Ce qui manque reste fabriqué par
+le code. Rien d'autre à faire : recharge le projet.
+
+Les majuscules, accents, espaces et tirets ne comptent pas (« Bombe Slime.mp3 » marche),
+et les noms des objets sont acceptés aussi : bombe_slime = splash, pierre_glace = gling,
+bouclier_cristal = bouclier, plume_vent = plume, lanterne_anguille = zap,
+potion_slime = potion, attaque_basique = coup_leger, attaque_speciale = coup_fort.
+
+Volume : les fichiers jouent au même niveau que les sons fabriqués, un peu plus doux.
+Pour ajuster un son, édite volumes.cfg (une ligne « nom = -6 » par exemple).
+
+Combat
+  saut            petit saut
+  atterrissage    retombée au sol
+  swing           souffle d'une attaque de base qui part
+  special         souffle d'une attaque spéciale qui part
+  coup_leger      petit coup reçu
+  coup_fort       gros coup reçu
+  ejection        souffle quand on part loin
+  ko              vie perdue
+  eau             plouf dans le lac
+  projectile      projectile lancé (tous les personnages)
+  projectile_<id> projectile d'un seul personnage, par exemple projectile_demon_du_feu
+                  (ids : petit_cube, sylvain, mere_gertrude, nadir, demon_du_feu, roi_demon,
+                  obstinate) ; « feu » ou « boule_de_feu » = projectile_demon_du_feu
+  ultime_pret     la jauge d'ultime est pleine
+  ultime          déclenchement de l'ultime
+  pret            « Prêt ? »
+  partez          « Partez ! »
+  fin             « FIN ! »
+  victoire        écran de résultats, le joueur a gagné
+  defaite         écran de résultats, le joueur a perdu
+
+Objets
+  objet_tombe     un objet descend du ciel
+  ramasser        objet ramassé
+  lancer          objet lancé
+  poser           lanterne posée
+  gling           gel par la pierre de glace
+  eclat_glace     la pierre de glace vole en éclats
+  splash          bombe gluante qui éclate
+  bouclier        bouclier de cristal activé
+  bloque          le bouclier absorbe un coup et se brise
+  plume           plume de vent
+  ancre           ancre
+  zap             éclair de la lanterne d'anguille
+  sablier         sablier (ralentissement)
+  potion          potion bue
+
+Menus
+  curseur         déplacement dans un menu
+  valider         choix validé
+  retour          retour en arrière
+  pause           ouverture du menu pause
+
+Pense aux droits : prends des sons libres (licence CC0, par exemple les packs audio de
+kenney.nl ou des sons CC0 sur freesound.org) ou tes propres enregistrements.

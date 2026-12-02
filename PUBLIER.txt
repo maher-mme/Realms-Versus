@@ -1,0 +1,80 @@
+PUBLIER REALMS VERSUS SUR GITHUB — pas à pas
+============================================
+
+Avant (une fois)
+----------------
+1. Crée le dépôt sur github.com : « New repository », nom realms-versus, Private (tu le passes en
+   Public le jour de la sortie, dans Settings → Danger zone → Change visibility). Ne coche rien
+   (pas de README, pas de .gitignore : le projet a déjà les siens).
+2. Dans un terminal (Git Bash ou PowerShell), va dans le dossier du jeu :
+   cd "C:\Users\Essaf\OneDrive\Documents\godothub\project\jeu_combat"
+3. Dis à Git qui tu es (une fois pour toutes) :
+   git config --global user.name "obstinate"
+   git config --global user.email "ton-adresse@exemple.fr"
+
+Première publication
+--------------------
+   git init
+   git add -A
+   git status            (regarde la liste : pas de .godot, pas d'exe, pas de ~fichiers)
+   git commit -m "Realms Versus : première version"
+   git branch -M main
+   git remote add origin https://github.com/TON-COMPTE/realms-versus.git
+   git push -u origin main
+
+   (GitHub demande de te connecter la première fois : une fenêtre s'ouvre.)
+
+Chaque mise à jour ensuite
+--------------------------
+   git add -A
+   git commit -m "Ce que tu as changé (ex. : nouveau personnage Ghost)"
+   git push
+
+Donner l'exe à un ami pour tester
+---------------------------------
+1. Dans Godot : Projet → Exporter → Windows Desktop → Exporter le projet… dans un dossier
+   « export » À CÔTÉ du jeu (pas dedans ; de toute façon .gitignore l'écarte).
+   Copie aussi les DLL de addons/webrtc_native/lib dans le dossier de l'exe si Godot ne les
+   a pas mises (le mode en ligne en a besoin).
+2. Zippe le dossier « export » et envoie-le (Discord, Drive…), ou mets-le dans
+   GitHub → Releases → « Draft a new release » (c'est fait pour ça, même en dépôt privé :
+   l'ami doit alors avoir accès au dépôt, Settings → Collaborators).
+
+Le jour de la sortie (décembre)
+-------------------------------
+1. Mets la bonne version dans En_ligne/reseau.gd (VERSION_JEU) et dans le menu principal, exporte,
+   puis crée une Release avec le zip : les joueurs téléchargent depuis la page Releases.
+2. Passe le dépôt en Public si tu veux montrer le code (sinon garde-le privé et publie
+   seulement la Release… qui reste privée aussi : pour un jeu public, le dépôt doit être public,
+   ou alors héberge le zip ailleurs, par exemple itch.io).
+3. Ajoute un README.md (titre, deux captures, « Télécharger » vers la Release, commandes du jeu,
+   crédits : roalteck pour la musique du menu, sons Pixabay, extension webrtc-native MIT).
+
+Sortie prévue : mercredi 2 décembre 2026, lien donné seulement à un ami pour commencer.
+Dernière vérification avant de publier : exporter l'exe (et refaire l'export Web : docs/LISEZMOI.txt),
+lancer bash outils/tests/firebase.sh code (le mode en ligne de bout en bout), puis la Release.
+
+Le site (dossier docs/)
+-----------------------
+La page d'accueil du jeu est docs/index.html (boutons Windows / Android / navigateur, combattants,
+terrains, mode en ligne). Voir docs/LISEZMOI.txt : activer GitHub Pages sur le dossier /docs, et
+remplir le bloc LIENS en bas de index.html le jour de la sortie.
+
+À faire une fois avant la sortie : republier les règles
+-------------------------------------------------------
+En_ligne/regles_firebase.txt a changé le 30 nov. (la case « pris » d'un salon ne peut plus être
+prise deux fois). Console Firebase → Realtime Database → Règles : colle le contenu du fichier,
+puis « Publier ». Sans ça, le jeu marche quand même, mais deux invités qui tapent le même code
+à la même seconde peuvent se gêner.
+
+Important : la base Firebase
+----------------------------
+L'adresse de la base est dans le code (En_ligne/reseau.gd, URL_FIREBASE) : c'est normal et sans
+danger, les règles (En_ligne/regles_firebase.txt) limitent ce qu'on peut y écrire. Ne publie
+JAMAIS la clé privée du compte de service Firebase (fichier .json de la console) : elle n'est
+pas dans le projet, garde ça ainsi.
+
+Si quelque chose a été publié par erreur
+-----------------------------------------
+Un fichier retiré par un nouveau commit reste visible dans l'historique. Pour l'effacer
+vraiment, demande-moi : il faut réécrire l'historique (git filter-repo), c'est faisable.

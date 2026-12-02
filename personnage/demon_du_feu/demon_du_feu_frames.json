@@ -1,0 +1,779 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 208,
+			"cellule_largeur": 380,
+			"fichier": "res://personnage/demon_du_feu/frames/attaque.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 174,
+					"planche_x": 182,
+					"planche_y": 153
+				},
+				{
+					"ancre_x": 97,
+					"ancre_y": 185,
+					"hauteur": 204,
+					"largeur": 182,
+					"planche_x": 663,
+					"planche_y": 156
+				},
+				{
+					"ancre_x": 167,
+					"ancre_y": 178,
+					"hauteur": 201,
+					"largeur": 316,
+					"planche_x": 1124,
+					"planche_y": 162
+				},
+				{
+					"ancre_x": 166,
+					"ancre_y": 178,
+					"hauteur": 201,
+					"largeur": 376,
+					"planche_x": 1636,
+					"planche_y": 162
+				},
+				{
+					"ancre_x": 82,
+					"ancre_y": 184,
+					"hauteur": 201,
+					"largeur": 189,
+					"planche_x": 2228,
+					"planche_y": 156
+				}
+			],
+			"planche": "Demon du feu - attaques basiques.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 293,
+			"cellule_largeur": 178,
+			"fichier": "res://personnage/demon_du_feu/frames/attaque_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 174,
+					"planche_x": 182,
+					"planche_y": 1437
+				},
+				{
+					"ancre_x": 72,
+					"ancre_y": 199,
+					"hauteur": 213,
+					"largeur": 144,
+					"planche_x": 699,
+					"planche_y": 1417
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 236,
+					"hauteur": 236,
+					"largeur": 160,
+					"planche_x": 1200,
+					"planche_y": 1451
+				},
+				{
+					"ancre_x": 82,
+					"ancre_y": 202,
+					"hauteur": 289,
+					"largeur": 160,
+					"planche_x": 1712,
+					"planche_y": 1450
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 174,
+					"planche_x": 2230,
+					"planche_y": 1441
+				}
+			],
+			"planche": "Demon du feu - attaques basiques.png"
+		},
+		"attaque_gauche": {
+			"boucle": false,
+			"cellule_hauteur": 208,
+			"cellule_largeur": 380,
+			"fichier": "res://personnage/demon_du_feu/frames/attaque_gauche.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 97,
+					"ancre_y": 188,
+					"hauteur": 202,
+					"largeur": 174,
+					"planche_x": 156,
+					"planche_y": 600
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 185,
+					"hauteur": 204,
+					"largeur": 182,
+					"planche_x": 691,
+					"planche_y": 604
+				},
+				{
+					"ancre_x": 148,
+					"ancre_y": 179,
+					"hauteur": 202,
+					"largeur": 316,
+					"planche_x": 1120,
+					"planche_y": 609
+				},
+				{
+					"ancre_x": 209,
+					"ancre_y": 178,
+					"hauteur": 201,
+					"largeur": 376,
+					"planche_x": 1572,
+					"planche_y": 610
+				},
+				{
+					"ancre_x": 106,
+					"ancre_y": 185,
+					"hauteur": 202,
+					"largeur": 189,
+					"planche_x": 2191,
+					"planche_y": 603
+				}
+			],
+			"planche": "Demon du feu - attaques basiques.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 278,
+			"cellule_largeur": 190,
+			"fichier": "res://personnage/demon_du_feu/frames/attaque_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 174,
+					"planche_x": 182,
+					"planche_y": 1049
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 166,
+					"hauteur": 178,
+					"largeur": 186,
+					"planche_x": 687,
+					"planche_y": 1071
+				},
+				{
+					"ancre_x": 94,
+					"ancre_y": 209,
+					"hauteur": 224,
+					"largeur": 186,
+					"planche_x": 1187,
+					"planche_y": 1007
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 259,
+					"hauteur": 274,
+					"largeur": 132,
+					"planche_x": 1726,
+					"planche_y": 953
+				},
+				{
+					"ancre_x": 73,
+					"ancre_y": 194,
+					"hauteur": 208,
+					"largeur": 169,
+					"planche_x": 2232,
+					"planche_y": 1034
+				}
+			],
+			"planche": "Demon du feu - attaques basiques.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 173,
+			"cellule_largeur": 203,
+			"fichier": "res://personnage/demon_du_feu/frames/atterrissage.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 87,
+					"ancre_y": 158,
+					"hauteur": 169,
+					"largeur": 199,
+					"planche_x": 3244,
+					"planche_y": 1079
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"bord": {
+			"boucle": false,
+			"cellule_hauteur": 205,
+			"cellule_largeur": 202,
+			"fichier": "res://personnage/demon_du_feu/frames/bord.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 165,
+					"planche_x": 178,
+					"planche_y": 2889
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 200,
+					"largeur": 165,
+					"planche_x": 690,
+					"planche_y": 2893
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 188,
+					"hauteur": 201,
+					"largeur": 165,
+					"planche_x": 1202,
+					"planche_y": 2885
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 176,
+					"hauteur": 188,
+					"largeur": 166,
+					"planche_x": 1730,
+					"planche_y": 2825
+				},
+				{
+					"ancre_x": 94,
+					"ancre_y": 170,
+					"hauteur": 194,
+					"largeur": 198,
+					"planche_x": 2303,
+					"planche_y": 2773
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 2886,
+					"planche_y": 2745
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"chute": {
+			"boucle": true,
+			"cellule_hauteur": 221,
+			"cellule_largeur": 179,
+			"fichier": "res://personnage/demon_du_feu/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 77,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 175,
+					"planche_x": 1718,
+					"planche_y": 977
+				},
+				{
+					"ancre_x": 75,
+					"ancre_y": 200,
+					"hauteur": 217,
+					"largeur": 161,
+					"planche_x": 2233,
+					"planche_y": 976
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 200,
+					"hauteur": 217,
+					"largeur": 162,
+					"planche_x": 2739,
+					"planche_y": 980
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"ejection": {
+			"boucle": false,
+			"cellule_hauteur": 241,
+			"cellule_largeur": 380,
+			"fichier": "res://personnage/demon_du_feu/frames/ejection.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 177,
+					"ancre_y": 151,
+					"hauteur": 226,
+					"largeur": 205,
+					"planche_x": 115,
+					"planche_y": 2363
+				},
+				{
+					"ancre_x": 252,
+					"ancre_y": 168,
+					"hauteur": 227,
+					"largeur": 376,
+					"planche_x": 519,
+					"planche_y": 2338
+				},
+				{
+					"ancre_x": 208,
+					"ancre_y": 158,
+					"hauteur": 202,
+					"largeur": 338,
+					"planche_x": 1069,
+					"planche_y": 2363
+				},
+				{
+					"ancre_x": 171,
+					"ancre_y": 157,
+					"hauteur": 237,
+					"largeur": 279,
+					"planche_x": 1619,
+					"planche_y": 2354
+				},
+				{
+					"ancre_x": 73,
+					"ancre_y": 197,
+					"hauteur": 211,
+					"largeur": 162,
+					"planche_x": 2233,
+					"planche_y": 2323
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"marche": {
+			"boucle": true,
+			"cellule_hauteur": 213,
+			"cellule_largeur": 187,
+			"fichier": "res://personnage/demon_du_feu/frames/marche.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 84,
+					"ancre_y": 176,
+					"hauteur": 193,
+					"largeur": 183,
+					"planche_x": 177,
+					"planche_y": 612
+				},
+				{
+					"ancre_x": 79,
+					"ancre_y": 192,
+					"hauteur": 209,
+					"largeur": 177,
+					"planche_x": 695,
+					"planche_y": 581
+				},
+				{
+					"ancre_x": 79,
+					"ancre_y": 192,
+					"hauteur": 209,
+					"largeur": 177,
+					"planche_x": 1207,
+					"planche_y": 581
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 176,
+					"hauteur": 193,
+					"largeur": 183,
+					"planche_x": 1713,
+					"planche_y": 612
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 192,
+					"hauteur": 209,
+					"largeur": 163,
+					"planche_x": 2231,
+					"planche_y": 581
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 192,
+					"hauteur": 209,
+					"largeur": 163,
+					"planche_x": 2743,
+					"planche_y": 581
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 210,
+			"cellule_largeur": 176,
+			"fichier": "res://personnage/demon_du_feu/frames/repos.png",
+			"fps": 4,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 182,
+					"planche_y": 153
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 183,
+					"hauteur": 197,
+					"largeur": 172,
+					"planche_x": 693,
+					"planche_y": 157
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 188,
+					"hauteur": 202,
+					"largeur": 169,
+					"planche_x": 1206,
+					"planche_y": 152
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 192,
+					"hauteur": 206,
+					"largeur": 165,
+					"planche_x": 1720,
+					"planche_y": 148
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 234,
+			"cellule_largeur": 200,
+			"fichier": "res://personnage/demon_du_feu/frames/saut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 86,
+					"ancre_y": 161,
+					"hauteur": 172,
+					"largeur": 196,
+					"planche_x": 173,
+					"planche_y": 1076
+				},
+				{
+					"ancre_x": 67,
+					"ancre_y": 215,
+					"hauteur": 230,
+					"largeur": 148,
+					"planche_x": 702,
+					"planche_y": 993
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 201,
+					"hauteur": 220,
+					"largeur": 163,
+					"planche_x": 1200,
+					"planche_y": 975
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 311,
+			"cellule_largeur": 173,
+			"fichier": "res://personnage/demon_du_feu/frames/special_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 182,
+					"planche_y": 3677
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 188,
+					"hauteur": 219,
+					"largeur": 148,
+					"planche_x": 694,
+					"planche_y": 3672
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 188,
+					"hauteur": 278,
+					"largeur": 148,
+					"planche_x": 1206,
+					"planche_y": 3676
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 187,
+					"hauteur": 307,
+					"largeur": 148,
+					"planche_x": 1718,
+					"planche_y": 3677
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 2230,
+					"planche_y": 3681
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 224,
+			"cellule_largeur": 286,
+			"fichier": "res://personnage/demon_du_feu/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 182,
+					"planche_y": 1497
+				},
+				{
+					"ancre_x": 81,
+					"ancre_y": 192,
+					"hauteur": 211,
+					"largeur": 160,
+					"planche_x": 682,
+					"planche_y": 1493
+				},
+				{
+					"ancre_x": 89,
+					"ancre_y": 177,
+					"hauteur": 209,
+					"largeur": 263,
+					"planche_x": 1201,
+					"planche_y": 1507
+				},
+				{
+					"ancre_x": 89,
+					"ancre_y": 179,
+					"hauteur": 220,
+					"largeur": 282,
+					"planche_x": 1713,
+					"planche_y": 1505
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 175,
+					"planche_x": 2230,
+					"planche_y": 1497
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 330,
+			"cellule_largeur": 190,
+			"fichier": "res://personnage/demon_du_feu/frames/special_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 80,
+					"ancre_y": 162,
+					"hauteur": 195,
+					"largeur": 166,
+					"planche_x": 173,
+					"planche_y": 3315
+				},
+				{
+					"ancre_x": 89,
+					"ancre_y": 217,
+					"hauteur": 318,
+					"largeur": 178,
+					"planche_x": 679,
+					"planche_y": 3231
+				},
+				{
+					"ancre_x": 91,
+					"ancre_y": 214,
+					"hauteur": 326,
+					"largeur": 182,
+					"planche_x": 1189,
+					"planche_y": 3214
+				},
+				{
+					"ancre_x": 93,
+					"ancre_y": 209,
+					"hauteur": 307,
+					"largeur": 186,
+					"planche_x": 1699,
+					"planche_y": 3207
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 218,
+					"largeur": 169,
+					"planche_x": 2230,
+					"planche_y": 3221
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 229,
+			"cellule_largeur": 299,
+			"fichier": "res://personnage/demon_du_feu/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 188,
+					"hauteur": 202,
+					"largeur": 169,
+					"planche_x": 182,
+					"planche_y": 1944
+				},
+				{
+					"ancre_x": 87,
+					"ancre_y": 192,
+					"hauteur": 212,
+					"largeur": 169,
+					"planche_x": 673,
+					"planche_y": 1941
+				},
+				{
+					"ancre_x": 82,
+					"ancre_y": 188,
+					"hauteur": 209,
+					"largeur": 224,
+					"planche_x": 1206,
+					"planche_y": 1944
+				},
+				{
+					"ancre_x": 81,
+					"ancre_y": 188,
+					"hauteur": 225,
+					"largeur": 295,
+					"planche_x": 1718,
+					"planche_y": 1944
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 175,
+					"planche_x": 2230,
+					"planche_y": 1945
+				}
+			],
+			"planche": "Demon du feu - planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 374,
+			"cellule_largeur": 288,
+			"fichier": "res://personnage/demon_du_feu/frames/ultime.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 182,
+					"planche_y": 153
+				},
+				{
+					"ancre_x": 114,
+					"ancre_y": 272,
+					"hauteur": 326,
+					"largeur": 228,
+					"planche_x": 654,
+					"planche_y": 68
+				},
+				{
+					"ancre_x": 129,
+					"ancre_y": 301,
+					"hauteur": 370,
+					"largeur": 258,
+					"planche_x": 1151,
+					"planche_y": 39
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 294,
+					"hauteur": 326,
+					"largeur": 284,
+					"planche_x": 1718,
+					"planche_y": 46
+				},
+				{
+					"ancre_x": 73,
+					"ancre_y": 278,
+					"hauteur": 299,
+					"largeur": 238,
+					"planche_x": 2230,
+					"planche_y": 62
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 288,
+					"hauteur": 302,
+					"largeur": 261,
+					"planche_x": 2742,
+					"planche_y": 52
+				},
+				{
+					"ancre_x": 71,
+					"ancre_y": 194,
+					"hauteur": 255,
+					"largeur": 284,
+					"planche_x": 3254,
+					"planche_y": 146
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 187,
+					"hauteur": 201,
+					"largeur": 169,
+					"planche_x": 3766,
+					"planche_y": 153
+				}
+			],
+			"planche": "Demon du feu - attaque supreme.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 252,
+		"ancre_y": 301,
+		"hauteur": 421,
+		"largeur": 466
+	},
+	"marge_cellule": 2
+}
