@@ -45,7 +45,7 @@ func _ready() -> void:
 	ancien_joueur2 = Partie.joueur2_actif
 	Partie.joueur2_actif = false # 🎓 la manette revient au joueur 1 le temps du tutoriel
 	Partie.configurer_manettes()
-	Partie.terrain = "terrain_de_base"
+	Partie.terrain = Partie.terrain_jouable("terrain_de_base") # 🌐 (la forêt dans le navigateur : mêmes plateformes)
 	Partie.mode_jeu = 0 # 🎓 règles normales : ni chrono ni entraînement
 	agrandir_selon_joueurs = false # 🎓 taille normale, quel que soit le nombre de joueurs choisi
 	_charger_terrain()

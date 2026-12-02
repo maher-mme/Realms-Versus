@@ -116,6 +116,7 @@
 
   /* 📥 Téléchargement */
   .telecharger { background: linear-gradient(180deg, var(--fond-2), var(--fond)); border-top: 1px solid var(--carte-bord); border-bottom: 1px solid var(--carte-bord); }
+  .affiche { border-radius: 18px; border: 1px solid var(--carte-bord); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); margin: 0 0 28px; }
   .plateformes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
   .plateforme { background: var(--carte); border: 1px solid var(--carte-bord); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
   .plateforme h3 { margin: 0; font-size: 20px; }
@@ -273,6 +274,7 @@
     <div class="contenu">
       <h2>Télécharger</h2>
       <p class="intro">Version <span id="version">—</span>. Le jeu est gratuit et sans publicité.</p>
+      <img class="affiche" src="images/affiche.jpg" alt="L'affiche de Realms Versus : les quinze combattants autour du titre" loading="lazy" width="1440" height="810">
       <div class="plateformes">
         <div class="plateforme">
           <h3>🪟 Windows</h3>
