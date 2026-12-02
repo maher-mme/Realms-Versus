@@ -17,6 +17,7 @@ func _physics_process(_delta: float) -> bool:
 		partie.tutoriel_fait = true
 		partie.pieces = 35
 		partie.pseudo = "Obstinate"
+		partie.tout_debloque = true # 🧪 (tous les combattants pour les captures)
 		partie.aide_en_ligne_vue = true
 		scene = load("res://scenes/menu_principal.tscn").instantiate()
 		root.add_child(scene)
