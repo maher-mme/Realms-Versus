@@ -37,6 +37,13 @@ func _process(delta: float) -> void:
 	temps += delta
 	var camera := get_viewport().get_camera_2d() if is_inside_tree() else null
 	centre_camera = to_local(camera.get_screen_center_position()) if camera != null else Vector2.ZERO
+	if OS.has_feature("web") and Engine.get_process_frames() % 2 == 1:
+		# 🌐 Navigateur : les parties animées ne sont redessinées qu'une image sur deux (la parallaxe, elle, suit)
+		for s in fixes.values():
+			_glisser(s)
+		for s in mobiles:
+			_glisser(s)
+		return
 	indice_mobile = 0
 	ordre = 0
 	facteur_courant = 0.0

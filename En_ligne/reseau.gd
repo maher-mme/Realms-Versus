@@ -670,9 +670,12 @@ func _physics_process(_delta: float) -> void:
 		return
 	tick += 1
 	if est_hote:
-		_envoyer_etat()
+		if tick % 2 == 0:
+			_envoyer_etat() # 📡 30 états par seconde suffisent (deux fois moins de données sur mobile)
 	else:
 		_envoyer_entrees()
+		for p in combat.combattants:
+			p.lisser_miroir(_delta) # 🪞 mouvement lissé entre deux états reçus
 
 
 # 🎮 Touches de l'invité → hôte
