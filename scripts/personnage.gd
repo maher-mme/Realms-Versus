@@ -473,6 +473,18 @@ static func lire_entrees(j: int) -> Dictionary:
 # 🌐 --- Jeu en ligne ---------------------------------------------------------------------
 
 ## 🌐 Invité : ce combattant devient une copie affichée, écrite par les états reçus de l'hôte
+var cible_miroir := Vector2.INF ## 🪞 invité : dernière position reçue de l'hôte, vers laquelle on glisse
+
+
+## 🪞 Invité, à chaque tic : le miroir avance avec sa dernière vitesse connue puis glisse vers la
+## position reçue, pour que les à-coups du réseau ne se voient pas
+func lisser_miroir(delta: float) -> void:
+	if not miroir or cible_miroir == Vector2.INF:
+		return
+	cible_miroir += velocity * delta * 0.5 # (prédiction douce entre deux états)
+	position = position.lerp(cible_miroir, 0.5)
+
+
 func devenir_miroir() -> void:
 	miroir = true
 	set_physics_process(false)
@@ -494,7 +506,10 @@ func etat_reseau() -> Array:
 func appliquer_etat_reseau(t: Array) -> void:
 	if t.size() < 36:
 		return
-	position = t[0]
+	# 🪞 La position vraie devient la cible du lissage ; on ne saute que si on est loin (KO, réapparition)
+	cible_miroir = t[0]
+	if cible_miroir == Vector2.INF or position.distance_to(cible_miroir) > 160.0:
+		position = cible_miroir
 	velocity = t[1]
 	etat = t[2]
 	frame = t[3]
