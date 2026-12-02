@@ -379,12 +379,12 @@ func personnages_disponibles() -> Array[String]:
 
 # 🛒 --- Boutique ------------------------------------------------------------------------
 
-const PSEUDO_CREATEUR := "Obstinate" ## 🧪 avec ce pseudo (celui du créateur), tous les combattants sont ouverts pour tester
+var tout_debloque := false ## 🧪 tests et captures seulement (jamais enregistré) : tous les combattants ouverts
 
 
 ## 🛒 Offert au départ ou acheté (ou le créateur qui teste)
 func est_debloque(id: String) -> bool:
-	return pseudo == PSEUDO_CREATEUR or GRATUITS.has(id) or debloques.has(id)
+	return tout_debloque or GRATUITS.has(id) or debloques.has(id) # 🛒 seul l'achat débloque (plus de pseudo magique)
 
 
 func prix_de(id: String) -> int:
