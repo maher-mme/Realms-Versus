@@ -225,7 +225,8 @@ func _revenir_du_combat_attente() -> void:
 
 ## 🌍 L'extension native WebRTC est-elle là ? (sans elle, Godot rend une coquille vide)
 func webrtc_disponible() -> bool:
-	return ClassDB.class_exists("WebRTCLibPeerConnection")
+	# 🌐 Dans le navigateur, WebRTC est fourni par le navigateur lui-même (pas d'extension à charger)
+	return OS.has_feature("web") or ClassDB.class_exists("WebRTCLibPeerConnection")
 
 
 ## 🌍 Hôte : prépare l'invitation (texte à envoyer à l'ami). Renvoie "" ou le problème ;
