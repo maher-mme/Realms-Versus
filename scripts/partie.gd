@@ -787,6 +787,13 @@ func _evenement_manette(spec: Array) -> InputEvent:
 ## lancement, car l'éditeur réécrit project.godot avec des positions de touches ; les actions
 ## de garde sont aussi créées ici si le fichier du projet ne les a pas.
 func _poser_touches_par_lettre() -> void:
+	if OS.has_feature("web"):
+		# 🌐 Dans le navigateur, Échap sert à quitter le plein écran et n'arrive pas au jeu :
+		# Retour arrière (Backspace) fait aussi « retour » et « pause »
+		var retour := InputEventKey.new()
+		retour.physical_keycode = KEY_BACKSPACE
+		if not InputMap.action_has_event("ui_cancel", retour):
+			InputMap.action_add_event("ui_cancel", retour)
 	if not InputMap.has_action("p1_garde"):
 		InputMap.add_action("p1_garde", 0.2)
 	_retirer("p1_garde", "clavier")
