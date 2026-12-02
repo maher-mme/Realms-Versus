@@ -462,13 +462,19 @@ func mes_adresses() -> Array[String]:
 
 func _reinitialiser_salon() -> void:
 	# 🤖 « bot » : l'invité est un robot de test (outils/tests/ami_bot.gd) : l'hôte le pilote avec l'IA
-	salon = {"hote": {"perso": "", "pret": false, "bot": false, "pseudo": "", "couleur": 0}, "invite": {"perso": "", "pret": false, "bot": false, "pseudo": "", "couleur": 0}, "terrain": Partie.terrain, "mode": clampi(Partie.mode_jeu, 0, 1)}
+	salon = {"hote": {"perso": "", "pret": false, "bot": false, "pseudo": "", "couleur": 0, "web": false}, "invite": {"perso": "", "pret": false, "bot": false, "pseudo": "", "couleur": 0, "web": false}, "terrain": Partie.terrain, "mode": clampi(Partie.mode_jeu, 0, 1)}
+	salon[mon_camp()]["web"] = Partie.sans_3d() # 🌐 un joueur dans le navigateur : terrains 2D seulement
 	salon[mon_camp()]["pseudo"] = Partie.pseudo # 🏷️ affiché au-dessus de moi pendant le match
 
 
 ## 🏷️ Pseudo du joueur d'un camp : 0 l'hôte, 1 l'invité ("" pour un bot ou hors ligne)
 func pseudo_de(indice: int) -> String:
 	return String(salon["hote" if indice == 0 else "invite"].get("pseudo", ""))
+
+
+## 🌐 L'un des deux joueurs joue dans un navigateur (terrains 2D seulement)
+func un_joueur_web() -> bool:
+	return bool(salon.get("hote", {}).get("web", false)) or bool(salon.get("invite", {}).get("web", false))
 
 
 func mon_camp() -> String:
@@ -481,7 +487,7 @@ func autre_camp() -> String:
 
 ## 🛋️ Un choix local : « perso » et « pret » pour soi, « terrain » et « mode » pour l'hôte seulement
 func choisir(cle: String, valeur: Variant) -> void:
-	if cle in ["perso", "pret", "bot", "niveau", "pseudo", "couleur"]:
+	if cle in ["perso", "pret", "bot", "niveau", "pseudo", "couleur", "web"]:
 		salon[mon_camp()][cle] = valeur
 	elif est_hote:
 		salon[cle] = valeur
@@ -502,6 +508,7 @@ func _envoyer_mon_salon() -> void:
 	rpc("_rpc_choix", "pret", moi["pret"])
 	rpc("_rpc_choix", "bot", moi.get("bot", false))
 	rpc("_rpc_choix", "couleur", moi.get("couleur", 0)) # 🎨 ma couleur de combattant
+	rpc("_rpc_choix", "web", moi.get("web", false)) # 🌐 suis-je dans un navigateur ?
 	rpc("_rpc_choix", "pseudo", moi.get("pseudo", ""))
 	if est_hote:
 		rpc("_rpc_choix", "terrain", salon["terrain"])
@@ -511,8 +518,10 @@ func _envoyer_mon_salon() -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_choix(cle: String, valeur: Variant) -> void:
 	var de_l_hote := multiplayer.get_remote_sender_id() == 1
-	if cle in ["perso", "pret", "bot", "niveau", "pseudo", "couleur"]:
+	if cle in ["perso", "pret", "bot", "niveau", "pseudo", "couleur", "web"]:
 		salon["hote" if de_l_hote else "invite"][cle] = valeur
+		if est_hote and cle == "web" and bool(valeur) and not Partie.est_terrain_2d(String(salon["terrain"])):
+			choisir("terrain", Partie.TERRAIN_2D_DEFAUT) # 🌐 l'ami est dans un navigateur : terrain 2D
 	elif de_l_hote:
 		salon[cle] = valeur
 	salon_change.emit()
@@ -527,7 +536,10 @@ func _verifier_demarrage() -> void:
 
 ## 🛋️ L'hôte lance le match chez les deux, avec ses réglages
 func _lancer_match() -> void:
-	var r := {"j1": salon["hote"]["perso"], "j2": salon["invite"]["perso"], "terrain": salon["terrain"], "mode": salon["mode"],
+	var terrain_match: String = salon["terrain"]
+	if un_joueur_web() and not Partie.est_terrain_2d(terrain_match):
+		terrain_match = Partie.TERRAIN_2D_DEFAUT # 🌐 (sécurité : jamais de 3D si l'un des deux est dans un navigateur)
+	var r := {"j1": salon["hote"]["perso"], "j2": salon["invite"]["perso"], "terrain": terrain_match, "mode": salon["mode"],
 		"c1": int(salon["hote"].get("couleur", 0)), "c2": int(salon["invite"].get("couleur", 0)), # 🎨 couleurs choisies dans le salon
 		"vies": Partie.vies, "objets": Partie.frequence_objets, "duree": Partie.duree_match, "mort_subite": Partie.mort_subite}
 	rpc("_rpc_demarrer", r)

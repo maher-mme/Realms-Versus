@@ -141,7 +141,7 @@ func _ready() -> void:
 	_preparer_jetons()
 
 	_construire_onglets_terrain()
-	onglet_terrain = 1 if Partie.est_terrain_2d(Partie.terrain) else 0
+	onglet_terrain = 1 if (Partie.sans_3d() or Partie.est_terrain_2d(Partie.terrain)) else 0
 	_remplir_terrains()
 
 	_afficher_page(0)
@@ -629,10 +629,11 @@ func _construire_onglets_terrain() -> void:
 		)
 		barre.add_child(cadre)
 		onglets_terrain.append(cadre)
+	barre.visible = not Partie.sans_3d() # 🌐 (un seul onglet possible : pas de barre)
 
 
 func _choisir_onglet_terrain(k: int) -> void:
-	var nouveau := wrapi(k, 0, 2)
+	var nouveau := 1 if Partie.sans_3d() else wrapi(k, 0, 2) # 🌐 (navigateur : seulement la 2D)
 	if nouveau != onglet_terrain:
 		Sons.jouer("curseur")
 		onglet_terrain = nouveau
@@ -1240,7 +1241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif Partie.action_pressee(event, "ui_down"):
 				_selectionner_terrain(selection_terrain + liste_terrains.columns)
 			elif Partie.action_pressee(event, "ui_up"):
-				if selection_terrain < liste_terrains.columns:
+				if selection_terrain < liste_terrains.columns and not Partie.sans_3d():
 					focus_onglets = true # 🗂️ depuis la première rangée, Haut monte sur les onglets
 					Sons.jouer("curseur")
 					_rafraichir_onglets_terrain()

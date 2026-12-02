@@ -1022,11 +1022,14 @@ func _changer(sens: int) -> void:
 			reseau.choisir("perso", mes_persos[indice_perso])
 			reseau.choisir("pret", false)
 		"terrain":
-			if terrains.is_empty() or not reseau.est_hote:
+			var liste: Array[String] = terrains
+			if reseau.un_joueur_web():
+				liste = terrains.filter(func(t: String) -> bool: return Partie.est_terrain_2d(t)) # 🌐 2D seulement
+			if liste.is_empty() or not reseau.est_hote:
 				return
-			var i := wrapi(terrains.find(String(reseau.salon["terrain"])) + sens, 0, terrains.size())
+			var i := wrapi(liste.find(String(reseau.salon["terrain"])) + sens, 0, liste.size())
 			Sons.jouer("curseur")
-			reseau.choisir("terrain", terrains[i])
+			reseau.choisir("terrain", liste[i])
 		"mode":
 			if reseau.est_hote:
 				Sons.jouer("curseur")

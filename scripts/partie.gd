@@ -221,6 +221,7 @@ func _ready() -> void:
 		joueur1 = GRATUITS[0]
 	if not est_debloque(joueur2):
 		joueur2 = GRATUITS[1]
+	terrain = terrain_jouable(terrain) # 🌐 (un terrain 3D enregistré ne se joue pas dans le navigateur)
 	appliquer_reglages()
 	_poser_touches_par_lettre()
 	_appliquer_commandes()
@@ -562,7 +563,23 @@ func terrains_disponibles() -> Array[String]:
 	for id in ids:
 		if not ordonnes.has(id):
 			ordonnes.append(id)
+	if sans_3d():
+		return ordonnes.filter(func(id: String) -> bool: return est_terrain_2d(id))
 	return ordonnes
+
+
+## 🌐 Dans le navigateur, les terrains 3D gèlent l'onglet 10 à 30 s (compilation des shaders) :
+## la version web ne propose que les terrains 2D
+func sans_3d() -> bool:
+	return OS.has_feature("web")
+
+
+const TERRAIN_2D_DEFAUT := "foret_lanternes" ## 🌐 même bord et mêmes plateformes que le terrain de base
+
+
+## 🌐 Le terrain donné, ou un terrain 2D à sa place quand la 3D n'est pas possible
+func terrain_jouable(id: String) -> String:
+	return TERRAIN_2D_DEFAUT if sans_3d() and not est_terrain_2d(id) else id
 
 
 func _scenes_du_dossier(dossier_chemin: String) -> Array[String]:
