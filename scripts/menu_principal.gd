@@ -202,7 +202,7 @@ func _styliser_titre() -> void:
 	ornement_y = ornement.position.y
 	version = Label.new()
 	version.name = "Version"
-	version.text = "Realms Versus  ·  version de novembre 2026"
+	version.text = "Realms Versus  ·  version %s" % Partie.reseau.VERSION_JEU
 	version.add_theme_font_size_override("font_size", 13)
 	version.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.45))
 	version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
