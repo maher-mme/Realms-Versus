@@ -3,7 +3,7 @@ LE SITE DE REALMS VERSUS (dossier docs/)
 
 Pourquoi « docs » ? C'est le nom que GitHub Pages attend : une fois le dépôt en ligne,
 Settings → Pages → Source « Deploy from a branch » → branche main, dossier /docs → Save.
-Le site est alors visible à https://TON-COMPTE.github.io/realms-versus/ (quelques minutes).
+Le site est alors visible à https://maher-mme.github.io/jeu_combat/ (quelques minutes).
 
 Fichiers
 --------

@@ -23,3 +23,7 @@ Thumbs.db
 
 # 🌐 Sauf la version navigateur du site, qui doit être publiée avec GitHub Pages
 !docs/jeu/index.pck
+
+# 🧰 Réglages locaux des outils de Claude (pas le jeu)
+.impeccable/
+.claude/

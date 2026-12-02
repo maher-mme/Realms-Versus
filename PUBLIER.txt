@@ -19,7 +19,7 @@ Première publication
    git status            (regarde la liste : pas de .godot, pas d'exe, pas de ~fichiers)
    git commit -m "Realms Versus : première version"
    git branch -M main
-   git remote add origin https://github.com/TON-COMPTE/realms-versus.git
+   git remote add origin https://github.com/maher-mme/jeu_combat.git
    git push -u origin main
 
    (GitHub demande de te connecter la première fois : une fenêtre s'ouvre.)
