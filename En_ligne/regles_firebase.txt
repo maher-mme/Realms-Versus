@@ -10,7 +10,7 @@
         "invitation": { ".validate": "newData.isString() && newData.val().length < 4000" },
         "reponse": { ".validate": "newData.isString() && newData.val().length < 4000" },
         "cree": { ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 3600000" },
-        "pris": { ".validate": "newData.isBoolean() && (!newData.val() || !data.val())" },
+        "pris": { ".validate": "newData.isBoolean() && (newData.val() == false || data.val() != true)" },
         "version": { ".validate": "newData.isString() && newData.val().length < 20" },
         "hasard": { ".validate": "newData.isBoolean()" },
         "$autre": { ".validate": false }
