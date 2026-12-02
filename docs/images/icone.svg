@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="124" height="124" x="2" y="2" fill="#363d52" stroke="#212532" stroke-width="4" rx="14"/><g fill="#fff" transform="translate(12.322 12.322)scale(.101)"><path d="M105 673v33q407 354 814 0v-33z"/><path fill="#478cbf" d="m105 673 152 14q12 1 15 14l4 67 132 10 8-61q2-11 15-15h162q13 4 15 15l8 61 132-10 4-67q3-13 15-14l152-14V427q30-39 56-81-35-59-83-108-43 20-82 47-40-37-88-64 7-51 8-102-59-28-123-42-26 43-46 89-49-7-98 0-20-46-46-89-64 14-123 42 1 51 8 102-48 27-88 64-39-27-82-47-48 49-83 108 26 42 56 81zm0 33v39c0 276 813 276 814 0v-39l-134 12-5 69q-2 10-14 13l-162 11q-12 0-16-11l-10-65H446l-10 65q-4 11-16 11l-162-11q-12-3-14-13l-5-69z"/><path d="M483 600c0 34 58 34 58 0v-86c0-34-58-34-58 0z"/><circle cx="725" cy="526" r="90"/><circle cx="299" cy="526" r="90"/></g><g fill="#414042" transform="translate(12.322 12.322)scale(.101)"><circle cx="307" cy="532" r="60"/><circle cx="717" cy="532" r="60"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- 🎮 Icône de Realms Versus : une île flottante dans la nuit, deux cubes face à face, VS doré -->
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a6a"/>
+      <stop offset="1" stop-color="#0c0818"/>
+    </linearGradient>
+    <linearGradient id="or" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a6"/>
+      <stop offset="0.55" stop-color="#f2c14e"/>
+      <stop offset="1" stop-color="#c98f1e"/>
+    </linearGradient>
+    <linearGradient id="terre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5a35"/>
+      <stop offset="1" stop-color="#4a2e18"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="28" fill="url(#ciel)" stroke="#f2c14e" stroke-width="4"/>
+  <!-- étoiles -->
+  <g fill="#fff8e0">
+    <circle cx="22" cy="24" r="1.6" opacity="0.9"/>
+    <circle cx="40" cy="14" r="1.1" opacity="0.7"/>
+    <circle cx="104" cy="20" r="1.5" opacity="0.9"/>
+    <circle cx="90" cy="12" r="1" opacity="0.6"/>
+    <circle cx="112" cy="40" r="1.1" opacity="0.7"/>
+    <circle cx="16" cy="48" r="1" opacity="0.6"/>
+  </g>
+  <!-- île flottante -->
+  <path d="M30 96 L44 118 L64 124 L84 118 L98 96 Z" fill="url(#terre)"/>
+  <ellipse cx="64" cy="96" rx="36" ry="9" fill="#5c9c4a"/>
+  <ellipse cx="64" cy="94" rx="32" ry="6" fill="#7ac25e"/>
+  <!-- cube rouge (gauche) -->
+  <g>
+    <rect x="28" y="60" width="28" height="28" rx="5" fill="#e0362e"/>
+    <rect x="56" y="70" width="6" height="8" rx="2" fill="#e0362e"/>
+    <rect x="35" y="69" width="5" height="8" rx="2" fill="#2a0a0a"/>
+    <rect x="45" y="69" width="5" height="8" rx="2" fill="#2a0a0a"/>
+  </g>
+  <!-- cube bleu (droite) -->
+  <g>
+    <rect x="72" y="60" width="28" height="28" rx="5" fill="#3f8cff"/>
+    <rect x="66" y="70" width="6" height="8" rx="2" fill="#3f8cff"/>
+    <rect x="78" y="69" width="5" height="8" rx="2" fill="#0a1a3a"/>
+    <rect x="88" y="69" width="5" height="8" rx="2" fill="#0a1a3a"/>
+  </g>
+  <!-- VS doré, tracé en traits (le moteur SVG de Godot ne rend pas les textes) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 17 L47 45 L57 17 M89 20 C86 13 69 13 69 22 C69 31 90 29 90 39 C90 47 71 48 68 41" stroke="#3a2200" stroke-width="12"/>
+    <path d="M37 17 L47 45 L57 17 M89 20 C86 13 69 13 69 22 C69 31 90 29 90 39 C90 47 71 48 68 41" stroke="url(#or)" stroke-width="7"/>
+  </g>
+</svg>
