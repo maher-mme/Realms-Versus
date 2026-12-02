@@ -1,0 +1,74 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Cernal/cernal.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(56, 146)
+
+[node name="Cernal" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(1.000, 0.604, 0.235, 1)
+projectiles = {
+"neutre": {
+"angle": 40,
+"decalage": [40, -50],
+"degats": 7,
+"duree": 1.4,
+"force": 0.9,
+"frame": 2,
+"gravite": 600,
+"vitesse": [600, 0]
+}
+}
+coups = {
+"attaque": {
+"actif": [1, 4],
+"degats": 7,
+"zone": [15, -90, 95, 70]
+},
+"special_bas": {
+"actif": [1, 3],
+"degats": 11,
+"zone": [-90, -60, 180, 70]
+},
+"special_cote": {
+"actif": [1, 5],
+"degats": 12,
+"zone": [10, -85, 120, 75]
+}
+}
+ultime_config = {
+"couleur": "ff9a3c",
+"degats": 12,
+"frame": 2,
+"racines": {
+"angle": 80,
+"colle": 2.2,
+"decalage": [0, 0],
+"decor": false,
+"degats": 12,
+"eclosion": 1.0,
+"force": 1.4,
+"vitesse": [0, 0]
+},
+"type": "racines"
+}
+fiche = "Cerf-esprit rapide · ruade, lanternes · Ultime : racines qui jaillissent sous chaque adversaire"
+vitesse_course = 420.0
+poids = 0.95
+vitesse_saut = 880.0
+hauteur_special_haut = 12.0
+charge_ultime = 1.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.35, 1.35)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-70, -129)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -73)
+shape = SubResource("Corps")

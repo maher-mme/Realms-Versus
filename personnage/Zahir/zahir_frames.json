@@ -1,0 +1,823 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 92,
+			"cellule_largeur": 118,
+			"fichier": "res://personnage/Zahir/frames/attaque.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 38,
+					"ancre_y": 81,
+					"hauteur": 81,
+					"largeur": 78,
+					"planche_x": 32,
+					"planche_y": 462
+				},
+				{
+					"ancre_x": 29,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 81,
+					"planche_x": 148,
+					"planche_y": 458
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 77,
+					"planche_x": 267,
+					"planche_y": 458
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 81,
+					"hauteur": 81,
+					"largeur": 86,
+					"planche_x": 379,
+					"planche_y": 464
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 88,
+					"hauteur": 88,
+					"largeur": 89,
+					"planche_x": 497,
+					"planche_y": 470
+				},
+				{
+					"ancre_x": 48,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 114,
+					"planche_x": 597,
+					"planche_y": 479
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 72,
+			"cellule_largeur": 139,
+			"fichier": "res://personnage/Zahir/frames/attaque_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 61,
+					"ancre_y": 68,
+					"hauteur": 68,
+					"largeur": 103,
+					"planche_x": 19,
+					"planche_y": 713
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 66,
+					"hauteur": 66,
+					"largeur": 101,
+					"planche_x": 139,
+					"planche_y": 714
+				},
+				{
+					"ancre_x": 59,
+					"ancre_y": 61,
+					"hauteur": 61,
+					"largeur": 115,
+					"planche_x": 252,
+					"planche_y": 716
+				},
+				{
+					"ancre_x": 48,
+					"ancre_y": 59,
+					"hauteur": 59,
+					"largeur": 116,
+					"planche_x": 591,
+					"planche_y": 722
+				},
+				{
+					"ancre_x": 56,
+					"ancre_y": 56,
+					"hauteur": 56,
+					"largeur": 135,
+					"planche_x": 719,
+					"planche_y": 725
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"attaque_cote": {
+			"boucle": false,
+			"cellule_hauteur": 107,
+			"cellule_largeur": 122,
+			"fichier": "res://personnage/Zahir/frames/attaque_cote.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 29,
+					"ancre_y": 97,
+					"hauteur": 97,
+					"largeur": 81,
+					"planche_x": 35,
+					"planche_y": 800
+				},
+				{
+					"ancre_x": 28,
+					"ancre_y": 91,
+					"hauteur": 91,
+					"largeur": 97,
+					"planche_x": 152,
+					"planche_y": 804
+				},
+				{
+					"ancre_x": 27,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 103,
+					"planche_x": 267,
+					"planche_y": 802
+				},
+				{
+					"ancre_x": 29,
+					"ancre_y": 94,
+					"hauteur": 94,
+					"largeur": 96,
+					"planche_x": 385,
+					"planche_y": 802
+				},
+				{
+					"ancre_x": 24,
+					"ancre_y": 96,
+					"hauteur": 96,
+					"largeur": 93,
+					"planche_x": 498,
+					"planche_y": 800
+				},
+				{
+					"ancre_x": 28,
+					"ancre_y": 98,
+					"hauteur": 98,
+					"largeur": 106,
+					"planche_x": 602,
+					"planche_y": 805
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 103,
+					"hauteur": 103,
+					"largeur": 118,
+					"planche_x": 719,
+					"planche_y": 801
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 108,
+			"cellule_largeur": 70,
+			"fichier": "res://personnage/Zahir/frames/attaque_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 24,
+					"ancre_y": 101,
+					"hauteur": 101,
+					"largeur": 44,
+					"planche_x": 49,
+					"planche_y": 596
+				},
+				{
+					"ancre_x": 19,
+					"ancre_y": 104,
+					"hauteur": 104,
+					"largeur": 50,
+					"planche_x": 164,
+					"planche_y": 594
+				},
+				{
+					"ancre_x": 20,
+					"ancre_y": 98,
+					"hauteur": 98,
+					"largeur": 56,
+					"planche_x": 273,
+					"planche_y": 599
+				},
+				{
+					"ancre_x": 20,
+					"ancre_y": 98,
+					"hauteur": 98,
+					"largeur": 56,
+					"planche_x": 384,
+					"planche_y": 599
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 103,
+					"hauteur": 103,
+					"largeur": 66,
+					"planche_x": 493,
+					"planche_y": 597
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 79,
+			"cellule_largeur": 94,
+			"fichier": "res://personnage/Zahir/frames/atterrissage.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 57,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 90,
+					"planche_x": 25,
+					"planche_y": 362
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 75,
+					"hauteur": 75,
+					"largeur": 75,
+					"planche_x": 151,
+					"planche_y": 357
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 80,
+					"planche_x": 258,
+					"planche_y": 357
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"bord": {
+			"boucle": false,
+			"cellule_hauteur": 92,
+			"cellule_largeur": 92,
+			"fichier": "res://personnage/Zahir/frames/bord.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 43,
+					"ancre_y": 86,
+					"hauteur": 86,
+					"largeur": 84,
+					"planche_x": 479,
+					"planche_y": 366
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 85,
+					"hauteur": 85,
+					"largeur": 88,
+					"planche_x": 597,
+					"planche_y": 372
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 76,
+					"planche_x": 722,
+					"planche_y": 372
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 88,
+					"hauteur": 88,
+					"largeur": 78,
+					"planche_x": 827,
+					"planche_y": 367
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"chute": {
+			"boucle": false,
+			"cellule_hauteur": 95,
+			"cellule_largeur": 94,
+			"fichier": "res://personnage/Zahir/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 36,
+					"ancre_y": 91,
+					"hauteur": 91,
+					"largeur": 75,
+					"planche_x": 471,
+					"planche_y": 250
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 91,
+					"hauteur": 91,
+					"largeur": 83,
+					"planche_x": 577,
+					"planche_y": 252
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 87,
+					"hauteur": 87,
+					"largeur": 90,
+					"planche_x": 687,
+					"planche_y": 258
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 85,
+					"hauteur": 85,
+					"largeur": 88,
+					"planche_x": 800,
+					"planche_y": 264
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"course": {
+			"boucle": true,
+			"cellule_hauteur": 90,
+			"cellule_largeur": 104,
+			"fichier": "res://personnage/Zahir/frames/course.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 65,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 100,
+					"planche_x": 27,
+					"planche_y": 133
+				},
+				{
+					"ancre_x": 53,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 97,
+					"planche_x": 142,
+					"planche_y": 138
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 76,
+					"hauteur": 76,
+					"largeur": 93,
+					"planche_x": 254,
+					"planche_y": 139
+				},
+				{
+					"ancre_x": 47,
+					"ancre_y": 80,
+					"hauteur": 80,
+					"largeur": 84,
+					"planche_x": 365,
+					"planche_y": 138
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 79,
+					"planche_x": 469,
+					"planche_y": 138
+				},
+				{
+					"ancre_x": 25,
+					"ancre_y": 86,
+					"hauteur": 86,
+					"largeur": 69,
+					"planche_x": 581,
+					"planche_y": 136
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"garde": {
+			"boucle": true,
+			"cellule_hauteur": 113,
+			"cellule_largeur": 83,
+			"fichier": "res://personnage/Zahir/frames/garde.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 17,
+					"ancre_y": 109,
+					"hauteur": 109,
+					"largeur": 77,
+					"planche_x": 49,
+					"planche_y": 1513
+				},
+				{
+					"ancre_x": 22,
+					"ancre_y": 102,
+					"hauteur": 102,
+					"largeur": 79,
+					"planche_x": 169,
+					"planche_y": 1517
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"projectile_neutre": {
+			"boucle": true,
+			"cellule_hauteur": 75,
+			"cellule_largeur": 101,
+			"fichier": "res://personnage/Zahir/frames/projectile_neutre.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 48,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 97,
+					"planche_x": 731,
+					"planche_y": 930
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 70,
+					"hauteur": 70,
+					"largeur": 88,
+					"planche_x": 855,
+					"planche_y": 933
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 107,
+			"cellule_largeur": 52,
+			"fichier": "res://personnage/Zahir/frames/repos.png",
+			"fps": 4,
+			"frames": [
+				{
+					"ancre_x": 19,
+					"ancre_y": 103,
+					"hauteur": 103,
+					"largeur": 48,
+					"planche_x": 50,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 17,
+					"ancre_y": 103,
+					"hauteur": 103,
+					"largeur": 48,
+					"planche_x": 156,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 19,
+					"ancre_y": 103,
+					"hauteur": 103,
+					"largeur": 48,
+					"planche_x": 262,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 18,
+					"ancre_y": 103,
+					"hauteur": 103,
+					"largeur": 48,
+					"planche_x": 369,
+					"planche_y": 9
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 102,
+			"cellule_largeur": 103,
+			"fichier": "res://personnage/Zahir/frames/saut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 51,
+					"ancre_y": 91,
+					"hauteur": 91,
+					"largeur": 99,
+					"planche_x": 18,
+					"planche_y": 243
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 72,
+					"planche_x": 145,
+					"planche_y": 244
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 98,
+					"hauteur": 98,
+					"largeur": 93,
+					"planche_x": 250,
+					"planche_y": 236
+				},
+				{
+					"ancre_x": 32,
+					"ancre_y": 84,
+					"hauteur": 84,
+					"largeur": 75,
+					"planche_x": 365,
+					"planche_y": 242
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 78,
+			"cellule_largeur": 246,
+			"fichier": "res://personnage/Zahir/frames/special_bas.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 64,
+					"ancre_y": 74,
+					"hauteur": 74,
+					"largeur": 134,
+					"planche_x": 16,
+					"planche_y": 1023
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 74,
+					"hauteur": 74,
+					"largeur": 143,
+					"planche_x": 169,
+					"planche_y": 1023
+				},
+				{
+					"ancre_x": 62,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 131,
+					"planche_x": 327,
+					"planche_y": 1025
+				},
+				{
+					"ancre_x": 40,
+					"ancre_y": 66,
+					"hauteur": 66,
+					"largeur": 125,
+					"planche_x": 463,
+					"planche_y": 1031
+				},
+				{
+					"ancre_x": 48,
+					"ancre_y": 65,
+					"hauteur": 65,
+					"largeur": 242,
+					"planche_x": 593,
+					"planche_y": 1032
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 77,
+			"cellule_largeur": 290,
+			"fichier": "res://personnage/Zahir/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 56,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 93,
+					"planche_x": 28,
+					"planche_y": 1109
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 73,
+					"hauteur": 73,
+					"largeur": 150,
+					"planche_x": 150,
+					"planche_y": 1109
+				},
+				{
+					"ancre_x": 82,
+					"ancre_y": 67,
+					"hauteur": 67,
+					"largeur": 147,
+					"planche_x": 318,
+					"planche_y": 1114
+				},
+				{
+					"ancre_x": 65,
+					"ancre_y": 69,
+					"hauteur": 69,
+					"largeur": 286,
+					"planche_x": 483,
+					"planche_y": 1113
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 58,
+					"hauteur": 58,
+					"largeur": 117,
+					"planche_x": 777,
+					"planche_y": 1124
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 116,
+			"cellule_largeur": 113,
+			"fichier": "res://personnage/Zahir/frames/special_haut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 51,
+					"ancre_y": 109,
+					"hauteur": 109,
+					"largeur": 102,
+					"planche_x": 28,
+					"planche_y": 1196
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 112,
+					"hauteur": 112,
+					"largeur": 101,
+					"planche_x": 172,
+					"planche_y": 1193
+				},
+				{
+					"ancre_x": 53,
+					"ancre_y": 112,
+					"hauteur": 112,
+					"largeur": 95,
+					"planche_x": 312,
+					"planche_y": 1191
+				},
+				{
+					"ancre_x": 58,
+					"ancre_y": 111,
+					"hauteur": 111,
+					"largeur": 109,
+					"planche_x": 452,
+					"planche_y": 1191
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 101,
+			"cellule_largeur": 128,
+			"fichier": "res://personnage/Zahir/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 24,
+					"ancre_y": 97,
+					"hauteur": 97,
+					"largeur": 106,
+					"planche_x": 48,
+					"planche_y": 911
+				},
+				{
+					"ancre_x": 24,
+					"ancre_y": 93,
+					"hauteur": 93,
+					"largeur": 124,
+					"planche_x": 189,
+					"planche_y": 915
+				},
+				{
+					"ancre_x": 16,
+					"ancre_y": 97,
+					"hauteur": 97,
+					"largeur": 91,
+					"planche_x": 337,
+					"planche_y": 911
+				},
+				{
+					"ancre_x": 18,
+					"ancre_y": 93,
+					"hauteur": 93,
+					"largeur": 82,
+					"planche_x": 458,
+					"planche_y": 915
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 106,
+					"planche_x": 584,
+					"planche_y": 923
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 169,
+			"cellule_largeur": 603,
+			"fichier": "res://personnage/Zahir/frames/ultime.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 45,
+					"ancre_y": 161,
+					"hauteur": 161,
+					"largeur": 92,
+					"planche_x": 32,
+					"planche_y": 1330
+				},
+				{
+					"ancre_x": 56,
+					"ancre_y": 98,
+					"hauteur": 98,
+					"largeur": 115,
+					"planche_x": 149,
+					"planche_y": 1393
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 147,
+					"hauteur": 147,
+					"largeur": 103,
+					"planche_x": 271,
+					"planche_y": 1343
+				},
+				{
+					"ancre_x": 65,
+					"ancre_y": 165,
+					"hauteur": 165,
+					"largeur": 599,
+					"planche_x": 416,
+					"planche_y": 1330
+				}
+			],
+			"planche": "Zahir - planche.png"
+		},
+		"victoire": {
+			"boucle": true,
+			"cellule_hauteur": 120,
+			"cellule_largeur": 69,
+			"fichier": "res://personnage/Zahir/frames/victoire.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 32,
+					"ancre_y": 112,
+					"hauteur": 112,
+					"largeur": 65,
+					"planche_x": 297,
+					"planche_y": 1511
+				},
+				{
+					"ancre_x": 31,
+					"ancre_y": 116,
+					"hauteur": 116,
+					"largeur": 65,
+					"planche_x": 424,
+					"planche_y": 1507
+				},
+				{
+					"ancre_x": 28,
+					"ancre_y": 116,
+					"hauteur": 116,
+					"largeur": 64,
+					"planche_x": 548,
+					"planche_y": 1507
+				},
+				{
+					"ancre_x": 30,
+					"ancre_y": 112,
+					"hauteur": 112,
+					"largeur": 65,
+					"planche_x": 672,
+					"planche_y": 1511
+				}
+			],
+			"planche": "Zahir - planche.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 82,
+		"ancre_y": 165,
+		"hauteur": 165,
+		"largeur": 616
+	},
+	"marge_cellule": 2
+}

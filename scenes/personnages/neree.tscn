@@ -1,0 +1,84 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnage/Neree/neree.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(96, 140)
+
+[node name="Neree" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(1.000, 0.482, 0.675, 1)
+projectiles = {
+"neutre": {
+"angle": 70,
+"decalage": [45, -30],
+"degats": 6,
+"duree": 1.6,
+"force": 0.9,
+"frame": 2,
+"gravite": -60,
+"vitesse": [520, 40]
+}
+}
+coups = {
+"attaque": {
+"actif": [1, 4],
+"degats": 7
+},
+"attaque_cote": {
+"actif": [1, 4],
+"degats": 8,
+"zone": [-50, -90, 150, 85]
+},
+"special_bas": {
+"actif": [1, 3],
+"degats": 11,
+"zone": [-95, -95, 190, 105]
+},
+"special_cote": {
+"actif": [0, 5],
+"degats": 11,
+"zone": [10, -80, 115, 70]
+}
+}
+ultime_config = {
+"bulle": {
+"angle": 85,
+"capture": 2.4,
+"decalage": [50, -60],
+"decor": false,
+"degats": 14,
+"duree": 3.0,
+"force": 1.3,
+"guidage": 2.5,
+"montee": 240,
+"vitesse": [230, -40]
+},
+"couleur": "ff7bac",
+"degats": 14,
+"frame": 3,
+"type": "bulle"
+}
+fiche = "Sirène-méduse flottante · bulles, jet d'eau · Ultime : bulle d'abysse qui capture et emporte"
+nom_propre = "Nérée"
+vitesse_course = 390.0
+poids = 0.9
+sauts_en_air = 2
+gravite = 1900.0
+chute_max = 1000.0
+vitesse_saut = 780.0
+hauteur_special_haut = 12.0
+charge_ultime = 0.95
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-70, -114)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -70)
+shape = SubResource("Corps")

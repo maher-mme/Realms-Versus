@@ -1,0 +1,917 @@
+extends Node
+## 💾 État global de la partie (autoload « Partie ») : personnages et terrain choisis,
+## niveau du bot, et listes de ce qui est disponible, c'est-à-dire les scènes présentes
+## dans scenes/personnages/ et scenes/arenes/.
+
+const DOSSIER_PERSONNAGES := "res://scenes/personnages/"
+const DOSSIER_TERRAINS := "res://scenes/arenes/"
+const DOSSIER_MUSIQUE := "res://musique/"
+## 💾 Niveaux des bots, les mêmes à 2, 3 ou 4 joueurs (voir NIVEAUX_IA dans scripts/ia_simple.gd)
+const NIVEAUX := ["Très facile", "Facile", "Normal", "Difficile", "Expert"]
+## 💾 Nombre de combattants possibles : toi + 1, 2 ou 3 bots
+const NOMBRES_JOUEURS := [2, 3, 4]
+## 🏠 Combattant montré sur le menu principal quand on n'a encore jamais joué
+const NOUVEAU_PERSONNAGE := "astra"
+## 💾 Nom affiché des terrains (sinon le nom de fichier mis en forme)
+const NOMS_TERRAINS := {
+	"terrain_de_base": "Terrain de base",
+	"ile_rougeante": "L'île rougeante",
+	"ile_inondee": "L'île inondée",
+	"arbre_monde": "Arbre Monde",
+	"desert": "Désert",
+	"neige": "Neige",
+	"chateau_noir": "Château noir",
+	"grotte": "Grotte",
+	"foret_lanternes": "Forêt des lanternes",
+	"toits_cite": "Toits de la cité",
+	"plage_coraux": "Plage des coraux",
+	"volcan": "Cœur du volcan",
+	"sanctuaire_nuages": "Sanctuaire des nuages",
+	"ruelle_neon": "Ruelle néon",
+	"abysses": "Abysses",
+	"canyon": "Canyon ardent",
+	"aurore": "Toundra des aurores",
+	"marais": "Marais hanté",
+}
+## 🖼️ Terrains dessinés en 2D (scripts/arenes_2d), montrés dans l'onglet « Terrains 2D » ;
+## les autres sont des arènes 3D
+const TERRAINS_2D := ["foret_lanternes", "toits_cite", "plage_coraux", "volcan", "sanctuaire_nuages", "ruelle_neon", "abysses", "canyon", "aurore", "marais"]
+
+## 💾 Réglages et statistiques conservés d'une partie à l'autre, dans le dossier
+## utilisateur de Godot (user://), donc jamais remis à zéro par une mise à jour du jeu
+const FICHIER_REGLAGES := "user://reglages.cfg"
+## 🌐 Le réseau (jeu en ligne), créé au lancement comme enfant de Partie : voir En_ligne/reseau.gd
+const SCRIPT_RESEAU := preload("res://En_ligne/reseau.gd")
+## ⚙️ Bus audio de la musique, créé au lancement : son volume se règle à part
+const BUS_MUSIQUE := "Musique"
+## 🔊 Bus audio des effets sonores (voir scripts/sons.gd), réglé à part lui aussi
+const BUS_EFFETS := "Effets"
+## 🎵 Nom de la musique des menus dans le dossier musique (menu.mp3, .ogg ou .wav)
+const MUSIQUE_MENU := "menu"
+## 🎵 Mots (français ou anglais) qui, dans le nom d'un fichier de musique, désignent un
+## terrain : « marlowemusic-snowfall-608469.mp3 » va à la neige sans être renommé
+const MOTS_MUSIQUE := {
+	"neige": ["neige", "snow", "ice", "glace", "winter", "hiver"],
+	"grotte": ["grotte", "cave", "cavern"],
+	"chateau_noir": ["chateau", "castle"],
+	"desert": ["desert", "sand", "dune"],
+	"arbre_monde": ["arbre", "tree", "forest", "foret"],
+	"ile_inondee": ["inond", "flood", "lake", "lac"],
+	"ile_rougeante": ["rouge", "red", "sunset"],
+	"terrain_de_base": ["base"],
+	"menu": ["menu", "title", "titre"],
+}
+
+var joueur1 := "petit_cube"
+var joueur2 := "sylvain" ## deuxième joueur au clavier (pas encore proposé par le menu)
+var nombre_joueurs := 2
+## 🤝 À 4 joueurs : 2 contre 2 (toi + un bot allié contre deux bots) au lieu de chacun pour soi
+var equipes := false
+## 🧪 false = rien n'est écrit dans user://reglages.cfg (utilisé par les scripts de vérification)
+var sauvegarde_active := true
+## 💾 Niveau de chaque bot (jusqu'à trois) : indice dans NIVEAUX (2 = Normal)
+var niveaux_bots: Array[int] = [2, 2, 2]
+## 💾 Combattants des bots, tirés au hasard par choisir_pnjs()
+var pnjs: Array[String] = ["sylvain"]
+## 🎯 Combattant imposé à chaque bot par les jetons du menu (« ? » = tiré au hasard à chaque match)
+var choix_bots: Array[String] = ["?", "?", "?"]
+## 🎨 Couleur choisie sur chaque pancarte du menu (indice dans Personnage.DECALAGES_VARIANTES)
+var couleur_joueur1 := 0
+var couleur_joueur2 := 0
+var couleurs_bots: Array[int] = [0, 0, 0]
+## 🎲 Sac du hasard : les combattants mélangés, tirés un par un ; rempli à nouveau quand il
+## est vide, pour que chacun apparaisse avant qu'un même revienne
+var sac_hasard: Array[String] = []
+var terrain := "terrain_de_base"
+## 💾 true une fois le tutoriel joué ou passé : il ne se relance plus tout seul
+var tutoriel_fait := false
+var victoires := 0
+var defaites := 0
+## 📊 Bilan par combattant joué : id → {parties, victoires, ko_donnes, ko_recus, degats}
+var stats_persos := {}
+## ⚙️ Réglages du menu Paramètres (voir scripts/parametres.gd)
+var volume_general := 100 ## en pourcents
+var volume_musique := 80
+var volume_effets := 80 ## 🔊 effets sonores
+var plein_ecran := false
+## ⚙️ Fréquence des objets qui tombent du ciel : 0 aucun, 1 rares, 2 normaux, 3 fréquents
+var frequence_objets := 2
+var vies := 3 ## vies de chaque combattant au début d'un match
+## 🎮 Mode de jeu choisi avant chaque match : 0 = normal (vies, le dernier debout), 1 = temps
+## (le plus de KO avant la fin), 2 = entraînement (mannequin immobile, vies sans fin)
+var mode_jeu := 0
+## 💥 Secousses de caméra, arrêts sur image et chiffres de dégâts à chaque coup
+var effets_coups := true
+## ⚡ Mode temps : à égalité, une mort subite (une vie chacun, le premier KO gagne) plutôt qu'un match nul
+var mort_subite := true
+## 🎮 Un deuxième humain à la manette (deuxième pancarte du menu) à la place du bot 1
+var joueur2_actif := false
+## 🎯 Comportement du mannequin d'entraînement (menu pause) : 0 immobile, 1 en garde, 2 riposte
+const MANNEQUINS := ["Immobile", "En garde", "Riposte"]
+var mode_mannequin := 0
+var duree_match := 1 ## ⏱️ indice dans DUREES
+const DUREES := [120, 180, 300]
+## 🛒 Boutique : les combattants offerts au départ (un de chaque style), le prix des autres en
+## pièces par paliers (60, 100, 150, 220, 300 : 1 650 pièces en tout, soit ~150 victoires, pour
+## ne pas tout avoir trop vite), et ce que rapporte un match (10 pièces une partie gagnée en
+## local, 5 une partie perdue ; en ligne 20 et 10)
+const GRATUITS := ["petit_cube", "sylvain", "neree", "grondar"]
+const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "roi_demon": 300}
+const PRIX_DEFAUT := 150 ## 🛒 un combattant ajouté plus tard sans prix dans PRIX
+const PIECES_VICTOIRE := 10
+const PIECES_DEFAITE := 5
+const PIECES_VICTOIRE_LIGNE := 20
+const PIECES_DEFAITE_LIGNE := 10
+var pieces := 0 ## 🪙 pièces en poche (enregistrées)
+var debloques: Array[String] = [] ## 🛒 combattants achetés (les GRATUITS n'y sont pas)
+var en_ligne := false ## 🌐 match en ligne en cours : les gains doublent, deux humains
+var reseau: Node = null ## 🌐 Partie.reseau : hôte / invité, salon, synchronisation du match
+var adresse_en_ligne := "" ## 🌐 dernière adresse rejointe (enregistrée)
+var pseudo := "" ## 🏷️ demandé une fois à la première ouverture du jeu en ligne, affiché au-dessus de toi
+var pseudo_reserve := false ## 🏷️ le pseudo est enregistré dans la base (unique entre tous les joueurs)
+var aide_en_ligne_vue := false ## 🌐 le diaporama « comment ça marche » a été montré une fois
+## 🎮 Actions du joueur 1 modifiables dans Paramètres > Commandes, et leur nom
+const ACTIONS_JOUEUR := [["p1_gauche", "Gauche"], ["p1_droite", "Droite"], ["p1_haut", "Haut"], ["p1_bas", "Bas"], ["p1_saut", "Saut"], ["p1_attaque", "Attaque"], ["p1_special", "Spécial"], ["p1_ultime", "Ultime"], ["p1_garde", "Garde"]]
+## 🎮 Manette par défaut : stick gauche et croix pour les directions, A saut, X attaque,
+## B spécial, Y ultime, gâchettes hautes (RB ou LB) garde, Start = pause / retour (comme Échap)
+const MANETTE_DEFAUT := {
+	"p1_gauche": [["axe", JOY_AXIS_LEFT_X, -1.0], ["bouton", JOY_BUTTON_DPAD_LEFT]],
+	"p1_droite": [["axe", JOY_AXIS_LEFT_X, 1.0], ["bouton", JOY_BUTTON_DPAD_RIGHT]],
+	"p1_haut": [["axe", JOY_AXIS_LEFT_Y, -1.0], ["bouton", JOY_BUTTON_DPAD_UP]],
+	"p1_bas": [["axe", JOY_AXIS_LEFT_Y, 1.0], ["bouton", JOY_BUTTON_DPAD_DOWN]],
+	"p1_saut": [["bouton", JOY_BUTTON_A]],
+	"p1_attaque": [["bouton", JOY_BUTTON_X]],
+	"p1_special": [["bouton", JOY_BUTTON_B]],
+	"p1_ultime": [["bouton", JOY_BUTTON_Y]],
+	"p1_garde": [["bouton", JOY_BUTTON_RIGHT_SHOULDER], ["bouton", JOY_BUTTON_LEFT_SHOULDER]],
+}
+const NOMS_BOUTONS := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 9: "LB", 10: "RB", 11: "Croix haut", 12: "Croix bas", 13: "Croix gauche", 14: "Croix droite", 7: "Stick G", 8: "Stick D"}
+## 🎮 Touches changées par l'auteur : action -> {"clavier": code physique, "manette": [type, indice, valeur]}
+var commandes := {}
+## 🎵 Lecteur de la musique des menus : il vit sous l'autoload, donc il continue sans
+## repartir du début quand on passe du menu principal à la sélection et retour
+var lecteur_menu: AudioStreamPlayer = null
+## ⏳ Scène que l'écran de chargement doit lancer, et ressources qu'il a chargées
+## (gardées ici pour qu'elles restent en mémoire jusqu'au combat suivant)
+var scene_a_charger := ""
+var prechargees := {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # 🖥️ F11 marche aussi pendant la pause et les résultats
+	reseau = SCRIPT_RESEAU.new()
+	reseau.name = "Reseau"
+	add_child(reseau)
+	_creer_bus(BUS_MUSIQUE)
+	_creer_bus(BUS_EFFETS)
+	var reglages := ConfigFile.new()
+	if reglages.load(FICHIER_REGLAGES) == OK:
+		tutoriel_fait = reglages.get_value("tutoriel", "fait", false)
+		victoires = reglages.get_value("stats", "victoires", 0)
+		defaites = reglages.get_value("stats", "defaites", 0)
+		var json_stats: Variant = JSON.parse_string(String(reglages.get_value("stats", "personnages", "{}")))
+		stats_persos = json_stats if json_stats is Dictionary else {}
+		volume_general = reglages.get_value("audio", "volume_general", 100)
+		volume_musique = reglages.get_value("audio", "volume_musique", 80)
+		volume_effets = reglages.get_value("audio", "volume_effets", 80)
+		plein_ecran = reglages.get_value("affichage", "plein_ecran", false)
+		frequence_objets = reglages.get_value("jeu", "frequence_objets", 2)
+		vies = reglages.get_value("jeu", "vies", 3)
+		mode_jeu = reglages.get_value("jeu", "mode_jeu", 0)
+		duree_match = reglages.get_value("jeu", "duree_match", 1)
+		effets_coups = reglages.get_value("jeu", "effets_coups", true)
+		mort_subite = reglages.get_value("jeu", "mort_subite", true)
+		joueur2_actif = reglages.get_value("partie", "joueur2_actif", false)
+		var json: Variant = JSON.parse_string(String(reglages.get_value("commandes", "json", "{}")))
+		commandes = json if json is Dictionary else {}
+		nombre_joueurs = reglages.get_value("partie", "nombre_joueurs", 2)
+		joueur1 = String(reglages.get_value("partie", "joueur1", joueur1)) # 🏠 ton dernier combattant
+		joueur2 = String(reglages.get_value("partie", "joueur2", joueur2))
+		couleur_joueur1 = int(reglages.get_value("partie", "couleur_joueur1", 0))
+		couleur_joueur2 = int(reglages.get_value("partie", "couleur_joueur2", 0))
+		pieces = int(reglages.get_value("progression", "pieces", 0))
+		defis_date = String(reglages.get_value("defis", "date", ""))
+		matchs_du_jour = int(reglages.get_value("defis", "matchs", 0))
+		var json_defis: Variant = JSON.parse_string(String(reglages.get_value("defis", "json", "[]")))
+		defis = json_defis if json_defis is Array else []
+		adresse_en_ligne = String(reglages.get_value("reseau", "adresse", ""))
+		pseudo = String(reglages.get_value("reseau", "pseudo", "")).substr(0, 12)
+		pseudo_reserve = bool(reglages.get_value("reseau", "pseudo_reserve", false))
+		aide_en_ligne_vue = bool(reglages.get_value("reseau", "aide_vue", false))
+		var json_debloques: Variant = JSON.parse_string(String(reglages.get_value("progression", "debloques", "[]")))
+		if json_debloques is Array:
+			debloques.assign(json_debloques)
+		equipes = reglages.get_value("partie", "equipes", false)
+		for b in niveaux_bots.size():
+			niveaux_bots[b] = clampi(int(reglages.get_value("partie", "niveau_bot_%d" % (b + 1), 2)), 0, NIVEAUX.size() - 1)
+			choix_bots[b] = String(reglages.get_value("partie", "choix_bot_%d" % (b + 1), "?"))
+			couleurs_bots[b] = int(reglages.get_value("partie", "couleur_bot_%d" % (b + 1), 0))
+		# 💾 Bornes, au cas où le fichier aurait été modifié à la main
+		vies = clampi(int(vies), 1, 5)
+		mode_jeu = clampi(int(mode_jeu), 0, 2)
+		volume_general = clampi(int(volume_general), 0, 100)
+		volume_musique = clampi(int(volume_musique), 0, 100)
+		volume_effets = clampi(int(volume_effets), 0, 100)
+		nombre_joueurs = clampi(int(nombre_joueurs), 2, 4)
+		frequence_objets = clampi(int(frequence_objets), 0, 3)
+		duree_match = clampi(int(duree_match), 0, DUREES.size() - 1)
+		pieces = maxi(pieces, 0)
+	# 🛒 Un humain ne joue qu'un combattant débloqué (les bots, eux, peuvent tout jouer)
+	if not est_debloque(joueur1):
+		joueur1 = GRATUITS[0]
+	if not est_debloque(joueur2):
+		joueur2 = GRATUITS[1]
+	appliquer_reglages()
+	_poser_touches_par_lettre()
+	_appliquer_commandes()
+
+
+## 🖥️ F11 (ou Alt + Entrée) bascule le plein écran depuis n'importe quel écran, et le réglage est gardé
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
+			regler("plein_ecran", not plein_ecran)
+			get_viewport().set_input_as_handled()
+
+
+## 💾 Combattants humains : toi, plus le joueur 2 à la manette s'il a pris la deuxième pancarte
+func nombre_humains() -> int:
+	return 2 if (joueur2_actif or en_ligne) else 1
+
+
+## 🌐 Indice (dans les combattants du match) de celui que ce joueur dirige : 0, sauf l'invité en ligne (1)
+func indice_local() -> int:
+	return reseau.indice_local() if en_ligne and reseau != null else 0
+
+
+func nombre_bots() -> int:
+	return nombre_joueurs - nombre_humains()
+
+
+## 🤝 Le mode équipes ne vaut qu'à 4 joueurs
+func en_equipes() -> bool:
+	return equipes and nombre_joueurs == 4
+
+
+## 💾 Le menu enregistre le nombre de joueurs et les niveaux des bots pour la prochaine fois
+func enregistrer_choix() -> void:
+	_sauver_reglages()
+
+
+func marquer_tutoriel_fait() -> void:
+	tutoriel_fait = true
+	_sauver_reglages()
+
+
+## 💾 À la fin d'un vrai match : une victoire ou une défaite de plus pour le joueur
+func enregistrer_resultat(gagne: bool) -> void:
+	if gagne:
+		victoires += 1
+	else:
+		defaites += 1
+	_sauver_reglages()
+
+
+## 📊 Bilan d'un match pour le combattant du joueur 1 : une partie de plus, la victoire ou non,
+## ses KO donnés et reçus, ses dégâts infligés (arrondis)
+func enregistrer_stats_perso(id: String, gagne: bool, ko_donnes: int, ko_recus: int, degats: float) -> void:
+	var s: Dictionary = stats_persos.get(id, {"parties": 0, "victoires": 0, "ko_donnes": 0, "ko_recus": 0, "degats": 0})
+	s["parties"] = int(s.get("parties", 0)) + 1
+	s["victoires"] = int(s.get("victoires", 0)) + (1 if gagne else 0)
+	s["ko_donnes"] = int(s.get("ko_donnes", 0)) + ko_donnes
+	s["ko_recus"] = int(s.get("ko_recus", 0)) + ko_recus
+	s["degats"] = int(s.get("degats", 0)) + int(degats)
+	stats_persos[id] = s
+	_sauver_reglages()
+
+
+## ⚙️ Change un réglage depuis le menu Paramètres, l'applique et l'enregistre
+func regler(cle: String, valeur: Variant) -> void:
+	set(cle, valeur)
+	appliquer_reglages()
+	_sauver_reglages()
+
+
+## ⚙️ Par combien multiplier le délai entre deux objets selon la fréquence choisie
+## (rares : deux fois plus d'attente, fréquents : deux fois moins)
+func facteur_delai_objets() -> float:
+	return [INF, 2.0, 1.0, 0.5][clampi(frequence_objets, 0, 3)]
+
+
+## ⚙️ Applique les réglages au jeu : volumes des bus audio et mode de la fenêtre
+func appliquer_reglages() -> void:
+	AudioServer.set_bus_volume_db(0, _decibels(volume_general))
+	var bus := AudioServer.get_bus_index(BUS_MUSIQUE)
+	if bus != -1:
+		AudioServer.set_bus_volume_db(bus, _decibels(volume_musique))
+	var bus_effets := AudioServer.get_bus_index(BUS_EFFETS)
+	if bus_effets != -1:
+		AudioServer.set_bus_volume_db(bus_effets, _decibels(volume_effets))
+	var mode := DisplayServer.window_get_mode()
+	var est_plein := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if plein_ecran != est_plein:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if plein_ecran else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _decibels(pourcent: int) -> float:
+	return linear_to_db(pourcent / 100.0) if pourcent > 0 else -80.0
+
+
+## ⚙️ Crée un bus audio qui envoie vers Master, s'il n'existe pas déjà
+func _creer_bus(nom: String) -> void:
+	if AudioServer.get_bus_index(nom) != -1:
+		return
+	AudioServer.add_bus()
+	var index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, nom)
+	AudioServer.set_bus_send(index, "Master")
+
+
+func _sauver_reglages() -> void:
+	if not sauvegarde_active:
+		return # 🧪 les scripts de test coupent l'enregistrement pour ne pas toucher aux vrais réglages
+	var reglages := ConfigFile.new()
+	reglages.load(FICHIER_REGLAGES)
+	reglages.set_value("tutoriel", "fait", tutoriel_fait)
+	reglages.set_value("stats", "victoires", victoires)
+	reglages.set_value("stats", "defaites", defaites)
+	reglages.set_value("stats", "personnages", JSON.stringify(stats_persos))
+	reglages.set_value("audio", "volume_general", volume_general)
+	reglages.set_value("audio", "volume_musique", volume_musique)
+	reglages.set_value("audio", "volume_effets", volume_effets)
+	reglages.set_value("affichage", "plein_ecran", plein_ecran)
+	reglages.set_value("jeu", "frequence_objets", frequence_objets)
+	reglages.set_value("jeu", "vies", vies)
+	reglages.set_value("jeu", "mode_jeu", mode_jeu)
+	reglages.set_value("jeu", "duree_match", duree_match)
+	reglages.set_value("jeu", "effets_coups", effets_coups)
+	reglages.set_value("jeu", "mort_subite", mort_subite)
+	reglages.set_value("partie", "joueur2_actif", joueur2_actif)
+	reglages.set_value("commandes", "json", JSON.stringify(commandes))
+	if not en_entrainement():
+		reglages.set_value("partie", "nombre_joueurs", nombre_joueurs) # 🎯 (l'entraînement impose 2 sans l'enregistrer)
+	reglages.set_value("partie", "joueur1", joueur1)
+	reglages.set_value("partie", "joueur2", joueur2)
+	reglages.set_value("partie", "equipes", equipes)
+	reglages.set_value("progression", "pieces", pieces)
+	reglages.set_value("defis", "date", defis_date)
+	reglages.set_value("defis", "matchs", matchs_du_jour)
+	reglages.set_value("defis", "json", JSON.stringify(defis))
+	reglages.set_value("reseau", "adresse", adresse_en_ligne)
+	reglages.set_value("reseau", "pseudo", pseudo)
+	reglages.set_value("reseau", "pseudo_reserve", pseudo_reserve)
+	reglages.set_value("reseau", "aide_vue", aide_en_ligne_vue)
+	reglages.set_value("progression", "debloques", JSON.stringify(debloques))
+	for b in choix_bots.size():
+		reglages.set_value("partie", "choix_bot_%d" % (b + 1), choix_bots[b])
+	for b in niveaux_bots.size():
+		reglages.set_value("partie", "niveau_bot_%d" % (b + 1), niveaux_bots[b])
+	reglages.set_value("partie", "couleur_joueur1", couleur_joueur1)
+	reglages.set_value("partie", "couleur_joueur2", couleur_joueur2)
+	for b in couleurs_bots.size():
+		reglages.set_value("partie", "couleur_bot_%d" % (b + 1), couleurs_bots[b])
+	reglages.save(FICHIER_REGLAGES)
+
+
+func personnages_disponibles() -> Array[String]:
+	return _scenes_du_dossier(DOSSIER_PERSONNAGES)
+
+
+# 🛒 --- Boutique ------------------------------------------------------------------------
+
+const PSEUDO_CREATEUR := "Obstinate" ## 🧪 avec ce pseudo (celui du créateur), tous les combattants sont ouverts pour tester
+
+
+## 🛒 Offert au départ ou acheté (ou le créateur qui teste)
+func est_debloque(id: String) -> bool:
+	return pseudo == PSEUDO_CREATEUR or GRATUITS.has(id) or debloques.has(id)
+
+
+func prix_de(id: String) -> int:
+	return int(PRIX.get(id, PRIX_DEFAUT))
+
+
+## 🛒 Les combattants qu'un humain peut jouer (menu de sélection, tirage « ? » des humains)
+func personnages_debloques() -> Array[String]:
+	var liste: Array[String] = []
+	for id in personnages_disponibles():
+		if est_debloque(id):
+			liste.append(id)
+	return liste
+
+
+## 🛒 Achète un combattant si on a de quoi ; renvoie false sinon (ou s'il est déjà débloqué)
+func acheter(id: String) -> bool:
+	if est_debloque(id) or pieces < prix_de(id) or not personnages_disponibles().has(id):
+		return false
+	pieces -= prix_de(id)
+	debloques.append(id)
+	_sauver_reglages()
+	return true
+
+
+## 🪙 Pièces que rapporte un match : 10 gagné, 5 perdu (20 et 10 en ligne) ; un match nul compte
+## comme perdu. Appelé par le HUD à la fin d'un vrai match (ni entraînement, ni tutoriel).
+func calculer_gain(victoire: bool) -> int:
+	if en_ligne:
+		return PIECES_VICTOIRE_LIGNE if victoire else PIECES_DEFAITE_LIGNE
+	return PIECES_VICTOIRE if victoire else PIECES_DEFAITE
+
+
+func gagner_pieces(n: int) -> void:
+	pieces += maxi(n, 0)
+	_sauver_reglages()
+
+
+# 🗓️ --- Défis du jour --------------------------------------------------------------------
+
+const PIECES_DEFI := 5 ## 🗓️ ce que rapporte chaque défi du jour
+const NOMBRE_DEFIS := 3
+const TYPES_DEFIS := ["perso", "ko", "deux_d", "terrain", "quatre", "expert", "sans_chute", "degats", "matchs", "equipes", "temps"]
+var defis: Array = [] ## 🗓️ {type, param, texte, fait}
+var defis_date := "" ## 🗓️ le jour (AAAA-MM-JJ) pour lequel les défis ont été tirés
+var matchs_du_jour := 0 ## 🗓️ matchs joués aujourd'hui (défi « joue 3 matchs »)
+
+
+## 🗓️ Les trois défis d'aujourd'hui : tirés d'après la date (les mêmes toute la journée, même
+## après un redémarrage), renouvelés le lendemain
+func defis_du_jour() -> Array:
+	var aujourd_hui := Time.get_date_string_from_system()
+	var valides := defis.size() == NOMBRE_DEFIS
+	for d in defis:
+		if not (d is Dictionary and d.has_all(["type", "param", "texte", "fait"])):
+			valides = false # 💾 (fichier abîmé ou ancien format : on retire)
+	if defis_date != aujourd_hui or not valides:
+		defis_date = aujourd_hui
+		matchs_du_jour = 0
+		defis = tirer_defis(aujourd_hui)
+		_sauver_reglages()
+	return defis
+
+
+## 🗓️ Trois défis de types différents, toujours les mêmes pour une date donnée
+func tirer_defis(date: String) -> Array:
+	var g := RandomNumberGenerator.new()
+	g.seed = hash(date)
+	var restants := TYPES_DEFIS.duplicate()
+	var resultat: Array = []
+	while resultat.size() < NOMBRE_DEFIS and not restants.is_empty():
+		var type: String = restants[g.randi_range(0, restants.size() - 1)]
+		restants.erase(type)
+		var d := _defi(type, g)
+		if not d.is_empty():
+			resultat.append(d)
+	return resultat
+
+
+func _defi(type: String, g: RandomNumberGenerator) -> Dictionary:
+	var param: Variant = ""
+	var texte := ""
+	match type:
+		"perso":
+			var ids := personnages_debloques()
+			if ids.is_empty():
+				return {}
+			param = ids[g.randi_range(0, ids.size() - 1)]
+			texte = "Gagne un match avec %s" % nom_affiche(String(param))
+		"ko":
+			param = 3
+			texte = "Fais 3 KO en un seul match"
+		"deux_d":
+			texte = "Gagne un match sur un terrain en 2D"
+		"terrain":
+			var ids := terrains_disponibles()
+			if ids.is_empty():
+				return {}
+			param = ids[g.randi_range(0, ids.size() - 1)]
+			texte = "Gagne un match sur %s" % nom_terrain(String(param))
+		"quatre":
+			texte = "Gagne un match à 4 joueurs"
+		"expert":
+			texte = "Gagne un match contre un bot Expert"
+		"sans_chute":
+			texte = "Gagne un match sans perdre une seule vie"
+		"degats":
+			param = 150
+			texte = "Inflige 150 % de dégâts en un seul match"
+		"matchs":
+			param = 3
+			texte = "Joue 3 matchs aujourd'hui"
+		"equipes":
+			texte = "Gagne un match en 2 contre 2"
+		"temps":
+			texte = "Gagne un match en mode Temps"
+	return {"type": type, "param": param, "texte": texte, "fait": false}
+
+
+## 🗓️ À la fin d'un vrai match (ton combattant, ses KO, ses dégâts) : coche les défis réussis,
+## donne leurs pièces et renvoie leurs textes pour l'écran de résultats
+func verifier_defis(id_perso: String, victoire: bool, ko_donnes: int, ko_recus: int, degats: float) -> Array[String]:
+	var reussis: Array[String] = []
+	defis_du_jour()
+	matchs_du_jour += 1
+	var expert := false
+	for b in nombre_bots():
+		if en_equipes() and b == 0:
+			continue # 🤝 (le bot 1 est mon allié en 2 contre 2)
+		if b < niveaux_bots.size() and niveaux_bots[b] == NIVEAUX.size() - 1:
+			expert = true
+	for d in defis:
+		if bool(d["fait"]):
+			continue
+		var ok := false
+		match String(d["type"]):
+			"perso":
+				ok = victoire and id_perso == String(d["param"])
+			"ko":
+				ok = ko_donnes >= int(d["param"])
+			"deux_d":
+				ok = victoire and est_terrain_2d(terrain)
+			"terrain":
+				ok = victoire and terrain == String(d["param"])
+			"quatre":
+				ok = victoire and nombre_joueurs == 4
+			"expert":
+				ok = victoire and expert
+			"sans_chute":
+				ok = victoire and ko_recus == 0
+			"degats":
+				ok = degats >= float(d["param"])
+			"matchs":
+				ok = matchs_du_jour >= int(d["param"])
+			"equipes":
+				ok = victoire and en_equipes()
+			"temps":
+				ok = victoire and en_mode_temps()
+		if ok:
+			d["fait"] = true
+			pieces += PIECES_DEFI
+			reussis.append(String(d["texte"]))
+	_sauver_reglages()
+	return reussis
+
+
+## 💾 Terrains dans l'ordre du menu : celui de NOMS_TERRAINS (les terrains d'origine
+## d'abord, les nouveaux ensuite), puis ceux qui n'y sont pas, par ordre alphabétique
+func terrains_disponibles() -> Array[String]:
+	var ids := _scenes_du_dossier(DOSSIER_TERRAINS)
+	var ordonnes: Array[String] = []
+	for id in NOMS_TERRAINS:
+		if ids.has(id):
+			ordonnes.append(id)
+	for id in ids:
+		if not ordonnes.has(id):
+			ordonnes.append(id)
+	return ordonnes
+
+
+func _scenes_du_dossier(dossier_chemin: String) -> Array[String]:
+	var ids: Array[String] = []
+	var dossier := DirAccess.open(dossier_chemin)
+	if dossier == null:
+		return ids
+	dossier.list_dir_begin()
+	var fichier := dossier.get_next()
+	while fichier != "":
+		if not dossier.current_is_dir():
+			var nom := fichier.trim_suffix(".remap")
+			if nom.ends_with(".tscn"):
+				ids.append(nom.get_basename())
+		fichier = dossier.get_next()
+	dossier.list_dir_end()
+	ids.sort()
+	return ids
+
+
+func nom_affiche(id: String) -> String:
+	return id.capitalize()
+
+
+func nom_terrain(id: String) -> String:
+	return NOMS_TERRAINS.get(id, id.capitalize())
+
+
+func est_terrain_2d(id: String) -> bool:
+	return TERRAINS_2D.has(id)
+
+
+## 💾 Nom du niveau d'un bot (0 = premier bot, 1 = deuxième)
+func nom_niveau(bot := 0) -> String:
+	return nom_du_niveau(niveaux_bots[clampi(bot, 0, niveaux_bots.size() - 1)])
+
+
+func nom_du_niveau(indice: int) -> String:
+	return NIVEAUX[clampi(indice, 0, NIVEAUX.size() - 1)]
+
+
+func scene_personnage(id: String) -> PackedScene:
+	return load(DOSSIER_PERSONNAGES + id + ".tscn")
+
+
+func scene_terrain(id: String) -> PackedScene:
+	var chemin := DOSSIER_TERRAINS + id + ".tscn"
+	if not ResourceLoader.exists(chemin):
+		return null
+	return load(chemin)
+
+
+## 💾 Tire au hasard le combattant de chaque bot, différent des joueurs et des autres
+## bots tant que c'est possible.
+func choisir_pnjs() -> void:
+	var ids := personnages_disponibles()
+	if ids.is_empty():
+		return
+	var pris: Array[String] = [joueur1]
+	if nombre_humains() >= 2:
+		pris.append(joueur2)
+	pnjs = []
+	for b in nombre_bots():
+		# 🎯 Un jeton posé sur un combattant : c'est lui, même s'il est déjà pris
+		var fixe: String = choix_bots[b] if b < choix_bots.size() else "?"
+		if fixe != "?" and ids.has(fixe):
+			pnjs.append(fixe)
+			pris.append(fixe)
+			continue
+		var choix := _tirer_du_sac(ids, pris)
+		pnjs.append(choix)
+		pris.append(choix)
+
+
+## 💾 Musique d'un terrain : le fichier du dossier musique dont le nom, sans accents ni
+## majuscules, ressemble le plus à l'identifiant du terrain (« île_rougeante.mp3 »,
+## « terain_de_base.mp3 » ou « ile_inonde.mp3 » sont acceptés, une petite faute passe).
+func musique_du_terrain(id: String) -> AudioStream:
+	var dossier := DirAccess.open(DOSSIER_MUSIQUE)
+	if dossier == null:
+		return null
+	var cible := _normaliser(id)
+	var meilleur := ""
+	var meilleur_score := 0.7
+	dossier.list_dir_begin()
+	var fichier := dossier.get_next()
+	while fichier != "":
+		var nom := fichier.trim_suffix(".import").trim_suffix(".remap")
+		var extension := nom.get_extension().to_lower()
+		if extension in ["mp3", "ogg", "wav"]:
+			var normalise := _normaliser(nom.get_basename())
+			var score := normalise.similarity(cible)
+			if cible.begins_with(normalise) or normalise.begins_with(cible):
+				score = maxf(score, 0.9) # 🎵 « chateau.wav » vaut pour chateau_noir
+			for mot in MOTS_MUSIQUE.get(id, []):
+				if normalise.contains(mot):
+					score = maxf(score, 0.95) # 🎵 un mot-clé du terrain dans le nom du fichier
+			if score > meilleur_score:
+				meilleur_score = score
+				meilleur = nom
+		fichier = dossier.get_next()
+	dossier.list_dir_end()
+	if meilleur == "":
+		return null
+	var flux: AudioStream = load(DOSSIER_MUSIQUE + meilleur)
+	if flux is AudioStreamWAV:
+		# 🎵 Un .wav ne boucle pas tout seul : on lui donne une boucle sur toute sa durée
+		flux.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		flux.loop_begin = 0
+		flux.loop_end = int(flux.get_length() * flux.mix_rate)
+	elif flux != null and "loop" in flux:
+		flux.loop = true
+	return flux
+
+
+## ⏳ Passe par l'écran de chargement avant d'ouvrir la scène donnée (combat, tutoriel)
+func lancer(chemin: String) -> void:
+	scene_a_charger = chemin
+	get_tree().paused = false # ⏳ (l'écran de résultats laisse l'arbre figé : rejouer en ligne restait bloqué)
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file("res://scenes/chargement.tscn")
+
+
+## 🎵 Lance la musique des menus si elle existe (et si elle ne joue pas déjà)
+func jouer_musique_menu() -> void:
+	if lecteur_menu != null and lecteur_menu.playing:
+		return
+	var flux := musique_du_terrain(MUSIQUE_MENU)
+	if flux == null:
+		return
+	if lecteur_menu == null:
+		lecteur_menu = AudioStreamPlayer.new()
+		lecteur_menu.name = "MusiqueMenu"
+		lecteur_menu.bus = BUS_MUSIQUE
+		lecteur_menu.volume_db = -3.0 # 🎵 la musique reste devant les bruitages
+		lecteur_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(lecteur_menu)
+	lecteur_menu.stream = flux
+	lecteur_menu.play()
+
+
+## 🎵 Coupe la musique des menus (au début d'un combat)
+func arreter_musique_menu() -> void:
+	if lecteur_menu != null:
+		lecteur_menu.stop()
+
+
+## 🎲 Tire un combattant du sac (sans remise), en évitant ceux déjà dans la partie
+func _tirer_du_sac(ids: Array[String], pris: Array[String]) -> String:
+	var essais := 0
+	while essais < ids.size() * 2 + 2:
+		if sac_hasard.is_empty():
+			sac_hasard = ids.duplicate()
+			sac_hasard.shuffle()
+		var candidat: String = sac_hasard.pop_back()
+		if ids.has(candidat) and (not pris.has(candidat) or pris.size() >= ids.size()):
+			return candidat
+		essais += 1
+	return ids[randi() % ids.size()]
+
+
+## ⏱️ Mode temps : le match dure duree_secondes(), et le vainqueur est celui qui a le
+## meilleur score (KO donnés moins KO reçus)
+func en_mode_temps() -> bool:
+	return mode_jeu == 1
+
+
+## 🎯 Entraînement : les bots sont des mannequins immobiles, personne ne perd, pas de fin
+func en_entrainement() -> bool:
+	return mode_jeu == 2
+
+
+func duree_secondes() -> int:
+	return DUREES[clampi(duree_match, 0, DUREES.size() - 1)]
+
+
+# 🎮 --- Manette et touches ----------------------------------------------------------------
+
+## 🎮 Boutons de manette d'une action du joueur 1 : ceux réglés par l'auteur, sinon ceux par défaut
+func _specs_manette(action: String) -> Array:
+	if commandes.has(action) and (commandes[action] as Dictionary).has("manette"):
+		return [commandes[action]["manette"]]
+	return MANETTE_DEFAUT.get(action, [])
+
+
+## 🎮 Donne la manette à qui de droit : seul, le joueur 1 l'a en plus du clavier ; avec un
+## joueur 2 humain, c'est lui qui l'a (actions p2_*) et le joueur 1 garde le clavier.
+## Start reste « retour / pause » (ui_cancel) pour tout le monde.
+func configurer_manettes() -> void:
+	for action in MANETTE_DEFAUT:
+		var action_p2 := "p2_" + String(action).trim_prefix("p1_")
+		for a in [String(action), action_p2]:
+			if InputMap.has_action(a):
+				_retirer(a, "manette")
+		var cible: String = action_p2 if joueur2_actif else String(action)
+		if not InputMap.has_action(cible):
+			continue
+		for spec in _specs_manette(String(action)):
+			InputMap.action_add_event(cible, _evenement_manette(spec))
+	var start := InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	start.device = -1
+	if not InputMap.event_is_action(start, "ui_cancel"):
+		InputMap.action_add_event("ui_cancel", start)
+
+
+func _evenement_manette(spec: Array) -> InputEvent:
+	if String(spec[0]) == "axe":
+		var m := InputEventJoypadMotion.new()
+		m.axis = int(spec[1]) as JoyAxis
+		m.axis_value = float(spec[2])
+		m.device = -1 # 🎮 n'importe quelle manette
+		return m
+	var b := InputEventJoypadButton.new()
+	b.button_index = int(spec[1]) as JoyButton
+	b.device = -1
+	return b
+
+
+## 🛡️ Garde du joueur 1 : la touche MARQUÉE « M », repérée par sa lettre et non par sa position
+## (sur un clavier AZERTY, la position du M américain est la virgule). Posée par code à chaque
+## lancement, car l'éditeur réécrit project.godot avec des positions de touches ; les actions
+## de garde sont aussi créées ici si le fichier du projet ne les a pas.
+func _poser_touches_par_lettre() -> void:
+	if not InputMap.has_action("p1_garde"):
+		InputMap.add_action("p1_garde", 0.2)
+	_retirer("p1_garde", "clavier")
+	var touche := InputEventKey.new()
+	touche.keycode = KEY_M
+	InputMap.action_add_event("p1_garde", touche)
+	if not InputMap.has_action("p2_garde"):
+		InputMap.add_action("p2_garde", 0.2)
+		var touche_p2 := InputEventKey.new()
+		touche_p2.physical_keycode = KEY_R
+		InputMap.action_add_event("p2_garde", touche_p2)
+
+
+## 🎮 Applique les touches enregistrées (clavier) par-dessus celles du projet, puis la manette
+func _appliquer_commandes() -> void:
+	for action in commandes:
+		if not InputMap.has_action(String(action)):
+			continue
+		var reglage: Dictionary = commandes[action]
+		if reglage.has("clavier"):
+			var touche := InputEventKey.new()
+			touche.physical_keycode = int(reglage["clavier"]) as Key
+			_retirer(String(action), "clavier")
+			InputMap.action_add_event(String(action), touche)
+	configurer_manettes()
+
+
+## 🎮 Retire d'une action ses événements d'un type (« clavier » ou « manette »)
+func _retirer(action: String, type: String) -> void:
+	for e in InputMap.action_get_events(action):
+		var meme_type := (e is InputEventKey) if type == "clavier" else (e is InputEventJoypadButton or e is InputEventJoypadMotion)
+		if meme_type:
+			InputMap.action_erase_event(action, e)
+
+
+## 🎮 Change la touche (type « clavier ») ou le bouton / l'axe (type « manette ») d'une
+## action, et l'enregistre. Renvoie false si la touche sert déjà à une autre action du même joueur.
+func regler_touche(action: String, type: String, event: InputEvent) -> bool:
+	if type == "clavier" and event is InputEventKey and touche_deja_prise(action, event):
+		return false
+	if not commandes.has(action):
+		commandes[action] = {}
+	if type == "clavier" and event is InputEventKey:
+		var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		var touche := InputEventKey.new()
+		touche.physical_keycode = code as Key
+		commandes[action]["clavier"] = code
+		_retirer(action, "clavier")
+		InputMap.action_add_event(action, touche)
+	elif type == "manette" and event is InputEventJoypadButton:
+		commandes[action]["manette"] = ["bouton", event.button_index]
+		configurer_manettes()
+	elif type == "manette" and event is InputEventJoypadMotion:
+		commandes[action]["manette"] = ["axe", event.axis, 1.0 if event.axis_value > 0.0 else -1.0]
+		configurer_manettes()
+	else:
+		return false
+	_sauver_reglages()
+	return true
+
+
+## ⌨️ La touche de cet événement est-elle déjà celle d'une autre action du même joueur (p1_ / p2_) ?
+func touche_deja_prise(action: String, event: InputEventKey) -> bool:
+	var prefixe := action.substr(0, 3)
+	for autre in InputMap.get_actions():
+		var nom := String(autre)
+		if nom == action or not nom.begins_with(prefixe):
+			continue
+		for ev in InputMap.action_get_events(nom):
+			if ev is InputEventKey:
+				for code in [ev.physical_keycode, ev.keycode]:
+					if code != 0 and (code == event.physical_keycode or code == event.keycode):
+						return true
+	return false
+
+
+## 🎮 Comme event.is_action_pressed, mais une poussée du stick ne compte qu'une fois (chaque
+## mouvement d'axe au-delà de la zone morte est un événement « pressé » pour Godot)
+func action_pressee(event: InputEvent, action: String) -> bool:
+	if not event.is_action_pressed(action):
+		return false
+	if event is InputEventJoypadMotion:
+		return Input.is_action_just_pressed(action)
+	return true
+
+
+## 🎮 Remet toutes les touches d'origine
+func remettre_touches() -> void:
+	commandes = {}
+	InputMap.load_from_project_settings()
+	_poser_touches_par_lettre()
+	configurer_manettes()
+	_sauver_reglages()
+
+
+## 🎮 Nom lisible de la touche (ou du bouton) d'une action, pour le menu
+func nom_touche(action: String, type: String) -> String:
+	if type == "manette":
+		# 🎮 D'après le réglage plutôt que l'InputMap : la manette est peut-être prêtée au joueur 2
+		var specs := _specs_manette(action)
+		if specs.is_empty():
+			return "—"
+		return _nom_evenement_manette(_evenement_manette(specs[0]))
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			if e.physical_keycode != 0:
+				# 🎮 Touche repérée par sa position : on affiche ce qui est écrit dessus sur ce clavier
+				var local: int = DisplayServer.keyboard_get_keycode_from_physical(e.physical_keycode)
+				return OS.get_keycode_string(local as Key)
+			return OS.get_keycode_string(e.keycode) # 🎮 touche repérée par sa lettre (la garde : M, en AZERTY comme en QWERTY)
+	return "—"
+
+
+func _nom_evenement_manette(e: InputEvent) -> String:
+	if e is InputEventJoypadButton:
+		return String(NOMS_BOUTONS.get(e.button_index, "Bouton %d" % e.button_index))
+	if e is InputEventJoypadMotion:
+		var noms := {0: ["Stick G gauche", "Stick G droite"], 1: ["Stick G haut", "Stick G bas"], 2: ["Stick D gauche", "Stick D droite"], 3: ["Stick D haut", "Stick D bas"], 4: ["LT", "LT"], 5: ["RT", "RT"]}
+		var paire: Array = noms.get(e.axis, ["Axe %d -" % e.axis, "Axe %d +" % e.axis])
+		return String(paire[1 if e.axis_value > 0.0 else 0])
+	return "—"
+
+
+func _normaliser(texte: String) -> String:
+	var t := texte.to_lower()
+	for paire in [["à", "a"], ["â", "a"], ["ä", "a"], ["é", "e"], ["è", "e"], ["ê", "e"], ["ë", "e"], ["î", "i"], ["ï", "i"], ["ô", "o"], ["ö", "o"], ["ù", "u"], ["û", "u"], ["ü", "u"], ["ç", "c"], [" ", "_"], ["-", "_"], ["'", "_"]]:
+		t = t.replace(paire[0], paire[1])
+	return t

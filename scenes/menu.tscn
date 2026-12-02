@@ -1,0 +1,159 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/fond_menu.gd" id="2_fond"]
+
+[sub_resource type="StyleBoxFlat" id="CadreSombre"]
+content_margin_left = 26.0
+content_margin_top = 20.0
+content_margin_right = 26.0
+content_margin_bottom = 20.0
+bg_color = Color(0.03, 0.02, 0.08, 0.55)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.16)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="Menu" type="Node"]
+script = ExtResource("1_menu")
+
+[node name="Fond" type="Node2D" parent="."]
+script = ExtResource("2_fond")
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="SousTitre" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.76, 0.31, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 30
+text = "Choisis ton combattant et le niveau du bot"
+horizontal_alignment = 1
+
+[node name="PageJoueurs" type="Control" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Cadre" type="PanelContainer" parent="UI/PageJoueurs"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 30.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CadreSombre")
+
+[node name="Colonne" type="VBoxContainer" parent="UI/PageJoueurs/Cadre"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Liste" type="HBoxContainer" parent="UI/PageJoueurs/Cadre/Colonne"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="Retour" type="Label" parent="UI/PageJoueurs/Cadre/Colonne"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Échap : menu principal"
+horizontal_alignment = 1
+
+[node name="PageCombattants" type="Control" parent="UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Cadre" type="PanelContainer" parent="UI/PageCombattants"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 30.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CadreSombre")
+
+[node name="Colonne" type="VBoxContainer" parent="UI/PageCombattants/Cadre"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Grille" type="GridContainer" parent="UI/PageCombattants/Cadre/Colonne"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 6
+
+[node name="Niveaux" type="HBoxContainer" parent="UI/PageCombattants/Cadre/Colonne"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 26
+
+[node name="PageTerrains" type="Control" parent="UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Cadre" type="PanelContainer" parent="UI/PageTerrains"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 30.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CadreSombre")
+
+[node name="Colonne" type="VBoxContainer" parent="UI/PageTerrains/Cadre"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Liste" type="GridContainer" parent="UI/PageTerrains/Cadre/Colonne"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 4
+
+[node name="Retour" type="Label" parent="UI/PageTerrains/Cadre/Colonne"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Échap : revenir aux combattants"
+horizontal_alignment = 1

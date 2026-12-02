@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/arenes/terrain_de_base.tscn" id="1_arene"]
+[ext_resource type="Script" path="res://scripts/tutoriel.gd" id="2_tutoriel"]
+[ext_resource type="Script" path="res://scripts/camera_combat.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/hud_combat.gd" id="4_hud"]
+
+[node name="Tutoriel" type="Node"]
+script = ExtResource("2_tutoriel")
+
+[node name="Arene" parent="." instance=ExtResource("1_arene")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+fov = 45.0
+
+[node name="Monde2D" type="Node2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="Monde2D" node_paths=PackedStringArray("camera_3d")]
+position = Vector2(0, -150)
+script = ExtResource("3_camera")
+camera_3d = NodePath("../../Camera3D")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")

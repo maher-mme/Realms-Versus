@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/arenes_2d/sanctuaire_nuages.gd" id="1_sanctuaire_nuages"]
+
+[node name="SanctuaireNuages" type="Node2D"]
+script = ExtResource("1_sanctuaire_nuages")
+metadata/echelle = 1.5
+metadata/profil = PackedVector2Array(-11, 0, 11, 0, 11, -1, 7, -3.5, 3, -5.5, 0, -6.5, -3, -5.5, -7, -3.5, -11, -1)
+metadata/plateformes = [[-7.0, 4.5, 5.0], [7.0, 4.5, 5.0], [0.0, 8.0, 4.0]]
+metadata/bord = 11.0
+metadata/deux_d = true
+metadata/graine = 41
+

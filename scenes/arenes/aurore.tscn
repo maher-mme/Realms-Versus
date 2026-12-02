@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/arenes_2d/aurore.gd" id="1_aurore"]
+
+[node name="ToundraAurores" type="Node2D"]
+script = ExtResource("1_aurore")
+metadata/echelle = 1.5
+metadata/profil = PackedVector2Array(-12, 0, 12, 0, 12, -1.5, 10, -4, 6, -7, 2, -9, -2, -9.5, -6, -7, -10, -4, -12, -1.5)
+metadata/plateformes = [[-7.0, 4.0, 7.0, true], [7.0, 4.0, 7.0, true]]
+metadata/bord = 12.0
+metadata/deux_d = true
+metadata/graine = 59
+metadata/glace = [[-3.0, 3.0]]

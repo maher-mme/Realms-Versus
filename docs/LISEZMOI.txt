@@ -1,0 +1,54 @@
+LE SITE DE REALMS VERSUS (dossier docs/)
+========================================
+
+Pourquoi « docs » ? C'est le nom que GitHub Pages attend : une fois le dépôt en ligne,
+Settings → Pages → Source « Deploy from a branch » → branche main, dossier /docs → Save.
+Le site est alors visible à https://TON-COMPTE.github.io/realms-versus/ (quelques minutes).
+
+Fichiers
+--------
+index.html              la page (tout le style est dedans, pas de dépendance extérieure)
+images/icone.svg        l'icône du jeu
+images/match_*.jpg      captures de matchs (faites avec le script capture_site.gd)
+images/terrains/*.jpg   les vignettes des 18 terrains (copiées de ui/terrains)
+images/combattants/*.png  le portrait de chaque combattant (1re image de « repos »)
+
+Le jour de la sortie
+--------------------
+Ouvre index.html et, tout en bas, remplis le bloc LIENS :
+  version : le numéro affiché (le même que VERSION_JEU dans En_ligne/reseau.gd)
+  windows : l'adresse du zip de la Release GitHub
+  android : l'adresse de l'apk (laisse "" tant qu'il n'y a pas d'apk : le bouton reste gris)
+  web     : "jeu/index.html" si tu poses un export Web de Godot dans docs/jeu/ (sinon "")
+  code    : l'adresse du dépôt, si tu veux le montrer
+
+Un lien vide = bouton gris « Bientôt ». Rien d'autre à changer.
+
+Version navigateur (FAIT le 28 nov. 2026 : docs/jeu/)
+---------------------------------------------------
+Le préréglage « Web » est dans export_presets.cfg. Pour refaire l'export après un changement du jeu :
+  Godot_console.exe --headless --path . --export-release "Web" docs/jeu/index.html
+(ou dans l'éditeur : Projet → Exporter → Web → Exporter le projet, vers docs/jeu/index.html).
+Pour l'essayer chez toi (un navigateur refuse d'ouvrir le jeu depuis un simple fichier) :
+  dans docs/jeu :  python -m http.server 8000   puis ouvre http://localhost:8000
+Sur GitHub Pages ça marche directement (le bouton « Jouer dans le navigateur » du site y mène).
+Les trois erreurs « GDExtension … webrtc_native » dans la console du navigateur sont normales :
+cette extension n'existe que sur Windows, le navigateur a son propre WebRTC.
+Ce qui a été réglé pour le web : les bruitages sont fabriqués sans fil d'exécution (sons.gd) et
+l'écran de chargement charge les scènes directement (chargement.gd), car l'export est mono-fil.
+Rappel des conditions :
+  1. sur le web, Godot passe tout seul en rendu « Compatibility » (le bureau garde Forward+) ;
+     les terrains 3D peuvent changer un peu d'aspect, vérifié : l'île de base s'affiche bien ;
+  2. cocher « Thread Support » = désactivé (GitHub Pages n'envoie pas les en-têtes
+     nécessaires aux threads) ;
+  3. exporter dans docs/jeu/ avec comme nom de fichier index.html.
+Le mode en ligne marche aussi dans le navigateur (WebRTC est natif dans Chrome, Edge,
+Firefox) ; l'extension webrtc-native n'est utilisée que sur Windows.
+Le jeu pèse lourd pour un navigateur (plusieurs dizaines de Mo) : le premier chargement est long.
+
+Version Android (plus de travail)
+---------------------------------
+L'export Android demande le SDK Android et Java (Éditeur → Gérer les modèles d'exportation,
+puis Projet → Exporter → Android). Mais surtout, le jeu se joue au clavier ou à la manette :
+il faudra des commandes tactiles à l'écran avant qu'un apk soit jouable. Tant qu'il n'y en a
+pas, laisse le lien android à "".

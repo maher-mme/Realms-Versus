@@ -1,0 +1,1515 @@
+class_name IleVolante
+extends Node3D
+## 🏝️ Île volante générée par code, façon Smash Bros, habillée par un thème (couleurs et décor).
+##
+## 🏝️ Repères pour le gameplay 2D, identiques pour tous les thèmes :
+## - le dessus du plateau est à y = 0, de x = -12 à x = +12
+## - les deux plateformes flottantes sont à y = 4, centrées en x = -7 et x = +7, larges de 7
+## - le plan de jeu (où marchent les personnages) est z = 0 ; le décor est derrière (z < 0)
+
+const SEGMENTS := 36
+const GRAINE := 42
+const SCRIPT_RENARD := preload("res://scripts/renard.gd")
+const SCRIPT_TORTUE := preload("res://scripts/tortue.gd")
+const SCRIPT_ANGUILLE := preload("res://scripts/anguille.gd")
+
+## 🏝️ Thème par défaut (terrain de base). Un thème ne redéfinit que ce qu'il change.
+const THEME_BASE := {
+	"herbe": Color("6cc24a"),
+	"herbe_sombre": Color("4f9a37"),
+	"terre": Color("8a5a35"),
+	"terre_sombre": Color("5e3b22"),
+	"roche": Color("7d7a76"),
+	"tronc": Color("f2efe9"),
+	"feuillage": Color("d8342e"),
+	"feuillage_sombre": Color("a3231f"),
+	"buisson": Color("c42f2a"),
+	"arbres": [], # [x, z, hauteur du tronc]
+	"buissons": [], # [x, z, rayon]
+	"rochers": true, # rochers qui flottent autour de l'île
+	"feuilles": false, # feuilles qui tombent
+	"renard": false, # renard animé en arrière-plan
+	"lac": {}, # {"rayon_x", "rayon_z", "profondeur"} : un lac creusé au centre du plateau
+	"sable": Color("a89468"), # parois du bassin du lac
+	"sable_sombre": Color("7c6b47"), # bas des parois et fond du lac
+	"eau": Color(0.25, 0.55, 0.95, 0.62), # couleur de la surface du lac
+	"vitre": Color(0.2, 0.5, 0.95, 0.42), # couleur de l'eau vue en coupe
+	"eau_lueur": Color(0.08, 0.25, 0.45), # lueur propre de l'eau (noir = aucune)
+	"tortues": [], # [x, z] : tortues qui se promènent lentement sur l'herbe
+	"fleurs": [], # [x, z] : fleurs bleues
+	"anguilles": 0, # nombre d'anguilles électriques qui nagent dans le lac
+	# 🌲 Grand arbre : {"x", "z", "hauteur"} : un arbre bien plus grand que les autres,
+	# avec une entrée creusée à sa base, éclairée de l'intérieur
+	"grand_arbre": {},
+	"porte_lueur": Color("ffb347"), # lumière chaude qui sort de l'entrée
+	"lucioles": false, # lucioles qui flottent derrière le plan de jeu
+	# 🏜️ Désert : cactus [x, z, hauteur] sur le plateau, et canyons (mesas rouges étagées)
+	# loin derrière l'île
+	"cactus": [],
+	"canyons": false,
+	"canyon_clair": Color("e8a468"),
+	"canyon": Color("c25e34"),
+	"canyon_sombre": Color("76301c"),
+	# ❄️ Neige : sapins enneigés [x, z, hauteur], flocons qui tombent, et plaques de glace
+	# [x_min, x_max] sur le dessus du plateau (glissantes, voir scripts/combat.gd)
+	"sapins": [],
+	"flocons": false,
+	"glace": [],
+	"glace_couleur": Color(0.78, 0.9, 1.0, 0.82),
+	# 🏰 Château noir : la grande salle derrière le plan de jeu (mur du fond, fenêtres, torches,
+	# colonnes, tours), escaliers en polygones [[x, y]...] (y vers le haut, voir rampes_2d) et
+	# plateformes en dalles de pierre au lieu de petites îles
+	"chateau": false,
+	"rampes": [],
+	"plateformes_pierre": false,
+	# 🏰 Vrai sol au lieu d'une île volante : grande étendue de pierre sombre (la cour) qui
+	# s'étend loin sur les côtés et derrière, avec le dallage de la salle au milieu
+	"sol": false,
+	"cour": Color("2e2d36"),
+	"pierre": Color("34333d"),
+	"pierre_claire": Color("4d4c58"),
+	"pierre_sombre": Color("1d1c23"),
+	"torche": Color("ff9a3c"),
+	"fenetre": Color("9fb6ff"),
+	# 🕳️ Grotte : île élargie (facteur sur la largeur du plateau et des flancs) coiffée d'une
+	# arche de roche brune (mur à droite, plafond, ouverte à gauche), stalactites, et au
+	# milieu une plaque de pierre avec une flaque bleue qui luit (le point de réapparition)
+	"elargissement": 1.0,
+	"finitions": true, # 🌄 touffes d'herbe, cailloux, racines sous le rebord (îles seulement)
+	"grotte": false,
+	"grotte_roche": Color("5a3a2a"),
+	"grotte_sombre": Color("3d2619"),
+	"grotte_claire": Color("7a5a44"),
+	"plaque": Color("4a2e1f"),
+	"plaque_claire": Color("6b4330"),
+	"flaque": Color("7fd8ff"),
+	# ❄️ Château noir : la cour autour de la salle est couverte de neige, avec des congères
+	"neige_autour": false,
+	"neige_couleur": Color("eef3f8"),
+}
+
+## 🕳️ Arche de la grotte : la ligne que suit la voûte (unités, y vers le haut), du pied du
+## mur de droite au bout du plafond, à gauche. Les tubes de roche la suivent, et la
+## collision 2D en découle (GROTTE_COLLISION : le dedans de l'arche, mur et plafond).
+const GROTTE_COURBE := [
+	Vector3(16.8, -1.5, -2.0), Vector3(17.6, 2.5, -2.0), Vector3(17.2, 7.0, -2.0), Vector3(15.0, 10.8, -2.0),
+	Vector3(9.0, 12.4, -2.0), Vector3(1.0, 12.9, -2.0), Vector3(-6.0, 12.3, -2.0), Vector3(-10.5, 11.0, -2.0),
+]
+const GROTTE_RAYON := 2.3
+const GROTTE_COLLISION := [
+	[14.6, 0.0], [24.0, 0.0], [24.0, 30.0], [-10.5, 30.0], [-10.5, 8.8], [-6.0, 10.0], [1.0, 10.6], [9.0, 10.2],
+	[13.0, 9.6], [14.8, 7.5], [15.2, 3.0],
+]
+
+## 🏝️ Rayons du bassin du lac, en fraction du rayon du lac, pour chaque palier de profondeur
+## (fraction de profondeur, fraction de rayon). Partagé avec le profil 2D des collisions.
+const PALIERS_LAC := [[0.0, 1.0], [0.23, 0.9], [0.67, 0.75], [1.0, 0.55]]
+
+## 🏝️ Thème appliqué à la construction (à définir avant d'ajouter le nœud à la scène)
+var theme := {}
+## 🏝️ Plateformes flottantes [x, y, largeur, glissante (option)], en unités du générateur ;
+## la scène de combat lit la même liste dans les métadonnées de l'arène
+var plateformes := [[-7.0, 4.0, 7.0], [7.0, 4.0, 7.0]]
+var rng := RandomNumberGenerator.new()
+## 🏝️ Matériau partagé par toutes les pièces : les couleurs viennent des sommets.
+var materiau: StandardMaterial3D
+
+
+func _ready() -> void:
+	var complet := THEME_BASE.duplicate(true)
+	complet.merge(theme, true)
+	theme = complet
+	rng.seed = GRAINE
+	materiau = _materiau_vertex()
+	_construire_ile()
+	var numero := 1
+	for p in plateformes:
+		_construire_plateforme("Plateforme_%d" % numero, Vector3(p[0], p[1], 0.0), float(p[2]), p.size() > 3 and bool(p[3]))
+		numero += 1
+	if theme["rochers"]:
+		_construire_rochers()
+	if not theme["sol"] and theme["finitions"]:
+		_construire_finitions()
+	_construire_decor()
+
+
+## 🌄 Finitions d'une île : touffes d'herbe au bord du plateau, cailloux, et racines qui
+## pendent sous le rebord ; dans les couleurs du thème, donc neige, sable ou roche aussi
+func _construire_finitions() -> void:
+	var groupe := Node3D.new()
+	groupe.name = "Finitions"
+	add_child(groupe)
+	var f: float = theme["elargissement"]
+	var herbe: Color = theme["herbe"]
+	var herbe_claire: Color = herbe.lightened(0.18)
+	var terre_sombre: Color = theme["terre_sombre"]
+	var roche: Color = theme["roche"]
+	var numero := 1
+	for i in 18:
+		var angle := rng.randf_range(0.0, TAU)
+		var rayon := rng.randf_range(0.82, 0.97)
+		var pos := Vector3(cos(angle) * 12.0 * f * rayon, 0.0, sin(angle) * 5.0 * rayon)
+		if pos.z < -1.5 and rng.randf() < 0.6:
+			continue # les touffes du fond se voient peu : on en met moins
+		var touffe := Node3D.new()
+		touffe.name = "Touffe_%d" % numero
+		touffe.position = pos
+		groupe.add_child(touffe)
+		for b in 3:
+			var brin := _cone(touffe, "Brin_%d" % (b + 1), rng.randf_range(0.06, 0.1), rng.randf_range(0.35, 0.65), Vector3(rng.randf_range(-0.14, 0.14), 0.0, rng.randf_range(-0.1, 0.1)), _materiau_uni(herbe_claire if b == 1 else herbe))
+			brin.position.y = brin.mesh.height * 0.5 - 0.02
+			brin.rotation = Vector3(rng.randf_range(-0.25, 0.25), 0.0, rng.randf_range(-0.3, 0.3))
+		numero += 1
+	numero = 1
+	for i in 10:
+		var angle := rng.randf_range(0.0, TAU)
+		var rayon := rng.randf_range(0.5, 0.95)
+		var r := rng.randf_range(0.08, 0.2)
+		var caillou := _boule(groupe, "Caillou_%d" % numero, r, Vector3(cos(angle) * 12.0 * f * rayon, r * 0.5, sin(angle) * 5.0 * rayon), _materiau_uni(roche.lerp(terre_sombre, rng.randf_range(0.0, 0.5))))
+		caillou.scale = Vector3(1.0, 0.6, 0.8)
+		numero += 1
+	numero = 1
+	# 🌄 Racines : fines, elles s'accrochent à la paroi et suivent le profil de l'île en serpentant
+	# vers le bas (mêmes anneaux que le corps, légèrement en avant de la roche)
+	var paroi := [[-0.9, 11.6, 4.8, 0.03], [-2.6, 10.6, 4.4, 0.08], [-4.6, 8.4, 3.5, 0.12], [-6.6, 5.6, 2.4, 0.15]]
+	var avec_lac: bool = not (theme["lac"] as Dictionary).is_empty()
+	for i in 6:
+		var angle := rng.randf_range(0.5, PI - 0.5) # face avant (sur les côtés elles dépasseraient comme des brindilles)
+		if avec_lac:
+			angle = rng.randf_range(0.5, 0.8) if rng.randf() < 0.5 else rng.randf_range(PI - 0.8, PI - 0.5)
+		var etapes := rng.randi_range(2, 3)
+		var precedent := Vector3.ZERO
+		for e in range(etapes + 1):
+			var anneau: Array = paroi[e]
+			var saillie: float = 1.0 + anneau[3] * 0.6 + 0.03 # à moitié prise dans la roche par endroits
+			var point := Vector3(cos(angle) * anneau[1] * f * saillie, anneau[0] - rng.randf_range(0.0, 0.5), sin(angle) * anneau[2] * saillie)
+			if e > 0:
+				var r0 := lerpf(0.11, 0.03, float(e - 1) / float(etapes))
+				var r1 := lerpf(0.11, 0.03, float(e) / float(etapes))
+				groupe.add_child(_tube("Racine_%d_%d" % [numero, e], precedent, point, r0, r1, terre_sombre))
+			precedent = point
+			angle += rng.randf_range(-0.09, 0.09) # 🌄 la racine serpente un peu
+		numero += 1
+
+
+## 🏰 Sol plat et large (pas d'île) : le terrain pose sur de la terre ferme, la cour de pierre
+## sombre file jusqu'à l'horizon, et la salle a son propre dallage un peu plus clair.
+func _construire_sol() -> void:
+	_boite(self, "Sol", Vector3(130.0, 12.0, 70.0), Vector3(0.0, -6.04, -29.0), theme["cour"])
+	_boite(self, "Dallage", Vector3(26.0, 0.2, 12.5), Vector3(0.0, -0.1, -0.25), theme["herbe"])
+	_boite(self, "Bordure", Vector3(26.4, 0.08, 12.9), Vector3(0.0, -0.17, -0.25), theme["herbe_sombre"])
+	if theme["neige_autour"]:
+		# ❄️ Neige sur toute la cour sauf le dallage de la salle : deux nappes de côté, une derrière,
+		# et des congères arrondies ici et là (comme autour du château noir du nord de Cuberra Isles)
+		var neige: Color = theme["neige_couleur"]
+		_boite(self, "Neige_gauche", Vector3(52.0, 0.26, 70.0), Vector3(-39.2, 0.06, -29.0), neige)
+		_boite(self, "Neige_droite", Vector3(52.0, 0.26, 70.0), Vector3(39.2, 0.06, -29.0), neige)
+		_boite(self, "Neige_fond", Vector3(26.4, 0.26, 57.2), Vector3(0.0, 0.06, -35.4), neige)
+		var congeres := [[-16.5, -2.0, 2.2], [-21.0, -9.0, 3.4], [-15.0, -16.0, 2.6], [17.0, -3.0, 2.4], [22.0, -11.0, 3.6], [15.5, -18.0, 2.8], [-6.0, -12.0, 2.0], [7.0, -14.0, 2.3], [-30.0, -20.0, 4.0], [31.0, -22.0, 4.2]]
+		var numero := 1
+		for c in congeres:
+			var congere := _boule(self, "Congere_%d" % numero, c[2], Vector3(c[0], 0.1, c[1]), _materiau_uni(neige))
+			congere.scale = Vector3(1.0, 0.32, 0.8)
+			numero += 1
+
+
+func _construire_ile() -> void:
+	if theme["sol"]:
+		_construire_sol()
+		return
+	# 🏝️ Chaque anneau, du haut vers le bas : hauteur, rayons gauche-droite (rx) et avant-arrière (rz),
+	# couleur, irrégularité (bruit) et ombrage lisse ou à facettes pour la bande qui part de cet anneau.
+	var anneaux := [
+		{"y": 0.0, "rx": 12.0, "rz": 5.0, "couleur": theme["herbe"], "bruit": 0.0, "lisse": false},
+		{"y": -0.5, "rx": 12.5, "rz": 5.4, "couleur": theme["herbe_sombre"], "bruit": 0.0, "lisse": false},
+		{"y": -0.9, "rx": 11.6, "rz": 4.8, "couleur": theme["terre"], "bruit": 0.03, "lisse": false},
+		{"y": -2.6, "rx": 10.6, "rz": 4.4, "couleur": theme["terre"], "bruit": 0.08, "lisse": false},
+		{"y": -4.6, "rx": 8.4, "rz": 3.5, "couleur": theme["terre_sombre"], "bruit": 0.12, "lisse": false},
+		{"y": -6.6, "rx": 5.6, "rz": 2.4, "couleur": theme["terre_sombre"], "bruit": 0.15, "lisse": false},
+		{"y": -8.2, "rx": 2.6, "rz": 1.2, "couleur": theme["roche"], "bruit": 0.2, "lisse": false},
+	]
+	# 🕳️ Île élargie (grotte) : les anneaux s'étirent en largeur, pas en profondeur
+	var f: float = theme["elargissement"]
+	if f != 1.0:
+		for a in anneaux:
+			a["rx"] = a["rx"] * f
+	var lac: Dictionary = theme["lac"]
+	var mesh: ArrayMesh
+	if lac.is_empty():
+		mesh = _corps_de_revolution(anneaux, SEGMENTS, true, Vector3.ZERO, Vector3(0.0, -9.6, 0.0))
+	else:
+		mesh = _corps_avec_lac(anneaux, lac)
+	var sol := _ajouter_mesh(self, "Sol", mesh, Vector3.ZERO)
+	if not lac.is_empty():
+		# 🏝️ Le devant de l'île est découpé à l'endroit du bassin : on voit dans le lac
+		var vue := ShaderMaterial.new()
+		vue.shader = load("res://shaders/ile_lac.gdshader")
+		vue.set_shader_parameter("rayon_x", lac["rayon_x"])
+		vue.set_shader_parameter("profondeur", lac["profondeur"])
+		# 🏝️ Intérieur de la coque, visible sur les bords de la découpe : sable sombre
+		vue.set_shader_parameter("interieur", theme["sable_sombre"].darkened(0.3))
+		sol.material_override = vue
+		_ajouter_eau(lac)
+		_ajouter_vitre(lac)
+
+
+## 🏝️ Île dont le plateau est creusé d'un bassin : couronne d'herbe, parois qui descendent,
+## fond du lac. Les parois regardent vers l'intérieur du bassin.
+func _corps_avec_lac(anneaux: Array, lac: Dictionary) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var exterieur := _emettre_corps(st, anneaux, SEGMENTS, false, Vector3.ZERO, Vector3(0.0, -9.6, 0.0))
+
+	var rx: float = lac["rayon_x"]
+	var rz: float = lac["rayon_z"]
+	var profondeur: float = lac["profondeur"]
+	var paliers: Array[PackedVector3Array] = []
+	for p in PALIERS_LAC:
+		paliers.append(_anneau(SEGMENTS, rx * p[1], rz * p[1], -profondeur * p[0], 0.0))
+
+	# 🏝️ Couronne d'herbe entre le bord de l'île et le bord du lac
+	var herbe: Color = theme["herbe"]
+	var rive: PackedVector3Array = exterieur[0]
+	var bord_lac: PackedVector3Array = paliers[0]
+	for i in SEGMENTS:
+		var j := (i + 1) % SEGMENTS
+		_triangle(st, bord_lac[i], rive[i], rive[j], herbe, herbe, herbe, false)
+		_triangle(st, bord_lac[i], rive[j], bord_lac[j], herbe, herbe, herbe, false)
+
+	# 🏝️ Parois du bassin, tournées vers l'intérieur : du sable, pas de la terre
+	var couleurs := [theme["sable"], theme["sable"], theme["sable_sombre"]]
+	for k in range(paliers.size() - 1):
+		var haut_p: PackedVector3Array = paliers[k]
+		var bas_p: PackedVector3Array = paliers[k + 1]
+		var ca: Color = couleurs[mini(k, couleurs.size() - 1)]
+		var cb: Color = couleurs[mini(k + 1, couleurs.size() - 1)]
+		for i in SEGMENTS:
+			var j := (i + 1) % SEGMENTS
+			_triangle(st, haut_p[i], bas_p[j], bas_p[i], ca, cb, cb, false)
+			_triangle(st, haut_p[i], haut_p[j], bas_p[j], ca, ca, cb, false)
+
+	# 🏝️ Fond du lac
+	var fond: PackedVector3Array = paliers[paliers.size() - 1]
+	var couleur_fond: Color = theme["sable_sombre"].darkened(0.15)
+	var centre := Vector3(0.0, -profondeur, 0.0)
+	for i in SEGMENTS:
+		var j := (i + 1) % SEGMENTS
+		_triangle(st, centre, fond[i], fond[j], couleur_fond, couleur_fond, couleur_fond, false)
+
+	st.generate_normals()
+	return st.commit()
+
+
+## 🏝️ Surface de l'eau : un disque translucide un peu sous le niveau de l'herbe.
+func _ajouter_eau(lac: Dictionary) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bord := _anneau(SEGMENTS, lac["rayon_x"] * 0.985, lac["rayon_z"] * 0.985, -0.3, 0.0)
+	var centre := Vector3(0.0, -0.3, 0.0)
+	var bleu := Color(0.3, 0.6, 1.0)
+	for i in SEGMENTS:
+		var j := (i + 1) % SEGMENTS
+		_triangle(st, centre, bord[i], bord[j], bleu, bleu, bleu, false)
+	st.generate_normals()
+	var eau := MeshInstance3D.new()
+	eau.name = "Eau"
+	eau.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = theme["eau"]
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.15
+	m.metallic = 0.25
+	m.emission_enabled = true
+	m.emission = theme["eau_lueur"]
+	m.emission_energy_multiplier = 0.35
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	eau.material_override = m
+	add_child(eau)
+
+
+## 🏝️ Vitre d'eau dans le plan de jeu : la coupe du bassin, remplie d'un bleu translucide,
+## derrière laquelle on voit la paroi du fond et ce qui nage dans le lac.
+func _ajouter_vitre(lac: Dictionary) -> void:
+	var rx: float = lac["rayon_x"]
+	var profondeur: float = lac["profondeur"]
+	var contour := PackedVector2Array()
+	# 🏝️ Dans le sens horaire vu de face : le haut de gauche à droite, puis la paroi droite,
+	# le fond, et la paroi gauche en remontant
+	contour.append(Vector2(-rx * 0.985, -0.3))
+	contour.append(Vector2(rx * 0.985, -0.3))
+	for p in PALIERS_LAC:
+		if p[0] > 0.0:
+			contour.append(Vector2(rx * p[1], -profondeur * p[0]))
+	for k in range(PALIERS_LAC.size() - 1, 0, -1):
+		var p: Array = PALIERS_LAC[k]
+		contour.append(Vector2(-rx * p[1], -profondeur * p[0]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre := Vector3(0.0, -profondeur * 0.5, 0.0)
+	var bleu := Color(0.3, 0.6, 1.0)
+	for i in contour.size():
+		var a := contour[i]
+		var b := contour[(i + 1) % contour.size()]
+		_triangle(st, centre, Vector3(a.x, a.y, 0.0), Vector3(b.x, b.y, 0.0), bleu, bleu, bleu, false)
+	st.generate_normals()
+	var vitre := MeshInstance3D.new()
+	vitre.name = "Vitre"
+	vitre.mesh = st.commit()
+	vitre.position.z = 0.02
+	var m := StandardMaterial3D.new()
+	m.albedo_color = theme["vitre"]
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.2
+	m.emission_enabled = true
+	m.emission = theme["eau_lueur"]
+	m.emission_energy_multiplier = 0.3
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	vitre.material_override = m
+	add_child(vitre)
+
+
+## 🏝️ Coupe de l'île à z = 0, en unités, y vers le haut, pour fabriquer la collision 2D.
+## Suit le même profil que le maillage : rive, bassin du lac s'il existe, flancs, pointe.
+func profil_2d() -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	if theme["sol"]:
+		# 🏰 Sol plat sur toute la largeur : on ne tombe jamais, on est poussé par les côtés
+		return PackedVector2Array([Vector2(-40.0, 0.0), Vector2(40.0, 0.0), Vector2(40.0, -12.0), Vector2(-40.0, -12.0)])
+	var f: float = theme["elargissement"]
+	pts.append(Vector2(-12.0 * f, 0.0))
+	var lac: Dictionary = theme["lac"]
+	if not lac.is_empty():
+		var rx: float = lac["rayon_x"]
+		var profondeur: float = lac["profondeur"]
+		for p in PALIERS_LAC:
+			pts.append(Vector2(-rx * p[1], -profondeur * p[0]))
+		for k in range(PALIERS_LAC.size() - 1, -1, -1):
+			var p: Array = PALIERS_LAC[k]
+			pts.append(Vector2(rx * p[1], -profondeur * p[0]))
+	pts.append(Vector2(12.0 * f, 0.0))
+	for q in [[12.0, -0.6], [10.6, -2.6], [8.4, -4.6], [5.6, -6.6], [2.6, -8.2], [0.0, -9.6], [-2.6, -8.2], [-5.6, -6.6], [-8.4, -4.6], [-10.6, -2.6], [-12.0, -0.6]]:
+		pts.append(Vector2(q[0] * f, q[1]))
+	return pts
+
+
+## 🏝️ Plateforme flottante : petite île (largeur donnée, 7 par défaut), ou dalle de pierre
+## dans le château ; une plateforme glissante devient une dalle de glace translucide.
+func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante: bool) -> void:
+	var mi: MeshInstance3D
+	if theme["plateformes_pierre"]:
+		# 🏰 Dalle épaisse, dessus en pierre claire
+		mi = _boite(self, nom, Vector3(largeur, 0.5, 3.0), pos + Vector3(0.0, -0.25, 0.0), theme["pierre"])
+		_boite(mi, "Dessus", Vector3(largeur, 0.06, 3.0), Vector3(0.0, 0.25, 0.0), theme["pierre_claire"])
+	else:
+		var f := largeur / 7.0
+		var anneaux := [
+			{"y": 0.0, "rx": 3.5 * f, "rz": 1.5, "couleur": theme["herbe"], "bruit": 0.0, "lisse": false},
+			{"y": -0.25, "rx": 3.65 * f, "rz": 1.6, "couleur": theme["herbe_sombre"], "bruit": 0.0, "lisse": false},
+			{"y": -0.5, "rx": 3.2 * f, "rz": 1.3, "couleur": theme["terre"], "bruit": 0.04, "lisse": false},
+			{"y": -0.85, "rx": 2.0 * f, "rz": 0.8, "couleur": theme["terre_sombre"], "bruit": 0.08, "lisse": false},
+		]
+		var mesh := _corps_de_revolution(anneaux, 24, true, Vector3.ZERO, Vector3(0.0, -1.1, 0.0))
+		mi = _ajouter_mesh(self, nom, mesh, pos)
+	if glissante:
+		# ❄️ Glace : translucide, lisse et un peu luisante
+		mi.material_override = _materiau_glace()
+
+
+## 🏰 Escaliers du terrain (polygones [x, y] en unités, y vers le haut), pour la collision 2D
+func rampes_2d() -> Array:
+	var resultat := []
+	for r in theme["rampes"]:
+		var poly := PackedVector2Array()
+		for p in r:
+			poly.append(Vector2(p[0], p[1]))
+		resultat.append(poly)
+	if theme["grotte"]:
+		# 🕳️ Mur de droite et plafond de la grotte : un seul polygone plein
+		var voute := PackedVector2Array()
+		for p in GROTTE_COLLISION:
+			voute.append(Vector2(p[0], p[1]))
+		resultat.append(voute)
+	return resultat
+
+
+func _construire_rochers() -> void:
+	var groupe := Node3D.new()
+	groupe.name = "Decor_Rochers"
+	add_child(groupe)
+	# 🏝️ Position, puis échelle. Tous à z négatif : derrière le plan de jeu.
+	var rochers := [
+		[Vector3(-16.0, -2.0, -5.0), 1.4],
+		[Vector3(17.0, -4.0, -6.0), 1.8],
+		[Vector3(-12.0, -8.0, -7.0), 1.0],
+		[Vector3(13.0, -10.0, -5.0), 1.2],
+		[Vector3(-4.0, -13.0, -9.0), 0.8],
+		[Vector3(6.0, -12.5, -8.0), 1.5],
+	]
+	var numero := 1
+	var roche: Color = theme["roche"]
+	for r in rochers:
+		r[0] = Vector3(r[0].x * float(theme["elargissement"]), r[0].y, r[0].z) # 🕳️ île élargie : les rochers s'écartent aussi
+		var anneaux := [
+			{"y": 0.6, "rx": 0.8, "rz": 0.8, "couleur": roche, "bruit": 0.25, "lisse": false},
+			{"y": 0.0, "rx": 1.0, "rz": 1.0, "couleur": roche, "bruit": 0.25, "lisse": false},
+			{"y": -0.6, "rx": 0.7, "rz": 0.7, "couleur": roche.darkened(0.2), "bruit": 0.25, "lisse": false},
+		]
+		var mesh := _corps_de_revolution(anneaux, 7, false, Vector3(0.0, 1.1, 0.0), Vector3(0.0, -1.0, 0.0))
+		var mi := _ajouter_mesh(groupe, "Rocher_%d" % numero, mesh, r[0])
+		mi.scale = Vector3.ONE * r[1]
+		mi.rotation = Vector3(rng.randf_range(0.0, TAU), rng.randf_range(0.0, TAU), rng.randf_range(0.0, TAU))
+		numero += 1
+
+
+## 🏝️ Décor propre au thème : arbres, buissons, feuilles qui tombent, renard.
+func _construire_decor() -> void:
+	var vide: bool = theme["arbres"].is_empty() and theme["buissons"].is_empty() and not theme["feuilles"] \
+		and not theme["renard"] and theme["tortues"].is_empty() and theme["fleurs"].is_empty() and theme["anguilles"] == 0 \
+		and theme["grand_arbre"].is_empty() and not theme["lucioles"] and theme["cactus"].is_empty() and not theme["canyons"] \
+		and theme["sapins"].is_empty() and not theme["flocons"] and theme["glace"].is_empty() and not theme["chateau"] \
+		and theme["rampes"].is_empty() and not theme["grotte"]
+	if vide:
+		return
+	var decor := Node3D.new()
+	decor.name = "Decor"
+	add_child(decor)
+	var numero := 1
+	for a in theme["arbres"]:
+		decor.add_child(_arbre(Vector3(a[0], 0.0, a[1]), a[2], numero))
+		numero += 1
+	numero = 1
+	for b in theme["buissons"]:
+		decor.add_child(_buisson(Vector3(b[0], 0.0, b[1]), b[2], numero))
+		numero += 1
+	numero = 1
+	for f in theme["fleurs"]:
+		decor.add_child(_fleur(Vector3(f[0], 0.0, f[1]), numero))
+		numero += 1
+	if theme["feuilles"]:
+		decor.add_child(_feuilles())
+	if theme["renard"]:
+		var renard := Node3D.new()
+		renard.name = "Renard"
+		renard.set_script(SCRIPT_RENARD)
+		renard.position = Vector3(0.0, 0.0, -2.6)
+		decor.add_child(renard)
+	# 🏝️ Les animaux animés se construisent eux-mêmes au lancement (voir leurs scripts) ;
+	# leurs réglages voyagent en métadonnées, enregistrées avec la scène.
+	numero = 1
+	for t in theme["tortues"]:
+		var tortue := Node3D.new()
+		tortue.name = "Tortue_%d" % numero
+		tortue.set_script(SCRIPT_TORTUE)
+		tortue.position = Vector3(t[0], 0.0, t[1])
+		tortue.set_meta("graine", numero)
+		decor.add_child(tortue)
+		numero += 1
+	var lac: Dictionary = theme["lac"]
+	for i in theme["anguilles"]:
+		if lac.is_empty():
+			break
+		var anguille := Node3D.new()
+		anguille.name = "Anguille_%d" % (i + 1)
+		anguille.set_script(SCRIPT_ANGUILLE)
+		anguille.set_meta("rayon_x", lac["rayon_x"] * 0.7)
+		anguille.set_meta("rayon_z", lac["rayon_z"] * 0.55)
+		anguille.set_meta("profondeur", lac["profondeur"])
+		anguille.set_meta("indice", i)
+		decor.add_child(anguille)
+	# 🌲 Les grands décors viennent en dernier : ils ne changent rien aux terrains existants
+	if not theme["grand_arbre"].is_empty():
+		decor.add_child(_grand_arbre(theme["grand_arbre"]))
+	if theme["lucioles"]:
+		decor.add_child(_lucioles())
+	numero = 1
+	for c in theme["cactus"]:
+		decor.add_child(_cactus(Vector3(c[0], 0.0, c[1]), c[2], numero))
+		numero += 1
+	if theme["canyons"]:
+		decor.add_child(_canyons())
+	# ❄️ Neige : sapins, flocons et plaques de glace
+	numero = 1
+	for s in theme["sapins"]:
+		decor.add_child(_sapin(Vector3(s[0], 0.0, s[1]), s[2], numero))
+		numero += 1
+	if theme["flocons"]:
+		decor.add_child(_flocons())
+	numero = 1
+	for g in theme["glace"]:
+		decor.add_child(_plaque_glace(g[0], g[1], numero))
+		numero += 1
+	# 🏰 Château : escaliers en marches, puis la salle derrière
+	numero = 1
+	for r in theme["rampes"]:
+		decor.add_child(_escalier(r, numero))
+		numero += 1
+	if theme["chateau"]:
+		decor.add_child(_chateau())
+	if theme["grotte"]:
+		decor.add_child(_grotte())
+
+
+# 🕳️ --- Grotte ---------------------------------------------------------------------------
+
+## 🕳️ Une arche de roche brune, épaisse, qui part du bord droit du plateau, monte en mur,
+## court en plafond vers la gauche et s'arrête avant le bord gauche (la sortie) : gros
+## tubes le long de GROTTE_COURBE, boules aux jointures, une seconde rangée plus sombre
+## derrière pour l'épaisseur, un fond de roche, des stalactites, et au milieu la plaque
+## de pierre avec sa flaque bleue qui luit, là où l'on réapparaît.
+func _grotte() -> Node3D:
+	var grotte := Node3D.new()
+	grotte.name = "Grotte"
+	var roche: Color = theme["grotte_roche"]
+	var sombre: Color = theme["grotte_sombre"]
+	var claire: Color = theme["grotte_claire"]
+	var recul := Vector3(0.0, 0.0, -3.4)
+	for i in GROTTE_COURBE.size() - 1:
+		grotte.add_child(_tube("Arche_%d" % (i + 1), GROTTE_COURBE[i], GROTTE_COURBE[i + 1], GROTTE_RAYON, GROTTE_RAYON, roche))
+		grotte.add_child(_tube("Arche_fond_%d" % (i + 1), GROTTE_COURBE[i] + recul, GROTTE_COURBE[i + 1] + recul, GROTTE_RAYON + 0.3, GROTTE_RAYON + 0.3, sombre))
+	for i in GROTTE_COURBE.size():
+		_boule(grotte, "Noeud_%d" % (i + 1), GROTTE_RAYON, GROTTE_COURBE[i], _materiau_uni(roche))
+		_boule(grotte, "Noeud_fond_%d" % (i + 1), GROTTE_RAYON + 0.3, GROTTE_COURBE[i] + recul, _materiau_uni(sombre))
+	# 🕳️ Le fond de la grotte, derrière le plan de jeu, avec quelques blocs plus clairs
+	_boite(grotte, "Fond", Vector3(26.0, 12.0, 1.0), Vector3(3.0, 5.0, -6.5), sombre)
+	for i in 9:
+		var taille := Vector3(rng.randf_range(1.2, 3.2), rng.randf_range(0.8, 2.2), rng.randf_range(0.4, 0.9))
+		var bloc := _boite(grotte, "Bloc_%d" % (i + 1), taille, Vector3(rng.randf_range(-7.0, 13.0), rng.randf_range(0.8, 9.0), -6.0 + taille.z * 0.5), sombre.lerp(claire, rng.randf_range(0.2, 0.6)))
+		bloc.rotation.z = rng.randf_range(-0.2, 0.2)
+	# 🕳️ Stalactites sous la voûte (pointe en bas), stalagmites au fond
+	for i in 6:
+		var h := rng.randf_range(1.0, 2.4)
+		var x := rng.randf_range(-7.0, 12.0)
+		var pointe := _cone(grotte, "Stalactite_%d" % (i + 1), rng.randf_range(0.3, 0.55), h, Vector3(x, _grotte_voute(x) - h * 0.5 + 0.15, rng.randf_range(-4.5, -1.0)), _materiau_uni(claire))
+		pointe.rotation.z = PI
+	for i in 4:
+		var h := rng.randf_range(0.6, 1.3)
+		_cone(grotte, "Stalagmite_%d" % (i + 1), rng.randf_range(0.25, 0.45), h, Vector3(rng.randf_range(-6.0, 12.0), h * 0.5 - 0.05, rng.randf_range(-5.5, -4.0)), _materiau_uni(claire))
+	# 🕳️ La plaque de pierre brune et sa flaque bleue, au milieu du plateau
+	var plaque := Node3D.new()
+	plaque.name = "Plaque"
+	grotte.add_child(plaque)
+	_boite(plaque, "Socle", Vector3(6.6, 1.0, 3.8), Vector3(0.0, -0.42, 1.0), theme["plaque"])
+	_boite(plaque, "Dessus", Vector3(6.4, 0.08, 3.6), Vector3(0.0, 0.12, 1.0), theme["plaque_claire"])
+	_boite(plaque, "Rebord", Vector3(6.6, 0.1, 0.15), Vector3(0.0, 0.1, 2.85), theme["plaque"].darkened(0.3))
+	# 🪨 Au milieu de la plaque, un tertre de pierre grise en trois paliers octogonaux (là où l'on
+	# réapparaît), entouré de petits cristaux cyan qui luisent, plantés de travers
+	var pierre := _materiau_uni(Color("8e8e9a"))
+	var pierre_claire := _materiau_uni(Color("a6a6b2"))
+	for i in 3:
+		_cylindre(plaque, "Tertre_%d" % (i + 1), 2.3 - 0.65 * i, 0.3, Vector3(0.0, 0.31 + 0.3 * i, 1.0), pierre_claire if i % 2 == 1 else pierre)
+	var lueur := StandardMaterial3D.new()
+	lueur.albedo_color = theme["flaque"]
+	lueur.roughness = 0.3
+	lueur.emission_enabled = true
+	lueur.emission = theme["flaque"]
+	lueur.emission_energy_multiplier = 1.2
+	for i in 8:
+		# (en demi-cercle devant et sur les côtés du tertre : derrière, on ne les verrait pas)
+		var angle := i * PI / 7.0
+		var r := rng.randf_range(2.6, 2.95)
+		var cristal := _boite(plaque, "Cristal_%d" % (i + 1), Vector3.ONE * rng.randf_range(0.3, 0.42), Vector3(cos(angle) * r, 0.4, 1.0 + sin(angle) * 1.4), theme["flaque"])
+		cristal.material_override = lueur
+		cristal.rotation = Vector3(rng.randf_range(0.3, 0.8), rng.randf_range(0.0, TAU), rng.randf_range(0.3, 0.8))
+	var lampe := OmniLight3D.new()
+	lampe.name = "Lueur"
+	lampe.light_color = theme["flaque"]
+	lampe.light_energy = 1.1
+	lampe.omni_range = 10.0
+	lampe.shadow_enabled = false
+	lampe.position = Vector3(0.0, 2.5, 2.0)
+	plaque.add_child(lampe)
+	return grotte
+
+
+## 🕳️ Hauteur du dessous de la voûte à l'abscisse x (d'après GROTTE_COLLISION)
+func _grotte_voute(x: float) -> float:
+	var dessous := [[-10.5, 8.8], [-6.0, 10.0], [1.0, 10.6], [9.0, 10.2], [13.0, 9.6], [14.8, 7.5]]
+	for i in dessous.size() - 1:
+		if x >= dessous[i][0] and x <= dessous[i + 1][0]:
+			var t: float = (x - dessous[i][0]) / (dessous[i + 1][0] - dessous[i][0])
+			return lerpf(dessous[i][1], dessous[i + 1][1], t)
+	return 10.0
+
+
+# ❄️ --- Neige -----------------------------------------------------------------------------
+
+## ❄️ Sapin enneigé : tronc, trois étages de feuillage en cône, chacun coiffé de neige.
+func _sapin(pos: Vector3, hauteur: float, numero: int) -> Node3D:
+	var sapin := Node3D.new()
+	sapin.name = "Sapin_%d" % numero
+	sapin.position = pos
+	sapin.rotation.y = rng.randf_range(0.0, TAU)
+	var brun := _materiau_uni(Color("4a3326"))
+	var vert := _materiau_uni(Color("2f5d3a"))
+	var neige := _materiau_uni(theme["herbe"])
+	_cylindre(sapin, "Tronc", 0.16, hauteur * 0.4, Vector3(0.0, hauteur * 0.2, 0.0), brun)
+	for k in 3:
+		var y := hauteur * (0.32 + 0.22 * k)
+		var rayon := (1.0 - 0.24 * k) * hauteur * 0.3
+		_cone(sapin, "Etage_%d" % (k + 1), rayon, hauteur * 0.38, Vector3(0.0, y, 0.0), vert)
+		# ❄️ Le haut de chaque étage est pris dans la neige
+		_cone(sapin, "Neige_%d" % (k + 1), rayon * 0.5, hauteur * 0.17, Vector3(0.0, y + hauteur * 0.1, 0.0), neige)
+	return sapin
+
+
+func _cone(parent: Node, nom: String, rayon: float, hauteur: float, pos: Vector3, m: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = rayon
+	cone.height = hauteur
+	cone.radial_segments = 8
+	cone.rings = 1
+	mi.mesh = cone
+	mi.material_override = m
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+## ❄️ Flocons : petits points blancs qui tombent lentement, derrière le plan de jeu.
+func _flocons() -> GPUParticles3D:
+	var particules := GPUParticles3D.new()
+	particules.name = "Flocons"
+	particules.amount = 90
+	particules.lifetime = 12.0
+	particules.preprocess = 12.0
+	particules.visibility_aabb = AABB(Vector3(-26.0, -16.0, -14.0), Vector3(52.0, 32.0, 20.0))
+	particules.position = Vector3(0.0, 13.0, -3.5)
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	proc.emission_box_extents = Vector3(20.0, 1.0, 5.0)
+	proc.direction = Vector3(0.15, -1.0, 0.0)
+	proc.spread = 20.0
+	proc.initial_velocity_min = 0.4
+	proc.initial_velocity_max = 0.9
+	proc.gravity = Vector3(0.0, -0.3, 0.0)
+	proc.scale_min = 0.6
+	proc.scale_max = 1.2
+	proc.turbulence_enabled = true
+	proc.turbulence_noise_strength = 0.7
+	proc.turbulence_noise_scale = 2.0
+	particules.process_material = proc
+	var flocon := QuadMesh.new()
+	flocon.size = Vector2(0.12, 0.12)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("f8fbff")
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	flocon.material = m
+	particules.draw_pass_1 = flocon
+	return particules
+
+
+## ❄️ Plaque de glace posée sur le plateau entre x_min et x_max : un disque plat, translucide
+## et luisant, qui suit la largeur du plateau à cet endroit.
+func _plaque_glace(x_min: float, x_max: float, numero: int) -> MeshInstance3D:
+	var centre_x := (x_min + x_max) * 0.5
+	var rx := (x_max - x_min) * 0.5
+	var rz := 5.0 * sqrt(maxf(0.0, 1.0 - pow(centre_x / 12.0, 2.0))) * 0.88
+	var bleu: Color = theme["glace_couleur"]
+	var anneaux := [
+		{"y": 0.06, "rx": rx * 0.97, "rz": rz * 0.97, "couleur": bleu, "bruit": 0.0, "lisse": false},
+		{"y": 0.0, "rx": rx, "rz": rz, "couleur": bleu, "bruit": 0.0, "lisse": false},
+	]
+	var mesh := _corps_de_revolution(anneaux, 28, true, Vector3.ZERO, Vector3(0.0, -0.02, 0.0))
+	var mi := MeshInstance3D.new()
+	mi.name = "Glace_%d" % numero
+	mi.mesh = mesh
+	mi.material_override = _materiau_glace()
+	mi.position = Vector3(centre_x, 0.0, 0.0)
+	return mi
+
+
+func _materiau_glace() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = theme["glace_couleur"]
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.08
+	m.metallic = 0.15
+	m.emission_enabled = true
+	m.emission = Color(0.35, 0.55, 0.85)
+	m.emission_energy_multiplier = 0.18
+	return m
+
+
+# 🏰 --- Château noir -----------------------------------------------------------------------
+
+func _boite(parent: Node, nom: String, taille: Vector3, pos: Vector3, couleur: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	var boite := BoxMesh.new()
+	boite.size = taille
+	mi.mesh = boite
+	mi.material_override = _materiau_uni(couleur)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+## 🏰 Escalier en marches de pierre qui suit une rampe [[x, y]...] : la pente va du point
+## le plus bas et le plus éloigné jusqu'au point le plus haut.
+func _escalier(rampe: Array, numero: int) -> Node3D:
+	var escalier := Node3D.new()
+	escalier.name = "Escalier_%d" % numero
+	if rampe.size() < 2:
+		return escalier
+	var haut := Vector2(rampe[0][0], rampe[0][1])
+	var bas_y: float = rampe[0][1]
+	for p in rampe:
+		if p[1] > haut.y:
+			haut = Vector2(p[0], p[1])
+		bas_y = minf(bas_y, p[1])
+	var depart := haut.x
+	for p in rampe:
+		if is_equal_approx(p[1], bas_y) and absf(p[0] - haut.x) > absf(depart - haut.x):
+			depart = p[0]
+	var marches := 10
+	var hauteur := haut.y - bas_y
+	var sens := signf(haut.x - depart)
+	var largeur := absf(haut.x - depart) / marches
+	for i in marches:
+		# 🏰 Chaque bloc monte jusqu'au milieu de sa marche, la pente passe au milieu des girons
+		var h := (i + 0.5) * hauteur / marches
+		var x := depart + sens * (i + 0.5) * largeur
+		var couleur: Color = theme["pierre_claire"] if i % 2 == 0 else theme["pierre"]
+		_boite(escalier, "Marche_%d" % (i + 1), Vector3(largeur, h, 3.0), Vector3(x, bas_y + h * 0.5, 0.0), couleur)
+	return escalier
+
+
+## 🏰 La grande salle : dalles au sol, mur du fond avec ses fenêtres en arche sur la nuit,
+## torches, colonnes, balustrade derrière l'étage, bannières et tours crénelées au loin.
+func _chateau() -> Node3D:
+	var salle := Node3D.new()
+	salle.name = "Chateau"
+	var pierre: Color = theme["pierre"]
+	var claire: Color = theme["pierre_claire"]
+	var sombre: Color = theme["pierre_sombre"]
+
+	# 🏰 Dalles posées sur le sol, un peu décalées, pour casser l'uniformité
+	for k in 14:
+		var x := -10.5 + k * 1.6 + rng.randf_range(-0.2, 0.2)
+		var z := rng.randf_range(-3.2, 2.6)
+		_boite(salle, "Dalle_%d" % (k + 1), Vector3(1.3, 0.03, 0.9), Vector3(x, 0.015, z), claire if k % 2 == 0 else sombre)
+
+	# 🏰 Mur du fond et sa plinthe
+	_boite(salle, "Mur", Vector3(32.0, 11.5, 0.8), Vector3(0.0, 5.75, -5.9), pierre)
+	_boite(salle, "Plinthe", Vector3(32.0, 0.6, 0.95), Vector3(0.0, 0.3, -5.9), claire)
+	_boite(salle, "Corniche", Vector3(32.0, 0.4, 1.0), Vector3(0.0, 11.0, -5.9), claire)
+
+	# 🏰 On est à l'intérieur : plafond de pierre au-dessus de la salle (derrière le plan de
+	# jeu), poutres de bois qui le soutiennent, et un lustre à bougies suspendu au milieu
+	_boite(salle, "Plafond", Vector3(32.0, 0.5, 6.0), Vector3(0.0, 11.75, -3.0), sombre)
+	var bois := Color("3a2a1e")
+	var numero := 1
+	for x in [-11.0, -5.5, 0.0, 5.5, 11.0]:
+		_boite(salle, "Poutre_%d" % numero, Vector3(0.55, 0.6, 6.0), Vector3(x, 11.2, -3.0), bois)
+		numero += 1
+	_boite(salle, "Poutre_longue", Vector3(32.0, 0.45, 0.5), Vector3(0.0, 11.2, -0.6), bois)
+	var lustre := Node3D.new()
+	lustre.name = "Lustre"
+	lustre.position = Vector3(0.0, 8.6, -2.8)
+	_cylindre(lustre, "Chaine", 0.05, 2.9, Vector3(0.0, 1.45, 0.0), _materiau_uni(Color("2a2a30")))
+	var cercle := MeshInstance3D.new()
+	cercle.name = "Cercle"
+	var tore := TorusMesh.new()
+	tore.inner_radius = 1.25
+	tore.outer_radius = 1.45
+	tore.rings = 16
+	tore.ring_segments = 6
+	cercle.mesh = tore
+	cercle.material_override = _materiau_uni(Color("2a2a30"))
+	lustre.add_child(cercle)
+	var flamme := StandardMaterial3D.new()
+	flamme.albedo_color = Color("ffd27a")
+	flamme.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flamme.emission_enabled = true
+	flamme.emission = Color("ffb347")
+	flamme.emission_energy_multiplier = 1.6
+	for b in 8:
+		var a := TAU * b / 8.0
+		_cylindre(lustre, "Bougie_%d" % (b + 1), 0.07, 0.35, Vector3(cos(a) * 1.35, 0.25, sin(a) * 1.35), _materiau_uni(Color("e8e2d0")))
+		var feu := MeshInstance3D.new()
+		feu.name = "Feu_%d" % (b + 1)
+		var goutte := SphereMesh.new()
+		goutte.radius = 0.09
+		goutte.height = 0.26
+		goutte.radial_segments = 6
+		goutte.rings = 3
+		feu.mesh = goutte
+		feu.material_override = flamme
+		feu.position = Vector3(cos(a) * 1.35, 0.55, sin(a) * 1.35)
+		lustre.add_child(feu)
+	var lueur := OmniLight3D.new()
+	lueur.name = "Lueur"
+	lueur.position = Vector3(0.0, 0.4, 0.0)
+	lueur.light_color = Color("ffc070")
+	lueur.light_energy = 2.2
+	lueur.omni_range = 16.0
+	lueur.omni_attenuation = 1.1
+	lustre.add_child(lueur)
+	salle.add_child(lustre)
+
+	# 🏰 Fenêtres en arche : cadre en pierre claire, vitrail pâle qui laisse passer la nuit
+	numero = 1
+	for x in [-8.5, 0.0, 8.5]:
+		salle.add_child(_fenetre(Vector3(x, 5.2, -5.48), 1.8, 4.2, numero))
+		numero += 1
+
+	# 🏰 Colonnes : fût, base et chapiteau
+	numero = 1
+	for x in [-10.8, -3.6, 3.6, 10.8]:
+		var colonne := Node3D.new()
+		colonne.name = "Colonne_%d" % numero
+		colonne.position = Vector3(x, 0.0, -3.4)
+		_boite(colonne, "Base", Vector3(1.5, 0.4, 1.5), Vector3(0.0, 0.2, 0.0), claire)
+		_cylindre(colonne, "Fut", 0.48, 9.6, Vector3(0.0, 5.2, 0.0), _materiau_uni(pierre))
+		_boite(colonne, "Chapiteau", Vector3(1.5, 0.4, 1.5), Vector3(0.0, 10.2, 0.0), claire)
+		salle.add_child(colonne)
+		numero += 1
+
+	# 🏰 Balustrade derrière l'étage (z négatif : jamais sur le chemin des combattants)
+	var balustrade := Node3D.new()
+	balustrade.name = "Balustrade"
+	var k := 1
+	for x in range(-5, 6):
+		_cylindre(balustrade, "Poteau_%d" % k, 0.08, 0.8, Vector3(float(x) * 1.1, 4.4, -1.35), _materiau_uni(claire))
+		k += 1
+	_boite(balustrade, "Rampe", Vector3(12.2, 0.12, 0.16), Vector3(0.0, 4.85, -1.35), claire)
+	salle.add_child(balustrade)
+
+	# 🔥 Torches sur le mur du fond, animées par leur script
+	numero = 1
+	for x in [-11.5, -4.5, 4.5, 11.5]:
+		var torche := Node3D.new()
+		torche.name = "Torche_%d" % numero
+		torche.set_script(load("res://scripts/torche.gd"))
+		torche.position = Vector3(x, 2.4, -5.4)
+		torche.set_meta("couleur", theme["torche"])
+		salle.add_child(torche)
+		numero += 1
+
+	# 🏰 Bannières rouge sombre à liseré doré, de part et d'autre de la fenêtre du milieu
+	numero = 1
+	for x in [-4.2, 4.2]:
+		var banniere := Node3D.new()
+		banniere.name = "Banniere_%d" % numero
+		banniere.position = Vector3(x, 7.6, -5.44)
+		_boite(banniere, "Tissu", Vector3(1.3, 3.0, 0.06), Vector3.ZERO, Color("7a1a24"))
+		_boite(banniere, "Tringle", Vector3(1.7, 0.1, 0.12), Vector3(0.0, 1.55, 0.0), Color("c9a24a"))
+		_boite(banniere, "Liseret", Vector3(1.3, 0.14, 0.07), Vector3(0.0, -1.2, 0.0), Color("c9a24a"))
+		salle.add_child(banniere)
+		numero += 1
+
+	# 🏰 Tours crénelées au loin, de chaque côté
+	numero = 1
+	for x in [-18.5, 18.5]:
+		var tour := Node3D.new()
+		tour.name = "Tour_%d" % numero
+		tour.position = Vector3(x, 0.0, -9.5)
+		_cylindre(tour, "Fut", 2.3, 15.0, Vector3(0.0, 6.5, 0.0), _materiau_uni(sombre))
+		_cylindre(tour, "Couronne", 2.6, 0.6, Vector3(0.0, 14.2, 0.0), _materiau_uni(pierre))
+		for m in 8:
+			var a := TAU * m / 8.0
+			_boite(tour, "Merlon_%d" % (m + 1), Vector3(0.7, 0.8, 0.7), Vector3(cos(a) * 2.3, 14.9, sin(a) * 2.3), pierre)
+		salle.add_child(tour)
+		numero += 1
+	return salle
+
+
+## 🏰 Fenêtre en arche : cadre en pierre claire et vitre pâle qui luit (la nuit derrière).
+func _fenetre(pos: Vector3, largeur: float, hauteur: float, numero: int) -> Node3D:
+	var fenetre := Node3D.new()
+	fenetre.name = "Fenetre_%d" % numero
+	fenetre.position = pos
+	var cadre := MeshInstance3D.new()
+	cadre.name = "Cadre"
+	cadre.mesh = _disque_arche(largeur + 0.5, hauteur + 0.25, theme["pierre_claire"])
+	cadre.material_override = materiau
+	cadre.position = Vector3(0.0, -hauteur * 0.5 - 0.12, -0.02)
+	fenetre.add_child(cadre)
+	var vitre := MeshInstance3D.new()
+	vitre.name = "Vitre"
+	vitre.mesh = _disque_arche(largeur, hauteur, Color.WHITE)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = theme["fenetre"].darkened(0.35)
+	m.emission_enabled = true
+	m.emission = theme["fenetre"]
+	m.emission_energy_multiplier = 1.3
+	vitre.material_override = m
+	vitre.position = Vector3(0.0, -hauteur * 0.5, 0.02)
+	fenetre.add_child(vitre)
+	# 🏰 Meneaux : une croix de pierre dans la vitre
+	_boite(fenetre, "Meneau", Vector3(0.12, hauteur, 0.08), Vector3(0.0, 0.0, 0.05), theme["pierre_claire"])
+	_boite(fenetre, "Traverse", Vector3(largeur, 0.12, 0.08), Vector3(0.0, 0.2, 0.05), theme["pierre_claire"])
+	return fenetre
+
+
+## 🏰 Disque en forme d'arche (plein), dans le plan XY, base à y = 0, face vers +z
+func _disque_arche(largeur: float, hauteur: float, couleur: Color) -> ArrayMesh:
+	var contour := _contour_arche(largeur, hauteur, 10)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre := Vector3(0.0, hauteur * 0.45, 0.0)
+	for i in contour.size():
+		var j := (i + 1) % contour.size()
+		# 🏰 Sens horaire vu de face (+z) : la face regarde la caméra
+		_triangle(st, centre, Vector3(contour[j].x, contour[j].y, 0.0), Vector3(contour[i].x, contour[i].y, 0.0), couleur, couleur, couleur, false)
+	st.generate_normals()
+	return st.commit()
+
+
+## 🏜️ Cactus : un fût vert, deux bras coudés, le tout coiffé de bouts arrondis.
+func _cactus(pos: Vector3, hauteur: float, numero: int) -> Node3D:
+	var cactus := Node3D.new()
+	cactus.name = "Cactus_%d" % numero
+	cactus.position = pos
+	cactus.rotation.y = rng.randf_range(-0.4, 0.4)
+	var vert := _materiau_uni(Color("4f8f3a"))
+	var clair := _materiau_uni(Color("6fb24a"))
+	_cylindre(cactus, "Fut", 0.26, hauteur, Vector3(0.0, hauteur * 0.5, 0.0), vert)
+	_boule(cactus, "Sommet", 0.26, Vector3(0.0, hauteur, 0.0), clair)
+	# 🏜️ Bras : un coude horizontal puis une montée, de chaque côté à des hauteurs différentes
+	var cotes := [[-1.0, 0.45], [1.0, 0.6]]
+	var k := 1
+	for c in cotes:
+		var sens: float = c[0]
+		var y: float = hauteur * c[1]
+		var coude := _cylindre(cactus, "Coude_%d" % k, 0.14, 0.55, Vector3(sens * 0.42, y, 0.0), vert)
+		coude.rotation.z = PI * 0.5
+		var montee := hauteur * 0.3
+		_cylindre(cactus, "Bras_%d" % k, 0.14, montee, Vector3(sens * 0.66, y + montee * 0.5, 0.0), vert)
+		_boule(cactus, "Bout_%d" % k, 0.15, Vector3(sens * 0.66, y + montee, 0.0), clair)
+		k += 1
+	return cactus
+
+
+func _cylindre(parent: Node, nom: String, rayon: float, hauteur: float, pos: Vector3, m: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	var cylindre := CylinderMesh.new()
+	cylindre.top_radius = rayon
+	cylindre.bottom_radius = rayon
+	cylindre.height = hauteur
+	cylindre.radial_segments = 8
+	cylindre.rings = 1
+	mi.mesh = cylindre
+	mi.material_override = m
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _boule(parent: Node, nom: String, rayon: float, pos: Vector3, m: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	var sphere := SphereMesh.new()
+	sphere.radius = rayon
+	sphere.height = rayon * 2.0
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	mi.mesh = sphere
+	mi.material_override = m
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+## 🏜️ Canyons : de grandes mesas rouges étagées, loin derrière l'île, dont la base se perd
+## sous l'horizon. [x, z, demi-largeur, demi-profondeur, hauteur du sommet]
+func _canyons() -> Node3D:
+	var canyons := Node3D.new()
+	canyons.name = "Canyons"
+	var mesas := [
+		[-36.0, -36.0, 11.0, 7.0, 5.0],
+		[-16.0, -48.0, 15.0, 9.0, 11.0],
+		[8.0, -42.0, 9.0, 6.0, 4.0],
+		[29.0, -38.0, 13.0, 8.0, 7.0],
+		[52.0, -50.0, 17.0, 10.0, 13.0],
+		[-58.0, -52.0, 16.0, 10.0, 10.0],
+		[2.0, -64.0, 30.0, 12.0, 17.0],
+		[-34.0, -68.0, 22.0, 12.0, 20.0],
+		[38.0, -70.0, 26.0, 12.0, 18.0],
+	]
+	var clair: Color = theme["canyon_clair"]
+	var moyen: Color = theme["canyon"]
+	var sombre: Color = theme["canyon_sombre"]
+	var numero := 1
+	for m in mesas:
+		var w: float = m[2]
+		var d: float = m[3]
+		var h: float = m[4]
+		# 🏜️ Des strates : chaque corniche élargit un peu la mesa, la couleur alterne
+		var anneaux := [
+			{"y": h, "rx": w * 0.8, "rz": d * 0.8, "couleur": clair, "bruit": 0.08, "lisse": false},
+			{"y": h - 1.6, "rx": w * 0.86, "rz": d * 0.86, "couleur": clair, "bruit": 0.1, "lisse": false},
+			{"y": h - 1.8, "rx": w * 0.92, "rz": d * 0.92, "couleur": moyen, "bruit": 0.1, "lisse": false},
+			{"y": h * 0.55, "rx": w * 0.96, "rz": d * 0.96, "couleur": moyen, "bruit": 0.1, "lisse": false},
+			{"y": h * 0.5, "rx": w * 1.06, "rz": d * 1.06, "couleur": sombre, "bruit": 0.12, "lisse": false},
+			{"y": h * 0.2, "rx": w * 1.1, "rz": d * 1.1, "couleur": moyen, "bruit": 0.1, "lisse": false},
+			{"y": -8.0, "rx": w * 1.3, "rz": d * 1.3, "couleur": sombre, "bruit": 0.1, "lisse": false},
+			{"y": -40.0, "rx": w * 1.5, "rz": d * 1.5, "couleur": sombre.darkened(0.25), "bruit": 0.05, "lisse": false},
+		]
+		var mesh := _corps_de_revolution(anneaux, 14, true, Vector3.ZERO, Vector3(0.0, -42.0, 0.0))
+		var mi := _ajouter_mesh(canyons, "Mesa_%d" % numero, mesh, Vector3(m[0], 0.0, m[1]))
+		mi.rotation.y = rng.randf_range(-0.3, 0.3)
+		numero += 1
+	return canyons
+
+
+## 🌲 Tube effilé entre deux points, construit le long de l'axe Y puis orienté.
+func _tube(nom: String, depart: Vector3, arrivee: Vector3, r0: float, r1: float, couleur: Color) -> MeshInstance3D:
+	var longueur := depart.distance_to(arrivee)
+	var anneaux := [
+		{"y": longueur, "rx": r1, "rz": r1, "couleur": couleur, "bruit": 0.05, "lisse": false},
+		{"y": longueur * 0.5, "rx": (r0 + r1) * 0.5, "rz": (r0 + r1) * 0.5, "couleur": couleur, "bruit": 0.05, "lisse": false},
+		{"y": 0.0, "rx": r0, "rz": r0, "couleur": couleur, "bruit": 0.05, "lisse": false},
+	]
+	var mesh := _corps_de_revolution(anneaux, 8, true, Vector3.ZERO, Vector3(0.0, -r0 * 0.6, 0.0))
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	mi.mesh = mesh
+	mi.material_override = materiau
+	mi.position = depart
+	mi.quaternion = Quaternion(Vector3.UP, (arrivee - depart).normalized())
+	return mi
+
+
+## 🌲 Boule de feuillage à facettes, comme celles des arbres, à la taille voulue.
+func _boule_feuillage(parent: Node, nom: String, pos: Vector3, taille: float, feuillage: Color, sombre: Color) -> MeshInstance3D:
+	var anneaux := [
+		{"y": 0.9, "rx": 0.8, "rz": 0.8, "couleur": feuillage, "bruit": 0.12, "lisse": false},
+		{"y": 0.1, "rx": 1.3, "rz": 1.3, "couleur": feuillage, "bruit": 0.12, "lisse": false},
+		{"y": -0.7, "rx": 0.9, "rz": 0.9, "couleur": sombre, "bruit": 0.12, "lisse": false},
+	]
+	var mesh := _corps_de_revolution(anneaux, 9, false, Vector3(0.0, 1.5, 0.0), Vector3(0.0, -1.2, 0.0))
+	var boule := _ajouter_mesh(parent, nom, mesh, pos)
+	boule.scale = Vector3.ONE * taille
+	boule.rotation.y = rng.randf_range(0.0, TAU)
+	return boule
+
+
+## 🌲 Grand arbre : bien plus haut que les autres, avec à sa base une entrée creusée dans
+## le tronc (porche en arche, embrasure sombre qui luit d'une lumière chaude).
+func _grand_arbre(config: Dictionary) -> Node3D:
+	var hauteur: float = config.get("hauteur", 9.0)
+	var arbre := Node3D.new()
+	arbre.name = "GrandArbre"
+	arbre.position = Vector3(config.get("x", 4.0), 0.0, config.get("z", -3.2))
+	var ecorce: Color = theme["tronc"]
+	var anneaux := [
+		{"y": hauteur, "rx": 0.75, "rz": 0.75, "couleur": ecorce, "bruit": 0.05, "lisse": false},
+		{"y": hauteur * 0.55, "rx": 0.95, "rz": 0.95, "couleur": ecorce, "bruit": 0.05, "lisse": false},
+		{"y": 2.4, "rx": 1.15, "rz": 1.15, "couleur": ecorce, "bruit": 0.05, "lisse": false},
+		{"y": 0.6, "rx": 1.5, "rz": 1.5, "couleur": ecorce.darkened(0.15), "bruit": 0.06, "lisse": false},
+		{"y": -0.1, "rx": 1.95, "rz": 1.95, "couleur": ecorce.darkened(0.25), "bruit": 0.1, "lisse": false},
+	]
+	var tronc := _corps_de_revolution(anneaux, 14, true, Vector3.ZERO, Vector3(0.0, -0.7, 0.0))
+	_ajouter_mesh(arbre, "Tronc", tronc, Vector3.ZERO)
+	# 🌲 Quelques grosses branches qui partent du tronc
+	var branches := [
+		[Vector3(0.0, hauteur * 0.7, 0.0), Vector3(-3.2, hauteur * 0.95, 0.8), 0.4],
+		[Vector3(0.0, hauteur * 0.62, 0.0), Vector3(3.4, hauteur * 0.9, -0.6), 0.4],
+		[Vector3(0.0, hauteur * 0.8, 0.0), Vector3(-1.4, hauteur + 1.2, -1.6), 0.3],
+	]
+	var numero := 1
+	for b in branches:
+		arbre.add_child(_tube("Branche_%d" % numero, b[0], b[1], b[2], b[2] * 0.4, ecorce))
+		numero += 1
+	# 🌲 Feuillage : une couronne de grosses boules
+	var boules := [
+		[Vector3(0.0, hauteur + 1.8, 0.0), 2.8], [Vector3(-2.8, hauteur + 0.4, 0.7), 2.2], [Vector3(3.0, hauteur + 0.6, -0.5), 2.3],
+		[Vector3(-1.2, hauteur - 0.9, -1.5), 1.9], [Vector3(1.4, hauteur - 0.7, 1.3), 1.8], [Vector3(0.2, hauteur + 3.6, -0.4), 1.9],
+	]
+	numero = 1
+	for b in boules:
+		_boule_feuillage(arbre, "Feuillage_%d" % numero, b[0], b[1], theme["feuillage"], theme["feuillage_sombre"])
+		numero += 1
+
+	# 🌲 L'entrée, tournée vers la caméra : porche en arche, embrasure, lumière chaude
+	var porte := _porte(1.1, 1.9, 0.25, 2.1)
+	var cadre := MeshInstance3D.new()
+	cadre.name = "Cadre"
+	cadre.mesh = porte[0]
+	var m_cadre := _materiau_vertex()
+	m_cadre.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cadre.material_override = m_cadre
+	arbre.add_child(cadre)
+	var interieur := MeshInstance3D.new()
+	interieur.name = "Interieur"
+	interieur.mesh = porte[1]
+	var m_int := StandardMaterial3D.new()
+	m_int.albedo_color = Color("4a2408")
+	m_int.emission_enabled = true
+	m_int.emission = theme["porte_lueur"]
+	m_int.emission_energy_multiplier = 1.3
+	m_int.cull_mode = BaseMaterial3D.CULL_DISABLED
+	interieur.material_override = m_int
+	arbre.add_child(interieur)
+	var lumiere := OmniLight3D.new()
+	lumiere.name = "Lumiere"
+	lumiere.position = Vector3(0.0, 1.0, 1.6)
+	lumiere.light_color = theme["porte_lueur"]
+	lumiere.light_energy = 2.4
+	lumiere.omni_range = 7.0
+	lumiere.omni_attenuation = 1.2
+	arbre.add_child(lumiere)
+	# 🌲 Trois pierres plates devant l'entrée
+	var pierre := _materiau_uni(theme["roche"])
+	for k in 3:
+		var dalle := MeshInstance3D.new()
+		dalle.name = "Dalle_%d" % (k + 1)
+		var disque := CylinderMesh.new()
+		disque.top_radius = 0.32 - k * 0.04
+		disque.bottom_radius = 0.36 - k * 0.04
+		disque.height = 0.06
+		disque.radial_segments = 7
+		disque.rings = 1
+		dalle.mesh = disque
+		dalle.material_override = pierre
+		dalle.position = Vector3(0.25 * (k % 2) - 0.1, 0.03, 2.6 + k * 0.75)
+		arbre.add_child(dalle)
+	return arbre
+
+
+## 🌲 Contour d'une arche (rectangle surmonté d'un demi-cercle), dans le plan XY, base à y = 0.
+func _contour_arche(largeur: float, hauteur: float, n: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var r := largeur * 0.5
+	var y_arc := hauteur - r
+	pts.append(Vector2(-r, 0.0))
+	pts.append(Vector2(r, 0.0))
+	pts.append(Vector2(r, y_arc))
+	for i in range(1, n):
+		var a := PI * float(i) / float(n)
+		pts.append(Vector2(cos(a) * r, y_arc + sin(a) * r))
+	pts.append(Vector2(-r, y_arc))
+	return pts
+
+
+## 🌲 Porche d'entrée : [maillage du cadre (face avant, parois de l'embrasure, flancs),
+## maillage du mur du fond]. Le porche va de z = 0 (dans le tronc) à z = profondeur.
+func _porte(largeur: float, hauteur: float, epaisseur: float, profondeur: float) -> Array:
+	var n := 10
+	var interieur := _contour_arche(largeur, hauteur, n)
+	var exterieur := _contour_arche(largeur + 2.0 * epaisseur, hauteur + epaisseur, n)
+	var nb := interieur.size()
+	var clair: Color = theme["tronc"].lightened(0.12)
+	var sombre: Color = theme["tronc"].darkened(0.45)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in nb:
+		if i == 0:
+			continue # 🌲 le bas de l'arche est le sol : pas de seuil, pas de plancher
+		var j := (i + 1) % nb
+		var pi_av := Vector3(exterieur[i].x, exterieur[i].y, profondeur)
+		var pj_av := Vector3(exterieur[j].x, exterieur[j].y, profondeur)
+		var qi_av := Vector3(interieur[i].x, interieur[i].y, profondeur)
+		var qj_av := Vector3(interieur[j].x, interieur[j].y, profondeur)
+		var pi_ar := Vector3(exterieur[i].x, exterieur[i].y, 0.0)
+		var pj_ar := Vector3(exterieur[j].x, exterieur[j].y, 0.0)
+		var qi_ar := Vector3(interieur[i].x, interieur[i].y, 0.0)
+		var qj_ar := Vector3(interieur[j].x, interieur[j].y, 0.0)
+		# 🌲 Face avant du cadre
+		_triangle(st, pi_av, qi_av, qj_av, clair, clair, clair, false)
+		_triangle(st, pi_av, qj_av, pj_av, clair, clair, clair, false)
+		# 🌲 Parois de l'embrasure, jusqu'au fond
+		_triangle(st, qi_av, qi_ar, qj_ar, sombre, sombre, sombre, false)
+		_triangle(st, qi_av, qj_ar, qj_av, sombre, sombre, sombre, false)
+		# 🌲 Flancs extérieurs du porche
+		_triangle(st, pi_av, pj_av, pj_ar, clair, clair, clair, false)
+		_triangle(st, pi_av, pj_ar, pi_ar, clair, clair, clair, false)
+	st.generate_normals()
+	var cadre := st.commit()
+	var st2 := SurfaceTool.new()
+	st2.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre := Vector3(0.0, hauteur * 0.45, 0.02)
+	var blanc := Color.WHITE
+	for i in nb:
+		var j := (i + 1) % nb
+		_triangle(st2, centre, Vector3(interieur[i].x, interieur[i].y, 0.02), Vector3(interieur[j].x, interieur[j].y, 0.02), blanc, blanc, blanc, false)
+	st2.generate_normals()
+	return [cadre, st2.commit()]
+
+
+## ✨ Lucioles : petits points lumineux qui dérivent lentement derrière le plan de jeu.
+func _lucioles() -> GPUParticles3D:
+	var particules := GPUParticles3D.new()
+	particules.name = "Lucioles"
+	particules.amount = 36
+	particules.lifetime = 10.0
+	particules.preprocess = 10.0
+	particules.visibility_aabb = AABB(Vector3(-18.0, -2.0, -8.0), Vector3(36.0, 14.0, 10.0))
+	particules.position = Vector3(0.0, 2.6, -2.6)
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	proc.emission_box_extents = Vector3(13.0, 2.4, 2.2)
+	proc.direction = Vector3(0.0, 1.0, 0.0)
+	proc.spread = 180.0
+	proc.initial_velocity_min = 0.15
+	proc.initial_velocity_max = 0.45
+	proc.gravity = Vector3.ZERO
+	proc.scale_min = 0.6
+	proc.scale_max = 1.2
+	proc.turbulence_enabled = true
+	proc.turbulence_noise_strength = 0.8
+	proc.turbulence_noise_scale = 1.6
+	particules.process_material = proc
+	var point := QuadMesh.new()
+	point.size = Vector2(0.14, 0.14)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("e4ff6a")
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	point.material = m
+	particules.draw_pass_1 = point
+	return particules
+
+
+## 🏝️ Fleur bleue : une tige, cinq pétales et un cœur jaune.
+func _fleur(pos: Vector3, numero: int) -> Node3D:
+	var fleur := Node3D.new()
+	fleur.name = "Fleur_%d" % numero
+	fleur.position = pos
+	fleur.rotation.y = rng.randf_range(0.0, TAU)
+	var tige := MeshInstance3D.new()
+	tige.name = "Tige"
+	var cylindre := CylinderMesh.new()
+	cylindre.top_radius = 0.035
+	cylindre.bottom_radius = 0.05
+	cylindre.height = 0.55
+	cylindre.radial_segments = 6
+	cylindre.rings = 1
+	tige.mesh = cylindre
+	tige.position.y = 0.275
+	tige.material_override = _materiau_uni(Color("4f9a37"))
+	fleur.add_child(tige)
+	var bleu := _materiau_uni(Color("3f7fff"))
+	for k in 5:
+		var petale := MeshInstance3D.new()
+		petale.name = "Petale_%d" % (k + 1)
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.11
+		sphere.height = 0.14
+		sphere.radial_segments = 8
+		sphere.rings = 4
+		petale.mesh = sphere
+		petale.material_override = bleu
+		var angle := TAU * k / 5.0
+		petale.position = Vector3(cos(angle) * 0.13, 0.57, sin(angle) * 0.13)
+		fleur.add_child(petale)
+	var coeur := MeshInstance3D.new()
+	coeur.name = "Coeur"
+	var boule := SphereMesh.new()
+	boule.radius = 0.07
+	boule.height = 0.1
+	boule.radial_segments = 8
+	boule.rings = 4
+	coeur.mesh = boule
+	coeur.material_override = _materiau_uni(Color("f2c14e"))
+	coeur.position.y = 0.6
+	fleur.add_child(coeur)
+	return fleur
+
+
+## 🏝️ Arbre : tronc en cylindre, feuillage en trois boules irrégulières à facettes.
+func _arbre(pos: Vector3, hauteur: float, numero: int) -> Node3D:
+	var arbre := Node3D.new()
+	arbre.name = "Arbre_%d" % numero
+	arbre.position = pos
+	var tronc := MeshInstance3D.new()
+	tronc.name = "Tronc"
+	var cylindre := CylinderMesh.new()
+	cylindre.top_radius = 0.22
+	cylindre.bottom_radius = 0.36
+	cylindre.height = hauteur
+	cylindre.radial_segments = 8
+	cylindre.rings = 1
+	tronc.mesh = cylindre
+	tronc.position = Vector3(0.0, hauteur * 0.5, 0.0)
+	tronc.material_override = _materiau_uni(theme["tronc"])
+	arbre.add_child(tronc)
+
+	var feuillage: Color = theme["feuillage"]
+	var sombre: Color = theme["feuillage_sombre"]
+	var positions := [Vector3(0.0, hauteur + 0.9, 0.0), Vector3(-0.9, hauteur + 0.2, 0.3), Vector3(0.9, hauteur + 0.3, -0.3)]
+	for k in positions.size():
+		var anneaux := [
+			{"y": 0.9, "rx": 0.8, "rz": 0.8, "couleur": feuillage, "bruit": 0.12, "lisse": false},
+			{"y": 0.1, "rx": 1.3, "rz": 1.3, "couleur": feuillage, "bruit": 0.12, "lisse": false},
+			{"y": -0.7, "rx": 0.9, "rz": 0.9, "couleur": sombre, "bruit": 0.12, "lisse": false},
+		]
+		var mesh := _corps_de_revolution(anneaux, 9, false, Vector3(0.0, 1.5, 0.0), Vector3(0.0, -1.2, 0.0))
+		var boule := _ajouter_mesh(arbre, "Feuillage_%d" % (k + 1), mesh, positions[k])
+		boule.scale = Vector3.ONE * rng.randf_range(1.0, 1.35)
+		boule.rotation.y = rng.randf_range(0.0, TAU)
+	return arbre
+
+
+## 🏝️ Buisson : une boule aplatie à facettes posée au sol.
+func _buisson(pos: Vector3, rayon: float, numero: int) -> MeshInstance3D:
+	var couleur: Color = theme["buisson"]
+	var anneaux := [
+		{"y": 0.75, "rx": 0.6, "rz": 0.6, "couleur": couleur, "bruit": 0.15, "lisse": false},
+		{"y": 0.35, "rx": 1.1, "rz": 1.0, "couleur": couleur, "bruit": 0.15, "lisse": false},
+		{"y": 0.0, "rx": 0.9, "rz": 0.8, "couleur": couleur.darkened(0.3), "bruit": 0.1, "lisse": false},
+	]
+	var mesh := _corps_de_revolution(anneaux, 10, false, Vector3(0.0, 1.05, 0.0), Vector3(0.0, -0.1, 0.0))
+	var mi := MeshInstance3D.new()
+	mi.name = "Buisson_%d" % numero
+	mi.mesh = mesh
+	mi.material_override = materiau
+	mi.position = pos
+	mi.scale = Vector3.ONE * rayon
+	return mi
+
+
+## 🏝️ Feuilles qui tombent lentement en tourbillonnant, derrière le plan de jeu.
+func _feuilles() -> GPUParticles3D:
+	var particules := GPUParticles3D.new()
+	particules.name = "Feuilles"
+	particules.amount = 40
+	particules.lifetime = 9.0
+	particules.preprocess = 9.0
+	particules.visibility_aabb = AABB(Vector3(-24.0, -16.0, -14.0), Vector3(48.0, 30.0, 20.0))
+	particules.position = Vector3(0.0, 11.0, -3.5)
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	proc.emission_box_extents = Vector3(16.0, 1.0, 4.0)
+	proc.direction = Vector3(0.4, -1.0, 0.0)
+	proc.spread = 35.0
+	proc.initial_velocity_min = 0.5
+	proc.initial_velocity_max = 1.3
+	proc.gravity = Vector3(0.0, -0.45, 0.0)
+	proc.angle_min = 0.0
+	proc.angle_max = 360.0
+	proc.angular_velocity_min = -140.0
+	proc.angular_velocity_max = 140.0
+	proc.scale_min = 0.7
+	proc.scale_max = 1.3
+	proc.turbulence_enabled = true
+	proc.turbulence_noise_strength = 1.2
+	proc.turbulence_noise_scale = 2.5
+	particules.process_material = proc
+	var feuille := QuadMesh.new()
+	feuille.size = Vector2(0.22, 0.15)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = theme["feuillage"]
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	feuille.material = m
+	particules.draw_pass_1 = feuille
+	return particules
+
+
+## 🏝️ Construit un maillage par anneaux empilés, comme sur un tour de potier.
+## - anneaux : dictionnaires {y, rx, rz, couleur, bruit, lisse}, du haut vers le bas
+## - plateau_haut : true = dessus plat (éventail de triangles), false = pointe en haut à pointe_haut
+## - pointe_bas : position de la pointe du dessous
+## Godot attend les triangles dans le sens horaire vus de l'extérieur.
+func _corps_de_revolution(anneaux: Array, segments: int, plateau_haut: bool, pointe_haut: Vector3, pointe_bas: Vector3) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_emettre_corps(st, anneaux, segments, true, pointe_haut if not plateau_haut else Vector3.INF, pointe_bas)
+	st.generate_normals()
+	return st.commit()
+
+
+## 🏝️ Un anneau de points autour de l'axe vertical, avec une irrégularité optionnelle.
+func _anneau(segments: int, rx: float, rz: float, y: float, bruit: float) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	for i in segments:
+		var angle := TAU * float(i) / float(segments)
+		var facteur := 1.0 + rng.randf_range(-bruit, bruit)
+		var decalage_y := rng.randf_range(-bruit, bruit) * rz
+		pts.append(Vector3(cos(angle) * rx * facteur, y + decalage_y, sin(angle) * rz * facteur))
+	return pts
+
+
+## 🏝️ Émet les triangles d'un corps par anneaux dans un SurfaceTool déjà commencé, et
+## renvoie les positions des anneaux. Le dessus est un plateau plat si pointe_haut vaut
+## Vector3.INF, une pointe sinon, et rien du tout si avec_dessus est false.
+func _emettre_corps(st: SurfaceTool, anneaux: Array, segments: int, avec_dessus: bool, pointe_haut: Vector3, pointe_bas: Vector3) -> Array[PackedVector3Array]:
+	var positions: Array[PackedVector3Array] = []
+	for a in anneaux:
+		positions.append(_anneau(segments, a["rx"], a["rz"], a["y"], a["bruit"]))
+
+	# 🏝️ Dessus : plateau plat ou pointe
+	if avec_dessus:
+		var haut: PackedVector3Array = positions[0]
+		var couleur_haut: Color = anneaux[0]["couleur"]
+		var sommet := pointe_haut
+		if pointe_haut == Vector3.INF:
+			sommet = Vector3(0.0, anneaux[0]["y"], 0.0)
+		for i in segments:
+			var j := (i + 1) % segments
+			_triangle(st, sommet, haut[i], haut[j], couleur_haut, couleur_haut, couleur_haut, false)
+
+	# 🏝️ Bandes entre anneaux successifs
+	for k in range(anneaux.size() - 1):
+		var a_pts: PackedVector3Array = positions[k]
+		var b_pts: PackedVector3Array = positions[k + 1]
+		var ca: Color = anneaux[k]["couleur"]
+		var cb: Color = anneaux[k + 1]["couleur"]
+		var lisse: bool = anneaux[k]["lisse"]
+		for i in segments:
+			var j := (i + 1) % segments
+			_triangle(st, a_pts[i], b_pts[i], b_pts[j], ca, cb, cb, lisse)
+			_triangle(st, a_pts[i], b_pts[j], a_pts[j], ca, cb, ca, lisse)
+
+	# 🏝️ Pointe du dessous
+	var bas: PackedVector3Array = positions[positions.size() - 1]
+	var couleur_bas: Color = anneaux[anneaux.size() - 1]["couleur"]
+	var lisse_bas: bool = anneaux[anneaux.size() - 1]["lisse"]
+	for i in segments:
+		var j := (i + 1) % segments
+		_triangle(st, bas[i], pointe_bas, bas[j], couleur_bas, couleur_bas, couleur_bas, lisse_bas)
+	return positions
+
+
+func _triangle(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, c0: Color, c1: Color, c2: Color, lisse: bool) -> void:
+	st.set_smooth_group(0 if lisse else -1)
+	# 🌄 Chaque facette a sa nuance (± 6 %), tirée de sa position : fini l'aplat uniforme
+	var nuance := _nuance((p0 + p1 + p2) / 3.0)
+	st.set_color(c0 * nuance)
+	st.add_vertex(p0)
+	st.set_color(c1 * nuance)
+	st.add_vertex(p1)
+	st.set_color(c2 * nuance)
+	st.add_vertex(p2)
+
+
+func _nuance(p: Vector3) -> Color:
+	var h := fposmod(sin(p.x * 12.9898 + p.y * 78.233 + p.z * 37.719) * 43758.5453, 1.0)
+	var f := 0.94 + 0.12 * h
+	return Color(f, f, f, 1.0)
+
+
+func _ajouter_mesh(parent: Node, nom: String, mesh: Mesh, pos: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	mi.mesh = mesh
+	mi.material_override = materiau
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _materiau_vertex() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 1.0
+	return m
+
+
+func _materiau_uni(couleur: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = couleur
+	m.roughness = 1.0
+	return m

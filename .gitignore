@@ -1,0 +1,25 @@
+# 🗂️ Godot 4 : cache de l'éditeur (imports, miniatures), jamais à publier
+.godot/
+/android/
+
+# 🗂️ Exports du jeu (exe, zip) : on les met dans les « Releases » GitHub, pas dans le dépôt
+/export/
+/exports/
+*.exe
+*.pck
+*.zip
+
+# 🗂️ Fichiers temporaires (OneDrive, Windows, éditeurs)
+~*
+*.tmp
+*.TMP
+*~
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# 🗂️ Fichiers personnels de l'éditeur
+*.blend1
+
+# 🌐 Sauf la version navigateur du site, qui doit être publiée avec GitHub Pages
+!docs/jeu/index.pck

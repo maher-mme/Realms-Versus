@@ -1,0 +1,630 @@
+extends CanvasLayer
+## 📊 Affichage du combat : pourcentage de dégâts et vies de chaque combattant en bas.
+## À la fin du match : le jeu se fige, un grand « FIN ! » claque à l'écran, puis un écran
+## de résultats met le vainqueur en avant (bandeau à sa couleur, son sprite, son nom),
+## avant de proposer de rejouer ou de revenir au menu.
+
+signal rejouer
+signal retour_menu
+## 🏁 Émis quand « Partez ! » s'affiche : les combattants peuvent bouger
+signal depart
+
+const ACCENT := Color("f2c14e")
+
+var persos: Array = []
+var cartes: Array = [] ## {perso, pourcent (Label), icones (Array de Panel)}
+var barre: HBoxContainer
+var fini := false
+var pret := false
+var facteur := 1.0 ## taille des pancartes (1 à deux combattants, plus petit ensuite)
+## ⏱️ Mode temps : chrono en haut, score (KO donnés moins reçus) sur les pancartes
+var chrono: Label = null
+var temps_restant := 0.0
+var chrono_actif := false
+var prolongation := false ## ⚡ mort subite en cours (mode temps, égalité à la fin du chrono)
+var gain_pieces := 0 ## 🪙 pièces gagnées par le joueur 1 à ce match (boutique)
+var defis_reussis: Array[String] = [] ## 🗓️ défis du jour réussis à ce match (textes)
+const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd") # 🪙 pour la pièce dessinée
+## 🤝 Couleur des équipes en 2 contre 2 (voir aussi effets_personnage.gd)
+const COULEURS_EQUIPES := {1: Color("e0362e"), 2: Color("3f8cff")}
+
+
+func _ready() -> void:
+	# 📊 Le HUD continue de tourner quand le jeu est figé à la fin du match
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	barre = HBoxContainer.new()
+	barre.name = "Pancartes"
+	barre.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	barre.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	barre.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	barre.position.y -= 22.0
+	barre.add_theme_constant_override("separation", 60)
+	add_child(barre)
+
+
+func lier(liste: Array) -> void:
+	persos = liste
+	# 📊 À trois ou quatre combattants, les pancartes rétrécissent pour tenir côte à côte
+	facteur = {2: 1.0, 3: 0.82}.get(persos.size(), 0.68)
+	barre.add_theme_constant_override("separation", int({2: 60, 3: 24}.get(persos.size(), 14)))
+	for p in persos:
+		barre.add_child(_pancarte(p))
+		p.elimine.connect(_sur_elimination)
+	if Partie.en_mode_temps():
+		temps_restant = float(Partie.duree_secondes())
+		chrono = Label.new()
+		chrono.name = "Chrono"
+		chrono.add_theme_font_size_override("font_size", 40)
+		chrono.add_theme_color_override("font_color", Color.WHITE)
+		_ombrer(chrono, 2)
+		chrono.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		chrono.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		chrono.position.y = 14.0
+		chrono.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(chrono)
+		_afficher_chrono()
+	elif Partie.en_entrainement():
+		# 🎯 Pas de fin de match : juste le rappel du mode, en haut
+		var rappel := Label.new()
+		rappel.name = "Entrainement"
+		rappel.text = "Entraînement"
+		rappel.add_theme_font_size_override("font_size", 28)
+		rappel.add_theme_color_override("font_color", ACCENT)
+		_ombrer(rappel, 2)
+		rappel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		rappel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		rappel.position.y = 14.0
+		rappel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(rappel)
+
+
+## 📊 Pancarte d'un combattant : portrait, nom, vies en petits carrés, pourcentage en gros.
+func _pancarte(p: Personnage) -> PanelContainer:
+	var carte := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.04, 0.1, 0.78)
+	# 🤝 En équipes, le cadre prend la couleur de l'équipe plutôt que celle du personnage
+	style.border_color = COULEURS_EQUIPES.get(p.equipe, p.couleur) if p.equipe != 0 else p.couleur
+	style.set_border_width_all(4 if p.equipe != 0 else 3)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(10.0 * facteur)
+	carte.add_theme_stylebox_override("panel", style)
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", int(14.0 * facteur))
+	carte.add_child(ligne)
+
+	# 📊 Portrait : le sprite au repos, posé sur le bas de sa case
+	var portrait := Control.new()
+	portrait.custom_minimum_size = Vector2(76.0, 76.0) * facteur
+	ligne.add_child(portrait)
+	var sprite := Personnage.copie_sprite(p)
+	# 📊 Un personnage plus grand que les cubes (Obstinate) est ramené à la taille de la case
+	var hauteur_corps := 95.0
+	if p.forme != null and p.forme.shape is RectangleShape2D:
+		hauteur_corps = p.forme.shape.size.y
+	sprite.scale = p.sprite.scale * 0.95 * facteur * minf(1.0, 95.0 / hauteur_corps)
+	sprite.position = Vector2(38.0, 74.0) * facteur
+	sprite.play("repos")
+	portrait.add_child(sprite)
+
+	# 📊 Nom, mention du bot (avec son niveau), et vies
+	var colonne := VBoxContainer.new()
+	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+	colonne.add_theme_constant_override("separation", 3)
+	ligne.add_child(colonne)
+	var nom := Label.new()
+	nom.text = p.nom_affiche()
+	nom.add_theme_font_size_override("font_size", int(21.0 * facteur))
+	_ombrer(nom, 1)
+	colonne.add_child(nom)
+	# 📊 Mention sous le nom : mannequin, bot et son niveau, joueur 2 à la manette, équipe
+	var texte := ""
+	if p.mannequin:
+		texte = "Mannequin"
+	elif p.ia:
+		texte = "Bot %d · %s" % [p.numero_bot, Partie.nom_du_niveau(p.niveau_ia)] if p.numero_bot > 0 else "bot " + Partie.nom_du_niveau(p.niveau_ia).to_lower()
+	elif Partie.en_ligne and persos.find(p) in [0, 1]:
+		texte = Partie.reseau.pseudo_de(persos.find(p)) # 🏷️ en ligne : le pseudo du joueur (avant « Joueur 2 »)
+	elif p.joueur == 2:
+		texte = "Joueur 2 · manette"
+	if p.equipe != 0:
+		texte += (" · " if texte != "" else "") + "Équipe %d" % p.equipe
+	if texte != "":
+		var bot := Label.new()
+		bot.text = texte
+		bot.add_theme_font_size_override("font_size", int(13.0 * facteur))
+		bot.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
+		colonne.add_child(bot)
+	var vies := HBoxContainer.new()
+	vies.add_theme_constant_override("separation", 5)
+	colonne.add_child(vies)
+	var icones := []
+	var score: Label = null
+	if Partie.en_mode_temps():
+		# ⏱️ Pas de vies : le score, KO donnés moins KO reçus
+		score = Label.new()
+		score.text = "0 KO"
+		score.add_theme_font_size_override("font_size", int(18.0 * facteur))
+		score.add_theme_color_override("font_color", ACCENT)
+		vies.add_child(score)
+	elif not Partie.en_entrainement(): # 🎯 (à l'entraînement : ni vies ni score)
+		for i in p.vies:
+			var icone := Panel.new()
+			icone.custom_minimum_size = Vector2(17.0, 17.0) * facteur
+			vies.add_child(icone)
+			icones.append(icone)
+	# 💥 Jauge d'ultime : un fond sombre et un remplissage doré
+	var largeur_jauge := 104.0 * facteur
+	var cadre_jauge := Control.new()
+	cadre_jauge.custom_minimum_size = Vector2(largeur_jauge, 7.0 * facteur)
+	colonne.add_child(cadre_jauge)
+	var fond_jauge := Panel.new()
+	fond_jauge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var style_fond := StyleBoxFlat.new()
+	style_fond.bg_color = Color(1.0, 1.0, 1.0, 0.12)
+	style_fond.set_corner_radius_all(3)
+	fond_jauge.add_theme_stylebox_override("panel", style_fond)
+	cadre_jauge.add_child(fond_jauge)
+	var plein_jauge := Panel.new()
+	var style_plein := StyleBoxFlat.new()
+	style_plein.bg_color = ACCENT
+	style_plein.set_corner_radius_all(3)
+	plein_jauge.add_theme_stylebox_override("panel", style_plein)
+	plein_jauge.size = Vector2(0.0, 7.0 * facteur)
+	cadre_jauge.add_child(plein_jauge)
+
+	# 📊 Pourcentage
+	var pourcent := Label.new()
+	pourcent.text = "0 %"
+	pourcent.custom_minimum_size = Vector2(118.0 * facteur, 0.0)
+	pourcent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pourcent.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pourcent.add_theme_font_size_override("font_size", int(46.0 * facteur))
+	_ombrer(pourcent, 2)
+	ligne.add_child(pourcent)
+
+	cartes.append({"perso": p, "pourcent": pourcent, "icones": icones, "carte": carte, "jauge": plein_jauge, "jauge_largeur": largeur_jauge, "score": score})
+	return carte
+
+
+## 🏁 « Prêt ? » puis « Partez ! » en grand au milieu de l'écran, avant que ça bouge
+func compte_a_rebours() -> void:
+	Sons.jouer("pret")
+	var etiquette := Label.new()
+	etiquette.text = "Prêt ?"
+	etiquette.add_theme_font_size_override("font_size", 96)
+	etiquette.add_theme_color_override("font_color", ACCENT)
+	etiquette.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.12))
+	etiquette.add_theme_constant_override("outline_size", 16)
+	etiquette.set_anchors_preset(Control.PRESET_CENTER)
+	etiquette.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	etiquette.grow_vertical = Control.GROW_DIRECTION_BOTH
+	etiquette.position.y -= 60.0
+	add_child(etiquette)
+	etiquette.pivot_offset = etiquette.size * 0.5
+	etiquette.scale = Vector2(0.4, 0.4)
+	var apparition := create_tween()
+	apparition.tween_property(etiquette, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(1.1).timeout
+	if not is_inside_tree():
+		return # (on a quitté pendant le compte à rebours)
+	etiquette.text = "Partez !"
+	etiquette.add_theme_color_override("font_color", Color(0.55, 1.0, 0.45))
+	etiquette.pivot_offset = etiquette.size * 0.5
+	etiquette.scale = Vector2(1.5, 1.5)
+	var depart_tween := create_tween()
+	depart_tween.tween_property(etiquette, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sons.jouer("partez")
+	chrono_actif = true # ⏱️ le chrono du mode temps démarre ici
+	depart.emit()
+	await get_tree().create_timer(0.6).timeout
+	if not is_inside_tree():
+		return
+	var fin := create_tween()
+	fin.tween_property(etiquette, "modulate:a", 0.0, 0.3)
+	fin.tween_callback(etiquette.queue_free)
+
+
+## 💥 Éclair coloré sur tout l'écran (ultime), qui s'efface aussitôt
+func eclair(couleur: Color) -> void:
+	if Partie.reseau.hote_en_match():
+		Partie.reseau.effet("eclair", [couleur])
+	var voile := ColorRect.new()
+	voile.color = couleur
+	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(voile)
+	var tween := create_tween()
+	tween.tween_property(voile, "color:a", 0.0, 0.35)
+	tween.tween_callback(voile.queue_free)
+
+
+func _process(delta: float) -> void:
+	if fini or get_tree().paused:
+		return # ⏸️ (le chrono du mode temps ne tourne pas pendant la pause)
+	if chrono_actif and chrono != null:
+		temps_restant = maxf(0.0, temps_restant - delta)
+		_afficher_chrono()
+		if temps_restant <= 0.0 and not Partie.reseau.invite_en_match(): # 🌐 (en ligne, l'hôte décide)
+			_fin_du_temps()
+			return
+	for carte in cartes:
+		var p: Personnage = carte["perso"]
+		var pourcent: Label = carte["pourcent"]
+		if carte["score"] != null:
+			carte["score"].text = "%d KO" % _score(p)
+		# 📊 La pancarte d'un combattant éliminé s'assombrit
+		carte["carte"].modulate.a = 0.45 if p.est_elimine else 1.0
+		pourcent.text = "%d %%" % int(p.degats)
+		# 💥 Jauge d'ultime, qui clignote quand elle est pleine
+		var jauge: Panel = carte["jauge"]
+		var ratio: float = clampf(p.ultime / p.ULTIME_MAX, 0.0, 1.0)
+		jauge.size.x = carte["jauge_largeur"] * ratio
+		jauge.modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.012) if p.ultime_pret else 1.0
+		var rouge := clampf(p.degats / 150.0, 0.0, 1.0)
+		pourcent.add_theme_color_override("font_color", Color(1.0, 1.0 - rouge * 0.85, 1.0 - rouge * 0.9))
+		var icones: Array = carte["icones"]
+		for i in icones.size():
+			var s := StyleBoxFlat.new()
+			s.bg_color = p.couleur if i < p.vies else Color(1.0, 1.0, 1.0, 0.12)
+			s.set_corner_radius_all(4)
+			icones[i].add_theme_stylebox_override("panel", s)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not pret:
+		return
+	if event.is_action_pressed("ui_accept"):
+		rejouer.emit()
+	elif event.is_action_pressed("ui_cancel"):
+		retour_menu.emit()
+
+
+# 📊 --- Fin du match -----------------------------------------------------------------
+
+func _sur_elimination(perdant: Personnage) -> void:
+	if fini or Partie.en_entrainement():
+		return
+	var gagnants := persos.filter(func(p: Personnage) -> bool: return p != perdant and not p.est_elimine)
+	if Partie.en_equipes():
+		# 🤝 Le match continue tant que les deux équipes ont encore quelqu'un
+		var equipes_vivantes := {}
+		for p in gagnants:
+			equipes_vivantes[p.equipe] = true
+		if equipes_vivantes.size() > 1:
+			return
+	elif gagnants.size() > 1:
+		return # 📊 Il reste encore plusieurs combattants : le match continue
+	var vainqueur: Personnage = null
+	if not gagnants.is_empty():
+		vainqueur = gagnants[0]
+	_terminer(vainqueur, perdant)
+
+
+## ⏱️ Score d'un combattant en mode temps : ses KO donnés moins ses KO reçus
+func _score(p: Personnage) -> int:
+	return p.ko_donnes - p.ko_recus
+
+
+func _afficher_chrono() -> void:
+	var secondes := int(ceil(temps_restant))
+	@warning_ignore("integer_division")
+	chrono.text = "%d:%02d" % [secondes / 60, secondes % 60]
+	chrono.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4) if secondes <= 10 else Color.WHITE)
+
+
+## ⏱️ Score qui départage à la fin du temps : KO donnés moins reçus d'abord, dégâts infligés
+## ensuite (celui de toute l'équipe en 2 contre 2)
+func _score_total(p: Personnage) -> float:
+	if Partie.en_equipes():
+		var total := 0.0
+		for q in persos:
+			if q.equipe == p.equipe:
+				total += float(_score(q)) * 1000.0 + q.degats_infliges
+		return total
+	return float(_score(p)) * 1000.0 + p.degats_infliges
+
+
+## ⏱️ Fin du temps : le meilleur score gagne (par équipe en 2 contre 2). À égalité parfaite :
+## mort subite si elle est activée dans les paramètres, sinon match nul
+func _fin_du_temps() -> void:
+	chrono_actif = false
+	var gagnant: Personnage = null
+	var meilleur := -999999.0
+	var egalite := false
+	for p in persos:
+		var score := _score_total(p)
+		if score > meilleur:
+			meilleur = score
+			gagnant = p
+			egalite = false
+		elif is_equal_approx(score, meilleur) and (not Partie.en_equipes() or p.equipe != gagnant.equipe):
+			egalite = true
+	if egalite and Partie.mort_subite and not prolongation:
+		_mort_subite(meilleur)
+		return
+	if egalite:
+		gagnant = null # match nul
+	_terminer(gagnant, null)
+
+
+## ⚡ Mort subite (règle maison) : seuls les ex æquo restent, avec une vie chacun et sans
+## chrono ; le premier KO décide du vainqueur
+func _mort_subite(meilleur: float) -> void:
+	prolongation = true
+	for p in persos:
+		if is_equal_approx(_score_total(p), meilleur):
+			p.vies = 1
+		else:
+			p.est_elimine = true
+			p.visible = false
+			p.collision_layer = 0 # 👻 plus de corps fantôme qui arrête les projectiles
+	if chrono != null:
+		chrono.text = "Mort subite"
+		chrono.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+	_annoncer("Mort subite !", Color(1.0, 0.45, 0.4))
+	Sons.jouer("pret")
+
+
+## 📢 Annonce en grand au milieu de l'écran, qui s'efface toute seule
+func _annoncer(texte: String, couleur: Color) -> void:
+	var etiquette := Label.new()
+	etiquette.text = texte
+	etiquette.add_theme_font_size_override("font_size", 90)
+	etiquette.add_theme_color_override("font_color", couleur)
+	etiquette.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.12))
+	etiquette.add_theme_constant_override("outline_size", 16)
+	etiquette.set_anchors_preset(Control.PRESET_CENTER)
+	etiquette.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	etiquette.grow_vertical = Control.GROW_DIRECTION_BOTH
+	etiquette.position.y -= 60.0
+	add_child(etiquette)
+	etiquette.pivot_offset = etiquette.size * 0.5
+	etiquette.scale = Vector2(1.6, 1.6)
+	var tween := create_tween()
+	tween.tween_property(etiquette, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(etiquette, "modulate:a", 0.0, 0.4).set_delay(1.1)
+	tween.tween_callback(etiquette.queue_free)
+
+
+func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
+	fini = true
+	if Partie.reseau.hote_en_match():
+		Partie.reseau.effet("fin", [persos.find(gagnant), persos.find(perdant)]) # 🌐 l'invité termine aussi
+	# 📊 Les stats comptent une victoire quand c'est ton combattant (ou son équipe) qui gagne
+	var premier: Personnage = persos[Partie.indice_local()]
+	var victoire: bool = gagnant != null and (gagnant == premier or (Partie.en_equipes() and gagnant.equipe == premier.equipe))
+	var compte: bool = not Partie.reseau.en_attente_bot # 🤖 le combat d'attente ne compte pas (ni stats, ni pièces)
+	if compte:
+		Partie.enregistrer_resultat(victoire)
+	if compte and not premier.ia:
+		Partie.enregistrer_stats_perso(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
+		# 🪙 Pièces pour la boutique : seulement un vrai match (pas le tutoriel, et jamais à l'entraînement)
+		var scene_actuelle := get_tree().current_scene
+		var tutoriel: bool = scene_actuelle != null and scene_actuelle.scene_file_path.ends_with("tutoriel.tscn")
+		if not tutoriel and not Partie.en_entrainement():
+			gain_pieces = Partie.calculer_gain(victoire)
+			Partie.gagner_pieces(gain_pieces)
+			# 🗓️ Les défis du jour (5 pièces chacun), vérifiés sur ce match
+			defis_reussis = Partie.verifier_defis(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
+			gain_pieces += defis_reussis.size() * Partie.PIECES_DEFI
+	get_tree().paused = true
+	_splash_fin()
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree():
+		return # (la scène a changé pendant l'attente : déconnexion, par exemple)
+	barre.visible = false
+	_ecran_resultats(gagnant, perdant)
+	await get_tree().create_timer(1.3).timeout
+	if not is_inside_tree():
+		return
+	pret = true
+
+
+## 📊 « FIN ! » qui surgit en grand avec un éclair blanc, comme le « GAME » de Smash.
+func _splash_fin() -> void:
+	Sons.jouer("fin")
+	var voile_blanc := ColorRect.new()
+	voile_blanc.color = Color(1.0, 1.0, 1.0, 0.85)
+	voile_blanc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	voile_blanc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(voile_blanc)
+
+	var texte := Label.new()
+	texte.text = "FIN !"
+	texte.add_theme_font_size_override("font_size", 150)
+	texte.add_theme_color_override("font_color", Color.WHITE)
+	texte.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.15))
+	texte.add_theme_constant_override("outline_size", 18)
+	texte.set_anchors_preset(Control.PRESET_CENTER)
+	texte.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	texte.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(texte)
+	# 📊 Pivot au centre pour que l'échelle parte du milieu
+	await get_tree().process_frame
+	texte.pivot_offset = texte.size * 0.5
+	texte.scale = Vector2(5.0, 5.0)
+	texte.rotation = -0.15
+
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_parallel(true)
+	tween.tween_property(texte, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(texte, "rotation", -0.06, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(voile_blanc, "color:a", 0.0, 0.5)
+	tween.chain().tween_property(texte, "modulate:a", 0.0, 0.3).set_delay(0.9)
+	tween.chain().tween_callback(texte.queue_free)
+	tween.chain().tween_callback(voile_blanc.queue_free)
+
+
+## 📊 Écran de résultats : voile sombre, bandeau oblique à la couleur du vainqueur,
+## son sprite au repos, son nom en grand, puis l'invite pour continuer.
+func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
+	var ecran := get_viewport().get_visible_rect().size
+	# 🔊 Fanfare si le joueur (ou son équipe) gagne, sinon petite descente
+	var premier: Personnage = persos[Partie.indice_local()]
+	var joueur_gagne: bool = gagnant != null and (gagnant == premier or (Partie.en_equipes() and gagnant.equipe == premier.equipe))
+	Sons.jouer("victoire" if joueur_gagne else "defaite")
+
+	var voile := ColorRect.new()
+	voile.color = Color(0.03, 0.02, 0.08, 0.0)
+	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(voile)
+
+	var couleur: Color = gagnant.couleur if gagnant != null else ACCENT
+	if gagnant != null and gagnant.equipe != 0:
+		couleur = COULEURS_EQUIPES.get(gagnant.equipe, couleur)
+	var bandeau := ColorRect.new()
+	bandeau.color = Color(couleur, 0.9)
+	bandeau.size = Vector2(ecran.x * 1.6, 210.0)
+	bandeau.pivot_offset = bandeau.size * 0.5
+	bandeau.rotation = -0.07
+	bandeau.position = Vector2(-ecran.x * 1.6, ecran.y * 0.5 - 105.0)
+	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bandeau)
+	var liseret := ColorRect.new()
+	liseret.color = Color(1.0, 1.0, 1.0, 0.85)
+	liseret.size = Vector2(bandeau.size.x, 8.0)
+	liseret.position = Vector2(0.0, bandeau.size.y - 8.0)
+	liseret.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bandeau.add_child(liseret)
+
+	# 📊 Le vainqueur, au repos, en grand, à gauche
+	var vainqueur := Node2D.new()
+	vainqueur.position = Vector2(ecran.x * 0.3, ecran.y * 0.5 + 150.0)
+	vainqueur.scale = Vector2.ZERO
+	add_child(vainqueur)
+	if gagnant != null:
+		var sprite := Personnage.copie_sprite(gagnant)
+		# 📊 Un corps plus grand que les cubes (Obstinate) est ramené à la même hauteur
+		var hauteur_corps := 95.0
+		if gagnant.forme != null and gagnant.forme.shape is RectangleShape2D:
+			hauteur_corps = gagnant.forme.shape.size.y
+		sprite.scale = gagnant.sprite.scale * 2.2 * minf(1.0, 95.0 / hauteur_corps)
+		# 🏆 La pose de victoire si le personnage l'a dessinée, sinon le repos
+		# 🏆 La pose de victoire seulement si elle a assez de dessins (les planches n'en ont que 2 ou 3 :
+		# ça saccade, alors on garde le repos)
+		var victoire_ok: bool = sprite.sprite_frames.has_animation("victoire") and sprite.sprite_frames.get_frame_count("victoire") >= 6
+		sprite.play("victoire" if victoire_ok else "repos")
+		vainqueur.add_child(sprite)
+		var ombre := Polygon2D.new()
+		ombre.color = Color(0.0, 0.0, 0.0, 0.35)
+		var pts := PackedVector2Array()
+		for i in 24:
+			var a := TAU * i / 24.0
+			pts.append(Vector2(cos(a) * 95.0, sin(a) * 22.0))
+		ombre.polygon = pts
+		ombre.position = Vector2(0.0, 6.0)
+		ombre.z_index = -1
+		vainqueur.add_child(ombre)
+
+	# 📊 Textes à droite
+	var colonne := VBoxContainer.new()
+	colonne.position = Vector2(ecran.x * 0.47, ecran.y * 0.5 - 132.0)
+	colonne.add_theme_constant_override("separation", 0)
+	colonne.modulate.a = 0.0
+	add_child(colonne)
+	var titre := Label.new()
+	titre.text = "VAINQUEUR" if gagnant != null else "MATCH NUL"
+	titre.add_theme_font_size_override("font_size", 30)
+	titre.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.9))
+	_ombrer(titre, 2)
+	colonne.add_child(titre)
+	var nom := Label.new()
+	nom.text = gagnant.nom_affiche() if gagnant != null else "Personne"
+	nom.add_theme_font_size_override("font_size", 78)
+	nom.add_theme_color_override("font_color", Color.WHITE)
+	nom.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.12))
+	nom.add_theme_constant_override("outline_size", 12)
+	colonne.add_child(nom)
+	var details := Label.new()
+	if gagnant != null and gagnant.equipe != 0:
+		# 🤝 Victoire d'équipe : le nom de l'équipe et ses membres
+		var membres: Array = []
+		for p in persos:
+			if p.equipe == gagnant.equipe:
+				membres.append(p.nom_affiche())
+		titre.text = "ÉQUIPE GAGNANTE"
+		nom.text = "Équipe %d" % gagnant.equipe
+		details.text = " et ".join(membres)
+		if perdant != null: # (à la fin du temps, il n'y a pas de « perdant » précis)
+			details.text += "\n%s est tombé à %d %%" % [perdant.nom_affiche(), int(perdant.degats)]
+	elif gagnant != null and Partie.en_mode_temps():
+		details.text = "%d KO donnés, %d reçus, %d %% de dégâts infligés" % [gagnant.ko_donnes, gagnant.ko_recus, int(gagnant.degats_infliges)]
+	elif gagnant != null and perdant != null:
+		details.text = "%d %s restante%s, %d %% de dégâts encaissés\n%s est tombé à %d %%" % [
+			gagnant.vies, "vie" if gagnant.vies == 1 else "vies", "" if gagnant.vies == 1 else "s",
+			int(gagnant.degats), perdant.nom_affiche(), int(perdant.degats)]
+	elif gagnant != null:
+		details.text = "%d %% de dégâts encaissés" % int(gagnant.degats)
+	if Partie.en_mode_temps() and gagnant != null and gagnant.equipe != 0:
+		details.text = "%s\nÉquipe %d : le meilleur score" % [" et ".join(persos.filter(func(p: Personnage) -> bool: return p.equipe == gagnant.equipe).map(func(p: Personnage) -> String: return p.nom_affiche())), gagnant.equipe]
+	details.add_theme_font_size_override("font_size", 22)
+	details.add_theme_color_override("font_color", Color(0.92, 0.92, 0.95))
+	_ombrer(details, 1)
+	colonne.add_child(details)
+	if gain_pieces > 0:
+		# 🪙 Ce que le match a rapporté pour la boutique
+		var pieces_gagnees: HBoxContainer = SCRIPT_BOUTIQUE.ligne_pieces("+ %d pièces pour la boutique  (tu en as %d)" % [gain_pieces, Partie.pieces], 22, ACCENT)
+		pieces_gagnees.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_ombrer(pieces_gagnees.get_meta("etiquette"), 1)
+		colonne.add_child(pieces_gagnees)
+	for texte in defis_reussis:
+		# 🗓️ Un défi du jour réussi pendant ce match
+		var ligne_defi: HBoxContainer = SCRIPT_BOUTIQUE.ligne_pieces("Défi du jour réussi : %s  (+%d)" % [texte, Partie.PIECES_DEFI], 19, Color("9bffd0"))
+		ligne_defi.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_ombrer(ligne_defi.get_meta("etiquette"), 1)
+		colonne.add_child(ligne_defi)
+	# 📊 Tableau détaillé de chaque combattant : KO donnés, reçus, chutes, dégâts infligés et
+	# encaissés, plus gros coup ; il apparaît après l'animation du vainqueur
+	var tableau := GridContainer.new()
+	tableau.columns = 7
+	tableau.add_theme_constant_override("h_separation", 18)
+	tableau.add_theme_constant_override("v_separation", 2)
+	tableau.modulate.a = 0.0
+	for entete in ["", "KO donnés", "KO reçus", "Chutes", "Infligés", "Encaissés", "Plus gros coup"]:
+		var e := Label.new()
+		e.text = entete
+		e.add_theme_font_size_override("font_size", 15)
+		e.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.7))
+		tableau.add_child(e)
+	for p in persos:
+		for texte in [p.nom_affiche(), str(p.ko_donnes), str(p.ko_recus), str(p.chutes), "%d %%" % int(p.degats_infliges), "%d %%" % int(p.degats_encaisses), "%d %%" % int(p.plus_gros_coup)]:
+			var c := Label.new()
+			c.text = texte
+			c.add_theme_font_size_override("font_size", 17)
+			c.add_theme_color_override("font_color", Color.WHITE if p == gagnant else Color(0.88, 0.88, 0.92))
+			_ombrer(c, 1)
+			tableau.add_child(c)
+	var espace := Control.new()
+	espace.custom_minimum_size = Vector2(0.0, 10.0)
+	colonne.add_child(espace)
+	colonne.add_child(tableau)
+
+	var invite := Label.new()
+	invite.text = "Entrée : rejouer        Échap : menu"
+	if Partie.reseau.en_match:
+		invite.text = "Entrée : retour au salon" # 🌐 en ligne : pas de rejouer / quitter ici, tout se passe au salon
+	invite.add_theme_font_size_override("font_size", 26)
+	invite.add_theme_color_override("font_color", ACCENT)
+	_ombrer(invite, 2)
+	invite.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	invite.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	invite.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	invite.position.y -= 70.0
+	invite.modulate.a = 0.0
+	add_child(invite)
+
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_property(voile, "color:a", 0.6, 0.4)
+	tween.parallel().tween_property(bandeau, "position:x", -ecran.x * 0.3, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(vainqueur, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(colonne, "modulate:a", 1.0, 0.4)
+	tween.tween_property(tableau, "modulate:a", 1.0, 0.4).set_delay(0.9) # 📊 les stats après l'animation
+	tween.tween_property(invite, "modulate:a", 1.0, 0.5).set_delay(0.2)
+
+
+func _ombrer(label: Label, decalage: int) -> void:
+	label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.75))
+	label.add_theme_constant_override("shadow_offset_x", decalage)
+	label.add_theme_constant_override("shadow_offset_y", decalage)

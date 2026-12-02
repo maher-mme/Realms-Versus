@@ -1,0 +1,1054 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lointain.gd" id="1_4fmay"]
+[ext_resource type="Material" path="res://materials/couleurs_sommets.tres" id="2_rwn6v"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/sol.res" id="3_3xs1i"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/plateforme_1.res" id="4_684qu"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/plateforme_2.res" id="5_0ob6o"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_1_1.res" id="6_wtgvg"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_1_2.res" id="7_33toq"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_2_1.res" id="8_t716b"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_2_2.res" id="9_3fms6"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_2_3.res" id="10_lfmx8"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_3_1.res" id="11_p1j53"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_3_2.res" id="12_lut4f"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_4_1.res" id="13_3aptn"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_4_2.res" id="14_5dsh7"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_5_1.res" id="15_quxm6"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_5_2.res" id="16_v8amt"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_5_3.res" id="17_y1j1t"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_6_1.res" id="18_3lerf"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_6_2.res" id="19_5d1n1"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/finitions_racine_6_3.res" id="20_jeav3"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_1_feuillage_1.res" id="21_crqxk"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_1_feuillage_2.res" id="22_wc77g"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_1_feuillage_3.res" id="23_0uk06"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_2_feuillage_1.res" id="24_o4g0v"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_2_feuillage_2.res" id="25_torpf"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_2_feuillage_3.res" id="26_t0uls"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_3_feuillage_1.res" id="27_lk4hj"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_3_feuillage_2.res" id="28_hibne"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/arbre_3_feuillage_3.res" id="29_p4hnv"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/decor_buisson_1.res" id="30_3pf75"]
+[ext_resource type="ArrayMesh" path="res://meshes/ile_rougeante/decor_buisson_2.res" id="31_1c4v5"]
+[ext_resource type="Script" path="res://scripts/renard.gd" id="32_31du2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tsjqr"]
+sky_top_color = Color(0.22745098, 0.16470589, 0.43137255, 1)
+sky_horizon_color = Color(1, 0.6039216, 0.36078432, 1)
+ground_bottom_color = Color(0.22745098, 0.13333334, 0.27450982, 1)
+ground_horizon_color = Color(0.8784314, 0.4392157, 0.3529412, 1)
+sun_angle_max = 38.0
+sun_curve = 0.1
+
+[sub_resource type="Sky" id="Sky_d63r6"]
+sky_material = SubResource("ProceduralSkyMaterial_tsjqr")
+
+[sub_resource type="Environment" id="Environment_ifayd"]
+background_mode = 2
+sky = SubResource("Sky_d63r6")
+ambient_light_source = 3
+tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 2.0
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.45
+glow_bloom = 0.04
+glow_blend_mode = 2
+glow_hdr_threshold = 1.1
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 1.08
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r845b"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5hdkk"]
+top_radius = 0.0
+bottom_radius = 0.06772879
+height = 0.40245473
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tblov"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trovv"]
+top_radius = 0.0
+bottom_radius = 0.06640629
+height = 0.43481225
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ei667"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xfpw7"]
+top_radius = 0.0
+bottom_radius = 0.07242949
+height = 0.48037666
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4s00n"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_q2vdp"]
+top_radius = 0.0
+bottom_radius = 0.095523626
+height = 0.39203033
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o0yq3"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_thkgn"]
+top_radius = 0.0
+bottom_radius = 0.07517782
+height = 0.61017334
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vmv71"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8ahan"]
+top_radius = 0.0
+bottom_radius = 0.06425981
+height = 0.54475397
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_twc1e"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cf5po"]
+top_radius = 0.0
+bottom_radius = 0.08752829
+height = 0.55985886
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5iqr8"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_llv4v"]
+top_radius = 0.0
+bottom_radius = 0.066881076
+height = 0.57250035
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tiwej"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ip877"]
+top_radius = 0.0
+bottom_radius = 0.092471994
+height = 0.39749405
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3otis"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vlv15"]
+top_radius = 0.0
+bottom_radius = 0.095045686
+height = 0.46672216
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_35xch"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gvqn0"]
+top_radius = 0.0
+bottom_radius = 0.07559493
+height = 0.6473174
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jh2yn"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jg0iw"]
+top_radius = 0.0
+bottom_radius = 0.09320472
+height = 0.5183549
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_np5tv"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4lrsw"]
+top_radius = 0.0
+bottom_radius = 0.062720604
+height = 0.63444835
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wuuot"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hryfq"]
+top_radius = 0.0
+bottom_radius = 0.09800792
+height = 0.3942179
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l11sv"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qosym"]
+top_radius = 0.0
+bottom_radius = 0.06112764
+height = 0.45554954
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yr6ew"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mdvl1"]
+top_radius = 0.0
+bottom_radius = 0.073464155
+height = 0.41005594
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dvxdr"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ghdw2"]
+top_radius = 0.0
+bottom_radius = 0.09056061
+height = 0.59253854
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_entq5"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f5ym7"]
+top_radius = 0.0
+bottom_radius = 0.08381242
+height = 0.4665568
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a3oa4"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_l6qo4"]
+top_radius = 0.0
+bottom_radius = 0.08929977
+height = 0.61875355
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_80vp5"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_iwl10"]
+top_radius = 0.0
+bottom_radius = 0.07611179
+height = 0.49978474
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xyo6e"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0odyi"]
+top_radius = 0.0
+bottom_radius = 0.06785354
+height = 0.520778
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b10s0"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_p2yk2"]
+top_radius = 0.0
+bottom_radius = 0.06840256
+height = 0.52369016
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ntte"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sjo03"]
+top_radius = 0.0
+bottom_radius = 0.07665419
+height = 0.64755595
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_76dh3"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1dqtt"]
+top_radius = 0.0
+bottom_radius = 0.06563845
+height = 0.6045315
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hshei"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f7mn6"]
+top_radius = 0.0
+bottom_radius = 0.09608123
+height = 0.3554777
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0ru3c"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ksob6"]
+top_radius = 0.0
+bottom_radius = 0.09103923
+height = 0.6201891
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8ay1"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qb8no"]
+top_radius = 0.0
+bottom_radius = 0.06969472
+height = 0.6243081
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uqpub"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_br4nt"]
+top_radius = 0.0
+bottom_radius = 0.07155334
+height = 0.510288
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vhptm"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fksue"]
+top_radius = 0.0
+bottom_radius = 0.06908915
+height = 0.47408623
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qiiko"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_07amq"]
+top_radius = 0.0
+bottom_radius = 0.09377287
+height = 0.5327088
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dsm3p"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_riqlg"]
+top_radius = 0.0
+bottom_radius = 0.085322075
+height = 0.55031466
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_176yr"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hmm8j"]
+top_radius = 0.0
+bottom_radius = 0.06161894
+height = 0.55146116
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0fm02"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sdflr"]
+top_radius = 0.0
+bottom_radius = 0.08832354
+height = 0.49528423
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_udxcn"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_be0er"]
+top_radius = 0.0
+bottom_radius = 0.07943133
+height = 0.5006336
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chx4o"]
+albedo_color = Color(0.8231373, 0.35043138, 0.32792157, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_l6kah"]
+top_radius = 0.0
+bottom_radius = 0.09114953
+height = 0.62804216
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5wc5n"]
+albedo_color = Color(0.78431374, 0.20784314, 0.18039216, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_q8xwx"]
+top_radius = 0.0
+bottom_radius = 0.0947768
+height = 0.6201708
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gwnqi"]
+albedo_color = Color(0.4070971, 0.33960673, 0.32616875, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_j362j"]
+radius = 0.12587805
+height = 0.2517561
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ft8hm"]
+albedo_color = Color(0.47819299, 0.42324895, 0.41538712, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_tb2w1"]
+radius = 0.0807269
+height = 0.1614538
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s4l27"]
+albedo_color = Color(0.44512805, 0.38434905, 0.3738939, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_lcnum"]
+radius = 0.14125192
+height = 0.28250384
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_78mc1"]
+albedo_color = Color(0.39487937, 0.32523292, 0.3108367, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_x07rr"]
+radius = 0.18754359
+height = 0.37508717
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m8qod"]
+albedo_color = Color(0.3918315, 0.32164717, 0.3070119, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_gfhxc"]
+radius = 0.117239535
+height = 0.23447907
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mk5xb"]
+albedo_color = Color(0.46703377, 0.4101205, 0.4013834, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_d54mv"]
+radius = 0.18103325
+height = 0.3620665
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c3n2x"]
+albedo_color = Color(0.4047164, 0.33680594, 0.3231812, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_y73l2"]
+radius = 0.1593723
+height = 0.3187446
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gc42o"]
+albedo_color = Color(0.39633095, 0.32694066, 0.31265828, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_mri0c"]
+radius = 0.09904285
+height = 0.1980857
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6x65r"]
+albedo_color = Color(0.3955785, 0.32605547, 0.31171405, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_y1cw1"]
+radius = 0.09610879
+height = 0.19221757
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gynlx"]
+albedo_color = Color(0.41309434, 0.3466623, 0.3336947, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_evqop"]
+radius = 0.09626347
+height = 0.19252694
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce48s"]
+albedo_color = Color(0.9490196, 0.9372549, 0.9137255, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_p2t0n"]
+top_radius = 0.22
+bottom_radius = 0.36
+height = 3.2
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_is1kg"]
+albedo_color = Color(0.9490196, 0.9372549, 0.9137255, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bdu8s"]
+top_radius = 0.22
+bottom_radius = 0.36
+height = 3.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4gx63"]
+albedo_color = Color(0.9490196, 0.9372549, 0.9137255, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jjge3"]
+top_radius = 0.22
+bottom_radius = 0.36
+height = 2.6
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_y3g6r"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1, 4)
+angle_max = 360.0
+direction = Vector3(0.4, -1, 0)
+spread = 35.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.3
+angular_velocity_min = -140.0
+angular_velocity_max = 140.0
+gravity = Vector3(0, -0.45, 0)
+scale_min = 0.7
+scale_max = 1.3
+turbulence_enabled = true
+turbulence_noise_strength = 1.2
+turbulence_noise_scale = 2.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yheob"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.84705883, 0.20392157, 0.18039216, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_b7drf"]
+material = SubResource("StandardMaterial3D_yheob")
+size = Vector2(0.22, 0.15)
+
+[node name="Arene" type="Node3D" unique_id=327447794]
+metadata/echelle = 1.5
+metadata/profil = PackedVector2Array(-12, 0, 12, 0, 12, -0.6, 10.6, -2.6, 8.4, -4.6, 5.6, -6.6, 2.6, -8.2, 0, -9.6, -2.6, -8.2, -5.6, -6.6, -8.4, -4.6, -10.6, -2.6, -12, -0.6)
+metadata/plateformes = [[-7.0, 4.0, 7.0], [7.0, 4.0, 7.0]]
+metadata/lac = {}
+metadata/glace = []
+metadata/rampes = []
+metadata/bord = 12.0
+
+[node name="Ciel" type="WorldEnvironment" parent="." unique_id=1301416681]
+environment = SubResource("Environment_ifayd")
+
+[node name="Soleil" type="DirectionalLight3D" parent="." unique_id=1542143776]
+transform = Transform3D(-0.8660254, -0.078217246, 0.49384424, 0, 0.98768836, 0.15643448, -0.50000006, 0.13547623, -0.8553632, 0, 0, 0)
+light_color = Color(1, 0.6901961, 0.4392157, 1)
+light_energy = 1.2
+light_angular_distance = 2.5
+shadow_enabled = true
+shadow_blur = 1.6
+
+[node name="Lointain" type="Node3D" parent="." unique_id=559979607]
+script = ExtResource("1_4fmay")
+metadata/couleurs = [Color(0.78431374, 0.20784314, 0.18039216, 1), Color(0.41960785, 0.2901961, 0.22745098, 1), Color(0.2784314, 0.1882353, 0.16470589, 1)]
+metadata/horizon = Color(0.8784314, 0.4392157, 0.3529412, 1)
+metadata/ciel = Color(1, 0.6039216, 0.36078432, 1)
+metadata/graine = 272
+metadata/nuages = true
+
+[node name="IleVolante" type="Node3D" parent="." unique_id=631547869]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="Sol" type="MeshInstance3D" parent="IleVolante" unique_id=301015009]
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("3_3xs1i")
+
+[node name="Plateforme_1" type="MeshInstance3D" parent="IleVolante" unique_id=1281699298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4, 0)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("4_684qu")
+
+[node name="Plateforme_2" type="MeshInstance3D" parent="IleVolante" unique_id=721358139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4, 0)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("5_0ob6o")
+
+[node name="Finitions" type="Node3D" parent="IleVolante" unique_id=188193331]
+
+[node name="Touffe_1" type="Node3D" parent="IleVolante/Finitions" unique_id=206787641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.206077, 0, 2.2808719)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_1" unique_id=1662799583]
+transform = Transform3D(0.9749776, 0.22230308, 0, -0.22199155, 0.9736113, -0.052922547, -0.011764845, 0.0515983, 0.99859864, -0.03224896, 0.18122737, 0.046354316)
+material_override = SubResource("StandardMaterial3D_r845b")
+mesh = SubResource("CylinderMesh_5hdkk")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_1" unique_id=737805241]
+transform = Transform3D(0.9881646, 0.15339732, 0, -0.15334304, 0.98781484, -0.026603391, -0.004080889, 0.02628853, 0.99964607, -0.042723022, 0.19740613, 0.07693624)
+material_override = SubResource("StandardMaterial3D_tblov")
+mesh = SubResource("CylinderMesh_trovv")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_1" unique_id=1152124209]
+transform = Transform3D(0.9962818, 0.08615462, 0, -0.08550397, 0.9887578, -0.122666985, -0.010568327, 0.12221088, 0.9924479, 0.051732928, 0.22018833, -0.04294851)
+material_override = SubResource("StandardMaterial3D_ei667")
+mesh = SubResource("CylinderMesh_xfpw7")
+
+[node name="Touffe_2" type="Node3D" parent="IleVolante/Finitions" unique_id=40169488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.105542, 0, 0.684107)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_2" unique_id=1355374665]
+transform = Transform3D(0.999186, -0.040341247, 0, 0.040329803, 0.9989025, -0.023819786, 0.00096091983, 0.023800395, 0.9997163, -0.018693358, 0.17601517, -0.071589984)
+material_override = SubResource("StandardMaterial3D_4s00n")
+mesh = SubResource("CylinderMesh_q2vdp")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_2" unique_id=506863906]
+transform = Transform3D(0.97572637, -0.21899322, 0, 0.21732813, 0.96830755, -0.12308079, 0.026953857, 0.120093174, 0.99239665, -0.041688673, 0.28508666, -0.06398793)
+material_override = SubResource("StandardMaterial3D_o0yq3")
+mesh = SubResource("CylinderMesh_thkgn")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_2" unique_id=1554061042]
+transform = Transform3D(0.9906578, -0.13637123, 0, 0.13233764, 0.96135616, 0.24141482, -0.032922033, -0.23915946, 0.970422, -0.088729575, 0.25237697, -0.09299149)
+material_override = SubResource("StandardMaterial3D_vmv71")
+mesh = SubResource("CylinderMesh_8ahan")
+
+[node name="Touffe_3" type="Node3D" parent="IleVolante/Finitions" unique_id=776104618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.969945, 0, -0.6554305)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_3" unique_id=769111294]
+transform = Transform3D(0.9719682, 0.23511238, 0, -0.23409754, 0.9677727, 0.092813276, 0.021821551, -0.09021155, 0.99568355, -0.03516919, 0.25992942, 0.044760667)
+material_override = SubResource("StandardMaterial3D_twc1e")
+mesh = SubResource("CylinderMesh_cf5po")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_3" unique_id=206836066]
+transform = Transform3D(0.999881, -0.015426054, 0, 0.015397591, 0.99803615, -0.0607197, 0.00093666534, 0.060712475, 0.9981549, -0.08777841, 0.26625016, 0.0046500564)
+material_override = SubResource("StandardMaterial3D_5iqr8")
+mesh = SubResource("CylinderMesh_llv4v")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_3" unique_id=1051380483]
+transform = Transform3D(0.9579043, 0.28708777, 0, -0.2796262, 0.9330078, -0.22650754, -0.06502754, 0.21697254, 0.9740094, -0.03481233, 0.17874703, 0.008017182)
+material_override = SubResource("StandardMaterial3D_tiwej")
+mesh = SubResource("CylinderMesh_ip877")
+
+[node name="Touffe_4" type="Node3D" parent="IleVolante/Finitions" unique_id=1422160147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.729746, 0, -0.7168309)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_4" unique_id=68799345]
+transform = Transform3D(0.97621936, 0.21678501, 0, -0.21666528, 0.9756802, -0.033230383, -0.007203849, 0.032440145, 0.9994477, 0.1014228, 0.21336108, 0.03095635)
+material_override = SubResource("StandardMaterial3D_3otis")
+mesh = SubResource("CylinderMesh_vlv15")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_4" unique_id=1089049075]
+transform = Transform3D(0.98951316, 0.1444428, 0, -0.14371544, 0.9845303, -0.10022943, -0.014477419, 0.09917834, 0.99496436, 0.049090013, 0.3036587, 0.08248653)
+material_override = SubResource("StandardMaterial3D_35xch")
+mesh = SubResource("CylinderMesh_gvqn0")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_4" unique_id=1164260939]
+transform = Transform3D(0.99239075, -0.12312829, 0, 0.12202041, 0.9834615, 0.13384499, -0.016480103, -0.13282652, 0.99100226, -0.12042301, 0.23917745, 0.019598342)
+material_override = SubResource("StandardMaterial3D_jh2yn")
+mesh = SubResource("CylinderMesh_jg0iw")
+
+[node name="Touffe_5" type="Node3D" parent="IleVolante/Finitions" unique_id=1703968834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2527, 0, 1.8258973)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_5" unique_id=342808720]
+transform = Transform3D(0.9844472, -0.17568085, 0, 0.17451645, 0.9779224, 0.114942476, -0.020193191, -0.1131548, 0.99337214, 0.11817171, 0.29722416, 0.039962284)
+material_override = SubResource("StandardMaterial3D_np5tv")
+mesh = SubResource("CylinderMesh_4lrsw")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_5" unique_id=1326370174]
+transform = Transform3D(0.992668, 0.120873295, 0, -0.12049327, 0.9895471, 0.079234205, 0.0095772995, -0.07865326, 0.99685603, -0.13228123, 0.17710896, -0.060687665)
+material_override = SubResource("StandardMaterial3D_wuuot")
+mesh = SubResource("CylinderMesh_hryfq")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_5" unique_id=1086614638]
+transform = Transform3D(0.98926157, -0.14615601, 0, 0.14387995, 0.97385603, -0.17579274, 0.025693165, 0.173905, 0.9844272, -0.065293394, 0.20777477, -0.032410145)
+material_override = SubResource("StandardMaterial3D_l11sv")
+mesh = SubResource("CylinderMesh_qosym")
+
+[node name="Touffe_6" type="Node3D" parent="IleVolante/Finitions" unique_id=48140436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.566952, 0, 1.3629496)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_6" unique_id=741505893]
+transform = Transform3D(0.9755079, -0.2199644, 0, 0.21505621, 0.95374084, 0.21006979, -0.046207875, -0.20492475, 0.9776864, 0.059767008, 0.18502797, -0.07014656)
+material_override = SubResource("StandardMaterial3D_yr6ew")
+mesh = SubResource("CylinderMesh_mdvl1")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_6" unique_id=1565077607]
+transform = Transform3D(0.97040796, 0.24147119, 0, -0.2360867, 0.94876915, -0.21000025, -0.05070901, 0.20378591, 0.9777013, -0.07461223, 0.27626926, 0.095490225)
+material_override = SubResource("StandardMaterial3D_dvxdr")
+mesh = SubResource("CylinderMesh_ghdw2")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_6" unique_id=1997663557]
+transform = Transform3D(0.98337305, -0.18159698, 0, 0.17978625, 0.97356766, 0.14086488, -0.025580637, -0.13852273, 0.99002886, 0.05378543, 0.2132784, -0.008238174)
+material_override = SubResource("StandardMaterial3D_entq5")
+mesh = SubResource("CylinderMesh_f5ym7")
+
+[node name="Touffe_7" type="Node3D" parent="IleVolante/Finitions" unique_id=1749015646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.848421, 0, -2.1701818)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_7" unique_id=1863671568]
+transform = Transform3D(0.99977106, 0.021396523, 0, -0.02136384, 0.9982439, 0.055251077, 0.001182181, -0.055238426, 0.9984725, -0.0031825006, 0.28937677, 0.0042611808)
+material_override = SubResource("StandardMaterial3D_a3oa4")
+mesh = SubResource("CylinderMesh_l6qo4")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_7" unique_id=98221682]
+transform = Transform3D(0.97118485, -0.23832746, 0, 0.23194793, 0.9451883, 0.22982453, -0.054773495, -0.2232021, 0.9732321, 0.10520424, 0.22989237, 0.06970484)
+material_override = SubResource("StandardMaterial3D_80vp5")
+mesh = SubResource("CylinderMesh_iwl10")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_7" unique_id=1845073211]
+transform = Transform3D(0.9816077, 0.19090924, 0, -0.19021307, 0.9780282, 0.08532189, 0.016288737, -0.08375262, 0.99635345, 0.1191134, 0.240389, -0.0008316785)
+material_override = SubResource("StandardMaterial3D_xyo6e")
+mesh = SubResource("CylinderMesh_0odyi")
+
+[node name="Touffe_8" type="Node3D" parent="IleVolante/Finitions" unique_id=376541863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.470082, 0, 2.617245)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_8" unique_id=213283224]
+transform = Transform3D(0.9591902, 0.2827617, 0, -0.28144413, 0.9547207, -0.09642423, -0.027265077, 0.092489175, 0.99534035, -0.03391836, 0.24184509, -0.03816367)
+material_override = SubResource("StandardMaterial3D_b10s0")
+mesh = SubResource("CylinderMesh_p2yk2")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_8" unique_id=1972431347]
+transform = Transform3D(0.9973211, -0.073147625, 0, 0.07301405, 0.9954999, 0.06040589, -0.0044185473, -0.060244072, 0.9981739, 0.11277677, 0.30377796, -0.02671808)
+material_override = SubResource("StandardMaterial3D_1ntte")
+mesh = SubResource("CylinderMesh_sjo03")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_8" unique_id=985168341]
+transform = Transform3D(0.9620995, -0.27269867, 0, 0.2707089, 0.9550794, 0.120582454, -0.032882676, -0.11601232, 0.9927033, 0.13231514, 0.28226575, 0.020928517)
+material_override = SubResource("StandardMaterial3D_76dh3")
+mesh = SubResource("CylinderMesh_1dqtt")
+
+[node name="Touffe_9" type="Node3D" parent="IleVolante/Finitions" unique_id=1389714241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9546448, 0, -4.8302946)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_9" unique_id=1113268724]
+transform = Transform3D(0.9588487, -0.28391743, 0, 0.27672803, 0.93456864, -0.22361332, 0.063487716, 0.21441135, 0.9746779, -0.016949378, 0.15773885, -0.039919622)
+material_override = SubResource("StandardMaterial3D_hshei")
+mesh = SubResource("CylinderMesh_f7mn6")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_9" unique_id=106769996]
+transform = Transform3D(0.9662667, -0.25754356, 0, 0.25061825, 0.94028383, -0.23034047, 0.059322704, 0.22257032, 0.9731101, -0.11757506, 0.29009452, -0.0014554486)
+material_override = SubResource("StandardMaterial3D_0ru3c")
+mesh = SubResource("CylinderMesh_ksob6")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_9" unique_id=217731116]
+transform = Transform3D(0.9953405, -0.09642191, 0, 0.094560266, 0.97612315, 0.19555539, -0.018855825, -0.1946442, 0.9806927, -0.01608558, 0.29215404, 0.05651077)
+material_override = SubResource("StandardMaterial3D_x8ay1")
+mesh = SubResource("CylinderMesh_qb8no")
+
+[node name="Touffe_10" type="Node3D" parent="IleVolante/Finitions" unique_id=1224520821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0590734, 0, 4.773188)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_10" unique_id=650030441]
+transform = Transform3D(0.9890502, -0.14757933, 0, 0.14625011, 0.98014206, 0.13391235, -0.019762695, -0.13244604, 0.9909932, 0.04989648, 0.235144, 0.06722375)
+material_override = SubResource("StandardMaterial3D_uqpub")
+mesh = SubResource("CylinderMesh_br4nt")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_10" unique_id=814281056]
+transform = Transform3D(0.97586936, 0.21835512, 0, -0.2165088, 0.9676178, 0.12976764, 0.02833543, -0.12663627, 0.9915444, 0.014479816, 0.21704312, 0.015626237)
+material_override = SubResource("StandardMaterial3D_vhptm")
+mesh = SubResource("CylinderMesh_fksue")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_10" unique_id=153945636]
+transform = Transform3D(0.9743696, -0.22495323, 0, 0.2241747, 0.9709974, -0.083125256, 0.018699296, 0.08099472, 0.9965391, -0.04439345, 0.24635442, 0.008103982)
+material_override = SubResource("StandardMaterial3D_qiiko")
+mesh = SubResource("CylinderMesh_07amq")
+
+[node name="Touffe_11" type="Node3D" parent="IleVolante/Finitions" unique_id=1036240337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1740994, 0, 3.8002007)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_11" unique_id=557251334]
+transform = Transform3D(0.9790859, -0.2034471, 0, 0.20342968, 0.9790021, 0.013083695, -0.0026618398, -0.012810062, 0.9999144, -0.10438345, 0.25515732, -0.07500445)
+material_override = SubResource("StandardMaterial3D_dsm3p")
+mesh = SubResource("CylinderMesh_riqlg")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_11" unique_id=889161081]
+transform = Transform3D(0.99266815, -0.12087145, 0, 0.12086604, 0.99262375, -0.009462483, 0.001143744, 0.009393105, 0.99995524, 0.13776077, 0.25573057, -0.025107369)
+material_override = SubResource("StandardMaterial3D_176yr")
+mesh = SubResource("CylinderMesh_hmm8j")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_11" unique_id=1840007357]
+transform = Transform3D(0.99818206, -0.060270417, 0, 0.058441665, 0.96789473, 0.24446733, -0.014734148, -0.2440229, 0.96965754, 0.09346607, 0.22764212, 0.06485612)
+material_override = SubResource("StandardMaterial3D_0fm02")
+mesh = SubResource("CylinderMesh_sdflr")
+
+[node name="Touffe_12" type="Node3D" parent="IleVolante/Finitions" unique_id=1459878933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.561264, 0, -1.7965125)
+
+[node name="Brin_1" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_12" unique_id=124411145]
+transform = Transform3D(0.95855445, 0.28490943, 0, -0.28490815, 0.95855016, 0.0029977665, 0.00085409195, -0.0028735225, 0.9999955, 0.0013715029, 0.2303168, -0.045777876)
+material_override = SubResource("StandardMaterial3D_udxcn")
+mesh = SubResource("CylinderMesh_be0er")
+
+[node name="Brin_2" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_12" unique_id=194475753]
+transform = Transform3D(0.9759596, -0.21795148, 0, 0.21782069, 0.9753739, -0.034639016, 0.0075496244, 0.03380628, 0.9993999, -0.05818738, 0.29402107, 0.012961961)
+material_override = SubResource("StandardMaterial3D_chx4o")
+mesh = SubResource("CylinderMesh_l6kah")
+
+[node name="Brin_3" type="MeshInstance3D" parent="IleVolante/Finitions/Touffe_12" unique_id=2065000685]
+transform = Transform3D(0.99876195, 0.04974493, 0, -0.04965966, 0.9970499, 0.058526862, 0.0029114147, -0.0584544, 0.99828583, 0.07030161, 0.29008538, 0.007681705)
+material_override = SubResource("StandardMaterial3D_5wc5n")
+mesh = SubResource("CylinderMesh_q8xwx")
+
+[node name="Caillou_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=307645379]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -4.700574, 0.062939025, 3.517358)
+material_override = SubResource("StandardMaterial3D_gwnqi")
+mesh = SubResource("SphereMesh_j362j")
+
+[node name="Caillou_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=2027443533]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -4.262758, 0.04036345, -3.8173544)
+material_override = SubResource("StandardMaterial3D_ft8hm")
+mesh = SubResource("SphereMesh_tb2w1")
+
+[node name="Caillou_3" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=399983341]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -6.6253605, 0.07062596, 3.7633128)
+material_override = SubResource("StandardMaterial3D_s4l27")
+mesh = SubResource("SphereMesh_lcnum")
+
+[node name="Caillou_4" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=2024274425]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, 0.6617662, 0.09377179, -3.7897718)
+material_override = SubResource("StandardMaterial3D_78mc1")
+mesh = SubResource("SphereMesh_x07rr")
+
+[node name="Caillou_5" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=892171096]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -7.533207, 0.058619767, 2.1342688)
+material_override = SubResource("StandardMaterial3D_m8qod")
+mesh = SubResource("SphereMesh_gfhxc")
+
+[node name="Caillou_6" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=147398059]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -8.717684, 0.09051663, 1.3472357)
+material_override = SubResource("StandardMaterial3D_mk5xb")
+mesh = SubResource("SphereMesh_d54mv")
+
+[node name="Caillou_7" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=833794167]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, 2.4065938, 0.07968615, -4.086994)
+material_override = SubResource("StandardMaterial3D_c3n2x")
+mesh = SubResource("SphereMesh_y73l2")
+
+[node name="Caillou_8" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=970920629]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -6.1176767, 0.049521424, 1.9724867)
+material_override = SubResource("StandardMaterial3D_gc42o")
+mesh = SubResource("SphereMesh_mri0c")
+
+[node name="Caillou_9" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=472255303]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, -0.8085043, 0.048054393, -3.097313)
+material_override = SubResource("StandardMaterial3D_6x65r")
+mesh = SubResource("SphereMesh_y1cw1")
+
+[node name="Caillou_10" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1193836152]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, 0.5507201, 0.048131734, 2.7597086)
+material_override = SubResource("StandardMaterial3D_gynlx")
+mesh = SubResource("SphereMesh_evqop")
+
+[node name="Racine_1_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=695466822]
+transform = Transform3D(0.35181707, 0.09886238, 0.9308335, -0.09886238, -0.98492146, 0.14197293, 0.9308335, -0.14197293, -0.3367386, -2.250494, -1.0184566, 4.943452)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("6_wtgvg")
+
+[node name="Racine_1_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=917461212]
+transform = Transform3D(0.37030643, 0.3040506, 0.8777394, -0.3040506, -0.8531878, 0.4238207, 0.8777394, -0.4238207, -0.22349417, -2.0570877, -2.9452765, 4.6657076)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("7_33toq")
+
+[node name="Racine_2_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=455414357]
+transform = Transform3D(0.47279495, 0.11367709, 0.87380916, -0.11367709, -0.97548866, 0.18841262, 0.87380916, -0.18841262, -0.44828355, 3.8025572, -1.3084735, 4.7779818)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("8_t716b")
+
+[node name="Racine_2_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=406996238]
+transform = Transform3D(-0.32615423, -0.58577114, -0.74195385, 0.58577114, -0.741261, 0.32772595, -0.74195385, -0.32772595, 0.5848933, 4.0050845, -3.0464072, 4.4423056)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("9_3fms6")
+
+[node name="Racine_2_3" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=815783308]
+transform = Transform3D(0.30202752, -0.34915575, -0.88705677, 0.34915575, -0.8253374, 0.44374382, -0.88705677, -0.44374382, -0.127365, 2.6666684, -4.740099, 3.6934915)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("10_lfmx8")
+
+[node name="Racine_3_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=684108560]
+transform = Transform3D(-0.8652487, 0.48889816, -0.1110111, -0.48889816, -0.8718555, -0.029096993, -0.1110111, 0.029096993, 0.9933931, -9.548097, -0.9337212, 3.1136835)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("11_p1j53")
+
+[node name="Racine_3_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1884518467]
+transform = Transform3D(-0.51213896, 0.5854612, 0.62844956, -0.5854612, -0.7733245, 0.24331947, 0.62844956, -0.24331947, 0.7388144, -8.484958, -2.8296235, 3.1769567)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("12_lut4f")
+
+[node name="Racine_4_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1667047826]
+transform = Transform3D(-0.4574803, 0.2551654, 0.85182303, -0.2551654, -0.9553275, 0.14913118, 0.85182303, -0.14913118, 0.5021528, -3.5695672, -1.3044013, 4.80866)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("13_3aptn")
+
+[node name="Racine_4_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1922656447]
+transform = Transform3D(0.9904728, -0.031980038, -0.13394353, 0.031980038, -0.89265203, 0.44961044, -0.13394353, -0.44961044, -0.8831248, -3.1442714, -2.8966875, 4.5600963)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("14_5dsh7")
+
+[node name="Racine_5_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=187431398]
+transform = Transform3D(-0.75205564, 0.3558289, 0.5547955, -0.3558289, -0.9277339, 0.11267467, 0.5547955, -0.11267467, 0.82432175, -8.907368, -1.3255262, 3.4234118)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("15_quxm6")
+
+[node name="Racine_5_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=828640772]
+transform = Transform3D(-0.66292596, 0.674581, 0.32476088, -0.674581, -0.72635007, 0.1317422, 0.32476088, -0.1317422, 0.9365759, -8.338245, -2.8093672, 3.243197)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("16_v8amt")
+
+[node name="Racine_5_3" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1460706470]
+transform = Transform3D(-0.16828465, 0.6481353, 0.7426984, -0.6481353, -0.64043057, 0.4120306, 0.7426984, -0.4120306, 0.5278541, -6.266891, -5.0396824, 2.8386722)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("17_y1j1t")
+
+[node name="Racine_6_1" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1496932883]
+transform = Transform3D(-0.6011293, 0.45824218, 0.6547194, -0.45824218, -0.8688513, 0.18738028, 0.6547194, -0.18738028, 0.732278, 1.8287044, -0.9741018, 4.9731603)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("18_3lerf")
+
+[node name="Racine_6_2" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1279592866]
+transform = Transform3D(-0.1732248, -0.4023617, -0.8989427, 0.4023617, -0.86200845, 0.30829567, -0.8989427, -0.30829567, 0.31121635, 2.725984, -2.6753914, 4.6062527)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("19_5d1n1")
+
+[node name="Racine_6_3" type="MeshInstance3D" parent="IleVolante/Finitions" unique_id=1597970996]
+transform = Transform3D(0.33603996, -0.34197184, -0.8775719, 0.34197184, -0.8238678, 0.4519924, -0.8775719, -0.4519924, -0.1599077, 1.6659318, -4.946418, 3.7940245)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("20_jeav3")
+
+[node name="Decor" type="Node3D" parent="IleVolante" unique_id=1277840158]
+
+[node name="Arbre_1" type="Node3D" parent="IleVolante/Decor" unique_id=321865762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -3.2)
+
+[node name="Tronc" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_1" unique_id=623617816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+material_override = SubResource("StandardMaterial3D_ce48s")
+mesh = SubResource("CylinderMesh_p2t0n")
+
+[node name="Feuillage_1" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_1" unique_id=260062582]
+transform = Transform3D(-1.0187639, 0, -0.013816404, 0, 1.0188576, 0, 0.013816404, 0, -1.0187639, 0, 4.1, 0)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("21_crqxk")
+
+[node name="Feuillage_2" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_1" unique_id=1647212682]
+transform = Transform3D(-1.0919167, 0, -0.73007953, 0, 1.3135061, 0, 0.73007953, 0, -1.0919167, -0.9, 3.4, 0.3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("22_wc77g")
+
+[node name="Feuillage_3" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_1" unique_id=434859832]
+transform = Transform3D(0.76820093, 0, -1.0042257, 0, 1.2643583, 0, 1.0042257, 0, 0.76820093, 0.9, 3.5, -0.3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("23_0uk06")
+
+[node name="Arbre_2" type="Node3D" parent="IleVolante/Decor" unique_id=78008008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -3.8)
+
+[node name="Tronc" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_2" unique_id=124684335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+material_override = SubResource("StandardMaterial3D_is1kg")
+mesh = SubResource("CylinderMesh_bdu8s")
+
+[node name="Feuillage_1" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_2" unique_id=1032299225]
+transform = Transform3D(0.68491626, 0, 1.0647408, 0, 1.2660108, 0, -1.0647408, 0, 0.68491626, 0, 4.7, 0)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("24_o4g0v")
+
+[node name="Feuillage_2" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_2" unique_id=1894244456]
+transform = Transform3D(-1.0379281, 0, -0.09841009, 0, 1.042583, 0, 0.09841009, 0, -1.0379281, -0.9, 4, 0.3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("25_torpf")
+
+[node name="Feuillage_3" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_2" unique_id=656069430]
+transform = Transform3D(0.99660075, 0, 0.2119176, 0, 1.0188828, 0, -0.2119176, 0, 0.99660075, 0.9, 4.1, -0.3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("26_t0uls")
+
+[node name="Arbre_3" type="Node3D" parent="IleVolante/Decor" unique_id=844848970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -4.4)
+
+[node name="Tronc" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_3" unique_id=499084093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+material_override = SubResource("StandardMaterial3D_4gx63")
+mesh = SubResource("CylinderMesh_jjge3")
+
+[node name="Feuillage_1" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_3" unique_id=1397229674]
+transform = Transform3D(-1.1257229, 0, -0.6785825, 0, 1.31443, 0, 0.6785825, 0, -1.1257229, 0, 3.5, 0)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("27_lk4hj")
+
+[node name="Feuillage_2" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_3" unique_id=1378141941]
+transform = Transform3D(0.08245638, 0, 1.0803561, 0, 1.0834982, 0, -1.0803561, 0, 0.08245638, -0.9, 2.8, 0.3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("28_hibne")
+
+[node name="Feuillage_3" type="MeshInstance3D" parent="IleVolante/Decor/Arbre_3" unique_id=1825079924]
+transform = Transform3D(-0.95768195, 0, -0.52949995, 0, 1.0943148, 0, 0.52949995, 0, -0.95768195, 0.9, 2.9, -0.3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("29_p4hnv")
+
+[node name="Buisson_1" type="MeshInstance3D" parent="IleVolante/Decor" unique_id=434359202]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -4, 0, -3.6)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("30_3pf75")
+
+[node name="Buisson_2" type="MeshInstance3D" parent="IleVolante/Decor" unique_id=2003544119]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 10.5, 0, -3)
+material_override = ExtResource("2_rwn6v")
+mesh = ExtResource("31_1c4v5")
+
+[node name="Feuilles" type="GPUParticles3D" parent="IleVolante/Decor" unique_id=2028767190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -3.5)
+amount = 40
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-24, -16, -14, 48, 30, 20)
+process_material = SubResource("ParticleProcessMaterial_y3g6r")
+draw_pass_1 = SubResource("QuadMesh_b7drf")
+
+[node name="Renard" type="Node3D" parent="IleVolante/Decor" unique_id=1257187978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.6)
+script = ExtResource("32_31du2")
