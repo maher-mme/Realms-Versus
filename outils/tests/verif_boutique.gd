@@ -33,6 +33,12 @@ func _physics_process(_delta: float) -> bool:
 		partie.en_ligne = false
 		partie.pieces = 0
 		partie.debloques.clear()
+		# 🗓️ Pas de défi du jour qui viendrait ajouter des pièces pendant le match du test
+		partie.defis_date = Time.get_date_string_from_system()
+		partie.matchs_du_jour = 0
+		partie.defis = []
+		for k in partie.NOMBRE_DEFIS:
+			partie.defis.append({"type": "equipes", "param": "", "texte": "(test)", "fait": true})
 		var ids: Array = partie.personnages_disponibles()
 		var manquants: Array = []
 		for id in partie.GRATUITS:
