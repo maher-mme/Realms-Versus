@@ -6,7 +6,7 @@ extends PanelContainer
 ## nouveaux fichiers par-dessus les anciens et relance le jeu. Rien ne se passe dans l'éditeur ni
 ## dans le navigateur.
 
-const SITE := "https://maher-mme.github.io/jeu_combat"
+const SITE := "https://maher-mme.github.io/Realms-Versus"
 const URL_DERNIERE := SITE + "/version.json"
 const ACCENT := Color("f2c14e")
 const VERT := Color(0.5, 1.0, 0.6)
