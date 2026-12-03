@@ -195,6 +195,7 @@ var zones_glace: Array[Rect2] = [] ## ❄️ parties verglacées du plateau, en 
 const GLISSE := 0.12
 var point_reapparition := Vector2(0.0, -350.0)
 var dans_eau := false
+var trou_noir := 0.0 ## 🕳️ secondes restantes du trou noir de l'aimant d'ombre (dessiné autour de moi)
 var temps_nage := 0.0 ## 🌊 secondes passées dans l'eau sans en sortir
 var noyade := false ## 🌊 au-delà de DUREE_NAGE : il coule sans dégâts, avec de la mousse, jusqu'au KO (comme Smash)
 const DUREE_NAGE := 10.0 ## 🌊 secondes de nage avant de couler (sauf sur l'île inondée)
@@ -364,6 +365,7 @@ func _physics_process(delta: float) -> void:
 	dans_eau = zone_eau.has_area() and zone_eau.has_point(position + Vector2(0.0, -24.0))
 	if dans_eau and not dans_eau_avant:
 		_eclaboussure()
+	trou_noir = maxf(trou_noir - delta, 0.0)
 	if dans_eau:
 		temps_nage += delta
 	elif au_sol:
@@ -509,7 +511,7 @@ func etat_reseau() -> Array:
 	return [position, velocity, etat, frame, regard, degats, vies, ultime, ultime_pret, invulnerable, etourdi,
 		String(sprite.animation), sprite.frame, sprite.flip_h, sprite.offset, sprite.modulate, sprite.rotation, sprite.position, sprite.scale, forme.scale,
 		effets.keys(), endurance_garde, bouclier_coups, ultime_tenue, onde_temps, est_elimine, visible,
-		degats_infliges, degats_encaisses, plus_gros_coup, chutes, ko_donnes, ko_recus, dans_eau, enchainement, coup_final, noyade]
+		degats_infliges, degats_encaisses, plus_gros_coup, chutes, ko_donnes, ko_recus, dans_eau, enchainement, coup_final, noyade, trou_noir]
 
 
 ## 🌐 Invité : écrit l'état reçu dans le miroir (dans l'ordre de etat_reseau)
@@ -563,6 +565,8 @@ func appliquer_etat_reseau(t: Array) -> void:
 	dans_eau = t[33]
 	if t.size() > 36:
 		noyade = t[36]
+	if t.size() > 37:
+		trou_noir = t[37]
 	enchainement = t[34]
 	coup_final = t[35]
 	if fumee != null:

@@ -54,6 +54,15 @@ Sortie prévue : mercredi 2 décembre 2026, lien donné seulement à un ami pour
 Dernière vérification avant de publier : exporter l'exe (et refaire l'export Web : docs/LISEZMOI.txt),
 lancer bash outils/tests/firebase.sh code (le mode en ligne de bout en bout), puis la Release.
 
+Mise à jour automatique de l'exe (scripts/mise_a_jour.gd)
+---------------------------------------------------------
+Au lancement, la version Windows regarde la dernière Release du dépôt. Pour qu'elle soit vue :
+  - l'étiquette (tag) de la Release doit être la version avec un « v » devant : v1.01, v1.02… ;
+  - VERSION_JEU dans En_ligne/reseau.gd doit valoir la même chose sans le v (1.01) ;
+  - la Release doit contenir UN fichier .zip (le dossier export zippé : exe + pck + DLL).
+Le joueur voit « Nouvelle version 1.01 disponible », clique sur Mettre à jour : le zip est
+téléchargé, décompressé, le jeu se ferme, les fichiers sont copiés par-dessus et le jeu se relance.
+
 Le site (dossier docs/)
 -----------------------
 La page d'accueil du jeu est docs/index.html (boutons Windows / Android / navigateur, combattants,
