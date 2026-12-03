@@ -58,6 +58,8 @@ func _draw() -> void:
 		_dessiner_aura()
 	if perso.etat == "garde":
 		_dessiner_garde()
+	if perso.noyade:
+		_dessiner_mousse()
 	if perso.a_effet("colle"):
 		_dessiner_colle()
 	if perso.a_effet("ancre") and ancre_active:
@@ -70,6 +72,20 @@ func _draw() -> void:
 		_dessiner_plume()
 	if perso.a_effet("lent"):
 		_dessiner_sablier()
+
+
+## 🌊 Il se noie : bulles qui montent vers la surface, mousse blanche à la surface
+func _dessiner_mousse() -> void:
+	var surface: float = perso.zone_eau.position.y - perso.global_position.y
+	for k in 8:
+		var t := fmod(temps * 1.3 + k * 0.37, 1.0)
+		var x := sin(k * 2.1 + temps * 2.0) * 16.0 + (k % 3 - 1) * 10.0
+		var y := -36.0 - t * 90.0
+		if y > surface:
+			draw_circle(Vector2(x, y), 2.5 + 2.0 * (k % 3) * (1.0 - t), Color(0.9, 0.97, 1.0, 0.85 * (1.0 - t)))
+	for k in 6:
+		var x := -36.0 + k * 14.0 + sin(temps * 3.0 + k * 1.7) * 4.0
+		draw_circle(Vector2(x, surface), 5.0 + 2.0 * (k % 2) + sin(temps * 5.0 + k) * 1.5, Color(1.0, 1.0, 1.0, 0.75))
 
 
 ## 💥 Onde de l'ultime, dans la couleur du personnage : anneaux qui s'élargissent tout autour

@@ -40,6 +40,7 @@ const TERRAINS_2D := ["foret_lanternes", "toits_cite", "plage_coraux", "volcan",
 ## 💾 Réglages et statistiques conservés d'une partie à l'autre, dans le dossier
 ## utilisateur de Godot (user://), donc jamais remis à zéro par une mise à jour du jeu
 const FICHIER_REGLAGES := "user://reglages.cfg"
+const CLE_STOCKAGE_WEB := "realms_versus_reglages" ## 🌐 copie des réglages dans le stockage du navigateur
 ## 🌐 Le réseau (jeu en ligne), créé au lancement comme enfant de Partie : voir En_ligne/reseau.gd
 const SCRIPT_RESEAU := preload("res://En_ligne/reseau.gd")
 ## ⚙️ Bus audio de la musique, créé au lancement : son volume se règle à part
@@ -165,7 +166,12 @@ func _ready() -> void:
 	_creer_bus(BUS_MUSIQUE)
 	_creer_bus(BUS_EFFETS)
 	var reglages := ConfigFile.new()
-	if reglages.load(FICHIER_REGLAGES) == OK:
+	var charge := reglages.load(FICHIER_REGLAGES) == OK
+	if not charge and OS.has_feature("web"):
+		# 🌐 Le fichier a disparu (le navigateur n'a pas gardé son disque virtuel) : la copie de secours
+		var texte := String(JavaScriptBridge.eval("window.localStorage.getItem('%s') || ''" % CLE_STOCKAGE_WEB, true))
+		charge = texte != "" and reglages.parse(texte) == OK
+	if charge:
 		tutoriel_fait = reglages.get_value("tutoriel", "fait", false)
 		victoires = reglages.get_value("stats", "victoires", 0)
 		defaites = reglages.get_value("stats", "defaites", 0)
@@ -372,6 +378,9 @@ func _sauver_reglages() -> void:
 	for b in couleurs_bots.size():
 		reglages.set_value("partie", "couleur_bot_%d" % (b + 1), couleurs_bots[b])
 	reglages.save(FICHIER_REGLAGES)
+	if OS.has_feature("web"):
+		# 🌐 Copie de secours dans le navigateur (le disque virtuel de Godot peut être perdu)
+		JavaScriptBridge.eval("window.localStorage.setItem('%s', %s)" % [CLE_STOCKAGE_WEB, JSON.stringify(reglages.encode_to_text())], true)
 
 
 func personnages_disponibles() -> Array[String]:

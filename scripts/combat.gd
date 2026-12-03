@@ -243,7 +243,7 @@ func _construire_collisions(profil: PackedVector2Array, plateformes: Array, lac:
 	zone_eau = Rect2()
 	if not lac.is_empty():
 		var rx: float = float(lac["rayon_x"]) * k
-		var surface := 0.3 * k # la surface de l'eau est un peu sous le niveau de l'herbe
+		var surface := float(lac.get("surface", 0.3)) * k # la surface de l'eau, un peu sous l'herbe (ou la mer, plus bas)
 		var fond: float = float(lac["profondeur"]) * k
 		zone_eau = Rect2(-rx, surface, 2.0 * rx, fond - surface)
 
