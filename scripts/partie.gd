@@ -328,7 +328,8 @@ func _decibels(pourcent: int) -> float:
 	return linear_to_db(pourcent / 100.0) if pourcent > 0 else -80.0
 
 
-## ⚙️ Crée un bus audio qui envoie vers Master, s'il n'existe pas déjà
+## ⚙️ Crée un bus audio qui envoie vers Master, s'il n'existe pas déjà. (Les deux bus du jeu sont
+## dans default_bus_layout.tres : un bus créé par code reste muet dans le navigateur.)
 func _creer_bus(nom: String) -> void:
 	if AudioServer.get_bus_index(nom) != -1:
 		return

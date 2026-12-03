@@ -18,6 +18,10 @@ boot_splash/bg_color=Color(0.047, 0.031, 0.094, 1)
 boot_splash/image="res://ui/splash.png"
 config/icon="res://icon.svg"
 
+[audio]
+
+"#ðNavigateur:lessonspassentparlemixeurdumoteur(Â«StreamÂ»)etnonparles#Â«samplesÂ»dunavigateur,quirestaientmuets.general/default_playback_type.web"=0
+
 [autoload]
 
 Partie="*res://scripts/partie.gd"
