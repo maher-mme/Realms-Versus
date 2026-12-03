@@ -60,6 +60,8 @@ func _draw() -> void:
 		_dessiner_garde()
 	if perso.noyade:
 		_dessiner_mousse()
+	if perso.trou_noir > 0.0:
+		_dessiner_trou_noir()
 	if perso.a_effet("colle"):
 		_dessiner_colle()
 	if perso.a_effet("ancre") and ancre_active:
@@ -72,6 +74,30 @@ func _draw() -> void:
 		_dessiner_plume()
 	if perso.a_effet("lent"):
 		_dessiner_sablier()
+
+
+## 🕳️ Le trou noir de l'aimant d'ombre : disque noir, anneaux violets qui tournent et se resserrent,
+## halo sombre autour, le tout qui s'ouvre puis se referme
+func _dessiner_trou_noir() -> void:
+	var duree: float = 1.1
+	var t: float = clampf(perso.trou_noir / duree, 0.0, 1.0)
+	var ouverture: float = sin(t * PI) # 0 → 1 → 0
+	var centre := Vector2(0.0, -50.0)
+	var rayon := 70.0 * (0.4 + 0.6 * ouverture)
+	draw_circle(centre, rayon * 2.2, Color(0.2, 0.05, 0.3, 0.18 * ouverture))
+	draw_circle(centre, rayon * 1.5, Color(0.3, 0.1, 0.5, 0.25 * ouverture))
+	for k in 4:
+		var r := rayon * (1.6 - 0.3 * k) + sin(temps * 6.0 + k) * 4.0
+		var debut := -temps * (3.0 + k) + k * 1.3
+		draw_arc(centre, r, debut, debut + 2.4, 24, Color(0.75, 0.4, 1.0, (0.35 + 0.15 * k) * ouverture), 4.0 - k * 0.6)
+	draw_circle(centre, rayon, Color(0.02, 0.0, 0.05, 0.95 * ouverture))
+	draw_arc(centre, rayon, 0.0, TAU, 40, Color(0.85, 0.5, 1.0, 0.9 * ouverture), 3.0)
+	# ✨ Étincelles happées vers le centre
+	for k in 10:
+		var p: float = fmod(temps * 1.6 + k * 0.1, 1.0)
+		var a: float = k * 0.63 + temps * 2.0
+		var d := rayon * 2.4 * (1.0 - p)
+		draw_circle(centre + Vector2(cos(a), sin(a)) * d, 2.5 * (1.0 - p) + 0.5, Color(0.9, 0.7, 1.0, 0.8 * ouverture * p))
 
 
 ## 🌊 Il se noie : bulles qui montent vers la surface, mousse blanche à la surface

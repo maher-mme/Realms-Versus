@@ -257,6 +257,7 @@ func _effet_immediat(perso: Node) -> void:
 			# 🧲 Tous les adversaires sont aspirés vers celui qui l'utilise
 			Sons.jouer_ou("aimant", "sablier")
 			_particules(Color(0.6, 0.4, 0.9, 0.9), 20, 240.0)
+			perso.trou_noir = DUREE_AIMANT # 🕳️ le trou noir se dessine autour de lui le temps de l'aspiration
 			for p in get_tree().get_nodes_in_group("joueurs"):
 				if p != perso and p is Personnage and not p.est_elimine and not perso.est_allie(p):
 					p.attire_vers = perso

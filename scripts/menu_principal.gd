@@ -66,6 +66,8 @@ var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/boutique.gd
 var panneau_en_ligne: PanelContainer = null ## 🌐 voir En_ligne/en_ligne.gd
 var compteur_pieces: Label = null ## 🪙 solde affiché en haut à droite
 var cadre_pieces: HBoxContainer = null ## 🪙 la pièce dessinée + le solde
+var panneau_mise_a_jour: PanelContainer = null ## 🔄 voir scripts/mise_a_jour.gd
+const SCRIPT_MISE_A_JOUR := preload("res://scripts/mise_a_jour.gd")
 
 
 func _ready() -> void:
@@ -94,6 +96,10 @@ func _ready() -> void:
 	_construire_autre_jeu()
 	_construire_boutique()
 	_construire_en_ligne()
+	# 🔄 Version Windows : un petit panneau en bas à droite si une nouvelle Release existe
+	panneau_mise_a_jour = SCRIPT_MISE_A_JOUR.new()
+	panneau_mise_a_jour.name = "MiseAJour"
+	$UI.add_child(panneau_mise_a_jour)
 	_styliser_titre()
 	_construire_mascotte()
 	# 🌐 De retour d'un match en ligne coupé : le panneau s'ouvre avec la raison
