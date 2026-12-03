@@ -6,7 +6,7 @@ Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversair
 
 ## Télécharger
 
-- **Windows** : télécharge le zip dans la page [Releases](../../releases/latest), dézippe-le où tu veux et lance `RealmsVersus.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur *Informations complémentaires* puis *Exécuter quand même* (le jeu n'est pas signé, c'est normal pour un jeu indépendant).
+- **Windows** : télécharge le zip depuis [le site du jeu](https://maher-mme.github.io/jeu_combat/), dézippe-le où tu veux et lance `RealmsVersus.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur *Informations complémentaires* puis *Exécuter quand même* (le jeu n'est pas signé, c'est normal pour un jeu indépendant).
 - **Navigateur** : rien à installer, joue directement sur [le site du jeu](https://maher-mme.github.io/jeu_combat/) (le premier chargement prend un moment).
 - **Android** : bientôt.
 

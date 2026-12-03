@@ -2,7 +2,7 @@
 .godot/
 /android/
 
-# 🗂️ Exports du jeu (exe, zip) : on les met dans les « Releases » GitHub, pas dans le dépôt
+# 🗂️ Exports du jeu (exe, zip) : jamais dans le dépôt, sauf le zip Windows posé sur le site
 /export/
 /exports/
 *.exe
@@ -23,6 +23,7 @@ Thumbs.db
 
 # 🌐 Sauf la version navigateur du site, qui doit être publiée avec GitHub Pages
 !docs/jeu/index.pck
+!docs/telechargements/*.zip
 
 # 🧰 Réglages locaux des outils de Claude (pas le jeu)
 .impeccable/

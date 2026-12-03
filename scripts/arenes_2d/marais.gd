@@ -1,7 +1,7 @@
 extends "res://scripts/arenes_2d/arene_2d.gd"
-## 🪦 Marais hanté (terrain 2D) : une nuit de brume sur un marécage, une lune verte, des arbres
-## morts tordus en parallaxe, des feux follets qui dérivent, des pierres tombales, deux vieux
-## ponts de bois en plateformes, des chauves-souris, des nénuphars et des yeux dans l'eau.
+## 🌫️ Marais hanté (terrain 2D) : une nuit de brume sur un marécage, une lune verte, des arbres
+## morts tordus en parallaxe, des feux follets qui dérivent, un vieux poteau de signalisation, deux
+## vieux ponts de bois en plateformes, des chauves-souris, des nénuphars et des yeux dans l'eau.
 
 const CIEL_HAUT := Color("070d0b")
 const CIEL_BAS := Color("1e3028")
@@ -12,14 +12,12 @@ const BOUE_SOMBRE := Color("1a140d")
 const HERBE := Color("3a5a2a")
 const BOIS := Color("4a3a28")
 const BOIS_CLAIR := Color("6a5a3c")
-const PIERRE := Color("7a8278")
 const FOLLET := Color("8affc8")
 const LUNE := Vector2(-520.0, -680.0)
 
 var arbres: Array = [] ## {x, h, plan, graine}
 var follets: Array = [] ## {p, phase}
 var chauves: Array = [] ## {y, vitesse, decalage, phase}
-var tombes: Array = [] ## {x, type}
 var nenuphars: Array = [] ## {x, r, fleur}
 var bulles: Array = []
 
@@ -32,9 +30,6 @@ func _preparer() -> void:
 		follets.append({"p": Vector2(graine.randf_range(-800.0, 800.0), graine.randf_range(-500.0, -40.0)), "phase": graine.randf() * TAU})
 	for i in 7:
 		chauves.append({"y": graine.randf_range(-800.0, -350.0), "vitesse": graine.randf_range(80.0, 140.0), "decalage": graine.randf_range(0.0, 2600.0), "phase": graine.randf() * TAU})
-	var demi := _demi_largeur()
-	for i in 6:
-		tombes.append({"x": -demi + 70.0 + i * (2.0 * demi - 140.0) / 5.0 + graine.randf_range(-20.0, 20.0), "type": i % 3})
 	for i in 12:
 		nenuphars.append({"x": graine.randf_range(-1300.0, 1300.0), "r": graine.randf_range(14.0, 30.0), "fleur": graine.randf() < 0.4})
 	for i in 14:
@@ -117,9 +112,8 @@ func _dessiner() -> void:
 	for i in 50:
 		var x := -demi + 6.0 + i * (2.0 * demi - 12.0) / 49.0
 		_ligne(Vector2(x, -6.0), Vector2(x + 4.0 * sin(temps * 1.5 + i), -18.0 - 10.0 * (i % 3)), HERBE.lightened(0.2), 2.0)
-	_fixe("tombes", func() -> void:
-		for t in tombes:
-			_tombe(Vector2(float(t["x"]), -6.0), int(t["type"]))
+	_fixe("poteau_ponts", func() -> void:
+		# 🪧 Un vieux poteau penché au bord de l'eau
 		_ligne(poteau, poteau + Vector2(0.0, -150.0), BOIS, 7.0)
 		_ligne(poteau + Vector2(0.0, -150.0), poteau + Vector2(-40.0, -150.0), BOIS, 6.0)
 		# 🌉 Vieux ponts de bois en plateformes : planches dépareillées, poteaux, lampe
@@ -182,21 +176,3 @@ func _branche(depart: Vector2, angle: float, longueur: float, epaisseur: float, 
 	for k in 2:
 		var a := angle + g.randf_range(0.25, 0.9) * (-1.0 if k == 0 else 1.0)
 		_branche(fin, a, longueur * g.randf_range(0.55, 0.75), epaisseur * 0.6, teinte, g, niveau - 1)
-
-
-## 🪦 Une pierre tombale : arrondie, croix ou dalle penchée
-func _tombe(pied: Vector2, type: int) -> void:
-	if type == 0:
-		_rect(Rect2(pied + Vector2(-16.0, -40.0), Vector2(32.0, 40.0)), PIERRE)
-		_arc(pied + Vector2(0.0, -40.0), 16.0, PI, TAU, 12, PIERRE, 16.0)
-		_ligne(pied + Vector2(-8.0, -30.0), pied + Vector2(8.0, -30.0), PIERRE.darkened(0.3), 2.0)
-		_ligne(pied + Vector2(-8.0, -22.0), pied + Vector2(8.0, -22.0), PIERRE.darkened(0.3), 2.0)
-	elif type == 1:
-		_ligne(pied, pied + Vector2(0.0, -56.0), PIERRE, 9.0)
-		_ligne(pied + Vector2(-16.0, -40.0), pied + Vector2(16.0, -40.0), PIERRE, 9.0)
-	else:
-		_transformer(pied, -0.18)
-		_rect(Rect2(-14.0, -46.0, 28.0, 46.0), PIERRE.darkened(0.15))
-		_rect(Rect2(-14.0, -46.0, 28.0, 6.0), PIERRE)
-		_transformer(Vector2.ZERO)
-	_cercle(pied + Vector2(10.0, -4.0), 6.0, HERBE.lightened(0.1))

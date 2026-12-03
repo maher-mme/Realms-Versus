@@ -1,12 +1,13 @@
 extends PanelContainer
-## 🔄 Mise à jour automatique de la version Windows : au lancement, on demande à GitHub la
-## dernière Release ; si son étiquette (v1.01…) est plus récente que VERSION_JEU, un petit panneau
-## propose « Mettre à jour ». On télécharge alors le zip de la Release dans user://, on le
-## décompresse, puis un petit script .bat attend que le jeu se ferme, copie les nouveaux fichiers
-## par-dessus les anciens et relance le jeu. Rien ne se passe dans l'éditeur ni dans le navigateur.
+## 🔄 Mise à jour automatique de la version Windows : au lancement, on lit le petit fichier
+## version.json du site (version + adresse du zip) ; si cette version est plus récente que
+## VERSION_JEU, un petit panneau propose « Mettre à jour ». On télécharge alors le zip dans
+## user://, on le décompresse, puis un petit script .bat attend que le jeu se ferme, copie les
+## nouveaux fichiers par-dessus les anciens et relance le jeu. Rien ne se passe dans l'éditeur ni
+## dans le navigateur.
 
-const DEPOT := "maher-mme/jeu_combat"
-const URL_DERNIERE := "https://api.github.com/repos/%s/releases/latest" % DEPOT
+const SITE := "https://maher-mme.github.io/jeu_combat"
+const URL_DERNIERE := SITE + "/version.json"
 const ACCENT := Color("f2c14e")
 const VERT := Color(0.5, 1.0, 0.6)
 const ROUGE := Color("ff6b5e")
@@ -30,8 +31,8 @@ func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 20.0
 	add_child(http)
-	http.request_completed.connect(_sur_derniere_release)
-	http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Accept: application/vnd.github+json"])
+	http.request_completed.connect(_sur_derniere_version)
+	http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
 
 
 func _construire() -> void:
@@ -74,17 +75,16 @@ func _construire() -> void:
 	rangee.add_child(bouton_plus_tard)
 
 
-func _sur_derniere_release(resultat: int, code: int, _entetes: PackedStringArray, corps: PackedByteArray) -> void:
+func _sur_derniere_version(resultat: int, code: int, _entetes: PackedStringArray, corps: PackedByteArray) -> void:
 	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
-		return # (pas de réseau, ou pas encore de Release : on ne dit rien)
+		return # (pas de réseau, ou site injoignable : on ne dit rien)
 	var json: Variant = JSON.parse_string(corps.get_string_from_utf8())
 	if not (json is Dictionary):
 		return
-	version_distante = String(json.get("tag_name", "")).trim_prefix("v").trim_prefix("V")
-	for actif in json.get("assets", []):
-		if actif is Dictionary and String(actif.get("name", "")).to_lower().ends_with(".zip"):
-			url_zip = String(actif.get("browser_download_url", ""))
-			break
+	version_distante = String(json.get("version", "")).trim_prefix("v").trim_prefix("V")
+	url_zip = String(json.get("windows", ""))
+	if not url_zip.begins_with("http"):
+		url_zip = SITE + "/" + url_zip.trim_prefix("/") if url_zip != "" else ""
 	if url_zip == "" or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
 	etiquette.text = "Nouvelle version %s disponible (tu as la %s)" % [version_distante, Partie.reseau.VERSION_JEU]
@@ -110,7 +110,7 @@ func _mettre_a_jour() -> void:
 	bouton.disabled = true
 	bouton_plus_tard.disabled = true
 	etiquette.text = "Téléchargement de la version %s…" % version_distante
-	http.request_completed.disconnect(_sur_derniere_release)
+	http.request_completed.disconnect(_sur_derniere_version)
 	http.request_completed.connect(_sur_zip_recu)
 	http.timeout = 0.0
 	http.download_file = ProjectSettings.globalize_path(FICHIER_ZIP)
