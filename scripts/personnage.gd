@@ -195,6 +195,9 @@ var zones_glace: Array[Rect2] = [] ## ❄️ parties verglacées du plateau, en 
 const GLISSE := 0.12
 var point_reapparition := Vector2(0.0, -350.0)
 var dans_eau := false
+var temps_nage := 0.0 ## 🌊 secondes passées dans l'eau sans en sortir
+var noyade := false ## 🌊 au-delà de DUREE_NAGE : il coule sans dégâts, avec de la mousse, jusqu'au KO (comme Smash)
+const DUREE_NAGE := 10.0 ## 🌊 secondes de nage avant de couler (sauf sur l'île inondée)
 var dans_eau_avant := false
 var objet_tenu: Node2D = null ## objet ramassé, tenu dans la main
 ## 🧗 Accroche au bord de l'île : temps passé accroché, et délai pendant lequel on ne
@@ -361,6 +364,11 @@ func _physics_process(delta: float) -> void:
 	dans_eau = zone_eau.has_area() and zone_eau.has_point(position + Vector2(0.0, -24.0))
 	if dans_eau and not dans_eau_avant:
 		_eclaboussure()
+	if dans_eau:
+		temps_nage += delta
+	elif au_sol:
+		temps_nage = 0.0 # 🌊 (ressortir d'un bond puis retomber ne remet pas le compteur : il faut toucher terre)
+		noyade = false
 	if au_sol or dans_eau:
 		sauts_restants = sauts_en_air + (3 if a_effet("plume") else 0)
 		special_haut_dispo = true
@@ -393,6 +401,8 @@ func _physics_process(delta: float) -> void:
 	elif etat in ACTIONS:
 		_pendant_action(axe, au_sol, delta)
 		_verifier_coup()
+	elif dans_eau and (noyade or (temps_nage >= DUREE_NAGE and Partie.terrain != "ile_inondee")):
+		_couler(delta)
 	elif dans_eau:
 		_nager(axe, delta)
 	else:
@@ -499,7 +509,7 @@ func etat_reseau() -> Array:
 	return [position, velocity, etat, frame, regard, degats, vies, ultime, ultime_pret, invulnerable, etourdi,
 		String(sprite.animation), sprite.frame, sprite.flip_h, sprite.offset, sprite.modulate, sprite.rotation, sprite.position, sprite.scale, forme.scale,
 		effets.keys(), endurance_garde, bouclier_coups, ultime_tenue, onde_temps, est_elimine, visible,
-		degats_infliges, degats_encaisses, plus_gros_coup, chutes, ko_donnes, ko_recus, dans_eau, enchainement, coup_final]
+		degats_infliges, degats_encaisses, plus_gros_coup, chutes, ko_donnes, ko_recus, dans_eau, enchainement, coup_final, noyade]
 
 
 ## 🌐 Invité : écrit l'état reçu dans le miroir (dans l'ordre de etat_reseau)
@@ -551,6 +561,8 @@ func appliquer_etat_reseau(t: Array) -> void:
 	ko_donnes = t[31]
 	ko_recus = t[32]
 	dans_eau = t[33]
+	if t.size() > 36:
+		noyade = t[36]
 	enchainement = t[34]
 	coup_final = t[35]
 	if fumee != null:
@@ -664,15 +676,17 @@ func _nager(axe: float, delta: float) -> void:
 	if axe != 0.0:
 		regard = 1 if axe > 0.0 else -1
 	var vertical := 0.0
-	if entrees["haut"]:
-		vertical -= 1.0
+	var a_la_surface := position.y - 24.0 < zone_eau.position.y + 10.0
+	if entrees["haut"] and not a_la_surface:
+		vertical -= 1.0 # 🌊 (à la surface, Haut ne fait plus que flotter : seul le saut fait sortir)
 	if entrees["bas"]:
 		vertical += 1.0
 	velocity.x = move_toward(velocity.x, axe * vitesse_course * 0.55 * facteur_vitesse(), 1600.0 * delta)
 	# ⚔️ Sans commande, on coule tout doucement
 	velocity.y = move_toward(velocity.y, vertical * 260.0 + 35.0, 1400.0 * delta)
+	if a_la_surface and velocity.y < 0.0 and not entrees["saut"]:
+		velocity.y = 0.0
 	if entrees["saut"]:
-		var a_la_surface := position.y - 24.0 < zone_eau.position.y + 10.0
 		velocity.y = -vitesse_saut * 0.85 if a_la_surface else -400.0
 	_gerer_attaques(axe, false)
 	if etat in ACTIONS:
@@ -681,6 +695,22 @@ func _nager(axe: float, delta: float) -> void:
 		changer_etat("nage")
 	else:
 		changer_etat("chute")
+
+
+## 🌊 Trop longtemps dans l'eau : il coule, l'image du coup reçu mais sans dégâts, de la mousse
+## (effets_personnage.gd), et le KO arrive quand il sort de la zone de jeu par le bas
+func _couler(delta: float) -> void:
+	if not noyade:
+		noyade = true
+		Sons.jouer("splash")
+	velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
+	velocity.y = move_toward(velocity.y, 200.0, 600.0 * delta)
+	if etat != "noyade":
+		etat = "noyade"
+		frame = 0
+		_jouer_ejection(regard)
+	if position.y > zone_eau.position.y + 320.0 or position.y > zone_eau.end.y - 20.0:
+		position.y = zone_de_jeu.end.y + 40.0 # 🌊 assez profond : c'est fini, comme sortir par le bas
 
 
 # 🛡️ --- Garde ---------------------------------------------------------------------------
@@ -1645,6 +1675,8 @@ func _fin_animation() -> void:
 func _verifier_zone() -> void:
 	if zone_de_jeu.has_point(position):
 		return
+	temps_nage = 0.0 # 🌊 (après un KO, on repart avec son souffle)
+	noyade = false
 	# 💥 Un ultime lancé juste avant de sortir ne doit pas frapper depuis le point de réapparition
 	onde_temps = -1.0
 	ultime_tenue = 0.0

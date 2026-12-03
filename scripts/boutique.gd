@@ -203,7 +203,7 @@ func _rafraichir() -> void:
 	for k in lignes_defis.size():
 		if k < defis.size():
 			var fait: bool = bool(defis[k]["fait"])
-			lignes_defis[k].text = ("✔  " if fait else "○  ") + String(defis[k]["texte"])
+			lignes_defis[k].text = ("•  " if fait else "–  ") + String(defis[k]["texte"]) # (la police du jeu n'a pas de cases à cocher)
 			lignes_defis[k].add_theme_color_override("font_color", VERT if fait else GRIS)
 		else:
 			lignes_defis[k].text = ""

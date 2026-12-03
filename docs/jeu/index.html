@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -13,9 +13,10 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
+	background-color: #0c0818;
 	overflow: hidden;
 	touch-action: none;
+	font-family: "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 #canvas {
@@ -38,7 +39,7 @@ body {
 }
 
 #status {
-	background-color: #242424;
+	background-color: #0c0818;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -71,9 +72,32 @@ body {
 }
 
 #status-progress {
-	bottom: 10%;
-	width: 50%;
+	bottom: 12%;
+	width: 42%;
+	max-width: 520px;
+	height: 14px;
 	margin: 0 auto;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 2px solid #f2c14e;
+	border-radius: 9px;
+	background: #1a1230;
+	overflow: hidden;
+}
+#status-progress::-webkit-progress-bar { background: #1a1230; }
+#status-progress::-webkit-progress-value { background: linear-gradient(90deg, #c98f1e, #ffe08a); }
+#status-progress::-moz-progress-bar { background: linear-gradient(90deg, #c98f1e, #ffe08a); }
+#status-texte {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: calc(12% + 26px);
+	text-align: center;
+	color: #f2c14e;
+	font-size: 22px;
+	letter-spacing: 1px;
+	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+	display: none;
 }
 
 #status-notice {
@@ -96,22 +120,23 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			Ton navigateur ne gère pas le canvas HTML5.
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			Ton navigateur bloque JavaScript : le jeu en a besoin.
 		</noscript>
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-texte">Chargement de Realms Versus…</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":36570476,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37307032,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -134,6 +159,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		document.getElementById('status-texte').style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -156,7 +182,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else if (typeof err === 'string') {
 			setStatusNotice(err);
 		} else {
-			setStatusNotice('An unknown error occurred.');
+			setStatusNotice('Une erreur inconnue est survenue.');
 		}
 		setStatusMode('notice');
 		initializing = false;
@@ -204,6 +230,7 @@ const engine = new Engine(GODOT_CONFIG);
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					document.getElementById('status-texte').textContent = 'Chargement de Realms Versus… ' + Math.round(100 * current / total) + ' %';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');

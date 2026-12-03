@@ -310,7 +310,7 @@ func _rafraichir_aide() -> void:
 	texte_aide.text = String(AIDE[ecran_aide][1])
 	var points := ""
 	for k in AIDE.size():
-		points += "●  " if k == ecran_aide else "○  "
+		points += "•  " if k == ecran_aide else "·  " # (symboles que la police du jeu sait dessiner)
 	points_aide.text = points.strip_edges()
 	dessin_aide.queue_redraw()
 
