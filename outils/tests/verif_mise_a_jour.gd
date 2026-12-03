@@ -1,5 +1,5 @@
 extends SceneTree
-## 🧪 Mise à jour automatique : comparaison de versions, décompression d'un zip de Release et
+## 🧪 Mise à jour automatique : comparaison de versions, décompression d'un zip de mise à jour et
 ## repérage du dossier qui contient l'exe. (Le téléchargement réel et le script .bat ne sont pas
 ## joués ici.)
 ##   Godot_console.exe --headless --path . --script res://outils/tests/verif_mise_a_jour.gd
@@ -19,7 +19,7 @@ func _lancer() -> void:
 	_verifier("2 est plus récente que 1.99", SCRIPT.plus_recente("2", "1.99"))
 	_verifier("1.00 n'est pas plus récente qu'elle-même", not SCRIPT.plus_recente("1.00", "1.00"))
 	_verifier("1.00 n'est pas plus récente que 1.01", not SCRIPT.plus_recente("1.00", "1.01"))
-	# 📦 Un faux zip de Release : un dossier « export » avec l'exe et le pck
+	# 📦 Un faux zip de mise à jour : un dossier « export » avec l'exe et le pck
 	var zip := ProjectSettings.globalize_path("user://test_maj.zip")
 	var ecrivain := ZIPPacker.new()
 	_verifier("zip de test créé", ecrivain.open(zip) == OK)

@@ -234,8 +234,9 @@ func _ready() -> void:
 
 
 ## 🖥️ F11 (ou Alt + Entrée) bascule le plein écran depuis n'importe quel écran, et le réglage est gardé
+## (pas dans le navigateur : Échap en sortirait sans arrêt)
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and not event.echo and not OS.has_feature("web"):
 		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
 			regler("plein_ecran", not plein_ecran)
 			get_viewport().set_input_as_handled()
@@ -314,6 +315,9 @@ func appliquer_reglages() -> void:
 	var bus_effets := AudioServer.get_bus_index(BUS_EFFETS)
 	if bus_effets != -1:
 		AudioServer.set_bus_volume_db(bus_effets, _decibels(volume_effets))
+	if OS.has_feature("web"):
+		plein_ecran = false # 🌐 (jamais de plein écran dans le navigateur)
+		return
 	var mode := DisplayServer.window_get_mode()
 	var est_plein := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 	if plein_ecran != est_plein:
@@ -814,8 +818,8 @@ func _evenement_manette(spec: Array) -> InputEvent:
 ## de garde sont aussi créées ici si le fichier du projet ne les a pas.
 func _poser_touches_par_lettre() -> void:
 	if OS.has_feature("web"):
-		# 🌐 Dans le navigateur, Échap sert à quitter le plein écran et n'arrive pas au jeu :
-		# Retour arrière (Backspace) fait aussi « retour » et « pause »
+		# 🌐 Dans le navigateur, si le joueur a mis son navigateur en plein écran, Échap en sort
+		# et n'arrive pas au jeu : Retour arrière (Backspace) fait aussi « retour » et « pause »
 		var retour := InputEventKey.new()
 		retour.physical_keycode = KEY_BACKSPACE
 		if not InputMap.action_has_event("ui_cancel", retour):

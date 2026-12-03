@@ -11,7 +11,7 @@ signal ferme
 
 const ACCENT := Color("f2c14e")
 ## ⚙️ Lignes dans l'ordre : clé dans Partie, texte, type (pourcent, oui_non, choix, entier, page)
-const LIGNES := [
+const TOUTES_LIGNES := [
 	{"cle": "volume_general", "nom": "Volume général", "type": "pourcent", "pas": 10},
 	{"cle": "volume_musique", "nom": "Volume de la musique", "type": "pourcent", "pas": 10},
 	{"cle": "volume_effets", "nom": "Volume des effets", "type": "pourcent", "pas": 10},
@@ -24,6 +24,9 @@ const LIGNES := [
 	{"cle": "mort_subite", "nom": "Mort subite à égalité (mode temps)", "type": "oui_non"},
 	{"cle": "commandes", "nom": "Commandes (clavier et manette)", "type": "page"},
 ]
+## 🌐 Dans le navigateur, pas de plein écran : Échap (qu'on presse sans arrêt pour revenir en
+## arrière) en ferait sortir à chaque fois. La ligne n'est pas proposée.
+var LIGNES: Array = TOUTES_LIGNES.filter(func(l: Dictionary) -> bool: return not (OS.has_feature("web") and l["cle"] == "plein_ecran"))
 
 var selection := 0
 var lignes: Array = [] ## cadre de chaque ligne

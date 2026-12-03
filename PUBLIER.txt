@@ -36,30 +36,29 @@ Donner l'exe à un ami pour tester
    « export » À CÔTÉ du jeu (pas dedans ; de toute façon .gitignore l'écarte).
    Copie aussi les DLL de addons/webrtc_native/lib dans le dossier de l'exe si Godot ne les
    a pas mises (le mode en ligne en a besoin).
-2. Zippe le dossier « export » et envoie-le (Discord, Drive…), ou mets-le dans
-   GitHub → Releases → « Draft a new release » (c'est fait pour ça, même en dépôt privé :
-   l'ami doit alors avoir accès au dépôt, Settings → Collaborators).
+2. Zippe le dossier « export » et envoie-le (Discord, Drive…), ou pose-le dans
+   docs/telechargements/ et pousse : le bouton Windows du site le donne.
 
 Le jour de la sortie (décembre)
 -------------------------------
-1. Mets la bonne version dans En_ligne/reseau.gd (VERSION_JEU) et dans le menu principal, exporte,
-   puis crée une Release avec le zip : les joueurs téléchargent depuis la page Releases.
-2. Passe le dépôt en Public si tu veux montrer le code (sinon garde-le privé et publie
-   seulement la Release… qui reste privée aussi : pour un jeu public, le dépôt doit être public,
-   ou alors héberge le zip ailleurs, par exemple itch.io).
-3. Ajoute un README.md (titre, deux captures, « Télécharger » vers la Release, commandes du jeu,
-   crédits : roalteck pour la musique du menu, sons Pixabay, extension webrtc-native MIT).
+1. Mets la bonne version dans En_ligne/reseau.gd (VERSION_JEU), project.godot (config/version),
+   export_presets.cfg (product_version), docs/index.html (LIENS.version) et docs/version.json.
+2. Exporte Windows, zippe le dossier export en docs/telechargements/RealmsVersus-Windows.zip,
+   refais l'export Web (docs/LISEZMOI.txt), commit, push : le site et le zip sont en ligne.
+3. Le dépôt est public (GitHub Pages en a besoin) ; le README renvoie au site pour télécharger.
 
 Sortie prévue : mercredi 2 décembre 2026, lien donné seulement à un ami pour commencer.
 Dernière vérification avant de publier : exporter l'exe (et refaire l'export Web : docs/LISEZMOI.txt),
-lancer bash outils/tests/firebase.sh code (le mode en ligne de bout en bout), puis la Release.
+lancer bash outils/tests/firebase.sh code (le mode en ligne de bout en bout), puis commit et push.
 
 Mise à jour automatique de l'exe (scripts/mise_a_jour.gd)
 ---------------------------------------------------------
-Au lancement, la version Windows regarde la dernière Release du dépôt. Pour qu'elle soit vue :
-  - l'étiquette (tag) de la Release doit être la version avec un « v » devant : v1.01, v1.02… ;
-  - VERSION_JEU dans En_ligne/reseau.gd doit valoir la même chose sans le v (1.01) ;
-  - la Release doit contenir UN fichier .zip (le dossier export zippé : exe + pck + DLL).
+Au lancement, la version Windows lit docs/version.json sur le site. Pour qu'une mise à jour soit
+vue :
+  - "version" dans docs/version.json doit être plus grande que VERSION_JEU du jeu installé (1.01) ;
+  - VERSION_JEU dans En_ligne/reseau.gd (de la nouvelle version) doit valoir la même chose ;
+  - "windows" doit être l'adresse du zip (le dossier export zippé : exe + pck + DLL), posé dans
+    docs/telechargements/ et poussé sur GitHub (Pages met une minute ou deux à le servir).
 Le joueur voit « Nouvelle version 1.01 disponible », clique sur Mettre à jour : le zip est
 téléchargé, décompressé, le jeu se ferme, les fichiers sont copiés par-dessus et le jeu se relance.
 

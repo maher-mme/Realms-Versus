@@ -17,7 +17,7 @@ Le jour de la sortie
 --------------------
 Ouvre index.html et, tout en bas, remplis le bloc LIENS :
   version : le numéro affiché (le même que VERSION_JEU dans En_ligne/reseau.gd)
-  windows : l'adresse du zip de la Release GitHub
+  windows : l'adresse du zip Windows (posé dans telechargements/, sa version dans version.json)
   android : l'adresse de l'apk (laisse "" tant qu'il n'y a pas d'apk : le bouton reste gris)
   web     : "jeu/index.html" si tu poses un export Web de Godot dans docs/jeu/ (sinon "")
   code    : l'adresse du dépôt, si tu veux le montrer
