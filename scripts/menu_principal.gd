@@ -21,6 +21,7 @@ const ENTREES := [
 	["Stats", "stats", "droite"],
 	["Paramètres", "parametres", "liste"],
 	["Tutoriel", "tutoriel", "bas"],
+	["Signaler un problème", "signaler", "coin"],
 	["Du même créateur", "autre_jeu", "coin"],
 ]
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
@@ -29,16 +30,17 @@ const SCRIPT_EN_LIGNE := preload("res://En_ligne/en_ligne.gd")
 ## à mi-hauteur, pour laisser la colonne de droite à ce qui viendra)
 const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "coin": [16, 190.0], "droite": [26, 200.0]}
 ## 🏠 Navigation au clavier, dans le sens de l'écran : Haut / Bas dans la colonne du milieu
-## (Jouer, Paramètres, Tutoriel), Droite vers Stats, Bas depuis Stats vers « Du même
-## créateur », Gauche pour revenir ; indices dans ENTREES
+## (Jouer, Paramètres, Tutoriel), Droite vers Stats, Bas depuis Stats vers « Signaler un
+## problème » puis « Du même créateur », Gauche pour revenir ; indices dans ENTREES
 const VOISINS := {
 	0: {"haut": 5, "bas": 1, "gauche": 2, "droite": 2},
 	1: {"haut": 0, "bas": 4, "gauche": 3, "droite": 3},
 	4: {"haut": 1, "bas": 5, "gauche": 3, "droite": 3},
 	5: {"haut": 4, "bas": 0, "gauche": 6, "droite": 6},
-	2: {"haut": 6, "bas": 3, "gauche": 0, "droite": 0},
+	2: {"haut": 7, "bas": 3, "gauche": 0, "droite": 0},
 	3: {"haut": 2, "bas": 6, "gauche": 1, "droite": 1},
-	6: {"haut": 3, "bas": 2, "gauche": 5, "droite": 5},
+	6: {"haut": 3, "bas": 7, "gauche": 5, "droite": 5},
+	7: {"haut": 6, "bas": 2, "gauche": 5, "droite": 5},
 }
 
 @onready var titre: Label = $UI/Titre
@@ -87,6 +89,7 @@ func _ready() -> void:
 	droite.grow_vertical = Control.GROW_DIRECTION_BOTH
 	$UI.add_child(droite)
 	var parents := {"liste": liste, "bas": bas, "coin": coin, "droite": droite}
+	coin.grow_vertical = Control.GROW_DIRECTION_BEGIN # 📣 deux boutons dans le coin : la pile monte
 	for i in ENTREES.size():
 		boutons.append(_bouton(ENTREES[i][0], i, parents[ENTREES[i][2]], ENTREES[i][2]))
 	_selectionner(0)
@@ -547,6 +550,9 @@ func _valider() -> void:
 			stats_ouvertes = true
 		"parametres":
 			_ouvrir_parametres()
+		"signaler":
+			_ouvrir_parametres()
+			panneau_parametres._montrer_page("signaler") # 📣 directement sur la page du signalement
 		"boutique":
 			_ouvrir_boutique()
 		"en_ligne":

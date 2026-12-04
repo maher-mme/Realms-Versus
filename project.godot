@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Realms Versus"
-config/version="1.02"
+config/version="1.03"
 run/main_scene="res://scenes/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0.047, 0.031, 0.094, 1)
@@ -31,7 +31,6 @@ Sons="*res://scripts/sons.gd"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-; 📱 Téléphone et tablette : toujours en paysage (dans les deux sens)
 window/handheld/orientation=4
 
 [input]
@@ -138,7 +137,5 @@ p2_garde={
 
 [rendering]
 
-; 🤖 Android exige les textures compressées ETC2/ASTC (importées en plus du format PC)
-textures/vram_compression/import_etc2_astc=true
-
 rendering_device/driver.windows="d3d12"
+textures/vram_compression/import_etc2_astc=true
