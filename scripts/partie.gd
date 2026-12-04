@@ -395,6 +395,8 @@ func _sauver_reglages() -> void:
 	reglages.set_value("affichage", "plein_ecran", plein_ecran)
 	reglages.set_value("affichage", "tactile", tactile)
 	reglages.set_value("progression", "code_sauvegarde", code_sauvegarde)
+	if sauvegarde_en_ligne != null:
+		sauvegarde_en_ligne.prevenir() # ☁️ (si la progression a changé : date locale, envoi en ligne dans quelques secondes)
 	reglages.set_value("progression", "horodatage", sauvegarde_en_ligne.horodatage)
 	reglages.set_value("jeu", "frequence_objets", frequence_objets)
 	reglages.set_value("jeu", "vies", vies)
@@ -427,8 +429,6 @@ func _sauver_reglages() -> void:
 	for b in couleurs_bots.size():
 		reglages.set_value("partie", "couleur_bot_%d" % (b + 1), couleurs_bots[b])
 	reglages.save(FICHIER_REGLAGES)
-	if sauvegarde_en_ligne != null:
-		sauvegarde_en_ligne.prevenir() # ☁️ (envoi en ligne quelques secondes plus tard)
 	if OS.has_feature("web"):
 		# 🌐 Copie de secours dans le navigateur (le disque virtuel de Godot peut être perdu)
 		JavaScriptBridge.eval("window.localStorage.setItem('%s', %s)" % [CLE_STOCKAGE_WEB, JSON.stringify(reglages.encode_to_text())], true)

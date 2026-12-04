@@ -23,6 +23,29 @@
         ".validate": "newData.isNumber() && $code.matches(/^[A-Z2-9]{5}$/)"
       }
     },
+    "sauvegardes": {
+      "$cle": {
+        ".read": true,
+        ".write": "$cle.matches(/^[A-Z2-9]{16}$/) && (!data.exists() || !newData.exists() || newData.child('maj').val() >= data.child('maj').val())",
+        ".validate": "newData.hasChildren(['maj', 'version', 'donnees'])",
+        "maj": { ".validate": "newData.isNumber()" },
+        "version": { ".validate": "newData.isNumber()" },
+        "donnees": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "$autre": { ".validate": false }
+      }
+    },
+    "signalements": {
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['texte', 'version', 'plateforme', 'date'])",
+        "texte": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
+        "version": { ".validate": "newData.isString() && newData.val().length < 20" },
+        "plateforme": { ".validate": "newData.isString() && newData.val().length < 20" },
+        "date": { ".validate": "newData.isNumber()" },
+        "code": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "$autre": { ".validate": false }
+      }
+    },
     "pseudos": {
       "$cle": {
         ".read": true,

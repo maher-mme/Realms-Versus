@@ -28,3 +28,6 @@ Thumbs.db
 # 🧰 Réglages locaux des outils de Claude (pas le jeu)
 .impeccable/
 .claude/
+
+# 🤖 signature annexe de l'apk
+*.idsig

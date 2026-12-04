@@ -60,6 +60,8 @@ Le projet s'ouvre avec [Godot 4.7.2](https://godotengine.org/download). Ouvre le
 Godot_v4.7.2-stable_win64_console.exe --path .
 ```
 
+**Sauvegarde en ligne** : la progression (pièces, combattants achetés, stats, défis, pseudo) est copiée dans la base Firebase du jeu sous un code de 16 signes, créé tout seul (Paramètres → Sauvegarde en ligne). Tape ce code sur un autre appareil (navigateur, PC, tablette) pour jouer partout sur la même sauvegarde. **Signaler un problème** (Paramètres) envoie un message au créateur, lisible seulement dans la console Firebase (`signalements/`).
+
 Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.com/godotengine/webrtc-native) (dossier `addons/`). La version navigateur s'exporte avec le préréglage « Web » (voir `docs/LISEZMOI.txt`), le site est dans `docs/`.
 
 ## Crédits
