@@ -1,11 +1,14 @@
 extends SceneTree
-## 🧪 Mise à jour automatique : comparaison de versions, décompression d'un zip de mise à jour et
-## repérage du dossier qui contient l'exe. (Le téléchargement réel et le script .bat ne sont pas
-## joués ici.)
+## 🧪 Mise à jour automatique : comparaison de versions, lecture de version.json, décompression d'un
+## zip de mise à jour, repérage du dossier qui contient l'exe, et le repli par curl.exe (celui de
+## Windows) qui va vraiment chercher version.json sur le site. (Le script .bat n'est pas joué ici.)
 ##   Godot_console.exe --headless --path . --script res://outils/tests/verif_mise_a_jour.gd
 
 var SCRIPT: GDScript = null ## (chargé une fois le jeu prêt : le script parle à l'autoload Partie)
 var rates := 0
+var panneau: PanelContainer
+var fichier_curl := ""
+var attente := 0.0
 
 
 func _initialize() -> void:
@@ -37,6 +40,47 @@ func _lancer() -> void:
 	# 🧹 Ménage
 	OS.move_to_trash(dossier)
 	DirAccess.remove_absolute(zip)
+	# 📄 Lecture de version.json (sans réseau : on donne le texte)
+	panneau = SCRIPT.new()
+	root.add_child(panneau)
+	panneau._construire()
+	var locale: String = root.get_node("Partie").reseau.VERSION_JEU
+	panneau._traiter_version('{"version": "0.50", "windows": "telechargements/RealmsVersus-Windows.zip"}')
+	_verifier("une version plus vieille (0.50) ne montre rien", not panneau.visible)
+	panneau._traiter_version('{"version": "99.0", "windows": "telechargements/RealmsVersus-Windows.zip"}')
+	_verifier("une version plus récente (99.0) montre le panneau", panneau.visible)
+	_verifier("l'adresse du zip est complétée avec le site", panneau.url_zip == SCRIPT.SITE + "/telechargements/RealmsVersus-Windows.zip")
+	_verifier("le texte cite les deux versions", panneau.etiquette.text.contains("99.0") and panneau.etiquette.text.contains(locale))
+	panneau._traiter_version("pas du json")
+	_verifier("un version.json illisible ne casse rien", panneau.url_zip.ends_with(".zip"))
+	# 🛡️ Repli curl.exe : va chercher le vrai version.json du site (marche même derrière Avast)
+	fichier_curl = ProjectSettings.globalize_path("user://test_version_curl.json")
+	panneau._curl(SCRIPT.URL_DERNIERE, fichier_curl, _sur_curl)
+	_verifier("curl.exe est lancé (pid > 0)", panneau.pid_curl > 0)
+
+
+func _process(delta: float) -> bool:
+	attente += delta
+	if panneau != null and panneau.pid_curl > 0 and attente > 30.0:
+		_verifier("curl a répondu en moins de 30 s", false)
+		OS.kill(panneau.pid_curl)
+		panneau.pid_curl = -1
+		_terminer()
+	return false
+
+
+func _sur_curl(ok: bool) -> void:
+	_verifier("curl a réussi", ok)
+	var texte := FileAccess.get_file_as_string(fichier_curl)
+	var json: Variant = JSON.parse_string(texte)
+	_verifier("version.json reçu par curl est du json avec « version »", json is Dictionary and json.has("version"))
+	if json is Dictionary:
+		print("     (version en ligne : %s)" % json.get("version", "?"))
+	DirAccess.remove_absolute(fichier_curl)
+	_terminer()
+
+
+func _terminer() -> void:
 	print("Mise à jour : %d test(s) raté(s)" % rates)
 	quit()
 
