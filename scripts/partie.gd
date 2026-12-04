@@ -114,6 +114,9 @@ var sauvegarde_en_ligne: Node = null
 const SCRIPT_SAUVEGARDE := preload("res://scripts/sauvegarde_en_ligne.gd")
 var commandes_tactiles: CanvasLayer = null ## 📱 voir scripts/commandes_tactiles.gd
 const SCRIPT_TACTILE := preload("res://scripts/commandes_tactiles.gd")
+## 🔤 Police de secours : Open Sans (police par défaut) n'a ni les flèches ni ◀ ▶ ⇧ ⌫ ; sur le web il
+## n'y a pas de police système pour les remplacer (petits carrés), DejaVu Sans prend le relais partout
+const POLICE_SECOURS := preload("res://polices/DejaVuSans.ttf")
 ## ⚙️ Fréquence des objets qui tombent du ciel : 0 aucun, 1 rares, 2 normaux, 3 fréquents
 var frequence_objets := 2
 var vies := 3 ## vies de chaque combattant au début d'un match
@@ -177,8 +180,17 @@ var scene_a_charger := ""
 var prechargees := {}
 
 
+## 🔤 Les symboles absents de la police par défaut viennent de DejaVu Sans (sinon : carré « glyphe manquant »)
+func _police_de_secours() -> void:
+	var police := ThemeDB.fallback_font
+	if police is FontFile:
+		var secours: Array[Font] = [POLICE_SECOURS]
+		(police as FontFile).fallbacks = secours
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # 🖥️ F11 marche aussi pendant la pause et les résultats
+	_police_de_secours()
 	reseau = SCRIPT_RESEAU.new()
 	reseau.name = "Reseau"
 	add_child(reseau)

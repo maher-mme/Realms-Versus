@@ -5,6 +5,9 @@ extends PanelContainer
 ## user://, on le décompresse, puis un petit script .bat attend que le jeu se ferme, copie les
 ## nouveaux fichiers par-dessus les anciens et relance le jeu. Rien ne se passe dans l'éditeur ni
 ## dans le navigateur.
+## 🛡️ Certains antivirus (Avast…) filtrent le https avec leur propre certificat, que Godot ne
+## connaît pas : la connexion directe échoue. On refait alors la demande avec curl.exe (livré
+## avec Windows), qui se fie aux certificats du système, exactement comme le navigateur.
 
 const SITE := "https://maher-mme.github.io/Realms-Versus"
 const URL_DERNIERE := SITE + "/version.json"
@@ -12,6 +15,7 @@ const ACCENT := Color("f2c14e")
 const VERT := Color(0.5, 1.0, 0.6)
 const ROUGE := Color("ff6b5e")
 const FICHIER_ZIP := "user://mise_a_jour.zip"
+const FICHIER_VERSION := "user://version_distante.json"
 const DOSSIER_MAJ := "user://mise_a_jour"
 
 var version_distante := ""
@@ -21,6 +25,11 @@ var etiquette: Label
 var bouton: Button
 var bouton_plus_tard: Button
 var en_telechargement := false
+var via_curl := false ## 🛡️ la connexion directe a échoué : tout passe par curl.exe
+var pid_curl := -1 ## 🛡️ le curl.exe en cours (-1 : aucun)
+var fichier_curl := "" ## 🛡️ où curl écrit
+var suite_curl: Callable ## 🛡️ quoi faire quand curl a fini (reçoit true si ça a marché)
+var tic := 0.0
 
 
 func _ready() -> void:
@@ -33,6 +42,12 @@ func _ready() -> void:
 	add_child(http)
 	http.request_completed.connect(_sur_derniere_version)
 	http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
+
+
+func _exit_tree() -> void:
+	if pid_curl > 0:
+		OS.kill(pid_curl) # 🛡️ (le jeu se ferme pendant un téléchargement)
+		pid_curl = -1
 
 
 func _construire() -> void:
@@ -76,9 +91,25 @@ func _construire() -> void:
 
 
 func _sur_derniere_version(resultat: int, code: int, _entetes: PackedStringArray, corps: PackedByteArray) -> void:
-	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
-		return # (pas de réseau, ou site injoignable : on ne dit rien)
-	var json: Variant = JSON.parse_string(corps.get_string_from_utf8())
+	if resultat != HTTPRequest.RESULT_SUCCESS:
+		_curl(URL_DERNIERE, FICHIER_VERSION, _sur_version_curl) # 🛡️ (connexion refusée : antivirus ?)
+		return
+	if code != 200:
+		return # (site injoignable : on ne dit rien)
+	_traiter_version(corps.get_string_from_utf8())
+
+
+## 🛡️ version.json est arrivé par curl.exe : la suite passera aussi par lui
+func _sur_version_curl(ok: bool) -> void:
+	if not ok or not FileAccess.file_exists(fichier_curl):
+		return
+	via_curl = true
+	_traiter_version(FileAccess.get_file_as_string(fichier_curl))
+
+
+## 🔄 Lit version.json ; montre le panneau si le site a une version plus récente que la nôtre
+func _traiter_version(texte: String) -> void:
+	var json: Variant = JSON.parse_string(texte)
 	if not (json is Dictionary):
 		return
 	version_distante = String(json.get("version", "")).trim_prefix("v").trim_prefix("V")
@@ -110,6 +141,9 @@ func _mettre_a_jour() -> void:
 	bouton.disabled = true
 	bouton_plus_tard.disabled = true
 	etiquette.text = "Téléchargement de la version %s…" % version_distante
+	if via_curl:
+		_curl(url_zip, FICHIER_ZIP, _sur_zip_curl)
+		return
 	http.request_completed.disconnect(_sur_derniere_version)
 	http.request_completed.connect(_sur_zip_recu)
 	http.timeout = 0.0
@@ -119,16 +153,63 @@ func _mettre_a_jour() -> void:
 		_echec("Impossible de lancer le téléchargement (%d)" % erreur)
 
 
-func _process(_delta: float) -> void:
-	if en_telechargement and http != null and http.get_body_size() > 0:
+func _process(delta: float) -> void:
+	if pid_curl > 0:
+		tic += delta
+		if not OS.is_process_running(pid_curl):
+			var code := OS.get_process_exit_code(pid_curl)
+			pid_curl = -1
+			suite_curl.call(code == 0)
+		elif en_telechargement and tic > 0.5:
+			tic = 0.0
+			var fichier := FileAccess.open(fichier_curl, FileAccess.READ)
+			if fichier != null:
+				etiquette.text = "Téléchargement de la version %s… %d Mo" % [version_distante, fichier.get_length() / 1048576]
+	elif en_telechargement and http != null and http.get_body_size() > 0:
 		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * http.get_downloaded_bytes() / http.get_body_size())]
 
 
 func _sur_zip_recu(resultat: int, code: int, _entetes: PackedStringArray, _corps: PackedByteArray) -> void:
+	if resultat != HTTPRequest.RESULT_SUCCESS and not via_curl:
+		via_curl = true # 🛡️ même repli que pour version.json
+		_curl(url_zip, FICHIER_ZIP, _sur_zip_curl)
+		return
 	en_telechargement = false
 	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
 		_echec("Téléchargement raté (%s). Réessaie plus tard, ou prends le zip sur le site." % ("code %d" % code if code > 0 else "réseau"))
 		return
+	_installer()
+
+
+func _sur_zip_curl(ok: bool) -> void:
+	en_telechargement = false
+	if not ok:
+		_echec("Téléchargement raté. Réessaie plus tard, ou prends le zip sur le site.")
+		return
+	_installer()
+
+
+## 🛡️ Lance curl.exe (celui de Windows) pour écrire l'adresse dans le fichier ; « suite » est
+## appelée à la fin avec true si tout s'est bien passé. Rien ne bloque : on surveille dans _process.
+func _curl(url: String, fichier: String, suite: Callable) -> void:
+	if pid_curl > 0:
+		return
+	fichier_curl = ProjectSettings.globalize_path(fichier)
+	if FileAccess.file_exists(fichier_curl):
+		DirAccess.remove_absolute(fichier_curl) # (un vieux reste ne doit pas passer pour la réponse)
+	suite_curl = suite
+	tic = 0.0
+	var exe := OS.get_environment("SystemRoot").path_join("System32/curl.exe")
+	if not FileAccess.file_exists(exe):
+		exe = "curl.exe"
+	pid_curl = OS.create_process(exe, ["-sSL", "--fail", "--max-time", "900", "-A", "RealmsVersus", "-H", "Cache-Control: no-cache", "-o", fichier_curl, url])
+	if pid_curl <= 0:
+		pid_curl = -1
+		suite.call(false)
+
+
+## 🔄 Décompresse le zip reçu et passe la main au script d'installation
+func _installer() -> void:
 	etiquette.text = "Installation…"
 	var dossier := ProjectSettings.globalize_path(DOSSIER_MAJ)
 	if not extraire(ProjectSettings.globalize_path(FICHIER_ZIP), dossier):

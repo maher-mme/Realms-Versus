@@ -61,6 +61,10 @@ vue :
     docs/telechargements/ et poussé sur GitHub (Pages met une minute ou deux à le servir).
 Le joueur voit « Nouvelle version 1.01 disponible », clique sur Mettre à jour : le zip est
 téléchargé, décompressé, le jeu se ferme, les fichiers sont copiés par-dessus et le jeu se relance.
+Antivirus (Avast…) : certains filtrent le https avec leur propre certificat, que Godot ne connaît
+pas ; la lecture directe de version.json échoue alors. Le jeu refait la demande avec curl.exe (livré
+avec Windows 10 et 11), qui utilise les certificats du système comme le navigateur : la mise à jour
+passe quand même. Test : outils/tests/verif_mise_a_jour.gd (va vraiment chercher version.json).
 
 Version Android (apk)
 ---------------------

@@ -100,6 +100,24 @@ body {
 	display: none;
 }
 
+/* 📱 Sur un téléphone tenu en portrait : petit rappel, sans gêner le toucher */
+#tourner {
+	display: none;
+	position: absolute;
+	top: 10px;
+	left: 0;
+	right: 0;
+	text-align: center;
+	color: #f2c14e;
+	font-size: 18px;
+	text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+	pointer-events: none;
+	z-index: 2;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+	#tourner { display: block; }
+}
+
 #status-notice {
 	background-color: #5b3943;
 	border-radius: 0.5rem;
@@ -121,6 +139,8 @@ body {
 			Ton navigateur ne gère pas le canvas HTML5.
 		</canvas>
 
+		<div id="tourner">Tourne ton téléphone : le jeu se joue en paysage</div>
+
 		<noscript>
 			Ton navigateur bloque JavaScript : le jeu en a besoin.
 		</noscript>
@@ -137,6 +157,26 @@ body {
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
+
+// 📱 Sur un écran tactile, le jeu se joue en paysage : au premier toucher, on passe en plein
+// écran et on verrouille l'orientation (Android ; iPhone et iPad ne le permettent pas).
+(function () {
+	if (!navigator.maxTouchPoints) {
+		return;
+	}
+	function paysage() {
+		const orientation = screen.orientation;
+		if (!orientation || !orientation.lock || !(orientation.type || '').startsWith('portrait')) {
+			return;
+		}
+		const plein = document.fullscreenElement || !document.documentElement.requestFullscreen
+			? Promise.resolve()
+			: document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+		plein.then(() => orientation.lock('landscape')).catch(() => {});
+	}
+	document.addEventListener('touchend', paysage, { passive: true });
+	document.addEventListener('click', paysage);
+}());
 
 (function () {
 	const statusOverlay = document.getElementById('status');
