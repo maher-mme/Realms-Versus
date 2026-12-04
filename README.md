@@ -50,7 +50,7 @@ Toutes les touches se changent dans *Paramètres → Commandes*.
 
 Une direction tenue change le coup : Haut + attaque, Bas + spécial, etc. Une manette Bluetooth doit être connectée avant de lancer le jeu pour le joueur 2.
 
-Sur un écran tactile (téléphone, tablette), un joystick est en bas à gauche (il se place aussi là où tu poses le pouce ; une poussée vers le haut = un saut), le bouclier juste à côté, et à droite les boutons attaque (impact), spécial (étoile) et ultime (cristal), plus la pause en haut à droite. *Paramètres → Commandes tactiles* permet de les forcer ou de les cacher.
+Sur un écran tactile (téléphone, tablette), un joystick est en bas à gauche (il se place aussi là où tu poses le pouce ; une poussée vers le haut = un saut), le bouclier juste à côté, et à droite les boutons attaque (impact), spécial (étoile) et ultime (cristal), plus la pause en haut à droite. Dès qu'un champ de texte est touché (code de sauvegarde, pseudo, signalement), un clavier à l'écran apparaît en bas : il marche même quand le clavier du téléphone ou du navigateur ne s'ouvre pas. *Paramètres → Commandes tactiles* permet de forcer ou de cacher tout ça.
 
 ## Lancer depuis le code source
 
