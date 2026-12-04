@@ -392,7 +392,7 @@ func _construire_autre_jeu() -> void:
 	image.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	image.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			OS.shell_open(LIEN_AUTRE_JEU)
+			_ouvrir_lien_autre_jeu()
 	)
 	colonne.add_child(image)
 	var legende := Label.new()
@@ -407,6 +407,16 @@ func _construire_autre_jeu() -> void:
 	retour.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
 	colonne.add_child(retour)
 	$UI.add_child(panneau_autre_jeu)
+
+
+## 🌐 Ouvre la page de l'autre jeu. Dans le navigateur, window.open est souvent bloqué sur
+## tablette et téléphone (le clic est traité un peu après le geste) : on va alors à la page dans
+## le même onglet.
+func _ouvrir_lien_autre_jeu() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("if (!window.open('%s', '_blank')) { window.location.href = '%s'; }" % [LIEN_AUTRE_JEU, LIEN_AUTRE_JEU])
+	else:
+		OS.shell_open(LIEN_AUTRE_JEU)
 
 
 func _ouvrir_autre_jeu() -> void:
@@ -494,7 +504,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Sons.jouer("retour")
 			_fermer_autre_jeu()
 		elif Partie.action_pressee(event, "ui_accept"):
-			OS.shell_open(LIEN_AUTRE_JEU)
+			_ouvrir_lien_autre_jeu()
 		return
 	if stats_ouvertes:
 		if Partie.action_pressee(event, "ui_cancel") or Partie.action_pressee(event, "ui_accept"):
