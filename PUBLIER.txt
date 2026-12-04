@@ -62,6 +62,20 @@ vue :
 Le joueur voit « Nouvelle version 1.01 disponible », clique sur Mettre à jour : le zip est
 téléchargé, décompressé, le jeu se ferme, les fichiers sont copiés par-dessus et le jeu se relance.
 
+Version Android (apk)
+---------------------
+Tout est déjà installé sur ce PC : le SDK Android et Java 17 dans
+C:/Users/Essaf/AppData/Local/CuberraPublication (réglés dans l'éditeur), le modèle d'export
+android_release.apk, et la clé de signature de Realms Versus dans
+C:/Users/Essaf/AppData/Local/CuberraPublication/android/ (realms-versus-release.keystore, mot de
+passe dans realms-versus-mot-de-passe.txt : À SAUVEGARDER, sans elle plus de mise à jour possible).
+Pour construire l'apk (le mot de passe n'est jamais écrit dans le projet) :
+  bash outils/exporter_android.sh
+Il sort dans docs/telechargements/RealmsVersus.apk ; commit + push et le bouton Android du site le
+donne. À chaque nouvelle version : version/code (+1) et version/name dans export_presets.cfg.
+Première version Android : terrains 2D seulement (comme le navigateur), WebRTC absent (le mode en
+ligne par code ne marche pas sur Android, seul le Wi-Fi/Radmin passe).
+
 Le site (dossier docs/)
 -----------------------
 La page d'accueil du jeu est docs/index.html (boutons Windows / Android / navigateur, combattants,

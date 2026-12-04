@@ -18,7 +18,7 @@ Le jour de la sortie
 Ouvre index.html et, tout en bas, remplis le bloc LIENS :
   version : le numéro affiché (le même que VERSION_JEU dans En_ligne/reseau.gd)
   windows : l'adresse du zip Windows (posé dans telechargements/, sa version dans version.json)
-  android : l'adresse de l'apk (laisse "" tant qu'il n'y a pas d'apk : le bouton reste gris)
+  android : l'adresse de l'apk (telechargements/RealmsVersus.apk)
   web     : "jeu/index.html" si tu poses un export Web de Godot dans docs/jeu/ (sinon "")
   code    : l'adresse du dépôt, si tu veux le montrer
 
@@ -46,9 +46,8 @@ Le mode en ligne marche aussi dans le navigateur (WebRTC est natif dans Chrome, 
 Firefox) ; l'extension webrtc-native n'est utilisée que sur Windows.
 Le jeu pèse lourd pour un navigateur (plusieurs dizaines de Mo) : le premier chargement est long.
 
-Version Android (plus de travail)
----------------------------------
-L'export Android demande le SDK Android et Java (Éditeur → Gérer les modèles d'exportation,
-puis Projet → Exporter → Android). Mais surtout, le jeu se joue au clavier ou à la manette :
-il faudra des commandes tactiles à l'écran avant qu'un apk soit jouable. Tant qu'il n'y en a
-pas, laisse le lien android à "".
+Version Android
+---------------
+L'apk est posé dans docs/telechargements/RealmsVersus.apk (lien android du bloc LIENS). Il est
+construit par le préréglage « Android » (voir PUBLIER.txt : SDK, Java et clé de signature). Sur un
+écran tactile, le jeu affiche ses commandes tactiles (joystick + boutons) tout seul.
