@@ -3,8 +3,9 @@ extends CanvasLayer
 ## se pose, de gros boutons ronds à droite. Elles n'apparaissent que sur un écran tactile (ou si le
 ## réglage « Commandes tactiles » est sur Oui) et envoient les mêmes actions que le clavier, donc le
 ## reste du jeu ne sait pas qu'on joue au doigt.
-##  - En combat : joystick = p1_gauche/droite/haut/bas, boutons Attaque, Spécial, Saut, Garde,
-##    Ultime, et Pause en haut à droite.
+##  - En combat : joystick = p1_gauche/droite/haut/bas (une poussée franche vers le haut = un
+##    saut), à droite les boutons Attaque (impact), Spécial (étoile) et Ultime (cristal), le
+##    Bouclier à côté du joystick, et Pause en haut à droite.
 ##  - Dans les menus (et la pause, les résultats) : joystick = ui_left/right/up/down (une poussée
 ##    = un appui), boutons Entrée (ui_accept) et Retour (ui_cancel).
 
@@ -16,23 +17,23 @@ const BORD := Color(1.0, 1.0, 1.0, 0.55)
 const APPUYE := Color("f2c14e", 0.65)
 const ACCENT := Color("f2c14e")
 
-## 📱 Boutons du combat : action, position depuis le coin bas-droit (ou haut-droit), rayon, étiquette
-## (tous au-dessus des pancartes de dégâts, qui occupent le bas de l'écran)
+## 📱 Boutons du combat : action, coin de référence (bas-droit, haut-droit ou bas-gauche), position
+## depuis ce coin, rayon, dessin, couleur (tous au-dessus des pancartes de dégâts, en bas de l'écran)
 const BOUTONS_COMBAT := [
-	{"action": "p1_attaque", "coin": "bas", "a": Vector2(-120.0, -250.0), "rayon": 54.0, "texte": "A", "couleur": Color("ff6b5e")},
-	{"action": "p1_special", "coin": "bas", "a": Vector2(-240.0, -200.0), "rayon": 46.0, "texte": "S", "couleur": Color("7fc8ff")},
-	{"action": "p1_saut", "coin": "bas", "a": Vector2(-230.0, -325.0), "rayon": 44.0, "texte": "↑", "couleur": Color("8dff9c")},
-	{"action": "p1_garde", "coin": "bas", "a": Vector2(-100.0, -375.0), "rayon": 40.0, "texte": "G", "couleur": Color("d9d9d9")},
-	{"action": "p1_ultime", "coin": "bas", "a": Vector2(-340.0, -290.0), "rayon": 36.0, "texte": "U", "couleur": Color("e08dff")},
-	{"action": "ui_cancel", "coin": "haut", "a": Vector2(-60.0, 60.0), "rayon": 28.0, "texte": "II", "couleur": Color.WHITE},
+	{"action": "p1_attaque", "coin": "bas", "a": Vector2(-120.0, -260.0), "rayon": 58.0, "dessin": "impact", "couleur": Color("ff6b5e")},
+	{"action": "p1_special", "coin": "bas", "a": Vector2(-250.0, -200.0), "rayon": 48.0, "dessin": "etoile", "couleur": Color("7fc8ff")},
+	{"action": "p1_ultime", "coin": "bas", "a": Vector2(-250.0, -340.0), "rayon": 48.0, "dessin": "cristal", "couleur": Color("e08dff")},
+	{"action": "p1_garde", "coin": "bas_gauche", "a": Vector2(330.0, -250.0), "rayon": 48.0, "dessin": "bouclier", "couleur": Color("c3ccd9")},
+	{"action": "ui_cancel", "coin": "haut", "a": Vector2(-60.0, 60.0), "rayon": 28.0, "dessin": "pause", "couleur": Color.WHITE},
 ]
 ## 📱 Boutons des menus
 const BOUTONS_MENU := [
-	{"action": "ui_accept", "coin": "bas", "a": Vector2(-120.0, -250.0), "rayon": 54.0, "texte": "OK", "couleur": Color("8dff9c")},
-	{"action": "ui_cancel", "coin": "bas", "a": Vector2(-245.0, -200.0), "rayon": 44.0, "texte": "←", "couleur": Color("ff6b5e")},
+	{"action": "ui_accept", "coin": "bas", "a": Vector2(-120.0, -250.0), "rayon": 54.0, "dessin": "OK", "couleur": Color("8dff9c")},
+	{"action": "ui_cancel", "coin": "bas", "a": Vector2(-245.0, -200.0), "rayon": 44.0, "dessin": "←", "couleur": Color("ff6b5e")},
 ]
 const DIRECTIONS_COMBAT := ["p1_gauche", "p1_droite", "p1_haut", "p1_bas"]
 const DIRECTIONS_MENU := ["ui_left", "ui_right", "ui_up", "ui_down"]
+const BASE_STICK := Vector2(170.0, -230.0) ## 🕹️ place du joystick au repos, depuis le coin bas-gauche
 
 var toile: Control
 var en_combat := false ## 📱 vrai pendant un match en cours (pas en pause, pas aux résultats)
@@ -42,6 +43,9 @@ var position_stick := Vector2.ZERO
 var poussee := Vector2.ZERO
 var appuis := {} ## doigt -> action
 var directions_tenues := {} ## 📱 menus : action de direction -> true tant que la poussée dure
+var saut_tenu := false ## 🕹️ la poussée vers le haut a déjà donné son saut (jusqu'au retour du pouce)
+var saut_a_relacher := false ## 🕹️ p1_saut a été pressée à cette image : relâchée à la suivante
+var temps := 0.0
 var force := false ## 🧪 pour les tests : affiché même sans écran tactile
 
 
@@ -69,7 +73,11 @@ func voulues() -> bool:
 	return DisplayServer.is_touchscreen_available() or OS.has_feature("android") or OS.has_feature("ios")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	temps += delta
+	if saut_a_relacher:
+		saut_a_relacher = false
+		Input.action_release("p1_saut")
 	var montre := voulues()
 	if montre != visible:
 		if not montre:
@@ -84,10 +92,11 @@ func _process(_delta: float) -> void:
 	toile.queue_redraw()
 
 
-## 📱 La scène courante est un combat en cours : ni en pause, ni à l'écran des résultats
+## 📱 La scène courante est un combat (ou le tutoriel) en cours : ni en pause, ni aux résultats.
+## (On regarde le nom de la scène et pas son script : dans un export, le chemin du script change.)
 func _combat_en_cours() -> bool:
 	var scene := get_tree().current_scene
-	if scene == null or scene.get_script() == null or not String(scene.get_script().resource_path).ends_with("combat.gd"):
+	if scene == null or (scene.name != "Combat" and scene.name != "Tutoriel"):
 		return false
 	if get_tree().paused:
 		return false
@@ -167,6 +176,13 @@ func _pousser() -> void:
 				Input.action_press(DIRECTIONS_COMBAT[i], float(forces[i]))
 			else:
 				Input.action_release(DIRECTIONS_COMBAT[i])
+		# 🕹️ Une poussée franche vers le haut = un saut (un seul, jusqu'au retour du pouce)
+		if -poussee.y > 0.6 and not saut_tenu:
+			saut_tenu = true
+			saut_a_relacher = true
+			Input.action_press("p1_saut")
+		elif -poussee.y < 0.35:
+			saut_tenu = false
 	else:
 		for d in DIRECTIONS_COMBAT:
 			Input.action_release(d)
@@ -194,33 +210,98 @@ func _envoyer(action: String, presse: bool) -> void:
 func _centre(b: Dictionary) -> Vector2:
 	var vue := toile.size
 	var a: Vector2 = b["a"]
-	return Vector2(vue.x + a.x, (vue.y if b["coin"] == "bas" else 0.0) + a.y)
+	match String(b["coin"]):
+		"haut":
+			return Vector2(vue.x + a.x, a.y)
+		"bas_gauche":
+			return Vector2(a.x, vue.y + a.y)
+	return Vector2(vue.x + a.x, vue.y + a.y)
 
 
 func _dessiner() -> void:
 	var vue := toile.size
-	# 🕹️ Le joystick : là où le pouce s'est posé, sinon un rappel discret en bas à gauche
-	var base := origine_stick if doigt_stick != -1 else Vector2(170.0, vue.y - 290.0)
-	var alpha := 1.0 if doigt_stick != -1 else 0.45
+	# 🕹️ Le joystick : là où le pouce s'est posé, sinon à sa place en bas à gauche
+	var base := origine_stick if doigt_stick != -1 else Vector2(BASE_STICK.x, vue.y + BASE_STICK.y)
+	var alpha := 1.0 if doigt_stick != -1 else 0.7
 	toile.draw_circle(base, RAYON_STICK, Color(FOND, FOND.a * alpha))
 	toile.draw_arc(base, RAYON_STICK, 0.0, TAU, 48, Color(BORD, BORD.a * alpha), 3.0)
 	for k in 4:
 		var dir := Vector2.RIGHT.rotated(k * PI / 2.0)
-		toile.draw_line(base + dir * (RAYON_STICK - 18.0), base + dir * (RAYON_STICK - 8.0), Color(BORD, BORD.a * alpha), 3.0)
+		var pointe := base + dir * (RAYON_STICK - 14.0)
+		var cote := dir.orthogonal() * 7.0
+		toile.draw_colored_polygon(PackedVector2Array([pointe, pointe - dir * 10.0 + cote, pointe - dir * 10.0 - cote]), Color(BORD, BORD.a * alpha))
 	var pouce := base + poussee * RAYON_STICK
 	toile.draw_circle(pouce, RAYON_POUCE, Color(1.0, 1.0, 1.0, 0.18 + 0.3 * alpha))
 	toile.draw_arc(pouce, RAYON_POUCE, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.7 * alpha), 2.0)
 	# 🔘 Les boutons
-	var police := ThemeDB.fallback_font
 	for b: Dictionary in _boutons():
 		var centre := _centre(b)
 		var rayon := float(b["rayon"])
 		var enfonce := appuis.values().has(b["action"])
 		toile.draw_circle(centre, rayon, APPUYE if enfonce else FOND)
 		toile.draw_arc(centre, rayon, 0.0, TAU, 40, Color(b["couleur"], 0.85), 3.0)
-		var texte := String(b["texte"])
-		var taille := int(rayon * 0.8)
-		var largeur := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
-		var pos := centre + Vector2(-largeur / 2.0, taille * 0.36)
-		toile.draw_string_outline(police, pos, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, 5, Color(0, 0, 0, 0.8))
-		toile.draw_string(police, pos, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color.WHITE)
+		_dessiner_icone(String(b["dessin"]), centre, rayon, b["couleur"])
+
+
+## 🎨 Le dessin au milieu d'un bouton : impact (attaque), étoile (spécial), cristal (ultime),
+## bouclier (garde), pause, ou un mot (menus)
+func _dessiner_icone(genre: String, c: Vector2, rayon: float, couleur: Color) -> void:
+	var encre := Color(0.1, 0.06, 0.16)
+	match genre:
+		"impact":
+			# 💥 Éclat de choc : étoile irrégulière orange, cœur jaune
+			var pts := PackedVector2Array()
+			for k in 16:
+				var r := rayon * (0.78 if k % 2 == 0 else 0.42) * (1.0 + 0.08 * sin(float(k) * 2.3))
+				pts.append(c + Vector2.RIGHT.rotated(k * TAU / 16.0 - PI / 2.0) * r)
+			toile.draw_colored_polygon(pts, Color("ff8a3d"))
+			toile.draw_polyline(pts + PackedVector2Array([pts[0]]), encre, 2.5, true)
+			var coeur := PackedVector2Array()
+			for k in 8:
+				coeur.append(c + Vector2.RIGHT.rotated(k * TAU / 8.0 - PI / 2.0) * rayon * (0.36 if k % 2 == 0 else 0.2))
+			toile.draw_colored_polygon(coeur, Color("ffe36b"))
+		"etoile":
+			# ⭐ Petite étoile à cinq branches
+			var pts := PackedVector2Array()
+			for k in 10:
+				pts.append(c + Vector2.RIGHT.rotated(k * TAU / 10.0 - PI / 2.0) * rayon * (0.62 if k % 2 == 0 else 0.27))
+			toile.draw_colored_polygon(pts, Color("9fe0ff"))
+			toile.draw_polyline(pts + PackedVector2Array([pts[0]]), encre, 2.5, true)
+			toile.draw_circle(c + Vector2(-rayon * 0.12, -rayon * 0.12), rayon * 0.08, Color(1.0, 1.0, 1.0, 0.9))
+		"cristal":
+			# 💎 Le cristal d'ultime : gemme à six faces aux couleurs qui tournent, comme l'objet
+			var sommets := PackedVector2Array([Vector2(0.0, -0.62), Vector2(0.37, -0.25), Vector2(0.31, 0.37), Vector2(0.0, 0.62), Vector2(-0.31, 0.37), Vector2(-0.37, -0.25)])
+			var contour := PackedVector2Array()
+			for s_ in sommets:
+				contour.append(c + s_ * rayon)
+			toile.draw_circle(c, rayon * 0.72, Color.from_hsv(fmod(temps * 0.15, 1.0), 0.6, 1.0, 0.25))
+			for i in sommets.size():
+				var teinte := Color.from_hsv(fmod(temps * 0.25 + i / 6.0, 1.0), 0.7, 1.0)
+				toile.draw_colored_polygon(PackedVector2Array([c, contour[i], contour[(i + 1) % 6]]), teinte)
+			for p in contour:
+				toile.draw_line(c, p, Color(1.0, 1.0, 1.0, 0.35), 1.0, true)
+			toile.draw_polyline(contour + PackedVector2Array([contour[0]]), encre, 2.5, true)
+			toile.draw_line(c + Vector2(-0.12, -0.38) * rayon, c + Vector2(0.06, 0.12) * rayon, Color(1.0, 1.0, 1.0, 0.6), 2.0, true)
+		"bouclier":
+			# 🛡️ Écu d'argent au cœur de cristal bleu, comme le bouclier du jeu
+			var ecu := PackedVector2Array([c + Vector2(-0.5, -0.55) * rayon, c + Vector2(0.5, -0.55) * rayon, c + Vector2(0.5, 0.0) * rayon, c + Vector2(0.0, 0.62) * rayon, c + Vector2(-0.5, 0.0) * rayon])
+			toile.draw_colored_polygon(ecu, Color("c3ccd9"))
+			toile.draw_colored_polygon(PackedVector2Array([c + Vector2(0.0, -0.55) * rayon, c + Vector2(0.5, -0.55) * rayon, c + Vector2(0.5, 0.0) * rayon, c + Vector2(0.0, 0.62) * rayon]), Color("7d8794"))
+			var coeur := PackedVector2Array([c + Vector2(-0.36, -0.42) * rayon, c + Vector2(0.36, -0.42) * rayon, c + Vector2(0.36, -0.02) * rayon, c + Vector2(0.0, 0.46) * rayon, c + Vector2(-0.36, -0.02) * rayon])
+			toile.draw_colored_polygon(coeur, Color("6fd8ff"))
+			toile.draw_colored_polygon(PackedVector2Array([c + Vector2(0.0, -0.42) * rayon, c + Vector2(0.36, -0.42) * rayon, c + Vector2(0.36, -0.02) * rayon, c + Vector2(0.0, 0.46) * rayon]), Color("3aa6dd"))
+			toile.draw_polyline(ecu + PackedVector2Array([ecu[0]]), encre, 2.5, true)
+			toile.draw_polyline(coeur + PackedVector2Array([coeur[0]]), encre, 1.5, true)
+		"pause":
+			var l := rayon * 0.16
+			var h := rayon * 0.42
+			toile.draw_rect(Rect2(c + Vector2(-l * 2.2, -h), Vector2(l * 1.6, h * 2.0)), Color.WHITE)
+			toile.draw_rect(Rect2(c + Vector2(l * 0.6, -h), Vector2(l * 1.6, h * 2.0)), Color.WHITE)
+		_:
+			# 🔤 Un mot (OK, ←)
+			var police := ThemeDB.fallback_font
+			var taille := int(rayon * 0.8)
+			var largeur := police.get_string_size(genre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+			var pos := c + Vector2(-largeur / 2.0, taille * 0.36)
+			toile.draw_string_outline(police, pos, genre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, 5, Color(0, 0, 0, 0.8))
+			toile.draw_string(police, pos, genre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color.WHITE)

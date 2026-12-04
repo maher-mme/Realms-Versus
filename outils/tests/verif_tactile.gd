@@ -49,12 +49,17 @@ func _physics_process(_delta: float) -> bool:
 		22:
 			_verifier("joystick à droite : p1_droite pressée à %.2f, pas p1_gauche" % Input.get_action_strength("p1_droite"), Input.get_action_strength("p1_droite") > 0.9 and not Input.is_action_pressed("p1_gauche"))
 			_glisser(1, Vector2(200.0, 500.0 - 60.0))
+			_verifier("joystick poussé en haut : p1_haut pressée, p1_droite relâchée, et un saut", Input.is_action_pressed("p1_haut") and not Input.is_action_pressed("p1_droite") and Input.is_action_pressed("p1_saut"))
 		23:
-			_verifier("joystick en haut : p1_haut pressée, p1_droite relâchée", Input.is_action_pressed("p1_haut") and not Input.is_action_pressed("p1_droite"))
+			_verifier("l'image d'après : le saut est relâché (un seul saut par poussée)", not Input.is_action_pressed("p1_saut") and tactile.saut_tenu)
 			_toucher(0, _centre("p1_attaque"), false)
 			_toucher(1, Vector2.ZERO, false)
+			_toucher(3, _centre("p1_garde"), true) # 🛡️ le bouclier, à côté du joystick
 		24:
 			_verifier("doigts levés : plus rien de pressé", not Input.is_action_pressed("p1_attaque") and not Input.is_action_pressed("p1_haut"))
+			_verifier("bouton bouclier : p1_garde pressée", Input.is_action_pressed("p1_garde"))
+			_verifier("le bouclier est à gauche de l'écran, à droite du joystick", _centre("p1_garde").x > 250.0 and _centre("p1_garde").x < 500.0)
+			_toucher(3, Vector2.ZERO, false)
 			_toucher(2, _centre("ui_cancel"), true) # ⏸️ le bouton Pause en haut à droite
 		25:
 			_toucher(2, Vector2.ZERO, false)
