@@ -62,6 +62,19 @@ const MOTS_MUSIQUE := {
 	"terrain_de_base": ["base"],
 	"menu": ["menu", "title", "titre"],
 }
+## 🎵 Terrains sans musique à eux : ils empruntent celle d'un terrain à l'ambiance proche
+const MUSIQUE_EMPRUNTEE := {
+	"foret_lanternes": "arbre_monde", # 🌲 forêt
+	"toits_cite": "terrain_de_base",
+	"plage_coraux": "ile_inondee", # 🌊 eau
+	"volcan": "ile_rougeante", # 🔥 rouge
+	"sanctuaire_nuages": "neige", # ☁️ calme
+	"ruelle_neon": "terrain_de_base",
+	"abysses": "grotte", # 🕳️ profondeurs
+	"canyon": "desert", # 🏜️ roche et sable
+	"aurore": "neige", # ❄️ nuit polaire
+	"marais": "chateau_noir", # 👻 hanté
+}
 
 var joueur1 := "petit_cube"
 var joueur2 := "sylvain" ## deuxième joueur au clavier (pas encore proposé par le menu)
@@ -95,6 +108,12 @@ var volume_general := 100 ## en pourcents
 var volume_musique := 80
 var volume_effets := 80 ## 🔊 effets sonores
 var plein_ecran := false
+var tactile := 0 ## 📱 commandes tactiles : 0 auto (si écran tactile), 1 oui, 2 non
+var code_sauvegarde := "" ## ☁️ code de la sauvegarde partagée (voir scripts/sauvegarde_en_ligne.gd)
+var sauvegarde_en_ligne: Node = null
+const SCRIPT_SAUVEGARDE := preload("res://scripts/sauvegarde_en_ligne.gd")
+var commandes_tactiles: CanvasLayer = null ## 📱 voir scripts/commandes_tactiles.gd
+const SCRIPT_TACTILE := preload("res://scripts/commandes_tactiles.gd")
 ## ⚙️ Fréquence des objets qui tombent du ciel : 0 aucun, 1 rares, 2 normaux, 3 fréquents
 var frequence_objets := 2
 var vies := 3 ## vies de chaque combattant au début d'un match
@@ -165,6 +184,12 @@ func _ready() -> void:
 	add_child(reseau)
 	_creer_bus(BUS_MUSIQUE)
 	_creer_bus(BUS_EFFETS)
+	commandes_tactiles = SCRIPT_TACTILE.new()
+	commandes_tactiles.name = "CommandesTactiles"
+	add_child(commandes_tactiles)
+	sauvegarde_en_ligne = SCRIPT_SAUVEGARDE.new()
+	sauvegarde_en_ligne.name = "SauvegardeEnLigne"
+	add_child(sauvegarde_en_ligne)
 	var reglages := ConfigFile.new()
 	var charge := reglages.load(FICHIER_REGLAGES) == OK
 	if not charge and OS.has_feature("web"):
@@ -181,6 +206,9 @@ func _ready() -> void:
 		volume_musique = reglages.get_value("audio", "volume_musique", 80)
 		volume_effets = reglages.get_value("audio", "volume_effets", 80)
 		plein_ecran = reglages.get_value("affichage", "plein_ecran", false)
+		tactile = clampi(int(reglages.get_value("affichage", "tactile", 0)), 0, 2)
+		code_sauvegarde = String(reglages.get_value("progression", "code_sauvegarde", ""))
+		sauvegarde_en_ligne.horodatage = float(reglages.get_value("progression", "horodatage", 0.0))
 		frequence_objets = reglages.get_value("jeu", "frequence_objets", 2)
 		vies = reglages.get_value("jeu", "vies", 3)
 		mode_jeu = reglages.get_value("jeu", "mode_jeu", 0)
@@ -231,6 +259,9 @@ func _ready() -> void:
 	appliquer_reglages()
 	_poser_touches_par_lettre()
 	_appliquer_commandes()
+	# ☁️ Sauvegarde partagée : un code existe toujours ; la copie en ligne est lue une seconde plus
+	# tard (les scripts de test ont alors coupé l'enregistrement, et ne touchent pas à la base)
+	get_tree().create_timer(1.0).timeout.connect(_demarrer_sauvegarde_en_ligne)
 
 
 ## 🖥️ F11 (ou Alt + Entrée) bascule le plein écran depuis n'importe quel écran, et le réglage est gardé
@@ -264,6 +295,16 @@ func en_equipes() -> bool:
 ## 💾 Le menu enregistre le nombre de joueurs et les niveaux des bots pour la prochaine fois
 func enregistrer_choix() -> void:
 	_sauver_reglages()
+
+
+func _demarrer_sauvegarde_en_ligne() -> void:
+	if not sauvegarde_active or OS.has_feature("editor") and OS.has_environment("ROLE"):
+		return
+	if code_sauvegarde == "":
+		code_sauvegarde = SCRIPT_SAUVEGARDE.tirer_code()
+		_sauver_reglages()
+	sauvegarde_en_ligne.code = code_sauvegarde
+	sauvegarde_en_ligne.demarrer()
 
 
 func marquer_tutoriel_fait() -> void:
@@ -352,6 +393,9 @@ func _sauver_reglages() -> void:
 	reglages.set_value("audio", "volume_musique", volume_musique)
 	reglages.set_value("audio", "volume_effets", volume_effets)
 	reglages.set_value("affichage", "plein_ecran", plein_ecran)
+	reglages.set_value("affichage", "tactile", tactile)
+	reglages.set_value("progression", "code_sauvegarde", code_sauvegarde)
+	reglages.set_value("progression", "horodatage", sauvegarde_en_ligne.horodatage)
 	reglages.set_value("jeu", "frequence_objets", frequence_objets)
 	reglages.set_value("jeu", "vies", vies)
 	reglages.set_value("jeu", "mode_jeu", mode_jeu)
@@ -383,6 +427,8 @@ func _sauver_reglages() -> void:
 	for b in couleurs_bots.size():
 		reglages.set_value("partie", "couleur_bot_%d" % (b + 1), couleurs_bots[b])
 	reglages.save(FICHIER_REGLAGES)
+	if sauvegarde_en_ligne != null:
+		sauvegarde_en_ligne.prevenir() # ☁️ (envoi en ligne quelques secondes plus tard)
 	if OS.has_feature("web"):
 		# 🌐 Copie de secours dans le navigateur (le disque virtuel de Godot peut être perdu)
 		JavaScriptBridge.eval("window.localStorage.setItem('%s', %s)" % [CLE_STOCKAGE_WEB, JSON.stringify(reglages.encode_to_text())], true)
@@ -585,7 +631,7 @@ func terrains_disponibles() -> Array[String]:
 ## 🌐 Dans le navigateur, les terrains 3D gèlent l'onglet 10 à 30 s (compilation des shaders) :
 ## la version web ne propose que les terrains 2D
 func sans_3d() -> bool:
-	return OS.has_feature("web")
+	return OS.has_feature("web") or OS.has_feature("android")
 
 
 const TERRAIN_2D_DEFAUT := "foret_lanternes" ## 🌐 même bord et mêmes plateformes que le terrain de base
@@ -697,7 +743,8 @@ func musique_du_terrain(id: String) -> AudioStream:
 		fichier = dossier.get_next()
 	dossier.list_dir_end()
 	if meilleur == "":
-		return null
+		# 🎵 Pas de fichier pour ce terrain : la musique d'un terrain voisin, s'il y en a une
+		return musique_du_terrain(String(MUSIQUE_EMPRUNTEE[id])) if MUSIQUE_EMPRUNTEE.has(id) else null
 	var flux: AudioStream = load(DOSSIER_MUSIQUE + meilleur)
 	if flux is AudioStreamWAV:
 		# 🎵 Un .wav ne boucle pas tout seul : on lui donne une boucle sur toute sa durée

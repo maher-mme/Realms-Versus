@@ -31,6 +31,8 @@ Sons="*res://scripts/sons.gd"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+# 📱 Téléphone et tablette : toujours en paysage (dans les deux sens)
+window/handheld/orientation=4
 
 [input]
 

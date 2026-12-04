@@ -16,6 +16,7 @@ const TOUTES_LIGNES := [
 	{"cle": "volume_musique", "nom": "Volume de la musique", "type": "pourcent", "pas": 10},
 	{"cle": "volume_effets", "nom": "Volume des effets", "type": "pourcent", "pas": 10},
 	{"cle": "plein_ecran", "nom": "Plein écran", "type": "oui_non"},
+	{"cle": "tactile", "nom": "Commandes tactiles", "type": "choix", "options": ["Auto", "Oui", "Non"]},
 	# ⚙️ Fréquence des objets : l'indice est enregistré dans Partie.frequence_objets
 	{"cle": "frequence_objets", "nom": "Objets pendant les combats", "type": "choix", "options": ["Aucun", "Rares", "Normaux", "Fréquents"]},
 	{"cle": "effets_coups", "nom": "Secousses et chiffres de dégâts", "type": "oui_non"},

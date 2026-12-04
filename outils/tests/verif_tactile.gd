@@ -1,0 +1,119 @@
+extends SceneTree
+## 🧪 Commandes tactiles : cachées sans écran tactile ; forcées, elles envoient les actions du
+## joueur 1 en combat (boutons et joystick) et les actions ui_* dans les menus.
+##   Godot_console.exe --headless --path . --script res://outils/tests/verif_tactile.gd
+
+var tick := 0
+var rates := 0
+var scene: Node = null
+var tactile: CanvasLayer = null
+var j1: Node = null
+
+
+func _physics_process(_delta: float) -> bool:
+	tick += 1
+	Input.flush_buffered_events() # 🧪 (sans fenêtre, les événements injectés ne partent pas tout seuls)
+	var partie: Node = root.get_node("Partie")
+	match tick:
+		1:
+			partie.sauvegarde_active = false
+			partie.tutoriel_fait = true
+			partie.nombre_joueurs = 2
+			partie.joueur2_actif = false
+			partie.equipes = false
+			partie.frequence_objets = 0
+			partie.mode_jeu = 2
+			partie.effets_coups = false
+			partie.joueur1 = "petit_cube"
+			partie.choix_bots.assign(["sylvain", "?", "?"])
+			partie.terrain = "foret_lanternes"
+			partie.choisir_pnjs()
+			tactile = partie.commandes_tactiles
+			_verifier("la couche tactile existe sous Partie", tactile != null)
+			_verifier("sans écran tactile, elle est cachée (réglage Auto)", not tactile.visible)
+			partie.tactile = 2
+			tactile.force = true
+			scene = load("res://scenes/combat.tscn").instantiate()
+			root.add_child(scene)
+			current_scene = scene
+			j1 = scene.get_node("Monde2D/Joueur1")
+		20:
+			_verifier("forcée, elle est visible", tactile.visible)
+			_verifier("en combat, les boutons du combat sont là", tactile.en_combat)
+			_toucher(0, _centre("p1_attaque"), true)
+			_toucher(1, Vector2(200.0, 500.0), true) # 🕹️ le pouce se pose à gauche
+		21:
+			_verifier("bouton A : p1_attaque est pressée", Input.is_action_pressed("p1_attaque"))
+			_verifier("le joystick a pris le doigt 1", tactile.doigt_stick == 1)
+			_glisser(1, Vector2(200.0 + 78.0, 500.0)) # 🕹️ poussée à fond vers la droite
+		22:
+			_verifier("joystick à droite : p1_droite pressée à %.2f, pas p1_gauche" % Input.get_action_strength("p1_droite"), Input.get_action_strength("p1_droite") > 0.9 and not Input.is_action_pressed("p1_gauche"))
+			_glisser(1, Vector2(200.0, 500.0 - 60.0))
+		23:
+			_verifier("joystick en haut : p1_haut pressée, p1_droite relâchée", Input.is_action_pressed("p1_haut") and not Input.is_action_pressed("p1_droite"))
+			_toucher(0, _centre("p1_attaque"), false)
+			_toucher(1, Vector2.ZERO, false)
+		24:
+			_verifier("doigts levés : plus rien de pressé", not Input.is_action_pressed("p1_attaque") and not Input.is_action_pressed("p1_haut"))
+			_toucher(2, _centre("ui_cancel"), true) # ⏸️ le bouton Pause en haut à droite
+		25:
+			_toucher(2, Vector2.ZERO, false)
+		30:
+			_verifier("bouton Pause : le jeu est en pause", paused)
+			_verifier("en pause, les boutons des menus prennent la place", not tactile.en_combat)
+			_toucher(1, Vector2(200.0, 500.0), true)
+			_glisser(1, Vector2(200.0, 500.0 + 70.0)) # 🕹️ poussée vers le bas : un appui ui_down
+		31:
+			_verifier("menu : une poussée vers le bas presse ui_down", Input.is_action_pressed("ui_down") and not Input.is_action_pressed("p1_bas"))
+			_glisser(1, Vector2(200.0, 500.0 + 10.0)) # retour vers le centre
+		32:
+			_verifier("retour au centre : ui_down relâchée", not Input.is_action_pressed("ui_down"))
+			_toucher(1, Vector2.ZERO, false)
+			_toucher(0, _centre("ui_cancel"), true) # ← : ferme la pause
+		33:
+			_toucher(0, Vector2.ZERO, false)
+		40:
+			_verifier("bouton Retour : la pause est fermée, le combat reprend", not paused and tactile.en_combat)
+			tactile.force = false
+		42:
+			_verifier("réglage Non : cachée à nouveau", not tactile.visible)
+			print("Tactile : %d test(s) raté(s)" % rates)
+			quit()
+			return true
+	return false
+
+
+func _centre(action: String) -> Vector2:
+	for b: Dictionary in tactile._boutons():
+		if b["action"] == action:
+			return tactile._centre(b)
+	return Vector2.ZERO
+
+
+## 🧪 Les positions sont données dans la toile du jeu ; l'événement injecté est en pixels de
+## la fenêtre (sans fenêtre, 64 x 64), que Godot étire ensuite vers la toile
+func _ecran(ou: Vector2) -> Vector2:
+	return ou * (Vector2(root.size) / tactile.toile.size)
+
+
+func _toucher(doigt: int, ou: Vector2, presse: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = doigt
+	e.position = _ecran(ou)
+	e.pressed = presse
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _glisser(doigt: int, ou: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = doigt
+	e.position = _ecran(ou)
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _verifier(texte: String, ok: bool) -> void:
+	if not ok:
+		rates += 1
+	print(("OK   " if ok else "RATE ") + texte)

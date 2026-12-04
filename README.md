@@ -8,7 +8,7 @@ Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversair
 
 - **Windows** : télécharge le zip depuis [le site du jeu](https://maher-mme.github.io/Realms-Versus/), dézippe-le où tu veux et lance `RealmsVersus.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur *Informations complémentaires* puis *Exécuter quand même* (le jeu n'est pas signé, c'est normal pour un jeu indépendant).
 - **Navigateur** : rien à installer, joue directement sur [le site du jeu](https://maher-mme.github.io/Realms-Versus/) (le premier chargement prend un moment).
-- **Android** : bientôt.
+- **Android** : télécharge l'apk depuis [le site du jeu](https://maher-mme.github.io/Realms-Versus/), ouvre-le sur le téléphone et accepte l'installation (Android demande une confirmation pour une application hors Play Store). Commandes tactiles à l'écran, ou une manette Bluetooth.
 
 ## Le jeu
 
@@ -49,6 +49,8 @@ Toutes les touches se changent dans *Paramètres → Commandes*.
 | Pause | Échap | | Start |
 
 Une direction tenue change le coup : Haut + attaque, Bas + spécial, etc. Une manette Bluetooth doit être connectée avant de lancer le jeu pour le joueur 2.
+
+Sur un écran tactile (téléphone, tablette), un joystick apparaît à gauche là où tu poses le pouce, et les boutons A (attaque), S (spécial), ↑ (saut), G (garde), U (ultime) et pause à droite. *Paramètres → Commandes tactiles* permet de les forcer ou de les cacher.
 
 ## Lancer depuis le code source
 
