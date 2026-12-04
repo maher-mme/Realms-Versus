@@ -25,6 +25,7 @@ var compte_a_rebours := -1.0
 var etat := "" ## ☁️ dernier message (« À jour », « Hors ligne »…)
 var en_liaison := false ## ☁️ un code vient d'être tapé : on lit, puis on prend la copie en ligne
 var derniere_lecture := false ## ☁️ la requête en cours est une lecture (sinon un envoi)
+var derniere_empreinte := "" ## ☁️ la progression telle qu'envoyée (ou lue) la dernière fois : un réglage d'écran ne déclenche rien
 
 
 func _ready() -> void:
@@ -52,14 +53,11 @@ static func joli(c: String) -> String:
 	return "-".join(parts)
 
 
-## ☁️ Nettoie ce qu'a tapé le joueur ; "" si ce n'est pas un code
+## ☁️ Nettoie ce qu'a tapé le joueur (tirets, espaces, minuscules) ; "" si ce n'est pas un code.
+## L'alphabet n'a ni O, ni 0, ni I, ni 1 : pas de confusion possible.
 static func propre(texte: String) -> String:
 	var c := ""
 	for lettre in texte.to_upper():
-		if lettre == "0":
-			lettre = "O"
-		elif lettre == "1" or lettre == "I":
-			lettre = "L"
 		if ALPHABET.contains(lettre):
 			c += lettre
 	return c if c.length() == LONGUEUR_CODE else ""
@@ -73,6 +71,7 @@ func _url() -> String:
 func demarrer() -> void:
 	if code == "":
 		return
+	derniere_empreinte = _empreinte()
 	_lire()
 
 
@@ -89,6 +88,11 @@ func lier(nouveau: String) -> void:
 func prevenir() -> void:
 	if code == "":
 		return
+	var e := _empreinte()
+	if e == derniere_empreinte:
+		return # (rien de la progression n'a changé : un simple réglage)
+	derniere_empreinte = e
+	horodatage = Time.get_unix_time_from_system() # ☁️ date du dernier changement local
 	a_envoyer = true
 	compte_a_rebours = DELAI_ENVOI
 
@@ -131,6 +135,8 @@ func _sur_reponse(resultat: int, code_http: int, _entetes: PackedStringArray, co
 	if resultat != HTTPRequest.RESULT_SUCCESS or code_http < 200 or code_http >= 300:
 		_dire("Hors ligne : la sauvegarde reste sur cet appareil (%s)" % ("code %d" % code_http if code_http > 0 else "réseau"))
 		en_liaison = false
+		if a_envoyer:
+			compte_a_rebours = 30.0 # (nouvel essai plus tard)
 		return
 	var d: Variant = JSON.parse_string(corps.get_string_from_utf8())
 	if d is Dictionary and d.has("donnees"):
@@ -165,6 +171,10 @@ func _empaqueter() -> Dictionary:
 	for champ in CHAMPS:
 		p[champ] = Partie.get(champ)
 	return p
+
+
+func _empreinte() -> String:
+	return JSON.stringify(_empaqueter())
 
 
 ## ☁️ Prend la progression reçue ; les combattants achetés des deux côtés sont gardés

@@ -1,7 +1,9 @@
 extends PanelContainer
 ## ⚙️ Panneau Paramètres du menu principal : volumes, plein écran, objets, sensations de coup,
-## vies du mode normal, durée et mort subite du mode temps, et la page « Commandes » pour
-## changer les touches du clavier et les boutons de la manette du joueur 1.
+## vies du mode normal, durée et mort subite du mode temps, et trois pages : « Commandes » pour
+## changer les touches du clavier et les boutons de la manette du joueur 1, « Sauvegarde en
+## ligne » (le code qui partage la progression entre appareils) et « Signaler un problème »
+## (un message envoyé au créateur du jeu, dans la base Firebase).
 ## (Le mode de jeu lui-même se choisit avant chaque match, voir scripts/menu.gd.)
 ## Haut / Bas choisit une ligne, Gauche / Droite change la valeur (ou clic sur les
 ## flèches), Entrée bascule un Oui / Non ou ouvre une page, Échap referme. Chaque
@@ -10,6 +12,8 @@ extends PanelContainer
 signal ferme
 
 const ACCENT := Color("f2c14e")
+const VERT := Color(0.5, 1.0, 0.6)
+const SCRIPT_SAUVEGARDE := preload("res://scripts/sauvegarde_en_ligne.gd")
 ## ⚙️ Lignes dans l'ordre : clé dans Partie, texte, type (pourcent, oui_non, choix, entier, page)
 const TOUTES_LIGNES := [
 	{"cle": "volume_general", "nom": "Volume général", "type": "pourcent", "pas": 10},
@@ -24,6 +28,8 @@ const TOUTES_LIGNES := [
 	{"cle": "duree_match", "nom": "Durée en mode temps", "type": "choix", "options": ["2 min", "3 min", "5 min"]},
 	{"cle": "mort_subite", "nom": "Mort subite à égalité (mode temps)", "type": "oui_non"},
 	{"cle": "commandes", "nom": "Commandes (clavier et manette)", "type": "page"},
+	{"cle": "sauvegarde", "nom": "Sauvegarde en ligne (même progression partout)", "type": "page"},
+	{"cle": "signaler", "nom": "Signaler un problème", "type": "page"},
 ]
 ## 🌐 Dans le navigateur, pas de plein écran : Échap (qu'on presse sans arrêt pour revenir en
 ## arrière) en ferait sortir à chaque fois. La ligne n'est pas proposée.
@@ -40,13 +46,28 @@ var contenu: VBoxContainer
 var titre: Label
 var retour: Label
 # 🎮 Page des commandes
-var page := "reglages" ## reglages ou commandes
+var page := "reglages" ## reglages, commandes, sauvegarde ou signaler
 var bloc_commandes: VBoxContainer
 var lignes_commandes: Array = [] ## {cadre, nom, clavier, manette}
 var selection_commande := 0
 var colonne_commande := 0 ## 0 = clavier, 1 = manette
 var attente := false ## 🎮 on attend la prochaine touche ou le prochain bouton
 var ligne_remise: PanelContainer
+# ☁️ Page de la sauvegarde en ligne
+var bloc_sauvegarde: VBoxContainer
+var etiquette_code_sauvegarde: Label
+var etat_sauvegarde: Label
+var champ_code_sauvegarde: LineEdit
+var lignes_sauvegarde: Array = [] ## cadres sélectionnables : Copier, le champ, Valider
+var selection_sauvegarde := 0
+# 📣 Page « Signaler un problème »
+var bloc_signalement: VBoxContainer
+var champ_signalement: TextEdit
+var etat_signalement: Label
+var lignes_signalement: Array = [] ## le champ, Envoyer
+var selection_signalement := 0
+var http_signalement: HTTPRequest
+var envoi_signalement_en_cours := false
 
 
 func _ready() -> void:
@@ -71,6 +92,8 @@ func _ready() -> void:
 	for i in LIGNES.size():
 		contenu.add_child(_ligne(i))
 	_construire_commandes()
+	_construire_sauvegarde()
+	_construire_signalement()
 	retour = Label.new()
 	retour.text = "Échap : retour"
 	retour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -231,7 +254,7 @@ func _valider() -> void:
 		Partie.regler(info["cle"], not Partie.get(info["cle"]))
 	elif info["type"] == "page":
 		Sons.jouer("valider")
-		_montrer_page("commandes")
+		_montrer_page(String(info["cle"]))
 	_rafraichir()
 
 
@@ -308,11 +331,34 @@ func _montrer_page(nom: String) -> void:
 	var reglages := page == "reglages"
 	for cadre in lignes:
 		cadre.visible = reglages
-	bloc_commandes.visible = not reglages
-	titre.text = "Paramètres" if reglages else "Commandes du joueur 1"
-	retour.text = "Échap : retour" if reglages else "Entrée : changer la touche choisie  ·  Échap : retour"
-	if not reglages:
-		_selectionner_commande(0)
+	bloc_commandes.visible = page == "commandes"
+	bloc_sauvegarde.visible = page == "sauvegarde"
+	bloc_signalement.visible = page == "signaler"
+	retour.remove_theme_color_override("font_color")
+	retour.text = _texte_retour()
+	match page:
+		"commandes":
+			titre.text = "Commandes du joueur 1"
+			_selectionner_commande(0)
+		"sauvegarde":
+			titre.text = "Sauvegarde en ligne"
+			_rafraichir_sauvegarde()
+			_selectionner_sauvegarde(0)
+		"signaler":
+			titre.text = "Signaler un problème"
+			_selectionner_signalement(0)
+		_:
+			titre.text = "Paramètres"
+
+
+## ⚙️ L'aide du bas selon la page
+func _texte_retour() -> String:
+	match page:
+		"commandes":
+			return "Entrée : changer la touche choisie  ·  Échap : retour"
+		"sauvegarde", "signaler":
+			return "Entrée : choisir  ·  Échap : retour"
+	return "Échap : retour"
 
 
 func _selectionner_commande(index: int) -> void:
@@ -351,15 +397,15 @@ func _valider_commande() -> void:
 	_selectionner_commande(selection_commande)
 
 
-## 🎮 Petit message rouge à la place de l'aide du bas, qui s'efface tout seul
-func _message(texte: String) -> void:
+## 🎮 Petit message (rouge, ou de la couleur donnée) à la place de l'aide du bas, qui s'efface tout seul
+func _message(texte: String, couleur := Color("ff6b5e")) -> void:
 	retour.text = texte
-	retour.add_theme_color_override("font_color", Color("ff6b5e"))
+	retour.add_theme_color_override("font_color", couleur)
 	var attente_message := retour.create_tween()
 	attente_message.tween_interval(2.5)
 	attente_message.tween_callback(func() -> void:
 		retour.remove_theme_color_override("font_color")
-		retour.text = "Échap : retour" if page == "reglages" else "Entrée : changer la touche choisie  ·  Échap : retour"
+		retour.text = _texte_retour()
 	)
 
 
@@ -424,6 +470,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		get_viewport().set_input_as_handled()
 		return
+	if page == "sauvegarde" or page == "signaler":
+		_clavier_page_texte(event)
+		return
 	if Partie.action_pressee(event, "ui_cancel"):
 		visible = false
 		ferme.emit()
@@ -437,6 +486,218 @@ func _unhandled_input(event: InputEvent) -> void:
 		_changer(1)
 	elif Partie.action_pressee(event, "ui_accept"):
 		_valider()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+# ☁️ --- Page de la sauvegarde en ligne ------------------------------------------------------
+
+func _construire_sauvegarde() -> void:
+	bloc_sauvegarde = VBoxContainer.new()
+	bloc_sauvegarde.add_theme_constant_override("separation", 8)
+	bloc_sauvegarde.visible = false
+	contenu.add_child(bloc_sauvegarde)
+	bloc_sauvegarde.add_child(_etiquette_page("Ta progression (pièces, combattants, stats, défis, pseudo) est copiée en ligne sous ce code. Sur un autre appareil (navigateur, PC, tablette), tape ce code ici : les deux joueront sur la même sauvegarde.", 17, Color(0.85, 0.85, 0.9)))
+	etiquette_code_sauvegarde = Label.new()
+	etiquette_code_sauvegarde.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	etiquette_code_sauvegarde.add_theme_font_size_override("font_size", 34)
+	etiquette_code_sauvegarde.add_theme_color_override("font_color", Color.WHITE)
+	bloc_sauvegarde.add_child(etiquette_code_sauvegarde)
+	etat_sauvegarde = _etiquette_page("", 16, ACCENT)
+	bloc_sauvegarde.add_child(etat_sauvegarde)
+	bloc_sauvegarde.add_child(_ligne_page(lignes_sauvegarde, "Copier mon code", _copier_code_sauvegarde, _selectionner_sauvegarde))
+	# ⌨️ Le champ pour taper le code d'un autre appareil
+	var cadre := PanelContainer.new()
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 10)
+	cadre.add_child(rangee)
+	var nom := Label.new()
+	nom.text = "Code d'un autre appareil :"
+	nom.add_theme_font_size_override("font_size", 20)
+	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rangee.add_child(nom)
+	champ_code_sauvegarde = LineEdit.new()
+	champ_code_sauvegarde.placeholder_text = "ABCD-EFGH-JKLM-NPQR"
+	champ_code_sauvegarde.max_length = 19
+	champ_code_sauvegarde.custom_minimum_size = Vector2(260.0, 0.0)
+	champ_code_sauvegarde.add_theme_font_size_override("font_size", 20)
+	champ_code_sauvegarde.text_submitted.connect(func(_t: String) -> void: _lier_code_sauvegarde())
+	champ_code_sauvegarde.focus_entered.connect(func() -> void: _selectionner_sauvegarde(1))
+	rangee.add_child(champ_code_sauvegarde)
+	cadre.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			champ_code_sauvegarde.grab_focus()
+	)
+	lignes_sauvegarde.append(cadre)
+	bloc_sauvegarde.add_child(cadre)
+	bloc_sauvegarde.add_child(_ligne_page(lignes_sauvegarde, "Utiliser ce code", _lier_code_sauvegarde, _selectionner_sauvegarde))
+	if Partie.sauvegarde_en_ligne != null:
+		Partie.sauvegarde_en_ligne.etat_change.connect(func(_texte: String) -> void: _rafraichir_sauvegarde())
+
+
+## ⚙️ Une étiquette centrée qui va à la ligne (pages sauvegarde et signalement)
+func _etiquette_page(texte: String, taille: int, couleur: Color) -> Label:
+	var l := Label.new()
+	l.text = texte
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(600.0, 0.0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", taille)
+	l.add_theme_color_override("font_color", couleur)
+	return l
+
+
+## ⚙️ Une ligne-bouton (Entrée ou clic) pour une page : elle s'ajoute à la liste donnée
+func _ligne_page(liste: Array, texte: String, action: Callable, selectionner: Callable) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	var l := Label.new()
+	l.text = texte
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 20)
+	cadre.add_child(l)
+	var index := liste.size()
+	cadre.set_meta("action", action)
+	cadre.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			selectionner.call(index)
+			action.call()
+	)
+	liste.append(cadre)
+	return cadre
+
+
+func _selectionner_sauvegarde(index: int) -> void:
+	selection_sauvegarde = wrapi(index, 0, lignes_sauvegarde.size())
+	for k in lignes_sauvegarde.size():
+		lignes_sauvegarde[k].add_theme_stylebox_override("panel", _style_ligne(k == selection_sauvegarde))
+
+
+func _rafraichir_sauvegarde() -> void:
+	if etiquette_code_sauvegarde == null or Partie.sauvegarde_en_ligne == null:
+		return
+	etiquette_code_sauvegarde.text = SCRIPT_SAUVEGARDE.joli(Partie.code_sauvegarde) if Partie.code_sauvegarde != "" else "(pas encore de code)"
+	var etat := String(Partie.sauvegarde_en_ligne.etat)
+	etat_sauvegarde.text = etat if etat != "" else "Copie en ligne automatique après chaque changement."
+
+
+func _copier_code_sauvegarde() -> void:
+	if Partie.code_sauvegarde == "":
+		return
+	DisplayServer.clipboard_set(SCRIPT_SAUVEGARDE.joli(Partie.code_sauvegarde))
+	Sons.jouer("valider")
+	_message("Code copié !", VERT)
+
+
+## ☁️ Le joueur a tapé le code d'un autre appareil : on s'y lie (la copie en ligne arrive)
+func _lier_code_sauvegarde() -> void:
+	var code: String = SCRIPT_SAUVEGARDE.propre(champ_code_sauvegarde.text)
+	if code == "":
+		_message("Un code fait 16 lettres ou chiffres (ex. ABCD-EFGH-JKLM-NPQR)")
+		return
+	champ_code_sauvegarde.release_focus()
+	if code == Partie.code_sauvegarde:
+		_message("C'est déjà ton code", VERT)
+		return
+	Sons.jouer("valider")
+	champ_code_sauvegarde.text = ""
+	Partie.sauvegarde_en_ligne.lier(code)
+	_rafraichir_sauvegarde()
+
+
+# 📣 --- Page « Signaler un problème » ------------------------------------------------------
+
+func _construire_signalement() -> void:
+	bloc_signalement = VBoxContainer.new()
+	bloc_signalement.add_theme_constant_override("separation", 8)
+	bloc_signalement.visible = false
+	contenu.add_child(bloc_signalement)
+	bloc_signalement.add_child(_etiquette_page("Un bug, un plantage, quelque chose de bizarre ? Décris ce que tu faisais et ce qui s'est passé. Le message n'est lu que par le créateur du jeu.", 17, Color(0.85, 0.85, 0.9)))
+	var cadre := PanelContainer.new()
+	champ_signalement = TextEdit.new()
+	champ_signalement.placeholder_text = "Décris le problème ici…"
+	champ_signalement.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	champ_signalement.custom_minimum_size = Vector2(580.0, 150.0)
+	champ_signalement.add_theme_font_size_override("font_size", 18)
+	champ_signalement.focus_entered.connect(func() -> void: _selectionner_signalement(0))
+	cadre.add_child(champ_signalement)
+	lignes_signalement.append(cadre)
+	bloc_signalement.add_child(cadre)
+	bloc_signalement.add_child(_ligne_page(lignes_signalement, "Envoyer", _envoyer_signalement, _selectionner_signalement))
+	etat_signalement = _etiquette_page("", 16, ACCENT)
+	bloc_signalement.add_child(etat_signalement)
+	http_signalement = HTTPRequest.new()
+	http_signalement.timeout = 15.0
+	add_child(http_signalement)
+	http_signalement.request_completed.connect(_sur_signalement_envoye)
+
+
+func _selectionner_signalement(index: int) -> void:
+	selection_signalement = wrapi(index, 0, lignes_signalement.size())
+	for k in lignes_signalement.size():
+		lignes_signalement[k].add_theme_stylebox_override("panel", _style_ligne(k == selection_signalement))
+
+
+## 📣 Envoi dans la base Firebase (signalements/, lisible seulement depuis la console Firebase)
+func _envoyer_signalement() -> void:
+	var texte := champ_signalement.text.strip_edges()
+	if texte.length() < 5:
+		_message("Écris d'abord ce qui ne va pas")
+		return
+	if envoi_signalement_en_cours:
+		return
+	champ_signalement.release_focus()
+	var corps := {
+		"texte": texte.left(2000),
+		"version": String(Partie.reseau.VERSION_JEU),
+		"plateforme": OS.get_name(),
+		"date": {".sv": "timestamp"},
+		"code": Partie.code_sauvegarde,
+	}
+	var erreur := http_signalement.request(String(Partie.reseau.URL_FIREBASE) + "/signalements.json", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(corps))
+	if erreur != OK:
+		_message("Impossible d'envoyer (pas de réseau ?)")
+		return
+	envoi_signalement_en_cours = true
+	etat_signalement.text = "Envoi…"
+
+
+func _sur_signalement_envoye(resultat: int, code: int, _entetes: PackedStringArray, _corps: PackedByteArray) -> void:
+	envoi_signalement_en_cours = false
+	if resultat == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300:
+		champ_signalement.text = ""
+		etat_signalement.text = "Merci ! Ton message est parti."
+		Sons.jouer("valider")
+	else:
+		etat_signalement.text = "Envoi raté (%s). Réessaie plus tard." % ("code %d" % code if code > 0 else "réseau")
+
+
+# ⌨️ --- Clavier des pages sauvegarde et signalement -------------------------------------------
+
+func _clavier_page_texte(event: InputEvent) -> void:
+	var champ: Control = champ_code_sauvegarde if page == "sauvegarde" else champ_signalement
+	var liste: Array = lignes_sauvegarde if page == "sauvegarde" else lignes_signalement
+	var selectionner: Callable = _selectionner_sauvegarde if page == "sauvegarde" else _selectionner_signalement
+	var index_champ := 1 if page == "sauvegarde" else 0
+	var selection_page := selection_sauvegarde if page == "sauvegarde" else selection_signalement
+	if Partie.action_pressee(event, "ui_cancel"):
+		if champ.has_focus():
+			champ.release_focus()
+		else:
+			Sons.jouer("retour")
+			_montrer_page("reglages")
+			_selectionner(selection)
+	elif champ.has_focus():
+		return # ⌨️ le champ garde le clavier (Entrée passe par lui)
+	elif Partie.action_pressee(event, "ui_down"):
+		selectionner.call(selection_page + 1)
+	elif Partie.action_pressee(event, "ui_up"):
+		selectionner.call(selection_page - 1)
+	elif Partie.action_pressee(event, "ui_accept"):
+		if selection_page == index_champ:
+			champ.grab_focus()
+		else:
+			liste[selection_page].get_meta("action").call()
 	else:
 		return
 	get_viewport().set_input_as_handled()
