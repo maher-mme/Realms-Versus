@@ -8,6 +8,9 @@ extends CanvasLayer
 ##    Bouclier à côté du joystick, et Pause en haut à droite.
 ##  - Dans les menus (et la pause, les résultats) : joystick = ui_left/right/up/down (une poussée
 ##    = un appui), boutons Entrée (ui_accept) et Retour (ui_cancel).
+##  - Dès qu'un champ de texte a le focus : un clavier à l'écran en bas (lettres AZERTY, chiffres,
+##    ⇧, ⌫, espace, OK), qui écrit dans le champ. Le clavier du téléphone ou du navigateur, lui,
+##    n'apparaît pas toujours (surtout dans un navigateur) : celui-ci marche partout.
 
 const RAYON_STICK := 78.0
 const RAYON_POUCE := 32.0
@@ -34,6 +37,15 @@ const BOUTONS_MENU := [
 const DIRECTIONS_COMBAT := ["p1_gauche", "p1_droite", "p1_haut", "p1_bas"]
 const DIRECTIONS_MENU := ["ui_left", "ui_right", "ui_up", "ui_down"]
 const BASE_STICK := Vector2(170.0, -230.0) ## 🕹️ place du joystick au repos, depuis le coin bas-gauche
+## ⌨️ Le clavier à l'écran : rangées de touches (⇧ bascule majuscules / minuscules, ⌫ efface, OK valide)
+const HAUTEUR_CLAVIER := 250.0
+const RANGEES_CLAVIER := [
+	["A", "Z", "E", "R", "T", "Y", "U", "I", "O", "P"],
+	["Q", "S", "D", "F", "G", "H", "J", "K", "L", "M"],
+	["⇧", "W", "X", "C", "V", "B", "N", "_", "-", "⌫"],
+	["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+	["espace", "OK"],
+]
 
 var toile: Control
 var en_combat := false ## 📱 vrai pendant un match en cours (pas en pause, pas aux résultats)
@@ -46,6 +58,11 @@ var directions_tenues := {} ## 📱 menus : action de direction -> true tant que
 var saut_tenu := false ## 🕹️ la poussée vers le haut a déjà donné son saut (jusqu'au retour du pouce)
 var saut_a_relacher := false ## 🕹️ p1_saut a été pressée à cette image : relâchée à la suivante
 var temps := 0.0
+# ⌨️ Clavier à l'écran
+var clavier: Control
+var champ_actif: Control = null ## le LineEdit ou TextEdit qui a le focus
+var majuscules := true
+var touches_clavier: Array = [] ## [{"texte": String, "rect": Rect2}] dans les coordonnées du clavier
 var force := false ## 🧪 pour les tests : affiché même sans écran tactile
 
 
@@ -58,6 +75,16 @@ func _ready() -> void:
 	toile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toile.draw.connect(_dessiner)
 	add_child(toile)
+	# ⌨️ Le clavier à l'écran : un vrai Control qui garde les clics (rien ne passe dessous)
+	clavier = Control.new()
+	clavier.name = "Clavier"
+	clavier.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	clavier.offset_top = -HAUTEUR_CLAVIER
+	clavier.mouse_filter = Control.MOUSE_FILTER_STOP
+	clavier.visible = false
+	clavier.gui_input.connect(_sur_clavier_input)
+	clavier.draw.connect(_dessiner_clavier)
+	add_child(clavier)
 	visible = false
 
 
@@ -85,6 +112,7 @@ func _process(delta: float) -> void:
 		visible = montre
 	if not visible:
 		return
+	_suivre_champ()
 	var combat := _combat_en_cours()
 	if combat != en_combat:
 		_tout_relacher() # 📱 (les boutons changent de sens : on repart de zéro)
@@ -125,6 +153,8 @@ func _boutons() -> Array:
 
 
 func _doigt_pose(doigt: int, ou: Vector2) -> void:
+	if clavier.visible:
+		return # ⌨️ pendant la saisie, les doigts vont au clavier (ou aux champs), pas au joystick
 	for b: Dictionary in _boutons():
 		if ou.distance_to(_centre(b)) <= float(b["rayon"]) + 12.0:
 			appuis[doigt] = b["action"]
@@ -219,6 +249,8 @@ func _centre(b: Dictionary) -> Vector2:
 
 
 func _dessiner() -> void:
+	if clavier.visible:
+		return # ⌨️ (pas de joystick ni de boutons pendant la saisie)
 	var vue := toile.size
 	# 🕹️ Le joystick : là où le pouce s'est posé, sinon à sa place en bas à gauche
 	var base := origine_stick if doigt_stick != -1 else Vector2(BASE_STICK.x, vue.y + BASE_STICK.y)
@@ -305,3 +337,109 @@ func _dessiner_icone(genre: String, c: Vector2, rayon: float, couleur: Color) ->
 			var pos := c + Vector2(-largeur / 2.0, taille * 0.36)
 			toile.draw_string_outline(police, pos, genre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, 5, Color(0, 0, 0, 0.8))
 			toile.draw_string(police, pos, genre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color.WHITE)
+
+
+# ⌨️ --- Clavier à l'écran ----------------------------------------------------------------------
+
+## ⌨️ Le champ qui a le focus (LineEdit ou TextEdit) : le clavier apparaît avec lui, disparaît sans lui
+func _suivre_champ() -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	var champ: Control = focus if (focus is LineEdit or focus is TextEdit) else null
+	if champ != champ_actif:
+		champ_actif = champ
+		if champ_actif != null:
+			champ_actif.set("virtual_keyboard_enabled", false) # (pas celui du téléphone en plus)
+			DisplayServer.virtual_keyboard_hide()
+			_tout_relacher()
+		clavier.visible = champ_actif != null
+	if clavier.visible:
+		clavier.queue_redraw()
+
+
+## ⌨️ Les touches, placées d'après la largeur du clavier : dix par rangée, espace et OK en bas
+func _disposer_clavier() -> void:
+	touches_clavier.clear()
+	var marge := 6.0
+	var largeur := (clavier.size.x - marge * 11.0) / 10.0
+	var hauteur := (HAUTEUR_CLAVIER - marge * 6.0) / 5.0
+	for r in RANGEES_CLAVIER.size():
+		var rangee: Array = RANGEES_CLAVIER[r]
+		var y := marge + r * (hauteur + marge)
+		if rangee.size() == 2:
+			# ⌨️ espace (large) et OK
+			touches_clavier.append({"texte": "espace", "rect": Rect2(marge + 2.0 * (largeur + marge), y, 6.0 * largeur + 5.0 * marge, hauteur)})
+			touches_clavier.append({"texte": "OK", "rect": Rect2(marge + 8.0 * (largeur + marge), y, 2.0 * largeur + marge, hauteur)})
+			continue
+		for c in rangee.size():
+			touches_clavier.append({"texte": rangee[c], "rect": Rect2(marge + c * (largeur + marge), y, largeur, hauteur)})
+
+
+func _centre_touche(texte: String) -> Vector2:
+	_disposer_clavier()
+	for t: Dictionary in touches_clavier:
+		if t["texte"] == texte:
+			return (t["rect"] as Rect2).get_center()
+	return Vector2(-1.0, -1.0)
+
+
+func _sur_clavier_input(event: InputEvent) -> void:
+	# ⌨️ (un doigt donne aussi un clic de souris : on n'écoute que le clic, sinon chaque lettre serait doublée)
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_taper_a(event.position)
+		clavier.accept_event()
+
+
+func _taper_a(local: Vector2) -> void:
+	_disposer_clavier()
+	for t: Dictionary in touches_clavier:
+		if (t["rect"] as Rect2).has_point(local):
+			_taper(String(t["texte"]))
+			return
+
+
+## ⌨️ Une touche : écrit dans le champ, efface, bascule majuscules, ou valide (comme Entrée)
+func _taper(texte: String) -> void:
+	if champ_actif == null or not is_instance_valid(champ_actif):
+		return
+	match texte:
+		"⇧":
+			majuscules = not majuscules
+		"⌫":
+			if champ_actif is LineEdit:
+				var le := champ_actif as LineEdit
+				if le.caret_column > 0:
+					le.delete_text(le.caret_column - 1, le.caret_column)
+			elif champ_actif is TextEdit:
+				(champ_actif as TextEdit).backspace()
+		"OK":
+			if champ_actif is LineEdit:
+				var le := champ_actif as LineEdit
+				le.text_submitted.emit(le.text)
+			if is_instance_valid(champ_actif):
+				champ_actif.release_focus()
+		"espace":
+			champ_actif.call("insert_text_at_caret", " ")
+		_:
+			champ_actif.call("insert_text_at_caret", texte if majuscules else texte.to_lower())
+	if is_instance_valid(clavier):
+		clavier.queue_redraw()
+
+
+func _dessiner_clavier() -> void:
+	_disposer_clavier()
+	clavier.draw_rect(Rect2(Vector2.ZERO, clavier.size), Color(0.05, 0.04, 0.1, 0.92))
+	clavier.draw_line(Vector2.ZERO, Vector2(clavier.size.x, 0.0), Color(ACCENT, 0.8), 2.0)
+	var police := ThemeDB.fallback_font
+	for t: Dictionary in touches_clavier:
+		var texte := String(t["texte"])
+		var r: Rect2 = t["rect"]
+		var speciale := texte.length() > 1 or texte == "⇧" or texte == "⌫"
+		var fond := Color(1.0, 1.0, 1.0, 0.12) if not speciale else Color(ACCENT, 0.3)
+		if texte == "⇧" and majuscules:
+			fond = Color(ACCENT, 0.6)
+		clavier.draw_rect(r, fond)
+		clavier.draw_rect(r, Color(1.0, 1.0, 1.0, 0.25), false, 1.5)
+		var affiche := texte if (majuscules or speciale or texte.is_valid_int()) else texte.to_lower()
+		var taille := 22 if texte != "espace" else 16
+		var largeur := police.get_string_size(affiche, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+		clavier.draw_string(police, r.get_center() + Vector2(-largeur / 2.0, taille * 0.36), affiche, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color.WHITE)

@@ -8,6 +8,8 @@ var rates := 0
 var scene: Node = null
 var tactile: CanvasLayer = null
 var j1: Node = null
+var champ: LineEdit = null
+var soumis := false
 
 
 func _physics_process(_delta: float) -> bool:
@@ -82,6 +84,26 @@ func _physics_process(_delta: float) -> bool:
 			tactile.force = false
 		42:
 			_verifier("réglage Non : cachée à nouveau", not tactile.visible)
+			# ⌨️ Le clavier à l'écran : un champ de texte prend le focus
+			tactile.force = true
+			champ = LineEdit.new()
+			champ.text_submitted.connect(func(_t: String) -> void: soumis = true)
+			root.add_child(champ)
+			champ.grab_focus()
+		44:
+			_verifier("un champ a le focus : le clavier à l'écran est là", tactile.clavier.visible and tactile.champ_actif == champ)
+			tactile._taper_a(tactile._centre_touche("A"))
+			tactile._taper_a(tactile._centre_touche("⇧"))
+			tactile._taper_a(tactile._centre_touche("B"))
+			tactile._taper_a(tactile._centre_touche("7"))
+			_verifier("A, ⇧, B, 7 : le champ contient « Ab7 »", champ.text == "Ab7")
+			tactile._taper_a(tactile._centre_touche("⌫"))
+			_verifier("⌫ : « Ab »", champ.text == "Ab")
+			tactile._taper_a(tactile._centre_touche("OK"))
+			_verifier("OK : le champ est validé (text_submitted) et lâche le focus", soumis and not champ.has_focus())
+		46:
+			_verifier("plus de champ : le clavier est parti", not tactile.clavier.visible)
+			tactile.force = false
 			print("Tactile : %d test(s) raté(s)" % rates)
 			quit()
 			return true
