@@ -131,6 +131,19 @@ func _ready() -> void:
 
 ## 🎮 Remplace l'arène posée dans la scène par celle du terrain choisi, puis construit
 ## les collisions qui correspondent à sa forme.
+## 🌄 Occlusion ambiante des terrains 3D (les creux s'assombrissent) : seulement sur le moteur
+## Forward+ (PC). Sur mobile (apk) et dans le navigateur, elle n'existe pas : on n'en parle pas.
+func _occlusion_ambiante(arene: Node) -> void:
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		return
+	for ciel in arene.find_children("*", "WorldEnvironment", true, false):
+		var env: Environment = (ciel as WorldEnvironment).environment
+		if env != null:
+			env.ssao_enabled = true
+			env.ssao_radius = 2.0
+			env.ssao_intensity = 1.6
+
+
 func _charger_terrain() -> void:
 	var arene: Node = get_node_or_null("Arene")
 	var scene := Partie.scene_terrain(Partie.terrain)
@@ -143,6 +156,7 @@ func _charger_terrain() -> void:
 		arene.name = "Arene"
 		add_child(arene)
 		move_child(arene, 0)
+		_occlusion_ambiante(arene)
 	var profil: PackedVector2Array = PackedVector2Array()
 	var plateformes: Array = [[-7.0, 4.0, 7.0], [7.0, 4.0, 7.0]]
 	var lac: Dictionary = {}

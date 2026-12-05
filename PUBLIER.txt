@@ -77,7 +77,8 @@ Pour construire l'apk (le mot de passe n'est jamais écrit dans le projet) :
   bash outils/exporter_android.sh
 Il sort dans docs/telechargements/RealmsVersus.apk ; commit + push et le bouton Android du site le
 donne. À chaque nouvelle version : version/code (+1) et version/name dans export_presets.cfg.
-Première version Android : terrains 2D seulement (comme le navigateur), WebRTC absent (le mode en
+Android : les 18 terrains depuis la 1.08 (moteur de rendu « mobile », l'occlusion ambiante est
+réservée au PC par scripts/combat.gd), WebRTC absent (le mode en
 ligne par code ne marche pas sur Android, seul le Wi-Fi/Radmin passe).
 
 Le site (dossier docs/)

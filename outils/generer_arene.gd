@@ -394,11 +394,9 @@ func _creer_ciel(config: Dictionary) -> WorldEnvironment:
 		env.fog_density = config.get("brouillard_densite", 0.01)
 		env.fog_sky_affect = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	# 🌄 Finitions : occlusion ambiante (les creux s'assombrissent), léger halo sur ce qui brille,
-	# couleurs un peu plus franches
-	env.ssao_enabled = true
-	env.ssao_radius = 2.0
-	env.ssao_intensity = 1.6
+	# 🌄 Finitions : léger halo sur ce qui brille, couleurs un peu plus franches. L'occlusion
+	# ambiante (SSAO) n'est pas posée ici : elle n'existe que sur le moteur Forward+ (PC), c'est
+	# scripts/combat.gd qui l'allume au chargement du terrain quand le moteur le permet.
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.04
