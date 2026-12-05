@@ -641,9 +641,10 @@ func terrains_disponibles() -> Array[String]:
 
 
 ## 🌐 Dans le navigateur, les terrains 3D gèlent l'onglet 10 à 30 s (compilation des shaders) :
-## la version web ne propose que les terrains 2D
+## la version web ne propose que les terrains 2D. L'apk Android, lui, a les 18 terrains (rendu
+## natif « mobile ») ; en ligne, c'est le joueur qui est dans un navigateur qui impose la 2D.
 func sans_3d() -> bool:
-	return OS.has_feature("web") or OS.has_feature("android")
+	return OS.has_feature("web")
 
 
 const TERRAIN_2D_DEFAUT := "foret_lanternes" ## 🌐 même bord et mêmes plateformes que le terrain de base
