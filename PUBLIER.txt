@@ -115,8 +115,10 @@ Sauvegarde en ligne et signalements (Firebase)
 Les règles de la base sont dans en_ligne/regles_firebase.txt : à chaque changement de ce fichier,
 copie-le dans la console Firebase (Realtime Database → Règles → Publier). Sans les règles
 « sauvegardes » publiées, le jeu dit « Hors ligne : la sauvegarde reste sur cet appareil ».
-Les messages « Signaler un problème » se lisent dans Godot : ouvre outils/lire_signalements.gd dans
-l'éditeur de script, puis Fichier → Exécuter (Ctrl+Maj+X) ; ils s'affichent dans le panneau Sortie.
+Les messages « Signaler un problème » se lisent d'une console : python outils/lire_signalements.py
+(--effacer pour les supprimer après lecture). Ou dans Godot : ouvre outils/lire_signalements.gd dans
+l'éditeur de script, puis Fichier → Exécuter (Ctrl+Maj+X) ; ils s'affichent dans le panneau Sortie
+(si rien ne se passe, ferme d'abord la fenêtre « Rechercher dans les fichiers », qui bloque les autres).
 Une seule fois : colle le secret de la base (console Firebase → Paramètres du projet → Comptes de
 service → Secrets de base de données) dans le fichier indiqué en haut du script (hors du projet).
 Ils se lisent aussi dans la console Firebase → Données → signalements. Personne d'autre ne peut les lire.

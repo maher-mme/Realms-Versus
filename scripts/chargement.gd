@@ -3,10 +3,14 @@ extends Node
 ## scène demandée (Partie.scene_a_charger), le terrain choisi et les combattants, attend
 ## que les sons soient fabriqués, puis lance la scène. Ce qui est chargé reste en mémoire
 ## dans Partie.prechargees : le combat trouve tout prêt et démarre sans à-coup.
+## 🔥 Dans le navigateur, les shaders d'un terrain 3D se compilent au premier dessin et figent
+## la page quelques secondes : l'arène est donc dessinée une fois ici, cachée derrière cet écran,
+## pour que ce temps passe pendant « Chargement… » et non au « Prêt ? » du combat.
 
 const ACCENT := Color("f2c14e")
 const FOND := Color("0a0812")
 const DUREE_MIN := 0.6 ## ⏳ secondes d'affichage au minimum, pour ne pas clignoter
+const CHAUFFE_IMAGES := 3 ## 🔥 images dessinées avec l'arène cachée (la première compile les shaders)
 
 var chemins: Array[String] = []
 var temps := 0.0
@@ -14,6 +18,10 @@ var lance := false
 var barre: ColorRect
 var etiquette: Label
 var anneau: Node2D
+var terrain_chemin := "" ## 🔥 scène du terrain à chauffer ("" : aucune)
+var chauffe: Node3D = null ## 🔥 l'arène cachée et sa caméra, le temps de quelques images
+var chauffe_images := 0
+var chauffe_faite := false
 
 
 func _ready() -> void:
@@ -24,6 +32,8 @@ func _ready() -> void:
 	var terrain: String = Partie.DOSSIER_TERRAINS + Partie.terrain + ".tscn"
 	if ResourceLoader.exists(terrain):
 		chemins.append(terrain)
+		terrain_chemin = terrain
+	chauffe_faite = not _chauffe_voulue()
 	var ids: Array[String] = [Partie.joueur1]
 	for id in Partie.pnjs:
 		if not ids.has(id):
@@ -67,6 +77,9 @@ func _process(delta: float) -> void:
 				push_warning("Chargement impossible en arrière-plan : " + c)
 				Partie.prechargees[c] = null
 				total += 1.0
+	if not chauffe_faite:
+		fini = false
+		_chauffer()
 	var fraction := total / maxf(1.0, float(chemins.size()))
 	if not Sons.pret and temps < 8.0:
 		# ⏳ (au-delà de 8 s, on part quand même : les sons manquants seront ajoutés plus tard)
@@ -85,6 +98,51 @@ func _process(delta: float) -> void:
 			get_tree().change_scene_to_packed(scene)
 		else:
 			get_tree().change_scene_to_file(chemins[0])
+
+
+## 🔥 Seulement dans le navigateur (le PC compile ses shaders sans figer) ; REALMS_CHAUFFE force
+## pour les tests
+func _chauffe_voulue() -> bool:
+	return OS.has_feature("web") or OS.has_environment("REALMS_CHAUFFE")
+
+
+## 🔥 Une fois le terrain chargé : l'arène est posée sous l'écran avec une caméra, tous ses maillages
+## forcés visibles (marge de rognage maximale), dessinée CHAUFFE_IMAGES images, puis retirée.
+## Un terrain 2D n'a rien à compiler.
+func _chauffer() -> void:
+	if chauffe != null:
+		if chauffe_images > 0:
+			chauffe_images -= 1
+			return
+		chauffe.queue_free()
+		chauffe = null
+		chauffe_faite = true
+		return
+	if terrain_chemin == "" or not Partie.prechargees.has(terrain_chemin):
+		chauffe_faite = terrain_chemin == "" # (terrain pas encore chargé : on attend)
+		return
+	var scene: PackedScene = Partie.prechargees[terrain_chemin]
+	if scene == null:
+		chauffe_faite = true
+		return
+	var arene: Node = scene.instantiate()
+	if not (arene is Node3D):
+		arene.free()
+		chauffe_faite = true
+		return
+	chauffe = Node3D.new()
+	chauffe.name = "Chauffe"
+	add_child(chauffe)
+	chauffe.add_child(arene)
+	for m in arene.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).extra_cull_margin = 16384.0
+	var camera := Camera3D.new()
+	camera.name = "CameraChauffe"
+	camera.fov = 45.0
+	camera.position = Vector3(0.0, 0.0, 60.0)
+	chauffe.add_child(camera)
+	camera.current = true
+	chauffe_images = CHAUFFE_IMAGES
 
 
 ## ⏳ Fond sombre, anneau qui tourne, « Chargement... », barre, et le résumé du match
