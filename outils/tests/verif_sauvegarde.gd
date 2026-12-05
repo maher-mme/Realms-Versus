@@ -80,7 +80,7 @@ func _physics_process(_delta: float) -> bool:
 			if tick > 20 and reponses.size() == 1 and not http.get_http_client_status():
 				var r: Array = reponses[0]
 				if int(r[1]) == 401:
-					print("INFO ☁️ Firebase refuse l'écriture (401) : les règles de En_ligne/regles_firebase.txt ne sont pas encore publiées")
+					print("INFO ☁️ Firebase refuse l'écriture (401) : les règles de en_ligne/regles_firebase.txt ne sont pas encore publiées")
 					_fin()
 					return true
 				_verifier("Firebase : écriture acceptée (code %d)" % int(r[1]), int(r[0]) == 0 and int(r[1]) == 200)

@@ -464,7 +464,7 @@ func _lire_clavier() -> void:
 
 
 ## 🎮 Les touches du joueur numéro j (actions p1_* ou p2_*), dans un dictionnaire neuf.
-## (L'invité en ligne lit les siennes ainsi et les envoie à l'hôte, voir En_ligne/reseau.gd.)
+## (L'invité en ligne lit les siennes ainsi et les envoie à l'hôte, voir en_ligne/reseau.gd.)
 static func lire_entrees(j: int) -> Dictionary:
 	var a := "p%d_" % j
 	return {

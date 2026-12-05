@@ -11,7 +11,7 @@ const SCENE_TUTORIEL := "res://scenes/tutoriel.tscn"
 const ACCENT := Color("f2c14e")
 ## 🏠 Le jeu d'où viennent les combattants, et son image dans le dossier autre_jeu
 const LIEN_AUTRE_JEU := "https://maher-mme.github.io/cuberra-isles/"
-const IMAGE_AUTRE_JEU := "res://autre_jeu/cuberra_isles.png"
+const IMAGE_AUTRE_JEU := "res://interface/cuberra_isles.png"
 ## 🏠 [texte, action, emplacement] dans l'ordre de navigation :
 ## liste (au milieu), bas (bouton du bas) ou coin (petit bouton en bas à droite)
 const ENTREES := [
@@ -25,7 +25,7 @@ const ENTREES := [
 	["Du même créateur", "autre_jeu", "coin"],
 ]
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
-const SCRIPT_EN_LIGNE := preload("res://En_ligne/en_ligne.gd")
+const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 ## 🏠 Taille de police et largeur des boutons selon l'emplacement (droite : au bord droit,
 ## à mi-hauteur, pour laisser la colonne de droite à ce qui viendra)
 const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "coin": [16, 190.0], "droite": [26, 200.0]}
@@ -65,7 +65,7 @@ var ornement: Control = null ## 🎨 trait orné sous le titre, qui flotte avec 
 var ornement_y := 0.0
 var version: Label = null ## 🎨 petite ligne en bas à gauche
 var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/boutique.gd
-var panneau_en_ligne: PanelContainer = null ## 🌐 voir En_ligne/en_ligne.gd
+var panneau_en_ligne: PanelContainer = null ## 🌐 voir en_ligne/en_ligne.gd
 var compteur_pieces: Label = null ## 🪙 solde affiché en haut à droite
 var cadre_pieces: HBoxContainer = null ## 🪙 la pièce dessinée + le solde
 var panneau_mise_a_jour: PanelContainer = null ## 🔄 voir scripts/mise_a_jour.gd
@@ -330,7 +330,7 @@ func _fermer_boutique() -> void:
 	_rafraichir_pieces()
 
 
-## 🌐 Panneau « Jouer en ligne » (En_ligne/en_ligne.gd)
+## 🌐 Panneau « Jouer en ligne » (en_ligne/en_ligne.gd)
 func _construire_en_ligne() -> void:
 	panneau_en_ligne = SCRIPT_EN_LIGNE.new()
 	panneau_en_ligne.name = "EnLigne"

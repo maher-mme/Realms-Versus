@@ -1,6 +1,6 @@
 extends SceneTree
 ## 🔧 Outil : fabrique les terrains avec scripts/ile_volante.gd (un thème par terrain),
-## enregistre leurs maillages dans res://meshes/<terrain>/ et construit une scène par
+## enregistre leurs maillages dans res://maillages/<terrain>/ et construit une scène par
 ## terrain dans res://scenes/arenes/<terrain>.tscn, avec de vrais nœuds (île, plateformes,
 ## rochers, décor, ciel, soleil). La caméra n'en fait pas partie : c'est la scène de
 ## combat qui la fournit. Le menu propose automatiquement tous les terrains du dossier.
@@ -258,7 +258,7 @@ func _process(_delta: float) -> bool:
 func _generer(id: String, config: Dictionary) -> void:
 	print("=== %s ===" % id)
 	var dossier := DirAccess.open("res://")
-	dossier.make_dir_recursive("meshes/" + id)
+	dossier.make_dir_recursive("maillages/" + id)
 
 	# 🔧 1. L'île générée par code (son _ready construit tout d'après le thème)
 	var ile: Node3D = SCRIPT_ILE.new()
@@ -271,7 +271,7 @@ func _generer(id: String, config: Dictionary) -> void:
 
 	# 🔧 2. Enregistrer le matériau partagé et chaque maillage comme fichiers
 	var materiau: StandardMaterial3D = ile.get("materiau")
-	_enregistrer(materiau, "res://materials/couleurs_sommets.tres")
+	_enregistrer(materiau, "res://materiaux/couleurs_sommets.tres")
 	for mi in _toutes_les_meshes(ile):
 		if mi.mesh.resource_path != "":
 			continue # maillage de Godot (cylindre, boîte...) ou déjà enregistré
@@ -281,7 +281,7 @@ func _generer(id: String, config: Dictionary) -> void:
 		var parent := mi.get_parent()
 		if parent != ile and parent.name != "Decor_Rochers":
 			nom = parent.name.to_lower() + "_" + nom
-		_enregistrer(mi.mesh, "res://meshes/%s/%s.res" % [id, nom])
+		_enregistrer(mi.mesh, "res://maillages/%s/%s.res" % [id, nom])
 
 	# 🔧 3. La scène avec de vrais nœuds, et les repères du gameplay en métadonnées
 	#    (lus par scripts/combat.gd pour fabriquer les collisions 2D et la zone d'eau)

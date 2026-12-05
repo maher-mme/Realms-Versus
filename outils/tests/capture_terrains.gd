@@ -1,11 +1,11 @@
 extends SceneTree
 ## 🖼️ Capture chaque terrain 2D en plein combat (deux combattants, entraînement) : une image
-## dans le scratchpad pour vérifier, et la vignette 480x270 du menu dans ui/terrains/<id>.png.
+## dans le scratchpad pour vérifier, et la vignette 480x270 du menu dans interface/terrains/<id>.png.
 ## Avec fenêtre uniquement :
 ##   Godot_console.exe --path . --resolution 1280x720 --script res://outils/tests/capture_terrains.gd
 
 const DOSSIER := "C:/Users/Essaf/AppData/Local/Temp/claude/7de21704ece82087/482e65c0-1f1b-4d79-bd98-b9d7a0dd98ed/scratchpad/"
-const DOSSIER_VIGNETTES := "res://ui/terrains/"
+const DOSSIER_VIGNETTES := "res://interface/terrains/"
 
 var tick := 0
 var terrains: Array = []

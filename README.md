@@ -68,6 +68,7 @@ Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.
 
 - Code, dessins des terrains, découpe des personnages : Obstinate.
 - Musique du menu : roalteck.
+- Musique du terrain Neige : MarloweMusic (Pixabay, libre d'utilisation).
 - Bruitages : [Pixabay](https://pixabay.com/) (libres d'utilisation) et sons fabriqués par le code du jeu.
 - Mode en ligne : extension webrtc-native (licence MIT), point de rendez-vous Firebase.
 - Police des symboles (flèches, ◀ ▶) : [DejaVu Sans](https://dejavu-fonts.github.io/) (licence libre Bitstream Vera, voir polices/LICENCE_DejaVu.txt).

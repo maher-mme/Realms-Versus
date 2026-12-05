@@ -41,8 +41,8 @@ const TERRAINS_2D := ["foret_lanternes", "toits_cite", "plage_coraux", "volcan",
 ## utilisateur de Godot (user://), donc jamais remis à zéro par une mise à jour du jeu
 const FICHIER_REGLAGES := "user://reglages.cfg"
 const CLE_STOCKAGE_WEB := "realms_versus_reglages" ## 🌐 copie des réglages dans le stockage du navigateur
-## 🌐 Le réseau (jeu en ligne), créé au lancement comme enfant de Partie : voir En_ligne/reseau.gd
-const SCRIPT_RESEAU := preload("res://En_ligne/reseau.gd")
+## 🌐 Le réseau (jeu en ligne), créé au lancement comme enfant de Partie : voir en_ligne/reseau.gd
+const SCRIPT_RESEAU := preload("res://en_ligne/reseau.gd")
 ## ⚙️ Bus audio de la musique, créé au lancement : son volume se règle à part
 const BUS_MUSIQUE := "Musique"
 ## 🔊 Bus audio des effets sonores (voir scripts/sons.gd), réglé à part lui aussi

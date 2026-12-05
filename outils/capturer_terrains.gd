@@ -1,10 +1,10 @@
 extends SceneTree
 ## 📷 Outil : photographie chaque terrain de scenes/arenes/ pour le menu de choix du
-## terrain, dans res://ui/terrains/<terrain>.png (480 x 270).
+## terrain, dans res://interface/terrains/<terrain>.png (480 x 270).
 ## À lancer AVEC fenêtre (pas de --headless, il faut un vrai rendu), depuis le projet :
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1280x720 --script res://outils/capturer_terrains.gd
 
-const DOSSIER := "res://ui/terrains/"
+const DOSSIER := "res://interface/terrains/"
 
 var ids: Array[String] = []
 var index := 0

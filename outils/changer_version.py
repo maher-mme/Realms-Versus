@@ -1,5 +1,5 @@
 # 🔢 Change le numéro de version partout d'un coup :  python outils/changer_version.py 1.01
-#    (En_ligne/reseau.gd, project.godot, export_presets.cfg, docs/index.html, docs/version.json)
+#    (en_ligne/reseau.gd, project.godot, export_presets.cfg, docs/index.html, docs/version.json)
 import re, sys, pathlib
 sys.stdout.reconfigure(encoding="utf8") # (console Windows)
 
@@ -20,7 +20,7 @@ def remplacer(chemin, motif, nouveau, nombre=1):
     print(f"✅ {chemin}")
 
 
-remplacer("En_ligne/reseau.gd", r'const VERSION_JEU := "[^"]+"', f'const VERSION_JEU := "{version}"')
+remplacer("en_ligne/reseau.gd", r'const VERSION_JEU := "[^"]+"', f'const VERSION_JEU := "{version}"')
 remplacer("project.godot", r'config/version="[^"]*"', f'config/version="{version}"')
 remplacer("export_presets.cfg", r'application/file_version="[^"]*"', f'application/file_version="{int(majeur)}.{int(mineur)}.0.0"')
 remplacer("export_presets.cfg", r'application/product_version="[^"]*"', f'application/product_version="{version}"')
