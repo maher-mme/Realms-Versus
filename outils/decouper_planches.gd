@@ -625,6 +625,72 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# 🐈‍⬛ Griffe, le chat des toits : personnage propre à Realms Versus (planche « planche.png »,
+	# 15 rangées : ChatGPT a coupé « réception + bord » en deux rangées ; la 4e sert à la réception,
+	# la 5e au bord). Griffes dorées pour les coups normaux, blocs de code bleus pour les spéciaux.
+	# L'ancre se repère au sweat vert sapin, 28 px au-dessus des pattes.
+	"griffe": {
+		"dossier": "griffe",
+		"nom_scene": "Griffe",
+		"ruee": true,
+		# les lueurs des griffures (8e-9e rangées) et des blocs (13e-14e) se touchent presque : bandes imposées
+		"bandes": {"planche.png": [[10, 116], [138, 217], [232, 336], [358, 452], [468, 553], [572, 655], [671, 760], [776, 850], [852, 933], [944, 1016], [1026, 1117], [1130, 1184], [1195, 1300], [1302, 1409], [1418, 1518]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12},
+		"alpha_min": 60, # brume bleue presque transparente sur le bas de la planche
+		"couleur_corps": "134f26", # le vert sapin du sweat (il donne le milieu du corps)
+		"ancre_decalage": 28, # les pattes noires font 28 px sous le bas du sweat
+		"marge_douce": 30, # garde les bords estompés des lueurs
+		"couleur_menu": "3b8cff", # le bleu électrique des blocs de code (pancartes, aura, bulle de garde)
+		"tolerance": 60,
+		"echelle": 1.45,
+		# ⚖️ Chat de gouttière : rapide, léger, griffes vives et blocs de code
+		"proprietes": {"fiche": "Chat des toits, rapide et léger · griffes, blocs de code · Ultime : boucle infinie de blocs", "vitesse_course": 430.0, "poids": 0.85, "hauteur_special_haut": 12.0},
+		"coups": {
+			"attaque": {"degats": 7, "zone": [10, -85, 110, 75], "actif": [1, 3]},
+			"attaque_haut": {"degats": 8, "zone": [-40, -150, 110, 140], "actif": [1, 3]},
+			"attaque_bas": {"degats": 7, "zone": [0, -50, 120, 50], "actif": [0, 2]},
+			"attaque_cote": {"degats": 9, "force": 1.1, "zone": [10, -95, 125, 85], "actif": [1, 2]},
+			"special_bas": {"degats": 12, "force": 1.3, "zone": [-90, -80, 180, 85], "actif": [2, 4]},
+			"special_cote": {"degats": 11, "force": 1.3, "actif": [1, 4], "zone": [10, -80, 120, 70]},
+			"special_haut": {"degats": 8, "zone": [-50, -160, 100, 140], "actif": [1, 4]},
+		},
+		# 💻 Bloc de code lancé droit devant
+		"projectiles": {"neutre": {"frame": 3, "vitesse": [850, 0], "gravite": 0, "degats": 7, "angle": 25, "force": 0.9, "duree": 1.3, "decalage": [55, -55]}},
+		# ♾️ Boucle infinie : huit blocs de code tournent vite autour de lui pendant 4 s
+		"ultime": {"type": "orbite", "frame": 2, "couleur": "3b8cff", "degats": 3,
+			"orbite": {"nombre": 8, "orbite_rayon": 135, "orbite_tours": 1.0, "vitesse": [0, 0], "degats": 2.0, "angle": 50, "force": 0.9, "duree": 4.0, "retouche": 0.6, "decalage": [0, -60], "decor": false},
+			"description": "il lance une boucle infinie : huit blocs de code tournent autour de lui pendant 4 s et frappent tout ce qu'ils croisent"},
+		"planches": {
+			"planche.png": [
+				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
+				{"nom": "course", "fps": 12, "boucle": true, "ecart": 8},
+				{"ecart": 8, "parties": [
+					{"nom": "saut", "fps": 10, "boucle": false, "frames": [0, 3]},
+					{"nom": "chute", "fps": 8, "boucle": false, "frames": [4, 6]},
+				]},
+				{"ecart": 8, "parties": [{"nom": "atterrissage", "fps": 10, "boucle": false, "frames": [0, 1]}]}, # (5 poses debout inutilisées)
+				{"ecart": 8, "parties": [{"nom": "bord", "fps": 6, "boucle": false, "frames": [2, 4]}]}, # accroché au bord (2 accroupis inutilisés)
+				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 8},
+				{"nom": "attaque_haut", "fps": 12, "boucle": false, "ecart": 8},
+				{"nom": "attaque_bas", "fps": 10, "boucle": false, "ecart": 8},
+				{"nom": "attaque_cote", "fps": 12, "boucle": false, "ecart": 8},
+				{"ecart": 8, "parties": [ # 4 dessins du lancer, puis 2 blocs de code seuls (projectile, et pièces de l'ultime)
+					{"nom": "special_neutre", "fps": 12, "boucle": false, "frames": [0, 3]},
+					{"nom": "projectile_neutre", "fps": 8, "boucle": true, "indices": [4, 5]},
+					{"nom": "projectile_ultime", "fps": 1, "boucle": true, "indices": [4, 5]},
+				]},
+				{"ecart": 8, "parties": [{"nom": "special_bas", "fps": 10, "boucle": false, "frames": [0, 3]}]}, # (le 5e bloc : des particules seules)
+				{"ecart": 8, "parties": [{"nom": "special_cote", "fps": 12, "boucle": false, "indices": [0, 1, 2, 3, 5]}]}, # (le 5e bloc : un bout de traînée)
+				{"nom": "special_haut", "fps": 10, "boucle": false, "ecart": 8},
+				{"nom": "ultime", "fps": 6, "boucle": false, "ecart": 8},
+				{"ecart": 8, "parties": [
+					{"nom": "garde", "fps": 5, "boucle": true, "frames": [0, 1]},
+					{"nom": "victoire", "fps": 5, "boucle": true, "frames": [2, 4]},
+				]},
+			],
+		},
+	},
 }
 
 ## 💥 Attaque ultime de chaque personnage du modèle commun (voir Personnage.ultime_config) :
@@ -635,7 +701,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9,
 }
 
 const ULTIMES := {

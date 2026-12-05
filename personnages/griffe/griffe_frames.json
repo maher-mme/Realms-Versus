@@ -1,0 +1,753 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 87,
+			"cellule_largeur": 159,
+			"fichier": "res://personnages/griffe/frames/attaque.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 52,
+					"ancre_y": 80,
+					"hauteur": 80,
+					"largeur": 148,
+					"planche_x": 37,
+					"planche_y": 576
+				},
+				{
+					"ancre_x": 53,
+					"ancre_y": 83,
+					"hauteur": 83,
+					"largeur": 135,
+					"planche_x": 208,
+					"planche_y": 573
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 75,
+					"hauteur": 75,
+					"largeur": 148,
+					"planche_x": 376,
+					"planche_y": 581
+				},
+				{
+					"ancre_x": 49,
+					"ancre_y": 73,
+					"hauteur": 73,
+					"largeur": 155,
+					"planche_x": 546,
+					"planche_y": 583
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 78,
+			"cellule_largeur": 191,
+			"fichier": "res://personnages/griffe/frames/attaque_bas.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 56,
+					"ancre_y": 74,
+					"hauteur": 74,
+					"largeur": 187,
+					"planche_x": 48,
+					"planche_y": 776
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 70,
+					"hauteur": 70,
+					"largeur": 154,
+					"planche_x": 262,
+					"planche_y": 779
+				},
+				{
+					"ancre_x": 50,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 178,
+					"planche_x": 442,
+					"planche_y": 779
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_cote": {
+			"boucle": false,
+			"cellule_hauteur": 86,
+			"cellule_largeur": 201,
+			"fichier": "res://personnages/griffe/frames/attaque_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 55,
+					"ancre_y": 64,
+					"hauteur": 64,
+					"largeur": 155,
+					"planche_x": 68,
+					"planche_y": 863
+				},
+				{
+					"ancre_x": 49,
+					"ancre_y": 66,
+					"hauteur": 66,
+					"largeur": 149,
+					"planche_x": 274,
+					"planche_y": 864
+				},
+				{
+					"ancre_x": 52,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 197,
+					"planche_x": 470,
+					"planche_y": 852
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 93,
+			"cellule_largeur": 99,
+			"fichier": "res://personnages/griffe/frames/attaque_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 46,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 95,
+					"planche_x": 46,
+					"planche_y": 671
+				},
+				{
+					"ancre_x": 23,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 64,
+					"planche_x": 230,
+					"planche_y": 671
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 93,
+					"planche_x": 379,
+					"planche_y": 671
+				},
+				{
+					"ancre_x": 29,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 77,
+					"planche_x": 557,
+					"planche_y": 671
+				}
+			],
+			"planche": "planche.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 77,
+			"cellule_largeur": 93,
+			"fichier": "res://personnages/griffe/frames/atterrissage.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 54,
+					"ancre_y": 59,
+					"hauteur": 59,
+					"largeur": 89,
+					"planche_x": 55,
+					"planche_y": 393
+				},
+				{
+					"ancre_x": 47,
+					"ancre_y": 73,
+					"hauteur": 73,
+					"largeur": 80,
+					"planche_x": 181,
+					"planche_y": 379
+				}
+			],
+			"planche": "planche.png"
+		},
+		"bord": {
+			"boucle": false,
+			"cellule_hauteur": 90,
+			"cellule_largeur": 91,
+			"fichier": "res://personnages/griffe/frames/bord.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 44,
+					"ancre_y": 78,
+					"hauteur": 79,
+					"largeur": 87,
+					"planche_x": 346,
+					"planche_y": 475
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 77,
+					"hauteur": 77,
+					"largeur": 87,
+					"planche_x": 480,
+					"planche_y": 477
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 86,
+					"hauteur": 86,
+					"largeur": 79,
+					"planche_x": 602,
+					"planche_y": 468
+				}
+			],
+			"planche": "planche.png"
+		},
+		"chute": {
+			"boucle": false,
+			"cellule_hauteur": 85,
+			"cellule_largeur": 95,
+			"fichier": "res://personnages/griffe/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 48,
+					"ancre_y": 81,
+					"hauteur": 81,
+					"largeur": 89,
+					"planche_x": 593,
+					"planche_y": 255
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 91,
+					"planche_x": 724,
+					"planche_y": 258
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 68,
+					"hauteur": 68,
+					"largeur": 82,
+					"planche_x": 862,
+					"planche_y": 269
+				}
+			],
+			"planche": "planche.png"
+		},
+		"course": {
+			"boucle": true,
+			"cellule_hauteur": 84,
+			"cellule_largeur": 121,
+			"fichier": "res://personnages/griffe/frames/course.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 75,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 117,
+					"planche_x": 42,
+					"planche_y": 140
+				},
+				{
+					"ancre_x": 67,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 110,
+					"planche_x": 184,
+					"planche_y": 140
+				},
+				{
+					"ancre_x": 63,
+					"ancre_y": 77,
+					"hauteur": 77,
+					"largeur": 107,
+					"planche_x": 319,
+					"planche_y": 141
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 77,
+					"hauteur": 77,
+					"largeur": 109,
+					"planche_x": 449,
+					"planche_y": 140
+				},
+				{
+					"ancre_x": 71,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 114,
+					"planche_x": 581,
+					"planche_y": 139
+				},
+				{
+					"ancre_x": 71,
+					"ancre_y": 80,
+					"hauteur": 80,
+					"largeur": 114,
+					"planche_x": 719,
+					"planche_y": 138
+				}
+			],
+			"planche": "planche.png"
+		},
+		"garde": {
+			"boucle": true,
+			"cellule_hauteur": 100,
+			"cellule_largeur": 119,
+			"fichier": "res://personnages/griffe/frames/garde.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 51,
+					"ancre_y": 96,
+					"hauteur": 96,
+					"largeur": 115,
+					"planche_x": 31,
+					"planche_y": 1418
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 95,
+					"hauteur": 95,
+					"largeur": 114,
+					"planche_x": 187,
+					"planche_y": 1418
+				}
+			],
+			"planche": "planche.png"
+		},
+		"projectile_neutre": {
+			"boucle": true,
+			"cellule_hauteur": 55,
+			"cellule_largeur": 74,
+			"fichier": "res://personnages/griffe/frames/projectile_neutre.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 35,
+					"ancre_y": 50,
+					"hauteur": 50,
+					"largeur": 70,
+					"planche_x": 763,
+					"planche_y": 966
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 51,
+					"hauteur": 51,
+					"largeur": 68,
+					"planche_x": 884,
+					"planche_y": 965
+				}
+			],
+			"planche": "planche.png"
+		},
+		"projectile_ultime": {
+			"boucle": true,
+			"cellule_hauteur": 55,
+			"cellule_largeur": 74,
+			"fichier": "res://personnages/griffe/frames/projectile_ultime.png",
+			"fps": 1,
+			"frames": [
+				{
+					"ancre_x": 35,
+					"ancre_y": 50,
+					"hauteur": 50,
+					"largeur": 70,
+					"planche_x": 763,
+					"planche_y": 966
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 51,
+					"hauteur": 51,
+					"largeur": 68,
+					"planche_x": 884,
+					"planche_y": 965
+				}
+			],
+			"planche": "planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 111,
+			"cellule_largeur": 99,
+			"fichier": "res://personnages/griffe/frames/repos.png",
+			"fps": 4,
+			"frames": [
+				{
+					"ancre_x": 63,
+					"ancre_y": 107,
+					"hauteur": 107,
+					"largeur": 92,
+					"planche_x": 50,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 37,
+					"ancre_y": 107,
+					"hauteur": 107,
+					"largeur": 64,
+					"planche_x": 214,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 107,
+					"hauteur": 107,
+					"largeur": 70,
+					"planche_x": 347,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 107,
+					"hauteur": 107,
+					"largeur": 95,
+					"planche_x": 456,
+					"planche_y": 10
+				}
+			],
+			"planche": "planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 103,
+			"cellule_largeur": 118,
+			"fichier": "res://personnages/griffe/frames/saut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 68,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 102,
+					"planche_x": 38,
+					"planche_y": 257
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 99,
+					"hauteur": 99,
+					"largeur": 114,
+					"planche_x": 169,
+					"planche_y": 236
+				},
+				{
+					"ancre_x": 53,
+					"ancre_y": 85,
+					"hauteur": 85,
+					"largeur": 94,
+					"planche_x": 318,
+					"planche_y": 232
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 77,
+					"planche_x": 464,
+					"planche_y": 236
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 94,
+			"cellule_largeur": 144,
+			"fichier": "res://personnages/griffe/frames/special_bas.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 50,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 104,
+					"planche_x": 50,
+					"planche_y": 1039
+				},
+				{
+					"ancre_x": 56,
+					"ancre_y": 78,
+					"hauteur": 78,
+					"largeur": 140,
+					"planche_x": 191,
+					"planche_y": 1039
+				},
+				{
+					"ancre_x": 50,
+					"ancre_y": 76,
+					"hauteur": 76,
+					"largeur": 117,
+					"planche_x": 343,
+					"planche_y": 1041
+				},
+				{
+					"ancre_x": 68,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 140,
+					"planche_x": 484,
+					"planche_y": 1027
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 59,
+			"cellule_largeur": 136,
+			"fichier": "res://personnages/griffe/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 85,
+					"ancre_y": 55,
+					"hauteur": 55,
+					"largeur": 121,
+					"planche_x": 66,
+					"planche_y": 1130
+				},
+				{
+					"ancre_x": 100,
+					"ancre_y": 54,
+					"hauteur": 54,
+					"largeur": 132,
+					"planche_x": 230,
+					"planche_y": 1131
+				},
+				{
+					"ancre_x": 96,
+					"ancre_y": 54,
+					"hauteur": 54,
+					"largeur": 126,
+					"planche_x": 402,
+					"planche_y": 1130
+				},
+				{
+					"ancre_x": 98,
+					"ancre_y": 54,
+					"hauteur": 54,
+					"largeur": 129,
+					"planche_x": 577,
+					"planche_y": 1131
+				},
+				{
+					"ancre_x": 94,
+					"ancre_y": 46,
+					"hauteur": 46,
+					"largeur": 129,
+					"planche_x": 772,
+					"planche_y": 1139
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 104,
+			"cellule_largeur": 72,
+			"fichier": "res://personnages/griffe/frames/special_haut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 39,
+					"ancre_y": 82,
+					"hauteur": 82,
+					"largeur": 68,
+					"planche_x": 68,
+					"planche_y": 1212
+				},
+				{
+					"ancre_x": 33,
+					"ancre_y": 79,
+					"hauteur": 79,
+					"largeur": 56,
+					"planche_x": 232,
+					"planche_y": 1215
+				},
+				{
+					"ancre_x": 25,
+					"ancre_y": 82,
+					"hauteur": 88,
+					"largeur": 49,
+					"planche_x": 383,
+					"planche_y": 1206
+				},
+				{
+					"ancre_x": 31,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 60,
+					"planche_x": 513,
+					"planche_y": 1211
+				},
+				{
+					"ancre_x": 32,
+					"ancre_y": 89,
+					"hauteur": 89,
+					"largeur": 61,
+					"planche_x": 662,
+					"planche_y": 1207
+				},
+				{
+					"ancre_x": 33,
+					"ancre_y": 90,
+					"hauteur": 100,
+					"largeur": 68,
+					"planche_x": 802,
+					"planche_y": 1196
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 76,
+			"cellule_largeur": 103,
+			"fichier": "res://personnages/griffe/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 52,
+					"ancre_y": 72,
+					"hauteur": 72,
+					"largeur": 85,
+					"planche_x": 40,
+					"planche_y": 945
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 71,
+					"hauteur": 71,
+					"largeur": 89,
+					"planche_x": 190,
+					"planche_y": 946
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 69,
+					"hauteur": 69,
+					"largeur": 94,
+					"planche_x": 362,
+					"planche_y": 948
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 64,
+					"hauteur": 64,
+					"largeur": 99,
+					"planche_x": 521,
+					"planche_y": 953
+				}
+			],
+			"planche": "planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 105,
+			"cellule_largeur": 175,
+			"fichier": "res://personnages/griffe/frames/ultime.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 66,
+					"ancre_y": 93,
+					"hauteur": 93,
+					"largeur": 131,
+					"planche_x": 43,
+					"planche_y": 1303
+				},
+				{
+					"ancre_x": 60,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 130,
+					"planche_x": 214,
+					"planche_y": 1307
+				},
+				{
+					"ancre_x": 63,
+					"ancre_y": 90,
+					"hauteur": 90,
+					"largeur": 137,
+					"planche_x": 382,
+					"planche_y": 1311
+				},
+				{
+					"ancre_x": 80,
+					"ancre_y": 99,
+					"hauteur": 99,
+					"largeur": 165,
+					"planche_x": 554,
+					"planche_y": 1310
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 101,
+					"hauteur": 101,
+					"largeur": 171,
+					"planche_x": 753,
+					"planche_y": 1308
+				}
+			],
+			"planche": "planche.png"
+		},
+		"victoire": {
+			"boucle": true,
+			"cellule_hauteur": 98,
+			"cellule_largeur": 106,
+			"fichier": "res://personnages/griffe/frames/victoire.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 72,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 102,
+					"planche_x": 386,
+					"planche_y": 1423
+				},
+				{
+					"ancre_x": 58,
+					"ancre_y": 94,
+					"hauteur": 94,
+					"largeur": 89,
+					"planche_x": 586,
+					"planche_y": 1423
+				},
+				{
+					"ancre_x": 56,
+					"ancre_y": 92,
+					"hauteur": 92,
+					"largeur": 102,
+					"planche_x": 766,
+					"planche_y": 1426
+				}
+			],
+			"planche": "planche.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 100,
+		"ancre_y": 107,
+		"hauteur": 117,
+		"largeur": 245
+	},
+	"marge_cellule": 2
+}
