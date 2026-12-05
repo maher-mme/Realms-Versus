@@ -399,12 +399,12 @@ func _construire_autre_jeu() -> void:
 	)
 	colonne.add_child(image)
 	var legende := Label.new()
-	legende.text = "Clique sur l'image pour ouvrir le jeu."
+	legende.text = Partie.aide("Clique sur l'image pour ouvrir le jeu.", "Touche l'image pour ouvrir le jeu.")
 	legende.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	legende.add_theme_font_size_override("font_size", 18)
 	colonne.add_child(legende)
 	var retour := Label.new()
-	retour.text = "Échap : retour"
+	retour.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
 	retour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	retour.add_theme_font_size_override("font_size", 16)
 	retour.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
@@ -497,6 +497,12 @@ func _selectionner(index: int) -> void:
 		var icone: Control = boutons[k].get_meta("icone")
 		icone.set_meta("actif", actif)
 		icone.queue_redraw()
+
+
+## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
+## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
+func retour_possible() -> bool:
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) 		or (panneau_en_ligne != null and panneau_en_ligne.visible) or autre_jeu_ouvert or stats_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -114,6 +114,10 @@ var sauvegarde_en_ligne: Node = null
 const SCRIPT_SAUVEGARDE := preload("res://scripts/sauvegarde_en_ligne.gd")
 var commandes_tactiles: CanvasLayer = null ## 📱 voir scripts/commandes_tactiles.gd
 const SCRIPT_TACTILE := preload("res://scripts/commandes_tactiles.gd")
+const SCRIPT_MISE_A_JOUR := preload("res://scripts/mise_a_jour.gd")
+var maj_prete := "" ## 🔄 dossier de la nouvelle version déjà téléchargée : installée à la fermeture du jeu (voir mise_a_jour.gd)
+var maj_version := "" ## 🔄 son numéro
+const AIDE_RETOUR_TACTILE := "Bouton ← en bas à gauche : retour" ## 📱 rappel du bouton Retour des menus tactiles
 ## 🔤 Police de secours : Open Sans (police par défaut) n'a ni les flèches ni ◀ ▶ ⇧ ⌫ ; sur le web il
 ## n'y a pas de police système pour les remplacer (petits carrés), DejaVu Sans prend le relais partout
 const POLICE_SECOURS := preload("res://polices/DejaVuSans.ttf")
@@ -963,6 +967,24 @@ func touche_deja_prise(action: String, event: InputEventKey) -> bool:
 
 ## 🎮 Comme event.is_action_pressed, mais une poussée du stick ne compte qu'une fois (chaque
 ## mouvement d'axe au-delà de la zone morte est un événement « pressé » pour Godot)
+## 🔄 À la fermeture du jeu : si une nouvelle version attend, le script d'installation la copie
+## par-dessus l'ancienne une fois le jeu fermé (sans le relancer)
+func _exit_tree() -> void:
+	if maj_prete != "":
+		SCRIPT_MISE_A_JOUR.installer_a_la_fermeture(maj_prete)
+		maj_prete = ""
+
+
+## 📱 Les commandes tactiles sont affichées : les menus se touchent du doigt (voir commandes_tactiles.gd)
+func tactile_actif() -> bool:
+	return commandes_tactiles != null and commandes_tactiles.voulues()
+
+
+## 📱 Un texte d'aide selon la façon de jouer : au clavier, ou au doigt (écran tactile)
+func aide(clavier: String, tactile: String) -> String:
+	return tactile if tactile_actif() else clavier
+
+
 func action_pressee(event: InputEvent, action: String) -> bool:
 	if not event.is_action_pressed(action):
 		return false

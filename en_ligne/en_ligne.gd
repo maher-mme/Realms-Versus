@@ -165,7 +165,7 @@ func _construire_accueil() -> void:
 	_ligne_texte("accueil", "Partie au hasard : affronter n'importe qui", _chercher_au_hasard, 22)
 	_ligne_texte("accueil", "Comment ça marche ?", _ouvrir_aide, 19)
 	_ligne_texte("accueil", "Autres façons (même Wi-Fi, Radmin VPN)", func() -> void: _montrer_page("autres"), 19)
-	p.add_child(_etiquette_petite("Entrée : choisir        Échap : retour"))
+	p.add_child(_etiquette_petite(Partie.aide("Entrée : choisir        Échap : retour", "Touche une ligne pour choisir        " + Partie.AIDE_RETOUR_TACTILE)))
 
 
 ## 🏷️ Le code se tape en majuscules, quoi qu'on fasse
@@ -239,7 +239,7 @@ func _construire_pseudo() -> void:
 	rangee.add_child(champ_pseudo)
 	rangee.add_child(_plaque("Valider", _valider_pseudo))
 	p.add_child(cadre)
-	p.add_child(_etiquette_petite("%d signes au plus        Entrée : valider" % LONGUEUR_PSEUDO))
+	p.add_child(_etiquette_petite(Partie.aide("%d signes au plus        Entrée : valider", "%d signes au plus        OK : valider") % LONGUEUR_PSEUDO))
 
 
 ## 🏷️ Chaque pseudo est unique entre tous les joueurs : il est réservé dans la base avant d'être gardé
@@ -297,7 +297,7 @@ func _construire_aide() -> void:
 	boutons.add_child(_plaque("◀  Précédent", func() -> void: _aide_vers(-1)))
 	boutons.add_child(_plaque("Suivant  ▶", _aide_suivant))
 	p.add_child(boutons)
-	p.add_child(_etiquette_petite("Gauche / Droite : écrans        Entrée : suivant        Échap : fermer"))
+	p.add_child(_etiquette_petite(Partie.aide("Gauche / Droite : écrans        Entrée : suivant        Échap : fermer", "Précédent / Suivant : écrans        Bouton ← : fermer")))
 
 
 func _ouvrir_aide() -> void:
@@ -307,7 +307,10 @@ func _ouvrir_aide() -> void:
 
 func _rafraichir_aide() -> void:
 	titre_aide.text = String(AIDE[ecran_aide][0])
-	texte_aide.text = String(AIDE[ecran_aide][1])
+	var texte := String(AIDE[ecran_aide][1])
+	if Partie.tactile_actif(): # 📱 au doigt : OK du clavier à l'écran, et la ligne « Je suis prêt »
+		texte = texte.replace("et appuie sur Entrée", "et touche OK").replace("et Entrée quand tu es prêt", "et « Je suis prêt » quand tu es prêt")
+	texte_aide.text = texte
 	var points := ""
 	for k in AIDE.size():
 		points += "•  " if k == ecran_aide else "·  " # (symboles que la police du jeu sait dessiner)
@@ -493,8 +496,8 @@ func _construire_code() -> void:
 	p.add_child(etiquette_code)
 	etat_code = _etiquette_etat()
 	p.add_child(etat_code)
-	_ligne_texte("code", "Combattre un bot en attendant  (Entrée)", _combattre_un_bot, 20)
-	p.add_child(_etiquette_petite("Échap : annuler (le code ne marchera plus)"))
+	_ligne_texte("code", Partie.aide("Combattre un bot en attendant  (Entrée)", "Combattre un bot en attendant"), _combattre_un_bot, 20)
+	p.add_child(_etiquette_petite(Partie.aide("Échap : annuler (le code ne marchera plus)", "Bouton ← : annuler (le code ne marchera plus)")))
 
 
 func _construire_recherche() -> void:
@@ -505,8 +508,8 @@ func _construire_recherche() -> void:
 	etat_recherche.custom_minimum_size = Vector2(620.0, 60.0)
 	etat_recherche.add_theme_font_size_override("font_size", 22)
 	p.add_child(etat_recherche)
-	cadre_bot_recherche = _ligne_texte("recherche", "Combattre un bot en attendant  (Entrée)", _combattre_un_bot, 20)
-	p.add_child(_etiquette_petite("Échap : annuler"))
+	cadre_bot_recherche = _ligne_texte("recherche", Partie.aide("Combattre un bot en attendant  (Entrée)", "Combattre un bot en attendant"), _combattre_un_bot, 20)
+	p.add_child(_etiquette_petite(Partie.aide("Échap : annuler", "Bouton ← : annuler")))
 
 
 ## 🤖 Le bouton du bot n'a de sens que pour celui qui héberge
@@ -537,7 +540,7 @@ func _construire_attente() -> void:
 	etiquette_attente.custom_minimum_size = Vector2(620.0, 0.0)
 	etiquette_attente.add_theme_font_size_override("font_size", 22)
 	p.add_child(etiquette_attente)
-	p.add_child(_etiquette_petite("Échap : annuler"))
+	p.add_child(_etiquette_petite(Partie.aide("Échap : annuler", "Bouton ← : annuler")))
 
 
 func _construire_connexion() -> void:
@@ -546,7 +549,7 @@ func _construire_connexion() -> void:
 	etiquette_connexion.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	etiquette_connexion.add_theme_font_size_override("font_size", 22)
 	p.add_child(etiquette_connexion)
-	p.add_child(_etiquette_petite("Échap : annuler"))
+	p.add_child(_etiquette_petite(Partie.aide("Échap : annuler", "Bouton ← : annuler")))
 
 
 func _construire_autres() -> void:
@@ -573,7 +576,7 @@ func _construire_autres() -> void:
 	rangee.add_child(_plaque("Se connecter", _rejoindre_wifi))
 	_enregistrer_ligne("autres", rejoindre, func() -> void: champ_adresse.grab_focus())
 	p.add_child(rejoindre)
-	p.add_child(_etiquette_petite("Entrée : choisir        Échap : retour"))
+	p.add_child(_etiquette_petite(Partie.aide("Entrée : choisir        Échap : retour", "Touche une ligne pour choisir        " + Partie.AIDE_RETOUR_TACTILE)))
 
 
 func _heberger_wifi() -> void:
@@ -834,7 +837,7 @@ func _construire_salon() -> void:
 		)
 		p.add_child(cadre)
 		lignes_salon.append({"cle": cle, "cadre": cadre, "valeur": etiquette})
-	p.add_child(_etiquette_petite("Gauche / Droite : changer        Entrée : prêt        Échap : quitter"))
+	p.add_child(_etiquette_petite(Partie.aide("Gauche / Droite : changer        Entrée : prêt        Échap : quitter", "Touche un combattant, une couleur ou « Je suis prêt »        Bouton ← : quitter")))
 
 
 func _indice_ligne(cle: String) -> int:
@@ -949,7 +952,7 @@ func _rafraichir_salon() -> void:
 				visible_ligne = reseau.est_hote
 				ligne["valeur"].text = "Mode :  ◀  %s  ▶" % MODES[clampi(int(salon["mode"]), 0, 1)]
 			"pret":
-				ligne["valeur"].text = "Prêt !  (Entrée pour changer d'avis)" if moi["pret"] else "Je suis prêt  (Entrée)"
+				ligne["valeur"].text = Partie.aide("Prêt !  (Entrée pour changer d'avis)", "Prêt !  (touche pour changer d'avis)") if moi["pret"] else Partie.aide("Je suis prêt  (Entrée)", "Je suis prêt")
 		ligne["cadre"].visible = visible_ligne
 	if not reseau.est_hote:
 		var info := "Terrain : %s  ·  Mode : %s  (choisis par l'hôte)" % [Partie.nom_terrain(String(salon["terrain"])), MODES[clampi(int(salon["mode"]), 0, 1)]]

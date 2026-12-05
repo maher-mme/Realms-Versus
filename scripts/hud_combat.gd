@@ -601,13 +601,16 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	colonne.add_child(espace)
 	colonne.add_child(tableau)
 
-	var invite := Label.new()
-	invite.text = "Entrée : rejouer        Échap : menu"
+	# 🏁 Les deux choix en plaques, qu'on clique ou qu'on touche (au clavier : Entrée, Échap)
+	var invite := HBoxContainer.new()
+	invite.alignment = BoxContainer.ALIGNMENT_CENTER
+	invite.add_theme_constant_override("separation", 40)
 	if Partie.reseau.en_match:
-		invite.text = "Entrée : retour au salon" # 🌐 en ligne : pas de rejouer / quitter ici, tout se passe au salon
-	invite.add_theme_font_size_override("font_size", 26)
-	invite.add_theme_color_override("font_color", ACCENT)
-	_ombrer(invite, 2)
+		# 🌐 en ligne : pas de rejouer / quitter ici, tout se passe au salon
+		invite.add_child(_plaque_fin(Partie.aide("Entrée : retour au salon", "Retour au salon"), func() -> void: rejouer.emit()))
+	else:
+		invite.add_child(_plaque_fin(Partie.aide("Entrée : rejouer", "Rejouer"), func() -> void: rejouer.emit()))
+		invite.add_child(_plaque_fin(Partie.aide("Échap : menu", "Menu"), func() -> void: retour_menu.emit()))
 	invite.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	invite.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	invite.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -622,6 +625,33 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	tween.parallel().tween_property(colonne, "modulate:a", 1.0, 0.4)
 	tween.tween_property(tableau, "modulate:a", 1.0, 0.4).set_delay(0.9) # 📊 les stats après l'animation
 	tween.tween_property(invite, "modulate:a", 1.0, 0.5).set_delay(0.2)
+
+
+## 🏁 Une plaque de l'écran de résultats (Rejouer, Menu) : cliquable, et touchable au doigt
+func _plaque_fin(texte: String, action: Callable) -> PanelContainer:
+	var plaque := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.02, 0.08, 0.7)
+	style.border_color = Color(ACCENT, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 22.0
+	style.content_margin_right = 22.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	plaque.add_theme_stylebox_override("panel", style)
+	plaque.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var etiquette := Label.new()
+	etiquette.text = texte
+	etiquette.add_theme_font_size_override("font_size", 26)
+	etiquette.add_theme_color_override("font_color", ACCENT)
+	_ombrer(etiquette, 2)
+	plaque.add_child(etiquette)
+	plaque.gui_input.connect(func(event: InputEvent) -> void:
+		if pret and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			action.call()
+	)
+	return plaque
 
 
 func _ombrer(label: Label, decalage: int) -> void:

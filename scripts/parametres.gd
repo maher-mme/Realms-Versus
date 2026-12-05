@@ -95,7 +95,7 @@ func _ready() -> void:
 	_construire_sauvegarde()
 	_construire_signalement()
 	retour = Label.new()
-	retour.text = "Échap : retour"
+	retour.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
 	retour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	retour.add_theme_font_size_override("font_size", 16)
 	retour.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
@@ -355,10 +355,10 @@ func _montrer_page(nom: String) -> void:
 func _texte_retour() -> String:
 	match page:
 		"commandes":
-			return "Entrée : changer la touche choisie  ·  Échap : retour"
+			return Partie.aide("Entrée : changer la touche choisie  ·  Échap : retour", "Touche une case pour changer sa touche  ·  " + Partie.AIDE_RETOUR_TACTILE)
 		"sauvegarde", "signaler":
-			return "Entrée : choisir  ·  Échap : retour"
-	return "Échap : retour"
+			return Partie.aide("Entrée : choisir  ·  Échap : retour", "Touche une ligne pour choisir  ·  " + Partie.AIDE_RETOUR_TACTILE)
+	return Partie.aide("Échap : retour", "Touche une ligne ou ses flèches  ·  " + Partie.AIDE_RETOUR_TACTILE)
 
 
 func _selectionner_commande(index: int) -> void:

@@ -1,10 +1,12 @@
 extends PanelContainer
-## 🔄 Mise à jour automatique de la version Windows : au lancement, on lit le petit fichier
-## version.json du site (version + adresse du zip) ; si cette version est plus récente que
-## VERSION_JEU, un petit panneau propose « Mettre à jour ». On télécharge alors le zip dans
-## user://, on le décompresse, puis un petit script .bat attend que le jeu se ferme, copie les
-## nouveaux fichiers par-dessus les anciens et relance le jeu. Rien ne se passe dans l'éditeur ni
-## dans le navigateur.
+## 🔄 Mise à jour automatique de la version Windows, discrète : au lancement, on lit le petit
+## fichier version.json du site (version + adresse du zip) ; si cette version est plus récente que
+## VERSION_JEU, le zip est téléchargé EN SILENCE dans user:// pendant qu'on joue, puis décompressé.
+## Un petit panneau dit alors que la nouvelle version s'installera toute seule à la fermeture du
+## jeu (ou tout de suite, avec « Installer maintenant »). À la fermeture, Partie appelle
+## installer_a_la_fermeture : un petit script .bat attend que le jeu soit fermé et copie les
+## nouveaux fichiers par-dessus les anciens (« Installer maintenant » relance le jeu en plus).
+## Rien ne se passe dans l'éditeur ni dans le navigateur.
 ## 🛡️ Certains antivirus (Avast…) filtrent le https avec leur propre certificat, que Godot ne
 ## connaît pas : la connexion directe échoue. On refait alors la demande avec curl.exe (livré
 ## avec Windows), qui se fie aux certificats du système, exactement comme le navigateur.
@@ -17,6 +19,7 @@ const ROUGE := Color("ff6b5e")
 const FICHIER_ZIP := "user://mise_a_jour.zip"
 const FICHIER_VERSION := "user://version_distante.json"
 const DOSSIER_MAJ := "user://mise_a_jour"
+const FICHIER_VERSION_PRETE := "version_prete.txt" ## 🔄 dans DOSSIER_MAJ : la version déjà décompressée
 
 var version_distante := ""
 var url_zip := ""
@@ -79,12 +82,12 @@ func _construire() -> void:
 	rangee.add_theme_constant_override("separation", 10)
 	colonne.add_child(rangee)
 	bouton = Button.new()
-	bouton.text = "Mettre à jour"
+	bouton.text = "Installer maintenant"
 	bouton.focus_mode = Control.FOCUS_NONE
-	bouton.pressed.connect(_mettre_a_jour)
+	bouton.pressed.connect(_installer_maintenant)
 	rangee.add_child(bouton)
 	bouton_plus_tard = Button.new()
-	bouton_plus_tard.text = "Plus tard"
+	bouton_plus_tard.text = "D'accord"
 	bouton_plus_tard.focus_mode = Control.FOCUS_NONE
 	bouton_plus_tard.pressed.connect(hide)
 	rangee.add_child(bouton_plus_tard)
@@ -107,7 +110,8 @@ func _sur_version_curl(ok: bool) -> void:
 	_traiter_version(FileAccess.get_file_as_string(fichier_curl))
 
 
-## 🔄 Lit version.json ; montre le panneau si le site a une version plus récente que la nôtre
+## 🔄 Lit version.json ; si le site a une version plus récente que la nôtre, elle se télécharge
+## en silence
 func _traiter_version(texte: String) -> void:
 	var json: Variant = JSON.parse_string(texte)
 	if not (json is Dictionary):
@@ -118,8 +122,7 @@ func _traiter_version(texte: String) -> void:
 		url_zip = SITE + "/" + url_zip.trim_prefix("/") if url_zip != "" else ""
 	if url_zip == "" or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
-	etiquette.text = "Nouvelle version %s disponible (tu as la %s)" % [version_distante, Partie.reseau.VERSION_JEU]
-	visible = true
+	_telecharger()
 
 
 ## 🔄 « 1.10 » est plus récente que « 1.9 » : on compare nombre par nombre
@@ -134,13 +137,22 @@ static func plus_recente(distante: String, locale: String) -> bool:
 	return false
 
 
-func _mettre_a_jour() -> void:
-	if en_telechargement:
+## 🔄 Télécharge la nouvelle version en silence (rien à l'écran), pendant qu'on joue
+func _telecharger() -> void:
+	if en_telechargement or Partie.maj_prete != "":
+		return
+	if http == null or OS.has_feature("editor"):
+		# 🧪 (tests, éditeur : on ne télécharge rien, on dit juste ce qu'on ferait)
+		etiquette.text = "Nouvelle version %s disponible (tu as la %s) : elle se téléchargerait en silence" % [version_distante, Partie.reseau.VERSION_JEU]
+		visible = true
+		return
+	# 🔄 Déjà téléchargée et décompressée lors d'un lancement précédent : rien à refaire
+	var dossier := ProjectSettings.globalize_path(DOSSIER_MAJ)
+	var deja := dossier.path_join(FICHIER_VERSION_PRETE)
+	if FileAccess.file_exists(deja) and FileAccess.get_file_as_string(deja).strip_edges() == version_distante and dossier_exe(dossier) != "":
+		_prete(dossier_exe(dossier))
 		return
 	en_telechargement = true
-	bouton.disabled = true
-	bouton_plus_tard.disabled = true
-	etiquette.text = "Téléchargement de la version %s…" % version_distante
 	if via_curl:
 		_curl(url_zip, FICHIER_ZIP, _sur_zip_curl)
 		return
@@ -176,17 +188,17 @@ func _sur_zip_recu(resultat: int, code: int, _entetes: PackedStringArray, _corps
 		return
 	en_telechargement = false
 	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
-		_echec("Téléchargement raté (%s). Réessaie plus tard, ou prends le zip sur le site." % ("code %d" % code if code > 0 else "réseau"))
+		_echec("Téléchargement raté (%s)." % ("code %d" % code if code > 0 else "réseau"))
 		return
-	_installer()
+	_preparer()
 
 
 func _sur_zip_curl(ok: bool) -> void:
 	en_telechargement = false
 	if not ok:
-		_echec("Téléchargement raté. Réessaie plus tard, ou prends le zip sur le site.")
+		_echec("Téléchargement raté.")
 		return
-	_installer()
+	_preparer()
 
 
 ## 🛡️ Lance curl.exe (celui de Windows) pour écrire l'adresse dans le fichier ; « suite » est
@@ -208,9 +220,8 @@ func _curl(url: String, fichier: String, suite: Callable) -> void:
 		suite.call(false)
 
 
-## 🔄 Décompresse le zip reçu et passe la main au script d'installation
-func _installer() -> void:
-	etiquette.text = "Installation…"
+## 🔄 Décompresse le zip reçu ; la version est alors prête à être installée à la fermeture
+func _preparer() -> void:
 	var dossier := ProjectSettings.globalize_path(DOSSIER_MAJ)
 	if not extraire(ProjectSettings.globalize_path(FICHIER_ZIP), dossier):
 		_echec("Le zip de la mise à jour est illisible")
@@ -219,7 +230,34 @@ func _installer() -> void:
 	if source == "":
 		_echec("Pas de jeu dans ce zip")
 		return
-	_installer_et_relancer(source)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FICHIER_ZIP)) # (le zip ne sert plus)
+	var marque := FileAccess.open(dossier.path_join(FICHIER_VERSION_PRETE), FileAccess.WRITE)
+	if marque != null:
+		marque.store_string(version_distante)
+		marque.close()
+	_prete(source)
+
+
+## 🔄 La nouvelle version est prête : Partie l'installera à la fermeture ; le petit panneau le dit
+func _prete(source: String) -> void:
+	Partie.maj_prete = source
+	Partie.maj_version = version_distante
+	etiquette.text = "Version %s téléchargée : elle s'installera toute seule quand tu fermeras le jeu." % version_distante
+	etiquette.remove_theme_color_override("font_color")
+	etiquette.add_theme_color_override("font_color", VERT)
+	bouton.disabled = false
+	bouton_plus_tard.disabled = false
+	visible = true
+
+
+## 🔄 « Installer maintenant » : on ferme le jeu, le script copie les fichiers et le relance
+func _installer_maintenant() -> void:
+	if Partie.maj_prete == "":
+		return
+	bouton.disabled = true
+	bouton_plus_tard.disabled = true
+	etiquette.text = "Installation…"
+	_installer_et_relancer(Partie.maj_prete)
 
 
 ## 🔄 Décompresse le zip dans le dossier donné (vidé avant). Renvoie false si le zip est illisible.
@@ -262,29 +300,44 @@ static func dossier_exe(dossier: String) -> String:
 
 ## 🔄 Un petit script attend que le jeu se ferme, copie les nouveaux fichiers par-dessus, relance
 func _installer_et_relancer(source: String) -> void:
+	if lancer_script(source, true) <= 0:
+		_echec("Impossible de lancer l'installation")
+		return
+	Partie.maj_prete = "" # (Partie ne doit pas relancer l'installation en se fermant)
+	Partie.enregistrer_choix() # 💾 (les réglages sont écrits avant de fermer)
+	get_tree().quit()
+
+
+## 🔄 À la fermeture du jeu (appelé par Partie) : le script copie les nouveaux fichiers, sans relancer
+static func installer_a_la_fermeture(source: String) -> void:
+	if OS.has_feature("editor") or not OS.has_feature("windows") or source == "":
+		return
+	lancer_script(source, false)
+
+
+## 🔄 Écrit et lance le script .bat : il attend 2 s que le jeu soit fermé, copie le dossier source
+## par-dessus celui de l'exe, et relance le jeu si demandé. Renvoie le pid (<= 0 : raté).
+static func lancer_script(source: String, relancer: bool) -> int:
 	var exe := OS.get_executable_path()
 	var destination := exe.get_base_dir()
 	var script_path := ProjectSettings.globalize_path("user://mise_a_jour.bat")
 	var contenu := "@echo off\r\n"
 	contenu += "timeout /t 2 /nobreak >nul\r\n"
 	contenu += "xcopy /E /Y /I /Q \"%s\" \"%s\"\r\n" % [source.replace("/", "\\"), destination.replace("/", "\\")]
-	contenu += "start \"\" \"%s\"\r\n" % exe.replace("/", "\\")
+	if relancer:
+		contenu += "start \"\" \"%s\"\r\n" % exe.replace("/", "\\")
 	var fichier := FileAccess.open(script_path, FileAccess.WRITE)
 	if fichier == null:
-		_echec("Impossible d'écrire le script d'installation")
-		return
+		return -1
 	fichier.store_string(contenu)
 	fichier.close()
-	var pid := OS.create_process("cmd.exe", ["/C", script_path.replace("/", "\\")])
-	if pid <= 0:
-		_echec("Impossible de lancer l'installation")
-		return
-	Partie.enregistrer_choix() # 💾 (les réglages sont écrits avant de fermer)
-	get_tree().quit()
+	return OS.create_process("cmd.exe", ["/C", script_path.replace("/", "\\")])
 
 
+## 🔄 Un raté reste discret : une ligne dans la console, et le panneau (s'il est visible) le dit
 func _echec(texte: String) -> void:
 	en_telechargement = false
+	print("🔄 Mise à jour : " + texte)
 	etiquette.text = texte
 	etiquette.add_theme_color_override("font_color", ROUGE)
 	bouton.disabled = false

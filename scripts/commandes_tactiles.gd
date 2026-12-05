@@ -6,8 +6,9 @@ extends CanvasLayer
 ##  - En combat : joystick = p1_gauche/droite/haut/bas (une poussée franche vers le haut = un
 ##    saut), à droite les boutons Attaque (impact), Spécial (étoile) et Ultime (cristal), le
 ##    Bouclier à côté du joystick, et Pause en haut à droite.
-##  - Dans les menus (et la pause, les résultats) : joystick = ui_left/right/up/down (une poussée
-##    = un appui), boutons Entrée (ui_accept) et Retour (ui_cancel).
+##  - Dans les menus (et la pause, les résultats) : pas de joystick, les lignes, pancartes et
+##    tuiles se touchent directement (un tap = un clic de souris) ; un seul bouton, Retour
+##    (ui_cancel), en bas à gauche, à la place d'Échap.
 ##  - Dès qu'un champ de texte a le focus : un clavier à l'écran en bas (lettres AZERTY, chiffres,
 ##    ⇧, ⌫, espace, OK), qui écrit dans le champ. Le clavier du téléphone ou du navigateur, lui,
 ##    n'apparaît pas toujours (surtout dans un navigateur) : celui-ci marche partout.
@@ -29,10 +30,9 @@ const BOUTONS_COMBAT := [
 	{"action": "p1_garde", "coin": "bas_gauche", "a": Vector2(330.0, -250.0), "rayon": 48.0, "dessin": "bouclier", "couleur": Color("c3ccd9")},
 	{"action": "ui_cancel", "coin": "haut", "a": Vector2(-60.0, 60.0), "rayon": 28.0, "dessin": "pause", "couleur": Color.WHITE},
 ]
-## 📱 Boutons des menus
+## 📱 Le seul bouton des menus : Retour, en bas à gauche (le reste se touche directement)
 const BOUTONS_MENU := [
-	{"action": "ui_accept", "coin": "bas", "a": Vector2(-120.0, -250.0), "rayon": 54.0, "dessin": "OK", "couleur": Color("8dff9c")},
-	{"action": "ui_cancel", "coin": "bas", "a": Vector2(-245.0, -200.0), "rayon": 44.0, "dessin": "←", "couleur": Color("ff6b5e")},
+	{"action": "ui_cancel", "coin": "bas_gauche", "a": Vector2(96.0, -72.0), "rayon": 46.0, "dessin": "retour", "couleur": Color("ff6b5e")},
 ]
 const DIRECTIONS_COMBAT := ["p1_gauche", "p1_droite", "p1_haut", "p1_bas"]
 const DIRECTIONS_MENU := ["ui_left", "ui_right", "ui_up", "ui_down"]
@@ -149,7 +149,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _boutons() -> Array:
-	return BOUTONS_COMBAT if en_combat else BOUTONS_MENU
+	if en_combat:
+		return BOUTONS_COMBAT
+	# 📱 Sur le menu principal, Retour n'a rien à fermer : pas de bouton du tout
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("retour_possible") and not scene.retour_possible():
+		return []
+	return BOUTONS_MENU
 
 
 func _doigt_pose(doigt: int, ou: Vector2) -> void:
@@ -161,6 +167,8 @@ func _doigt_pose(doigt: int, ou: Vector2) -> void:
 			_envoyer(String(b["action"]), true)
 			get_viewport().set_input_as_handled()
 			return
+	if not en_combat:
+		return # 📱 dans un menu, le doigt va aux lignes du menu (tap = clic), pas à un joystick
 	var vue := toile.size
 	var zone := Rect2(ZONE_STICK.position * vue, ZONE_STICK.size * vue)
 	if doigt_stick == -1 and zone.has_point(ou):
@@ -252,19 +260,20 @@ func _dessiner() -> void:
 	if clavier.visible:
 		return # ⌨️ (pas de joystick ni de boutons pendant la saisie)
 	var vue := toile.size
-	# 🕹️ Le joystick : là où le pouce s'est posé, sinon à sa place en bas à gauche
-	var base := origine_stick if doigt_stick != -1 else Vector2(BASE_STICK.x, vue.y + BASE_STICK.y)
-	var alpha := 1.0 if doigt_stick != -1 else 0.7
-	toile.draw_circle(base, RAYON_STICK, Color(FOND, FOND.a * alpha))
-	toile.draw_arc(base, RAYON_STICK, 0.0, TAU, 48, Color(BORD, BORD.a * alpha), 3.0)
-	for k in 4:
-		var dir := Vector2.RIGHT.rotated(k * PI / 2.0)
-		var pointe := base + dir * (RAYON_STICK - 14.0)
-		var cote := dir.orthogonal() * 7.0
-		toile.draw_colored_polygon(PackedVector2Array([pointe, pointe - dir * 10.0 + cote, pointe - dir * 10.0 - cote]), Color(BORD, BORD.a * alpha))
-	var pouce := base + poussee * RAYON_STICK
-	toile.draw_circle(pouce, RAYON_POUCE, Color(1.0, 1.0, 1.0, 0.18 + 0.3 * alpha))
-	toile.draw_arc(pouce, RAYON_POUCE, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.7 * alpha), 2.0)
+	if en_combat:
+		# 🕹️ Le joystick (en combat seulement) : là où le pouce s'est posé, sinon à sa place en bas à gauche
+		var base := origine_stick if doigt_stick != -1 else Vector2(BASE_STICK.x, vue.y + BASE_STICK.y)
+		var alpha := 1.0 if doigt_stick != -1 else 0.7
+		toile.draw_circle(base, RAYON_STICK, Color(FOND, FOND.a * alpha))
+		toile.draw_arc(base, RAYON_STICK, 0.0, TAU, 48, Color(BORD, BORD.a * alpha), 3.0)
+		for k in 4:
+			var dir := Vector2.RIGHT.rotated(k * PI / 2.0)
+			var pointe := base + dir * (RAYON_STICK - 14.0)
+			var cote := dir.orthogonal() * 7.0
+			toile.draw_colored_polygon(PackedVector2Array([pointe, pointe - dir * 10.0 + cote, pointe - dir * 10.0 - cote]), Color(BORD, BORD.a * alpha))
+		var pouce := base + poussee * RAYON_STICK
+		toile.draw_circle(pouce, RAYON_POUCE, Color(1.0, 1.0, 1.0, 0.18 + 0.3 * alpha))
+		toile.draw_arc(pouce, RAYON_POUCE, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.7 * alpha), 2.0)
 	# 🔘 Les boutons
 	for b: Dictionary in _boutons():
 		var centre := _centre(b)
@@ -329,6 +338,19 @@ func _dessiner_icone(genre: String, c: Vector2, rayon: float, couleur: Color) ->
 			var h := rayon * 0.42
 			toile.draw_rect(Rect2(c + Vector2(-l * 2.2, -h), Vector2(l * 1.6, h * 2.0)), Color.WHITE)
 			toile.draw_rect(Rect2(c + Vector2(l * 0.6, -h), Vector2(l * 1.6, h * 2.0)), Color.WHITE)
+		"retour":
+			# ↩️ La flèche et le mot « Retour » (menus)
+			var police_r := ThemeDB.fallback_font
+			var t1 := int(rayon * 0.72)
+			var t2 := int(rayon * 0.36)
+			var l1 := police_r.get_string_size("←", HORIZONTAL_ALIGNMENT_LEFT, -1, t1).x
+			var l2 := police_r.get_string_size("Retour", HORIZONTAL_ALIGNMENT_LEFT, -1, t2).x
+			var p1 := c + Vector2(-l1 / 2.0, rayon * 0.08)
+			var p2 := c + Vector2(-l2 / 2.0, rayon * 0.64)
+			toile.draw_string_outline(police_r, p1, "←", HORIZONTAL_ALIGNMENT_LEFT, -1, t1, 5, Color(0, 0, 0, 0.8))
+			toile.draw_string(police_r, p1, "←", HORIZONTAL_ALIGNMENT_LEFT, -1, t1, Color.WHITE)
+			toile.draw_string_outline(police_r, p2, "Retour", HORIZONTAL_ALIGNMENT_LEFT, -1, t2, 4, Color(0, 0, 0, 0.8))
+			toile.draw_string(police_r, p2, "Retour", HORIZONTAL_ALIGNMENT_LEFT, -1, t2, Color.WHITE)
 		_:
 			# 🔤 Un mot (OK, ←)
 			var police := ThemeDB.fallback_font

@@ -75,6 +75,7 @@ var onglets_terrain: Array = [] ## les deux cadres
 var onglet_terrain := 0 ## 0 = 3D, 1 = 2D
 var focus_onglets := false ## le clavier est sur les onglets (Haut depuis la première rangée)
 var page := 0
+var bouton_terrain: PanelContainer = null ## 📱 écran 2 au doigt : plaque « Terrain ▶ » en bas à droite (pas de touche Entrée)
 ## 🎯 Jetons posés sur la grille : {tuile (indice), pos (dessin), glisse (bool)}
 var jetons: Array = []
 ## 🎯 Étapes de l'écran 2 au clavier : poser le jeton de chacun, et régler le niveau des bots
@@ -233,7 +234,7 @@ func _pancarte_mode(m: int) -> PanelContainer:
 	carte.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_selectionner_mode(m)
-			if event.double_click:
+			if event.double_click or Partie.tactile_actif(): # 📱 au doigt, un tap suffit
 				_valider()
 	)
 	carte.mouse_entered.connect(func() -> void: carte.modulate = Color.WHITE)
@@ -356,7 +357,7 @@ func _pancarte_joueurs(n: int) -> PanelContainer:
 	carte.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_selectionner_joueurs(index)
-			if event.double_click:
+			if event.double_click or Partie.tactile_actif(): # 📱 au doigt, un tap suffit
 				_valider()
 	)
 	carte.mouse_entered.connect(func() -> void: carte.modulate = Color.WHITE)
@@ -414,9 +415,12 @@ func _tuile_combattant(id: String) -> PanelContainer:
 	var index := tuiles.size()
 	tuile.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_poser_jeton(_jeton_actif(), index)
-			if event.double_click:
-				_etape_suivante()
+			if Partie.tactile_actif() and String(etapes[etape]["type"]) == "jeton" and int(jetons[_jeton_actif()]["tuile"]) == index:
+				_etape_suivante() # 📱 un second tap sur la tuile du jeton actif : jeton suivant
+			else:
+				_poser_jeton(_jeton_actif(), index)
+				if event.double_click:
+					_etape_suivante()
 	)
 	tuile.mouse_entered.connect(func() -> void:
 		tuile.modulate = Color.WHITE
@@ -704,7 +708,7 @@ func _tuile_terrain(id: String, serre := false) -> PanelContainer:
 	tuile.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_selectionner_terrain(terrains.find(id))
-			if event.double_click:
+			if event.double_click or Partie.tactile_actif(): # 📱 au doigt, un tap suffit
 				_valider()
 	)
 	tuile.mouse_entered.connect(func() -> void: tuile.modulate = Color.WHITE)
@@ -1131,10 +1135,33 @@ func _afficher_page(numero: int) -> void:
 			_rafraichir_sous_titres_joueurs()
 		2:
 			_cacher_fiche()
+			_montrer_bouton_terrain()
 		3:
 			sous_titre.text = "Choisis le terrain"
 			focus_onglets = false
 			_rafraichir_onglets_terrain()
+
+
+## 📱 Au doigt, pas de touche Entrée pour passer au terrain : une plaque « Terrain ▶ » en bas à
+## droite de l'écran des combattants (les jetons se posent en touchant les tuiles)
+func _montrer_bouton_terrain() -> void:
+	if bouton_terrain == null:
+		bouton_terrain = PanelContainer.new()
+		bouton_terrain.add_theme_stylebox_override("panel", _style(Color("f2c14e"), true))
+		bouton_terrain.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var etiquette := Label.new()
+		etiquette.text = "Terrain  ▶"
+		etiquette.add_theme_font_size_override("font_size", 22)
+		bouton_terrain.add_child(etiquette)
+		bouton_terrain.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+		bouton_terrain.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		bouton_terrain.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		bouton_terrain.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				_valider()
+		)
+		page_combattants.add_child(bouton_terrain)
+	bouton_terrain.visible = Partie.tactile_actif()
 
 
 # 🗂️ --- Entrées ------------------------------------------------------------------------

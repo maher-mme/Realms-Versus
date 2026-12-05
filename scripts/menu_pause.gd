@@ -79,7 +79,7 @@ func _ready() -> void:
 	liste_attaques.add_theme_constant_override("h_separation", 26)
 	liste_attaques.add_theme_constant_override("v_separation", 8)
 	panneau_attaques.get_child(0).add_child(liste_attaques)
-	panneau_attaques.get_child(0).add_child(_aide("Échap : retour"))
+	panneau_attaques.get_child(0).add_child(_aide(Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)))
 
 	panneau_confirmation = _panneau("Quitter le combat ?")
 	var ligne := HBoxContainer.new()
