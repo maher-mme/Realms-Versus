@@ -58,7 +58,7 @@ const DELAI_CONNEXION := 25.0 ## s après l'échange avant d'abandonner
 # un joueur au hasard.
 const URL_FIREBASE := "https://realms-versus-default-rtdb.europe-west1.firebasedatabase.app"
 const ALPHABET_SALON := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" ## pas de 0, O, 1, I
-const VERSION_JEU := "1.10" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
+const VERSION_JEU := "1.11" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
 const DELAI_SONDAGE := 2.0 ## s entre deux regards sur la réponse
 const DELAI_RAFRAICHIR := 240.0 ## s avant de renouveler l'invitation (les adresses vieillissent)
 const DELAI_RESCAN := 15.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)
@@ -463,7 +463,7 @@ func mes_adresses() -> Array[String]:
 func _reinitialiser_salon() -> void:
 	# 🤖 « bot » : l'invité est un robot de test (outils/tests/ami_bot.gd) : l'hôte le pilote avec l'IA
 	salon = {"hote": {"perso": "", "pret": false, "bot": false, "pseudo": "", "couleur": 0, "web": false}, "invite": {"perso": "", "pret": false, "bot": false, "pseudo": "", "couleur": 0, "web": false}, "terrain": Partie.terrain, "mode": clampi(Partie.mode_jeu, 0, 1)}
-	salon[mon_camp()]["web"] = Partie.sans_3d() # 🌐 un joueur dans le navigateur : terrains 2D seulement
+	salon[mon_camp()]["web"] = Partie.sans_3d() # 🌐 vrai seulement si ce joueur est sur une plateforme sans 3D (aucune depuis la 1.11)
 	salon[mon_camp()]["pseudo"] = Partie.pseudo # 🏷️ affiché au-dessus de moi pendant le match
 
 
