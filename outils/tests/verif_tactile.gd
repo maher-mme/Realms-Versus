@@ -1,6 +1,7 @@
 extends SceneTree
 ## 🧪 Commandes tactiles : cachées sans écran tactile ; forcées, elles envoient les actions du
-## joueur 1 en combat (boutons et joystick) et les actions ui_* dans les menus.
+## joueur 1 en combat (boutons et joystick) ; dans les menus, seulement Retour (ui_cancel),
+## le reste se touche directement.
 ##   Godot_console.exe --headless --path . --script res://outils/tests/verif_tactile.gd
 ##   (à lancer seul : sous forte charge, deux ticks physiques peuvent passer sans image entre eux,
 ##   et « le saut est relâché l'image d'après » rate alors à tort)
@@ -69,15 +70,14 @@ func _physics_process(_delta: float) -> bool:
 			_toucher(2, Vector2.ZERO, false)
 		30:
 			_verifier("bouton Pause : le jeu est en pause", paused)
-			_verifier("en pause, les boutons des menus prennent la place", not tactile.en_combat)
-			_toucher(1, Vector2(200.0, 500.0), true)
-			_glisser(1, Vector2(200.0, 500.0 + 70.0)) # 🕹️ poussée vers le bas : un appui ui_down
+			_verifier("en pause, le seul bouton des menus (Retour) prend la place", not tactile.en_combat and tactile._boutons().size() == 1)
+			_toucher(1, Vector2(200.0, 400.0), true)
+			_glisser(1, Vector2(200.0, 400.0 + 70.0)) # 📱 dans un menu, le doigt ne fait pas de joystick
 		31:
-			_verifier("menu : une poussée vers le bas presse ui_down", Input.is_action_pressed("ui_down") and not Input.is_action_pressed("p1_bas"))
-			_glisser(1, Vector2(200.0, 500.0 + 10.0)) # retour vers le centre
-		32:
-			_verifier("retour au centre : ui_down relâchée", not Input.is_action_pressed("ui_down"))
+			_verifier("menu : pas de joystick, le doigt passe au menu (ui_down non pressée)", tactile.doigt_stick == -1 and not Input.is_action_pressed("ui_down"))
 			_toucher(1, Vector2.ZERO, false)
+		32:
+			_verifier("le bouton Retour est en bas à gauche", _centre("ui_cancel").x < 200.0 and _centre("ui_cancel").y > 450.0)
 			_toucher(0, _centre("ui_cancel"), true) # ← : ferme la pause
 		33:
 			_toucher(0, Vector2.ZERO, false)

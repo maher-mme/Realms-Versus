@@ -91,7 +91,7 @@ func _ready() -> void:
 	aide.add_theme_color_override("font_color", GRIS)
 	colonne.add_child(aide)
 	var retour := Label.new()
-	retour.text = "Entrée : acheter        Échap : retour"
+	retour.text = Partie.aide("Entrée : acheter        Échap : retour", "Touche un combattant pour l'acheter        " + Partie.AIDE_RETOUR_TACTILE)
 	retour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	retour.add_theme_font_size_override("font_size", 16)
 	retour.add_theme_color_override("font_color", GRIS)

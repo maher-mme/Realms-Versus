@@ -59,8 +59,12 @@ vue :
   - VERSION_JEU dans en_ligne/reseau.gd (de la nouvelle version) doit valoir la même chose ;
   - "windows" doit être l'adresse du zip (le dossier export zippé : exe + pck + DLL), posé dans
     docs/telechargements/ et poussé sur GitHub (Pages met une minute ou deux à le servir).
-Le joueur voit « Nouvelle version 1.01 disponible », clique sur Mettre à jour : le zip est
-téléchargé, décompressé, le jeu se ferme, les fichiers sont copiés par-dessus et le jeu se relance.
+Le joueur ne voit rien : le zip est téléchargé en silence pendant qu'il joue, puis décompressé
+dans user://mise_a_jour/. Un petit panneau dit alors que la nouvelle version s'installera toute
+seule à la fermeture du jeu (ou tout de suite avec « Installer maintenant »). À la fermeture, un
+petit script .bat copie les fichiers par-dessus les anciens (et relance le jeu dans le cas
+« Installer maintenant »). L'apk Android, lui, ne peut pas s'installer tout seul : Android demande
+toujours la confirmation de l'utilisateur.
 Antivirus (Avast…) : certains filtrent le https avec leur propre certificat, que Godot ne connaît
 pas ; la lecture directe de version.json échoue alors. Le jeu refait la demande avec curl.exe (livré
 avec Windows 10 et 11), qui utilise les certificats du système comme le navigateur : la mise à jour

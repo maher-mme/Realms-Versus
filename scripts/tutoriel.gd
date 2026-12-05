@@ -6,16 +6,26 @@ extends "res://scripts/combat.gd"
 
 const SCENE_MENU_PRINCIPAL := "res://scenes/menu_principal.tscn"
 const ACCENT := Color("f2c14e")
+## 🎓 Chaque étape : son texte au clavier, et le même au doigt ("tactile" : joystick et boutons de l'écran)
 const ETAPES := [
-	{"titre": "Se déplacer", "texte": "Flèches Gauche et Droite pour marcher."},
-	{"titre": "Sauter", "texte": "Espace pour sauter. Appuie encore en l'air pour un second saut."},
-	{"titre": "Les plateformes", "texte": "Monte sur une plateforme, puis appuie sur Bas pour redescendre à travers."},
-	{"titre": "Attaquer", "texte": "J pour attaquer. Haut + J et Bas + J pour frapper vers le haut ou le bas. Essaie-en deux."},
-	{"titre": "Les spéciaux", "texte": "K pour un spécial. Avec Haut, Bas ou une direction, c'est un autre spécial. Essaie-en deux."},
-	{"titre": "La garde", "texte": "M pour te mettre en garde : tant que tu tiens la touche, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-la une seconde."},
-	{"titre": "Les objets", "texte": "Une potion descend du ciel. J à côté pour la ramasser, J encore pour la boire."},
-	{"titre": "L'ultime", "texte": "Tes coups remplissent la jauge d'énergie sous tes vies. Pendant un match, des cristaux d'ultime tombent du ciel : garde-en un en main pour y verser ton énergie, et celui qui finit de le remplir a son ultime. Ici il est déjà prêt : L pour le déclencher !"},
-	{"titre": "Éjecter l'adversaire", "texte": "Frappe ton adversaire pour faire monter ses dégâts, puis éjecte-le hors de l'île."},
+	{"titre": "Se déplacer", "texte": "Flèches Gauche et Droite pour marcher.",
+		"tactile": "Pousse le joystick (en bas à gauche) vers la gauche ou la droite pour marcher."},
+	{"titre": "Sauter", "texte": "Espace pour sauter. Appuie encore en l'air pour un second saut.",
+		"tactile": "Pousse le joystick vers le haut pour sauter. Ramène le pouce et repousse vers le haut en l'air pour un second saut."},
+	{"titre": "Les plateformes", "texte": "Monte sur une plateforme, puis appuie sur Bas pour redescendre à travers.",
+		"tactile": "Monte sur une plateforme, puis pousse le joystick vers le bas pour redescendre à travers."},
+	{"titre": "Attaquer", "texte": "J pour attaquer. Haut + J et Bas + J pour frapper vers le haut ou le bas. Essaie-en deux.",
+		"tactile": "Le bouton impact (rouge) attaque. Joystick vers le haut ou le bas + impact pour frapper vers le haut ou le bas. Essaie-en deux."},
+	{"titre": "Les spéciaux", "texte": "K pour un spécial. Avec Haut, Bas ou une direction, c'est un autre spécial. Essaie-en deux.",
+		"tactile": "Le bouton étoile (bleu) lance un spécial. Avec le joystick vers le haut, le bas ou de côté, c'est un autre spécial. Essaie-en deux."},
+	{"titre": "La garde", "texte": "M pour te mettre en garde : tant que tu tiens la touche, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-la une seconde.",
+		"tactile": "Le bouton bouclier te met en garde : tant que tu le tiens, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-le une seconde."},
+	{"titre": "Les objets", "texte": "Une potion descend du ciel. J à côté pour la ramasser, J encore pour la boire.",
+		"tactile": "Une potion descend du ciel. Le bouton impact à côté pour la ramasser, impact encore pour la boire."},
+	{"titre": "L'ultime", "texte": "Tes coups remplissent la jauge d'énergie sous tes vies. Pendant un match, des cristaux d'ultime tombent du ciel : garde-en un en main pour y verser ton énergie, et celui qui finit de le remplir a son ultime. Ici il est déjà prêt : L pour le déclencher !",
+		"tactile": "Tes coups remplissent la jauge d'énergie sous tes vies. Pendant un match, des cristaux d'ultime tombent du ciel : garde-en un en main pour y verser ton énergie, et celui qui finit de le remplir a son ultime. Ici il est déjà prêt : le bouton cristal (violet) pour le déclencher !"},
+	{"titre": "Éjecter l'adversaire", "texte": "Frappe ton adversaire pour faire monter ses dégâts, puis éjecte-le hors de l'île.",
+		"tactile": "Frappe ton adversaire pour faire monter ses dégâts, puis éjecte-le hors de l'île."},
 ]
 
 var etape := -1
@@ -28,6 +38,7 @@ var garde_tenue := 0.0 ## 🛡️ secondes de garde cumulées pendant l'étape d
 var potion: Node2D = null
 var termine := false
 var en_transition := false
+var parti := false ## 🎓 le retour au menu est lancé (un tap donne aussi un clic : une seule fois)
 var ko_depart := 0 ## 🎓 KO du joueur au début de l'étape de la potion (tomber ne doit pas la valider)
 # 🎓 Ce que le tutoriel change dans Partie, rendu en partant
 var ancien_mode := 0
@@ -115,7 +126,7 @@ func _lancer_etape(numero: int) -> void:
 	progression.text = "Étape %d sur %d" % [etape + 1, ETAPES.size()]
 	titre.text = info["titre"]
 	titre.add_theme_color_override("font_color", Color.WHITE)
-	consigne.text = info["texte"]
+	consigne.text = String(info["tactile"]) if Partie.tactile_actif() else String(info["texte"]) # 📱 consignes au doigt
 	match etape:
 		0:
 			x_depart = joueur.position.x
@@ -160,7 +171,7 @@ func _terminer() -> void:
 	titre.text = "Tutoriel terminé !"
 	titre.add_theme_color_override("font_color", ACCENT)
 	consigne.text = "Tu connais tout l'essentiel."
-	fin.text = "Entrée : aller au menu"
+	fin.text = Partie.aide("Entrée : aller au menu", "Touche l'écran : aller au menu")
 	fin.visible = true
 
 
@@ -175,10 +186,16 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if parti:
+		return
+	# 📱 Une fois fini, un tap (ou un clic) n'importe où ramène aussi au menu
+	var tape := (event is InputEventScreenTouch or event is InputEventMouseButton) and event.is_pressed()
 	if event.is_action_pressed("ui_cancel"):
+		parti = true
 		Partie.marquer_tutoriel_fait()
 		get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)
-	elif termine and event.is_action_pressed("ui_accept"):
+	elif termine and (event.is_action_pressed("ui_accept") or tape):
+		parti = true
 		get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)
 
 
@@ -235,7 +252,7 @@ func _construire_guide() -> void:
 	calque.add_child(fin)
 
 	var passer := Label.new()
-	passer.text = "Échap : passer le tutoriel"
+	passer.text = Partie.aide("Échap : passer le tutoriel", "Bouton pause (en haut à droite) : passer le tutoriel")
 	passer.add_theme_font_size_override("font_size", 15)
 	passer.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.6))
 	passer.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

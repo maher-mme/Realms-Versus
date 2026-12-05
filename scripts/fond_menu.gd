@@ -1,7 +1,9 @@
+@tool
 extends Node2D
 ## 🎨 Fond du menu, entièrement dessiné par code : ciel de crépuscule, étoiles qui
 ## scintillent, halo de soleil, silhouettes d'îles volantes qui dérivent sur trois plans,
-## et petits cubes colorés qui flottent, clin d'œil aux combattants.
+## et petits cubes colorés qui flottent, clin d'œil aux combattants. (@tool : il se dessine
+## aussi dans l'éditeur, vue 2D, pour que les scènes de menu n'y paraissent pas vides.)
 
 const HAUT := Color("1a1838")
 const MILIEU := Color("5a2a52")
