@@ -12,7 +12,7 @@ Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversair
 
 ## Le jeu
 
-- **15 combattants**, chacun avec ses coups, ses spéciaux, son ultime et huit couleurs au choix. Quatre sont offerts, les autres se débloquent avec les pièces gagnées en jouant.
+- **16 combattants**, chacun avec ses coups, ses spéciaux, son ultime et huit couleurs au choix. Quatre sont offerts, les autres se débloquent avec les pièces gagnées en jouant.
 - **18 terrains** : huit îles volantes en 3D et dix décors en 2D entièrement dessinés par le code (volcan, abysses, ruelle néon, toundra des aurores, marais hanté…), avec leurs pièges et leurs événements.
 - **Jusqu'à 4 joueurs** : chacun pour soi ou 2 contre 2, contre des bots de cinq niveaux (du débutant à l'expert), ou avec un deuxième joueur à la manette.
 - **Trois modes** : Vies (le dernier debout gagne), Temps (le plus de KO avant la fin, mort subite à égalité) et Entraînement face à un mannequin.
