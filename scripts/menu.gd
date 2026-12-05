@@ -17,7 +17,7 @@ extends Node
 
 const SCENE_COMBAT := "res://scenes/combat.tscn"
 const SCENE_MENU_PRINCIPAL := "res://scenes/menu_principal.tscn"
-const DOSSIER_APERCUS := "res://ui/terrains/"
+const DOSSIER_APERCUS := "res://interface/terrains/"
 const ACCENT := Color("f2c14e")
 const FOND_CARTE := Color(0.07, 0.05, 0.13, 0.86)
 const FOND_CARTE_ACTIVE := Color(0.13, 0.1, 0.22, 0.95)

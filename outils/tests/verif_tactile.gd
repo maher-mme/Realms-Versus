@@ -2,6 +2,8 @@ extends SceneTree
 ## 🧪 Commandes tactiles : cachées sans écran tactile ; forcées, elles envoient les actions du
 ## joueur 1 en combat (boutons et joystick) et les actions ui_* dans les menus.
 ##   Godot_console.exe --headless --path . --script res://outils/tests/verif_tactile.gd
+##   (à lancer seul : sous forte charge, deux ticks physiques peuvent passer sans image entre eux,
+##   et « le saut est relâché l'image d'après » rate alors à tort)
 
 var tick := 0
 var rates := 0

@@ -41,7 +41,7 @@ Donner l'exe à un ami pour tester
 
 Le jour de la sortie (décembre)
 -------------------------------
-1. Mets la bonne version dans En_ligne/reseau.gd (VERSION_JEU), project.godot (config/version),
+1. Mets la bonne version dans en_ligne/reseau.gd (VERSION_JEU), project.godot (config/version),
    export_presets.cfg (product_version), docs/index.html (LIENS.version) et docs/version.json.
 2. Exporte Windows, zippe le dossier export en docs/telechargements/RealmsVersus-Windows.zip,
    refais l'export Web (docs/LISEZMOI.txt), commit, push : le site et le zip sont en ligne.
@@ -56,7 +56,7 @@ Mise à jour automatique de l'exe (scripts/mise_a_jour.gd)
 Au lancement, la version Windows lit docs/version.json sur le site. Pour qu'une mise à jour soit
 vue :
   - "version" dans docs/version.json doit être plus grande que VERSION_JEU du jeu installé (1.01) ;
-  - VERSION_JEU dans En_ligne/reseau.gd (de la nouvelle version) doit valoir la même chose ;
+  - VERSION_JEU dans en_ligne/reseau.gd (de la nouvelle version) doit valoir la même chose ;
   - "windows" doit être l'adresse du zip (le dossier export zippé : exe + pck + DLL), posé dans
     docs/telechargements/ et poussé sur GitHub (Pages met une minute ou deux à le servir).
 Le joueur voit « Nouvelle version 1.01 disponible », clique sur Mettre à jour : le zip est
@@ -88,15 +88,15 @@ remplir le bloc LIENS en bas de index.html le jour de la sortie.
 
 À faire une fois avant la sortie : republier les règles
 -------------------------------------------------------
-En_ligne/regles_firebase.txt a changé le 30 nov. (la case « pris » d'un salon ne peut plus être
+en_ligne/regles_firebase.txt a changé le 30 nov. (la case « pris » d'un salon ne peut plus être
 prise deux fois). Console Firebase → Realtime Database → Règles : colle le contenu du fichier,
 puis « Publier ». Sans ça, le jeu marche quand même, mais deux invités qui tapent le même code
 à la même seconde peuvent se gêner.
 
 Important : la base Firebase
 ----------------------------
-L'adresse de la base est dans le code (En_ligne/reseau.gd, URL_FIREBASE) : c'est normal et sans
-danger, les règles (En_ligne/regles_firebase.txt) limitent ce qu'on peut y écrire. Ne publie
+L'adresse de la base est dans le code (en_ligne/reseau.gd, URL_FIREBASE) : c'est normal et sans
+danger, les règles (en_ligne/regles_firebase.txt) limitent ce qu'on peut y écrire. Ne publie
 JAMAIS la clé privée du compte de service Firebase (fichier .json de la console) : elle n'est
 pas dans le projet, garde ça ainsi.
 
@@ -107,7 +107,7 @@ vraiment, demande-moi : il faut réécrire l'historique (git filter-repo), c'est
 
 Sauvegarde en ligne et signalements (Firebase)
 ----------------------------------------------
-Les règles de la base sont dans En_ligne/regles_firebase.txt : à chaque changement de ce fichier,
+Les règles de la base sont dans en_ligne/regles_firebase.txt : à chaque changement de ce fichier,
 copie-le dans la console Firebase (Realtime Database → Règles → Publier). Sans les règles
 « sauvegardes » publiées, le jeu dit « Hors ligne : la sauvegarde reste sur cet appareil ».
 Les messages « Signaler un problème » se lisent dans Godot : ouvre outils/lire_signalements.gd dans

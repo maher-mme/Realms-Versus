@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 # 🛠️ Zahir : deux endroits de la planche ont des rangées qui se chevauchent (direct du poing /
 # uppercut, et tornade / ultime). On sépare les dessins par composantes connexes et on décale
-# la rangée du dessous, pour obtenir une planche aux rangées nettes : « Zahir - planche.png ».
+# la rangée du dessous, pour obtenir une planche aux rangées nettes : « planche.png ».
 # usage : python repare_zahir.py [analyse]
 import sys
 from collections import deque
 from PIL import Image
 
 ANALYSE = len(sys.argv) > 1 and sys.argv[1] == "analyse"
-SRC = r"C:\Users\Essaf\OneDrive\Documents\godothub\project\jeu_combat\personnage\Zahir\Zahir-planche.png"
-DST = r"C:\Users\Essaf\OneDrive\Documents\godothub\project\jeu_combat\personnage\Zahir\Zahir - planche.png"
+SRC = r"C:\Users\Essaf\OneDrive\Documents\godothub\project\jeu_combat\personnages\zahir\planche_originale.png"
+DST = r"C:\Users\Essaf\OneDrive\Documents\godothub\project\jeu_combat\personnages\zahir\planche.png"
 SEUIL = 128      # un pixel « plein » (comme le découpeur)
 ALPHA_MIN = 30   # en dessous : brume résiduelle, effacée
 

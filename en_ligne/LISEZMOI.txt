@@ -1,0 +1,36 @@
+JOUER EN LIGNE — comment ça marche
+==================================
+
+Dans le menu principal, « Jouer en ligne ». La première fois, le jeu demande un pseudo (il s'affiche
+au-dessus de ton combattant pendant les matchs en ligne) puis montre un petit diaporama.
+
+1. Partie privée (avec un ami)
+   - L'un choisit « Partie privée » : le jeu lui donne un CODE DE 5 SIGNES (ex. KR7PX).
+   - Il le dit à son ami (à voix haute, par message…).
+   - L'ami le tape dans « Rejoindre un ami » et appuie sur Entrée. C'est tout.
+   - En attendant que l'ami arrive, l'hôte peut « Combattre un bot en attendant » : dès que l'ami se
+     connecte, retour au salon (ce combat d'attente ne compte ni pour les stats ni pour les pièces).
+   - Le code ne marche qu'une fois et s'efface quand la partie commence ou quand l'hôte annule.
+
+2. Partie au hasard (matching)
+   - « Partie au hasard » te relie au premier joueur qui cherche aussi, n'importe où.
+   - S'il n'y a personne, tu attends (avec ou sans bot) : le prochain joueur qui cherche te rejoint.
+
+3. Le salon
+   - Chacun choisit son combattant (Gauche / Droite), l'hôte choisit aussi le terrain et le mode.
+   - Entrée = « Je suis prêt ». Quand les deux sont prêts, le match démarre.
+   - Pièces en ligne : 20 par victoire, 10 par défaite.
+
+4. Autres façons (sans Internet pour le rendez-vous)
+   - Même Wi-Fi, ou Radmin VPN installé chez les deux : « Héberger » donne un code de 7 signes
+     (l'adresse déguisée), l'ami le tape dans « Rejoindre ». Utile si une box bloque la liaison.
+
+Sous le capot
+   - Le rendez-vous (le code, l'invitation, la réponse) passe par une base Firebase gratuite,
+     règles dans en_ligne/regles_firebase.txt. Elle ne contient que des salons de moins d'une heure.
+   - Le match lui-même passe directement d'un PC à l'autre (WebRTC + relais STUN gratuits de
+     Google, extension addons/webrtc_native). Aucun serveur de jeu, donc gratuit pour toujours.
+   - Les deux joueurs doivent avoir la même version du jeu (en_ligne/reseau.gd : VERSION_JEU),
+     sinon le jeu le dit clairement.
+   - Si « Vos deux connexions ne se trouvent pas » : box très stricte ou partage 4G. Radmin VPN
+     (gratuit) chez les deux, puis « Autres façons ».

@@ -8,9 +8,9 @@ extends SceneTree
 ## ainsi sur le sol, même si elles sont dessinées à des endroits différents de la planche.
 ##
 ## ✂️ Produit, pour chaque personnage listé dans PERSONNAGES :
-##   personnage/<dossier>/frames/<animation>.png   une bande d'image par animation
-##   personnage/<dossier>/<id>.tres                 la ressource SpriteFrames
-##   personnage/<dossier>/<id>_frames.json          les mesures de chaque frame (pour les hitbox)
+##   personnages/<dossier>/frames/<animation>.png   une bande d'image par animation
+##   personnages/<dossier>/<id>.tres                 la ressource SpriteFrames
+##   personnages/<dossier>/<id>_frames.json          les mesures de chaque frame (pour les hitbox)
 ##   scenes/personnages/<id>.tscn                   la scène du combattant, prête à poser dans l'arène
 ##
 ## ✂️ Lancer depuis le dossier du projet :
@@ -32,7 +32,7 @@ const MARGE_CELLULE := 2 # pixels vides autour de chaque frame dans une bande, c
 
 const PERSONNAGES := {
 	"petit_cube": {
-		"dossier": "petit cube",
+		"dossier": "petit_cube",
 		"nom_scene": "PetitCube",
 		# 📐 Un cube penche à l'éjection ; 📝 sa fiche pour l'écran de sélection
 		"proprietes": {"inclinaison_ejection": 20.0, "poids": 0.95, "vitesse_course": 400.0, "vitesse_saut": 840.0, "fiche": "Léger et vif · tir d'énergie, ruée · Ultime : onde d'énergie tout autour de lui"},
@@ -40,7 +40,7 @@ const PERSONNAGES := {
 			"neutre": {"frame": 3, "vitesse": [900, 0], "gravite": 0, "degats": 6, "angle": 25, "force": 0.8, "duree": 1.5, "decalage": [50, -30]},
 		},
 		"planches": {
-			"Petit cube - planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true},
 				{"nom": "marche", "fps": 10, "boucle": true},
 				{"nom": "course", "fps": 14, "boucle": true},
@@ -54,41 +54,41 @@ const PERSONNAGES := {
 				{"nom": "attaque_haut", "fps": 12, "boucle": false},
 				{"nom": "attaque_bas", "fps": 12, "boucle": false},
 			],
-			"Petit cube - attaques speciales.png": [
+			"planche_attaques_speciales.png": [
 				{"nom": "special_neutre", "fps": 10, "boucle": false},
 				{"nom": "projectile_neutre", "fps": 10, "boucle": true},
 				{"nom": "special_cote", "fps": 12, "boucle": false},
 				{"nom": "special_haut", "fps": 12, "boucle": false},
 				{"nom": "special_bas", "fps": 12, "boucle": false, "ecart": 30},
 			],
-			"Petit cube - ejection et bord.png": [
+			"planche_ejection_et_bord.png": [
 				{"nom": "ejection", "fps": 12, "boucle": false},
 				{"nom": "ejection_gauche", "fps": 12, "boucle": false},
 				{"nom": "bord", "fps": 8, "boucle": false},
 			],
 			# 💥 Planche facultative : une seule rangée, l'attaque ultime du personnage
-			"Petit cube - attaque supreme.png": [
+			"planche_attaque_supreme.png": [
 				{"nom": "ultime", "fps": 10, "boucle": false, "colonnes": 8},
 			],
 		},
-		"optionnelles": ["Petit cube - attaque supreme.png"],
+		"optionnelles": ["planche_attaque_supreme.png"],
 		# ⚡ Foudre qui s'abat tout autour de lui
 		"ultime": {"type": "autour", "rayon": 300, "degats": 24, "angle": 60, "force": 1.7, "frame": 5, "couleur": "ffe45c"},
 		# 🏆 Coups de base un peu plus forts que le modèle commun (réglé d'après le tournoi de bots)
 		"coups": {"attaque": {"degats": 8}, "attaque_haut": {"degats": 9}, "attaque_bas": {"degats": 7}},
 	},
-	# ✂️ Obstinate : une seule planche (fond damier retiré par code, « Obstinate - planche.png »).
+	# ✂️ Obstinate : une seule planche (fond damier retiré par code, « planche.png »).
 	# Les rangées se touchent et certains dessins sont reliés par leurs traînées : rangées
 	# imposées, colonnes comptées à partir de 2 pixels, miettes de moins de 8 px ignorées,
 	# et listes d'images explicites pour sauter les dessins ratés (début de la rangée 2) ou collés.
 	# 🥋 Obstinate : planche propre (fond transparent, une ligne par animation, 14 rangées)
 	"obstinate": {
-		"dossier": "Obstinate",
+		"dossier": "obstinate",
 		"nom_scene": "Obstinate",
 		"ruee": true,
-		"bandes": {"Obstinate - planche.png": [[8, 107], [129, 230], [252, 362], [402, 521], [543, 642], [660, 760], [780, 874], [898, 963], [987, 1073], [1096, 1162], [1182, 1253], [1256, 1343], [1344, 1442], [1443, 1535]]},
-		"seuil_colonne": {"Obstinate - planche.png": 2},
-		"largeur_min": {"Obstinate - planche.png": 8},
+		"bandes": {"planche.png": [[8, 107], [129, 230], [252, 362], [402, 521], [543, 642], [660, 760], [780, 874], [898, 963], [987, 1073], [1096, 1162], [1182, 1253], [1256, 1343], [1344, 1442], [1443, 1535]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 8},
 		"couleur_corps": "e8000c",
 		"couleurs_corps_secours": ["1c2664"], # le sweat bleu marine, quand le pantalon est caché (accroupi)
 		"tolerance": 70,
@@ -100,7 +100,7 @@ const PERSONNAGES := {
 		"projectiles": {"neutre": {"frame": 3, "vitesse": [900, 0], "gravite": 0, "degats": 7, "angle": 25, "force": 0.9, "duree": 1.4, "decalage": [60, -50]}},
 		"ultime": {"type": "devant", "zone": [20, -170, 700, 220], "degats": 16, "angle": 30, "force": 1.9, "frame": 2, "couleur": "7fe3ff", "duree": 2.0, "cadence": 0.25, "degats_tic": 2.5},
 		"planches": {
-			"Obstinate - planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
 				{"nom": "course", "fps": 12, "boucle": true, "ecart": 8},
 				{"ecart": 8, "parties": [
@@ -129,16 +129,16 @@ const PERSONNAGES := {
 			],
 		},
 	},
-	# 🌌 Astra : deuxième personnage humain, planche propre « Astra - planche.png » (même gabarit
+	# 🌌 Astra : deuxième personnage humain, planche propre « planche.png » (même gabarit
 	# qu'Obstinate : 14 rangées, dessins d'environ 108 px). Tenue noire, énergie violette.
 	"astra": {
-		"dossier": "Astra",
+		"dossier": "astra",
 		"nom_scene": "Astra",
 		"ruee": true,
 		# les anneaux du spécial haut et l'aura de l'ultime se touchent : coupure imposée à y = 1247
-		"bandes": {"Astra - planche.png": [[10, 118], [141, 242], [258, 384], [392, 527], [540, 634], [644, 744], [755, 833], [843, 909], [920, 989], [1007, 1083], [1093, 1158], [1166, 1247], [1248, 1361], [1372, 1504]]},
-		"seuil_colonne": {"Astra - planche.png": 2},
-		"largeur_min": {"Astra - planche.png": 8},
+		"bandes": {"planche.png": [[10, 118], [141, 242], [258, 384], [392, 527], [540, 634], [644, 744], [755, 833], [843, 909], [920, 989], [1007, 1083], [1093, 1158], [1166, 1247], [1248, 1361], [1372, 1504]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 8},
 		"alpha_min": 30, # brume violette du fond d'origine (presque transparente) effacée
 		"couleur_corps": "101018", # le noir bleuté de la tenue
 		"tolerance": 40,
@@ -151,7 +151,7 @@ const PERSONNAGES := {
 		# 🌌 Rayon violet tenu 2 s, comme celui d'Obstinate ; le rayon est dessiné avec le personnage (image 3)
 		"ultime": {"type": "devant", "zone": [20, -170, 900, 240], "degats": 16, "angle": 30, "force": 1.9, "frame": 3, "couleur": "b57cff", "duree": 2.0, "cadence": 0.25, "degats_tic": 2.5},
 		"planches": {
-			"Astra - planche.png": [
+			"planche.png": [
 				{"ecart": 8, "scinder": {9: 2}, "parties": [ # 4 poses d'attente puis la course ; un accroupi est collé au dernier dessin de course (séparé, inutilisé)
 					{"nom": "repos", "fps": 4, "boucle": true, "frames": [0, 3]},
 					{"nom": "course", "fps": 12, "boucle": true, "frames": [4, 9]},
@@ -183,16 +183,16 @@ const PERSONNAGES := {
 		},
 	},
 	# 🏜️ Zahir, le djinn des dunes : personnage propre à Realms Versus. Sa planche d'origine
-	# (« Zahir-planche.png ») a deux endroits où les rangées se chevauchent ; elle est réparée
-	# en « Zahir - planche.png » (rangées nettes) par un petit script, et c'est celle-ci qu'on découpe.
+	# (« planche_originale.png ») a deux endroits où les rangées se chevauchent ; elle est réparée
+	# en « planche.png » (rangées nettes) par un petit script, et c'est celle-ci qu'on découpe.
 	# Pas de jambes : l'ancre se repère à la ceinture violette, 43 px au-dessus de la pointe du tourbillon.
 	"zahir": {
-		"dossier": "Zahir",
+		"dossier": "zahir",
 		"nom_scene": "Zahir",
 		"ruee": true,
-		"bandes": {"Zahir - planche.png": [[9, 111], [133, 224], [236, 348], [357, 456], [458, 561], [594, 701], [713, 780], [800, 903], [911, 1007], [1023, 1096], [1109, 1181], [1191, 1304], [1330, 1494], [1507, 1622]]},
-		"seuil_colonne": {"Zahir - planche.png": 2},
-		"largeur_min": {"Zahir - planche.png": 12},
+		"bandes": {"planche.png": [[9, 111], [133, 224], [236, 348], [357, 456], [458, 561], [594, 701], [713, 780], [800, 903], [911, 1007], [1023, 1096], [1109, 1181], [1191, 1304], [1330, 1494], [1507, 1622]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12},
 		"couleur_corps": "43174d", # la ceinture violette (elle donne le milieu du corps)
 		"ancre_y": "bas", # il flotte : les « pieds » sont la pointe du tourbillon, le bas de chaque dessin
 		"marge_douce": 36, # garde les bords estompés du sable
@@ -213,7 +213,7 @@ const PERSONNAGES := {
 		# 🌪️ Tempête de sable tenue 2,2 s : peu de dégâts, mais elle REPOUSSE sans arrêt vers le vide
 		"ultime": {"type": "devant", "zone": [20, -190, 820, 230], "degats": 12, "angle": 18, "force": 1.9, "frame": 3, "couleur": "e3b97a", "duree": 2.2, "cadence": 0.2, "degats_tic": 1.2, "angle_tic": 6, "force_tic": 0.8},
 		"planches": {
-			"Zahir - planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
 				{"ecart": 8, "scinder": {6: 2}, "parties": [{"nom": "course", "fps": 12, "boucle": true, "frames": [0, 5]}]}, # le 7e bloc colle deux dessins (inutilisés)
 				{"ecart": 8, "parties": [
@@ -244,15 +244,15 @@ const PERSONNAGES := {
 			],
 		},
 	},
-	# 🌙 Sélène, la phalène de lune : personnage propre à Realms Versus (planche « Selene-planche.png »).
+	# 🌙 Sélène, la phalène de lune : personnage propre à Realms Versus (planche « planche.png »).
 	# L'ancre se repère à sa tunique bleu nuit (ses chaussons sont de la même couleur).
 	"selene": {
-		"dossier": "Selene",
+		"dossier": "selene",
 		"nom_scene": "Selene",
 		"ruee": true,
-		"bandes": {"Selene-planche.png": [[12, 103], [149, 228], [268, 382], [406, 483], [519, 614], [630, 725], [738, 814], [831, 909], [934, 1017], [1034, 1109], [1125, 1190], [1210, 1308], [1321, 1421], [1434, 1523]]},
-		"seuil_colonne": {"Selene-planche.png": 2},
-		"largeur_min": {"Selene-planche.png": 14}, # (une miette de 11 px traîne dans la rangée de l'ultime)
+		"bandes": {"planche.png": [[12, 103], [149, 228], [268, 382], [406, 483], [519, 614], [630, 725], [738, 814], [831, 909], [934, 1017], [1034, 1109], [1125, 1190], [1210, 1308], [1321, 1421], [1434, 1523]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 14}, # (une miette de 11 px traîne dans la rangée de l'ultime)
 		"alpha_min": 30, # brume résiduelle effacée
 		"couleur_corps": "20214a", # la tunique bleu nuit (elle donne le milieu du corps)
 		"ancre_y": "bas", # elle vole : les « pieds » sont le bas de chaque dessin
@@ -275,7 +275,7 @@ const PERSONNAGES := {
 		"ultime": {"type": "essaim", "frame": 3, "couleur": "c9c6f5", "degats": 3,
 			"essaim": {"nombre": 12, "intervalle": 0.14, "vitesse": 430, "guidage": 5.0, "degats": 3, "angle": 60, "force": 0.55, "duree": 5.0, "decalage": [0, -70], "decor": false}},
 		"planches": {
-			"Selene-planche.png": [
+			"planche.png": [
 				{"ecart": 8, "parties": [{"nom": "repos", "fps": 4, "boucle": true, "frames": [0, 2]}]}, # (les 6 dessins suivants : un autre vol, inutilisé)
 				{"nom": "course", "fps": 12, "boucle": true, "ecart": 8},
 				{"ecart": 8, "parties": [
@@ -308,15 +308,15 @@ const PERSONNAGES := {
 			],
 		},
 	},
-	# 🛡️ Vaillance, l'armure hantée : personnage propre à Realms Versus (planche « Vaillance-planche.png »,
+	# 🛡️ Vaillance, l'armure hantée : personnage propre à Realms Versus (planche « planche.png »,
 	# 13 rangées : il n'a pas d'attaque de côté dessinée, son coup normal en tient lieu).
 	"vaillance": {
-		"dossier": "Vaillance",
+		"dossier": "vaillance",
 		"nom_scene": "Vaillance",
 		"ruee": true,
-		"bandes": {"Vaillance-planche.png": [[15, 105], [140, 226], [261, 373], [401, 510], [523, 611], [635, 727], [752, 815], [837, 936], [945, 1024], [1049, 1129], [1135, 1241], [1260, 1363], [1386, 1492]]},
-		"seuil_colonne": {"Vaillance-planche.png": 2},
-		"largeur_min": {"Vaillance-planche.png": 12},
+		"bandes": {"planche.png": [[15, 105], [140, 226], [261, 373], [401, 510], [523, 611], [635, 727], [752, 815], [837, 936], [945, 1024], [1049, 1129], [1135, 1241], [1260, 1363], [1386, 1492]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12},
 		"alpha_min": 30, # brume résiduelle effacée
 		"couleur_corps": "8e989d", # le gris de l'armure (il donne le milieu du corps)
 		"ancre_y": "bas", # les pieds sont le bas de chaque dessin
@@ -337,7 +337,7 @@ const PERSONNAGES := {
 		"ultime": {"type": "orbite", "frame": 2, "couleur": "7cff6b", "degats": 3,
 			"orbite": {"nombre": 5, "orbite_rayon": 125, "orbite_tours": 0.7, "vitesse": [0, 0], "degats": 3, "angle": 50, "force": 0.9, "duree": 5.0, "retouche": 0.55, "decalage": [0, -60], "decor": false}},
 		"planches": {
-			"Vaillance-planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
 				{"nom": "course", "fps": 11, "boucle": true, "ecart": 8},
 				{"ecart": 8, "parties": [
@@ -369,16 +369,16 @@ const PERSONNAGES := {
 			],
 		},
 	},
-	# 🦌 Cernal, le cerf-esprit : personnage propre à Realms Versus (planche « Cernal-planche.png »,
+	# 🦌 Cernal, le cerf-esprit : personnage propre à Realms Versus (planche « planche.png »,
 	# 13 rangées : pas d'attaque de côté dessinée ; la rangée de la ruade tournante sert de spécial
 	# neutre, avec les deux lanternes seules comme projectile).
 	"cernal": {
-		"dossier": "Cernal",
+		"dossier": "cernal",
 		"nom_scene": "Cernal",
 		"ruee": true,
-		"bandes": {"Cernal-planche.png": [[13, 126], [144, 241], [266, 387], [403, 509], [527, 612], [634, 731], [752, 824], [843, 919], [939, 1017], [1026, 1100], [1111, 1216], [1233, 1344], [1366, 1495]]},
-		"seuil_colonne": {"Cernal-planche.png": 2},
-		"largeur_min": {"Cernal-planche.png": 12}, # (une miette de 7 px traîne dans la rangée du spécial)
+		"bandes": {"planche.png": [[13, 126], [144, 241], [266, 387], [403, 509], [527, 612], [634, 731], [752, 824], [843, 919], [939, 1017], [1026, 1100], [1111, 1216], [1233, 1344], [1366, 1495]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12}, # (une miette de 7 px traîne dans la rangée du spécial)
 		"alpha_min": 30,
 		"couleur_corps": "195e5e", # la ceinture tressée bleu canard (le milieu du corps)
 		"ancre_y": "bas", # les sabots sont le bas de chaque dessin
@@ -399,7 +399,7 @@ const PERSONNAGES := {
 		"ultime": {"type": "racines", "frame": 2, "couleur": "ff9a3c", "degats": 12,
 			"racines": {"degats": 12, "angle": 80, "force": 1.4, "eclosion": 1.0, "colle": 2.2, "vitesse": [0, 0], "decalage": [0, 0], "decor": false}},
 		"planches": {
-			"Cernal-planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
 				{"nom": "course", "fps": 12, "boucle": true, "ecart": 8},
 				{"ecart": 8, "parties": [
@@ -431,17 +431,17 @@ const PERSONNAGES := {
 			],
 		},
 	},
-	# 🪼 Nérée, la sirène-méduse : personnage propre à Realms Versus (planche « Neree-planche.png »
+	# 🪼 Nérée, la sirène-méduse : personnage propre à Realms Versus (planche « planche.png »
 	# du 13 nov. : 14 rangées, dont deux paires qui se touchent, coupées à y = 583, 1174 et 1289).
 	# Elle flotte : pieds = bas du dessin. La bulle du spécial est dessinée à côté d'elle sur deux
 	# dessins (ils restent entiers), et les deux grosses bulles seules servent de projectile.
 	"neree": {
-		"dossier": "Neree",
+		"dossier": "neree",
 		"nom_scene": "Neree",
 		"ruee": true,
-		"bandes": {"Neree-planche.png": [[6, 112], [131, 223], [234, 352], [363, 478], [483, 582], [584, 696], [707, 792], [801, 892], [898, 997], [1003, 1091], [1096, 1173], [1175, 1288], [1290, 1393], [1410, 1520]]},
-		"seuil_colonne": {"Neree-planche.png": 2},
-		"largeur_min": {"Neree-planche.png": 12},
+		"bandes": {"planche.png": [[6, 112], [131, 223], [234, 352], [363, 478], [483, 582], [584, 696], [707, 792], [801, 892], [898, 997], [1003, 1091], [1096, 1173], [1175, 1288], [1290, 1393], [1410, 1520]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12},
 		"alpha_min": 30,
 		"couleur_corps": "dc3272", # le rose de sa ceinture (le milieu du corps)
 		"ancre_y": "bas",
@@ -463,7 +463,7 @@ const PERSONNAGES := {
 		"ultime": {"type": "bulle", "frame": 3, "couleur": "ff7bac", "degats": 14,
 			"bulle": {"degats": 14, "angle": 85, "force": 1.3, "vitesse": [230, -40], "guidage": 2.5, "duree": 3.0, "montee": 240, "capture": 2.4, "decalage": [50, -60], "decor": false}},
 		"planches": {
-			"Neree-planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
 				{"nom": "course", "fps": 12, "boucle": true, "ecart": 8},
 				{"ecart": 8, "parties": [
@@ -496,16 +496,16 @@ const PERSONNAGES := {
 			],
 		},
 	},
-	# 🪨 Grondar, le golem de cristal : personnage propre à Realms Versus (planche « Grondar-planche.png »,
+	# 🪨 Grondar, le golem de cristal : personnage propre à Realms Versus (planche « planche.png »,
 	# 12 rangées : pas d'attaque de côté ; le pilier du spécial haut et le séisme se suivent de près,
 	# coupure imposée à y = 1308).
 	"grondar": {
-		"dossier": "Grondar",
+		"dossier": "grondar",
 		"nom_scene": "Grondar",
 		"ruee": true,
-		"bandes": {"Grondar-planche.png": [[8, 101], [136, 225], [252, 364], [397, 497], [530, 618], [634, 737], [754, 845], [863, 948], [975, 1058], [1082, 1170], [1180, 1307], [1309, 1400], [1417, 1513]]},
-		"seuil_colonne": {"Grondar-planche.png": 2},
-		"largeur_min": {"Grondar-planche.png": 12}, # (une miette de 8 px dans la rangée de la boule)
+		"bandes": {"planche.png": [[8, 101], [136, 225], [252, 364], [397, 497], [530, 618], [634, 737], [754, 845], [863, 948], [975, 1058], [1082, 1170], [1180, 1307], [1309, 1400], [1417, 1513]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12}, # (une miette de 8 px dans la rangée de la boule)
 		"alpha_min": 30,
 		"couleur_corps": "1db7e5", # le bleu des cristaux (dos et poings : le milieu du corps)
 		"ancre_y": "bas",
@@ -528,7 +528,7 @@ const PERSONNAGES := {
 			"description": "il frappe le sol : des cristaux jaillissent sous tous ceux qui le touchent, où qu'ils soient (en l'air, on est à l'abri)",
 			"racines": {"degats": 14, "angle": 85, "force": 1.4, "eclosion": 0.15, "colle": 0, "au_sol": true, "secousse": 30, "vitesse": [0, 0], "decalage": [0, 0], "decor": false}},
 		"planches": {
-			"Grondar-planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true, "ecart": 8},
 				{"nom": "course", "fps": 11, "boucle": true, "ecart": 8},
 				{"ecart": 8, "parties": [
@@ -563,12 +563,12 @@ const PERSONNAGES := {
 	# 👻 Ghost : chevalier spectral à la cape rouge, épée de flammes et ombres violettes (planche
 	# 1536 x 1024 en 9 rangées, pas le gabarit habituel : les rangées 4 à 6 se touchent, d'où les bandes)
 	"ghost": {
-		"dossier": "Ghost",
+		"dossier": "ghost",
 		"nom_scene": "Ghost",
 		"ruee": false, # 🔥 les entailles de feu partent de là où il est : il ne fonce pas
-		"bandes": {"Ghost_planche.png": [[6, 87], [104, 186], [207, 301], [322, 430], [431, 545], [546, 652], [658, 724], [730, 909], [915, 1011]]},
-		"seuil_colonne": {"Ghost_planche.png": 2},
-		"largeur_min": {"Ghost_planche.png": 12},
+		"bandes": {"planche.png": [[6, 87], [104, 186], [207, 301], [322, 430], [431, 545], [546, 652], [658, 724], [730, 909], [915, 1011]]},
+		"seuil_colonne": {"planche.png": 2},
+		"largeur_min": {"planche.png": 12},
 		"alpha_min": 60, # (brume rouge et violette presque transparente sur toute la planche)
 		"couleur_corps": "300000", # le rouge sombre de la cape
 		"ancre_y": "bas",
@@ -596,7 +596,7 @@ const PERSONNAGES := {
 			"duree": 1.5, "cadence": 0.15, "degats_tic": 0.5, "angle_tic": 30.0, "force_tic": 0.5, "attire": true,
 			"description": "il ouvre un trou noir au-dessus de lui : pendant 1,5 s tout ce qui est autour est aspiré, puis projeté"},
 		"planches": {
-			"Ghost_planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 6, "boucle": true, "ecart": 8},
 				{"nom": "course", "fps": 12, "boucle": true, "ecart": 8},
 				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 6}, # l'épée et ses traînées de feu ensemble
@@ -668,13 +668,13 @@ const ULTIMES := {
 const MODELE_COMMUN := {
 	# 📐 Les cubes penchent à l'éjection ; 📝 chaque fiche sert à l'écran de sélection
 	"sylvain": {
-		"dossier": "Sylvain", "nom_scene": "Sylvain", "prefixe": "Sylvain", "tolerance": 60, "ruee": false,
+		"dossier": "sylvain", "nom_scene": "Sylvain", "tolerance": 60, "ruee": false,
 		# ⚖️ Chevalier solide : un peu lourd et moins vif, mais l'épée frappe fort
 		"proprietes": {"inclinaison_ejection": 20.0, "poids": 1.1, "vitesse_course": 360.0, "fiche": "Chevalier solide, un peu lourd · coup d'épée, tourbillon d'épée · Ultime : ronces géantes devant lui"},
 		"coups": {"attaque": {"degats": 8}, "attaque_haut": {"degats": 9}, "special_neutre": {"degats": 11}, "special_cote": {"degats": 12}},
 	},
 	"mere_gertrude": {
-		"dossier": "Mere_Gertrude", "nom_scene": "MereGertrude", "prefixe": "Mere Gertrude", "tolerance": 40, "ruee": false,
+		"dossier": "mere_gertrude", "nom_scene": "MereGertrude", "tolerance": 40, "ruee": false,
 		# ⚖️ Sorcière fragile et lente : coups de base modestes, mais ses orbes font mal
 		"proprietes": {"inclinaison_ejection": 20.0, "poids": 0.85, "vitesse_course": 350.0, "fiche": "Sorcière fragile et lente · orbes dans trois directions · Ultime : orbe géant qui traverse tout"},
 		"rangees_projectiles": ["projectile_cote", "projectile_neutre", "projectile_bas"],
@@ -686,13 +686,13 @@ const MODELE_COMMUN := {
 		},
 	},
 	"nadir": {
-		"dossier": "Nadir", "nom_scene": "Nadir", "prefixe": "Nadir", "tolerance": 14, "ruee": false,
+		"dossier": "nadir", "nom_scene": "Nadir", "tolerance": 14, "ruee": false,
 		# ⚖️ Guerrier rapide et léger, épée qui tranche large
 		"proprietes": {"inclinaison_ejection": 20.0, "poids": 0.95, "vitesse_course": 420.0, "vitesse_saut": 860.0, "fiche": "Guerrier du désert, rapide · épée tournoyante · Ultime : tempête de sable tout autour de lui"},
 		"coups": {"special_neutre": {"degats": 11}, "special_cote": {"degats": 12}},
 	},
 	"demon_du_feu": {
-		"dossier": "demon_du_feu", "nom_scene": "DemonDuFeu", "prefixe": "Demon du feu", "tolerance": 60, "ruee": false,
+		"dossier": "demon_du_feu", "nom_scene": "DemonDuFeu", "tolerance": 60, "ruee": false,
 		"proprietes": {"inclinaison_ejection": 20.0, "fiche": "Boules de feu devant lui et sous lui, poing enflammé · Ultime : pluie de météores"},
 		"rangees_projectiles": ["projectile_neutre", "projectile_bas"],
 		"coups": {"special_cote": {"degats": 12}},
@@ -703,7 +703,7 @@ const MODELE_COMMUN := {
 		},
 	},
 	"roi_demon": {
-		"dossier": "roi_demon", "nom_scene": "RoiDemon", "prefixe": "Roi Demon", "tolerance": 60, "ruee": true,
+		"dossier": "roi_demon", "nom_scene": "RoiDemon", "tolerance": 60, "ruee": true,
 		# ⚖️ Lourd et lent : ses coups de base partent une image plus tard mais font plus mal
 		"proprietes": {"inclinaison_ejection": 20.0, "poids": 1.3, "vitesse_course": 320.0, "gravite": 2400.0, "vitesse_saut": 800.0, "fiche": "Lourd et lent · ruée en avant, anneau de pointes · Ultime : anneau de pointes géant, long à charger"},
 		# ✂️ Son spécial neutre est un anneau de pointes qui s'élargit : coup plus large que le tourbillon de base
@@ -726,10 +726,9 @@ var couleurs_secours: Array[Color] = []
 
 
 func _modele_commun(m: Dictionary) -> Dictionary:
-	var prefixe: String = m["prefixe"]
-	var fichier_projectiles := prefixe + " - projectiles.png"
+	var fichier_projectiles := "planche_projectiles.png"
 	# 💥 Planche facultative de l'attaque ultime : une seule rangée « ultime »
-	var fichier_ultime := prefixe + " - attaque supreme.png"
+	var fichier_ultime := "planche_attaque_supreme.png"
 	var planches := {}
 	# ✂️ Les effets (sable, pointes) se touchent d'une image à l'autre : découpe en 8 colonnes fixes
 	planches[fichier_ultime] = [{"nom": "ultime", "fps": 10, "boucle": false, "colonnes": 8}]
@@ -751,7 +750,7 @@ func _modele_commun(m: Dictionary) -> Dictionary:
 			rangees.append({"nom": nom, "fps": 10, "boucle": true})
 		planches[fichier_projectiles] = rangees
 	planches.merge({
-			prefixe + " - planche.png": [
+			"planche.png": [
 				{"nom": "repos", "fps": 4, "boucle": true},
 				{"nom": "marche", "fps": 10, "boucle": true},
 				{"parties": [
@@ -766,7 +765,7 @@ func _modele_commun(m: Dictionary) -> Dictionary:
 				{"nom": "special_haut", "fps": 12, "boucle": false},
 				{"nom": "special_bas", "fps": 12, "boucle": false},
 			],
-			prefixe + " - attaques basiques.png": [
+			"planche_attaques_basiques.png": [
 				{"nom": "attaque", "fps": 12, "boucle": false},
 				{"nom": "attaque_gauche", "fps": 12, "boucle": false},
 				{"nom": "attaque_haut", "fps": 12, "boucle": false},
@@ -776,7 +775,7 @@ func _modele_commun(m: Dictionary) -> Dictionary:
 	# ✂️ La planche principale d'abord : sa première image (le repos) donne la boîte de collision
 	# et la couleur du corps ; sinon c'était l'image de l'ultime, effets compris (Sylvain, Nadir)
 	var ordonnees := {}
-	for nom in [prefixe + " - planche.png", prefixe + " - attaques basiques.png", fichier_projectiles, fichier_ultime]:
+	for nom in ["planche.png", "planche_attaques_basiques.png", fichier_projectiles, fichier_ultime]:
 		if planches.has(nom):
 			ordonnees[nom] = planches[nom]
 	config["planches"] = ordonnees
@@ -813,7 +812,7 @@ func _nom_partie(spec: Dictionary, i: int) -> String:
 
 
 func _traiter_personnage(id: String, config: Dictionary, dossier_apercu: String) -> void:
-	var base: String = "res://personnage/%s/" % config["dossier"]
+	var base: String = "res://personnages/%s/" % config["dossier"]
 	var dossier_frames := base + String(config.get("sous_dossier", "frames")) + "/" # ✂️ "sous_dossier" : une version d'essai à côté
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dossier_frames))
 	tolerance_corps = config.get("tolerance", 60)

@@ -10,13 +10,13 @@ Fichiers
 index.html              la page (tout le style est dedans, pas de dépendance extérieure)
 images/icone.svg        l'icône du jeu
 images/match_*.jpg      captures de matchs (faites avec le script capture_site.gd)
-images/terrains/*.jpg   les vignettes des 18 terrains (copiées de ui/terrains)
+images/terrains/*.jpg   les vignettes des 18 terrains (copiées de interface/terrains)
 images/combattants/*.png  le portrait de chaque combattant (1re image de « repos »)
 
 Le jour de la sortie
 --------------------
 Ouvre index.html et, tout en bas, remplis le bloc LIENS :
-  version : le numéro affiché (le même que VERSION_JEU dans En_ligne/reseau.gd)
+  version : le numéro affiché (le même que VERSION_JEU dans en_ligne/reseau.gd)
   windows : l'adresse du zip Windows (posé dans telechargements/, sa version dans version.json)
   android : l'adresse de l'apk (telechargements/RealmsVersus.apk)
   web     : "jeu/index.html" si tu poses un export Web de Godot dans docs/jeu/ (sinon "")
