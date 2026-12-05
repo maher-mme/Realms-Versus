@@ -31,3 +31,7 @@ Thumbs.db
 
 # 🤖 signature annexe de l'apk
 *.idsig
+
+# 🔐 Secrets : jamais dans le projet (le vrai fichier vit dans AppData/Local/CuberraPublication)
+firebase-secret*.txt
+*.keystore
