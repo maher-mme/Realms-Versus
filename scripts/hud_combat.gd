@@ -24,6 +24,11 @@ var chrono_actif := false
 var prolongation := false ## ⚡ mort subite en cours (mode temps, égalité à la fin du chrono)
 var gain_pieces := 0 ## 🪙 pièces gagnées par le joueur 1 à ce match (boutique)
 var defis_reussis: Array[String] = [] ## 🗓️ défis du jour réussis à ce match (textes)
+var gain_xp := 0 ## 🏅 XP gagnée à ce match
+var nouveau_niveau := 0 ## 🏅 niveau passé à ce match (0 sinon)
+var nouveau_rang := {} ## 🏅 rang gagné avec ce combattant à ce match ({} sinon)
+var defi_semaine := {} ## 📅 {reussi, texte, niveau} si le défi de la semaine vient d'être réussi
+var arcade_bilan := {} ## 🕹️ voir Partie.arcade_resultat ({} hors Arcade)
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd") # 🪙 pour la pièce dessinée
 ## 🤝 Couleur des équipes en 2 contre 2 (voir aussi effets_personnage.gd)
 const COULEURS_EQUIPES := {1: Color("e0362e"), 2: Color("3f8cff")}
@@ -63,11 +68,11 @@ func lier(liste: Array) -> void:
 		chrono.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(chrono)
 		_afficher_chrono()
-	elif Partie.en_entrainement():
-		# 🎯 Pas de fin de match : juste le rappel du mode, en haut
+	elif Partie.en_entrainement() or Partie.arcade_actif:
+		# 🎯 Le rappel du mode, en haut (🕹️ Arcade : l'étape en cours)
 		var rappel := Label.new()
 		rappel.name = "Entrainement"
-		rappel.text = "Entraînement"
+		rappel.text = ("Arcade  ·  " + Partie.arcade_nom_etape()) if Partie.arcade_actif else "Entraînement"
 		rappel.add_theme_font_size_override("font_size", 28)
 		rappel.add_theme_color_override("font_color", ACCENT)
 		_ombrer(rappel, 2)
@@ -398,16 +403,36 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 	if compte:
 		Partie.enregistrer_resultat(victoire)
 	if compte and not premier.ia:
+		var rang_avant := String(Partie.rang_de(premier.id_personnage)["nom"])
 		Partie.enregistrer_stats_perso(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
+		var rang_apres: Dictionary = Partie.rang_de(premier.id_personnage)
+		if String(rang_apres["nom"]) != rang_avant:
+			nouveau_rang = rang_apres # 🏅 un rang de plus avec ce combattant
 		# 🪙 Pièces pour la boutique : seulement un vrai match (pas le tutoriel, et jamais à l'entraînement)
 		var scene_actuelle := get_tree().current_scene
 		var tutoriel: bool = scene_actuelle != null and scene_actuelle.scene_file_path.ends_with("tutoriel.tscn")
 		if not tutoriel and not Partie.en_entrainement():
-			gain_pieces = Partie.calculer_gain(victoire)
-			Partie.gagner_pieces(gain_pieces)
+			if Partie.arcade_actif:
+				# 🕹️ Arcade : les pièces et l'XP de l'étape (voir Partie.arcade_resultat)
+				arcade_bilan = Partie.arcade_resultat(victoire)
+				gain_pieces = int(arcade_bilan["pieces"])
+				gain_xp = int(arcade_bilan["xp"])
+				nouveau_niveau = int(arcade_bilan["niveau"])
+			else:
+				gain_pieces = Partie.calculer_gain(victoire)
+				Partie.gagner_pieces(gain_pieces)
+				gain_xp = Partie.calculer_xp(victoire)
+				nouveau_niveau = Partie.gagner_xp(gain_xp) # 🏅 (0 si on reste au même niveau)
 			# 🗓️ Les défis du jour (5 pièces chacun), vérifiés sur ce match
 			defis_reussis = Partie.verifier_defis(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
 			gain_pieces += defis_reussis.size() * Partie.PIECES_DEFI
+			# 📅 Le défi de la semaine (80 pièces, 300 XP et une étoile quand il est réussi)
+			defi_semaine = Partie.verifier_defi_semaine(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, bool(arcade_bilan.get("fini", false)))
+			if bool(defi_semaine.get("reussi", false)):
+				gain_pieces += Partie.PIECES_DEFI_SEMAINE
+				gain_xp += Partie.XP_DEFI_SEMAINE
+				if int(defi_semaine["niveau"]) > 0:
+					nouveau_niveau = int(defi_semaine["niveau"])
 	get_tree().paused = true
 	_splash_fin()
 	await get_tree().create_timer(1.6).timeout
@@ -575,6 +600,34 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		ligne_defi.alignment = BoxContainer.ALIGNMENT_BEGIN
 		_ombrer(ligne_defi.get_meta("etiquette"), 1)
 		colonne.add_child(ligne_defi)
+	if gain_xp > 0:
+		# 🏅 L'XP du match, et où on en est dans le niveau
+		var progres: Array[int] = Partie.progres_niveau()
+		_ligne_resultat(colonne, "+%d XP  ·  niveau %d %s  (%d / %d)" % [gain_xp, Partie.niveau(), Partie.titre(), progres[0], progres[1]], 19, Color("9fd0ff"))
+	if nouveau_niveau > 0:
+		_ligne_resultat(colonne, "Niveau %d atteint : %s !" % [nouveau_niveau, Partie.titre_du_niveau(nouveau_niveau)], 24, ACCENT)
+	if not nouveau_rang.is_empty():
+		var couleur_rang: Color = nouveau_rang["couleur"]
+		_ligne_resultat(colonne, "Rang %s avec %s !" % [String(nouveau_rang["nom"]), premier.nom_affiche()], 22, couleur_rang)
+	if bool(defi_semaine.get("reussi", false)):
+		_ligne_resultat(colonne, "Défi de la semaine réussi : %s  (+%d pièces, +%d XP, 1 étoile)" % [String(defi_semaine["texte"]), Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE], 19, Color("ffd36b"))
+	if not arcade_bilan.is_empty():
+		# 🕹️ Où en est l'Arcade : étape réussie et la suivante, Arcade finie (record ?) ou perdue
+		var texte_arcade := ""
+		if bool(arcade_bilan["fini"]):
+			texte_arcade = "ARCADE TERMINÉE en %s" % Partie.temps_texte(Partie.arcade_temps)
+			var place := int(arcade_bilan["record"])
+			if place == 1:
+				texte_arcade += "  ·  Nouveau record !"
+			elif place > 0:
+				texte_arcade += "  ·  %de meilleur temps" % place
+		elif bool(arcade_bilan["perdu"]):
+			texte_arcade = "Arcade terminée au %s  (%s de combat)" % [Partie.arcade_nom_etape().to_lower(), Partie.temps_texte(Partie.arcade_temps)]
+		else:
+			texte_arcade = "%s réussi  ·  %s de combat" % [Partie.arcade_nom_etape(), Partie.temps_texte(Partie.arcade_temps)]
+		_ligne_resultat(colonne, texte_arcade, 22, Color("ff9f6b"))
+		if not (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])):
+			_ligne_resultat(colonne, "Suivant : " + Partie.arcade_description_etape(Partie.arcade_etape + 1), 19, Color("ffc9a8"))
 	# 📊 Tableau détaillé de chaque combattant : KO donnés, reçus, chutes, dégâts infligés et
 	# encaissés, plus gros coup ; il apparaît après l'animation du vainqueur
 	var tableau := GridContainer.new()
@@ -608,6 +661,12 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	if Partie.reseau.en_match:
 		# 🌐 en ligne : pas de rejouer / quitter ici, tout se passe au salon
 		invite.add_child(_plaque_fin(Partie.aide("Entrée : retour au salon", "Retour au salon"), func() -> void: rejouer.emit()))
+	elif not arcade_bilan.is_empty():
+		# 🕹️ Arcade : le combat suivant (ou on repart du début), ou le menu
+		var en_cours: bool = not (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"]))
+		var suite := "Combat suivant" if en_cours else ("Rejouer l'Arcade" if bool(arcade_bilan["fini"]) else "Recommencer l'Arcade")
+		invite.add_child(_plaque_fin(Partie.aide("Entrée : " + suite.to_lower(), suite), func() -> void: rejouer.emit()))
+		invite.add_child(_plaque_fin(Partie.aide("Échap : abandonner" if en_cours else "Échap : menu", "Abandonner" if en_cours else "Menu"), func() -> void: retour_menu.emit()))
 	else:
 		invite.add_child(_plaque_fin(Partie.aide("Entrée : rejouer", "Rejouer"), func() -> void: rejouer.emit()))
 		invite.add_child(_plaque_fin(Partie.aide("Échap : menu", "Menu"), func() -> void: retour_menu.emit()))
@@ -652,6 +711,16 @@ func _plaque_fin(texte: String, action: Callable) -> PanelContainer:
 			action.call()
 	)
 	return plaque
+
+
+## 📊 Une ligne de texte de plus dans la colonne des résultats (XP, niveau, rang, Arcade…)
+func _ligne_resultat(parent: Node, texte: String, taille: int, couleur: Color) -> void:
+	var ligne := Label.new()
+	ligne.text = texte
+	ligne.add_theme_font_size_override("font_size", taille)
+	ligne.add_theme_color_override("font_color", couleur)
+	_ombrer(ligne, 1)
+	parent.add_child(ligne)
 
 
 func _ombrer(label: Label, decalage: int) -> void:

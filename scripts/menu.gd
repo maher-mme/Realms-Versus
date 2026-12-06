@@ -395,6 +395,18 @@ func _tuile_combattant(id: String) -> PanelContainer:
 		sprite.position = Vector2(68.0, 86.0) * facteur_tuile
 		sprite.scale = Vector2(0.42, 0.42) * facteur_tuile * float(sprite.get_meta("facteur_echelle", 1.0))
 		apercu.add_child(sprite)
+		var rang: Dictionary = Partie.rang_de(id)
+		if String(rang["nom"]) != "":
+			# 🏅 Le rang gagné avec ce combattant (Bronze, Argent, Or, Diamant), en haut à gauche du portrait
+			var badge := Label.new()
+			badge.text = String(rang["nom"])
+			badge.add_theme_font_size_override("font_size", 12 if facteur_tuile >= 1.0 else 10)
+			var couleur_rang: Color = rang["couleur"]
+			badge.add_theme_color_override("font_color", couleur_rang)
+			badge.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.08))
+			badge.add_theme_constant_override("outline_size", 5)
+			badge.position = Vector2(4.0, 2.0)
+			apercu.add_child(badge)
 
 	var bandeau := PanelContainer.new()
 	var style_bandeau := StyleBoxFlat.new()

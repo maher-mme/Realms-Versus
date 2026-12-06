@@ -123,3 +123,15 @@ Une seule fois : colle le secret de la base (console Firebase → Paramètres du
 service → Secrets de base de données) dans le fichier indiqué en haut du script (hors du projet).
 Ils se lisent aussi dans la console Firebase → Données → signalements. Personne d'autre ne peut les lire.
 Test : Godot_console.exe --headless --path . --script res://outils/tests/verif_sauvegarde.gd
+
+Publier sans alourdir le dépôt (depuis la 1.13)
+-----------------------------------------------
+Jusqu'à la 1.12, chaque version ajoutait à l'historique git l'exe zippé, l'apk et le jeu web
+(170 Mo à chaque fois) : le dossier .git pesait 3,3 Go, ce qui remplissait OneDrive. Désormais :
+1. Les exports vont toujours dans docs/ (jeu web dans docs/jeu/, zip et apk dans docs/telechargements/),
+   mais ces fichiers ne sont plus suivis par la branche main (.gitignore).
+2. Après les exports :  python outils/publier_site.py
+   Le script pousse tout le dossier docs/ sur la branche gh-pages, en UN seul commit qui remplace
+   le précédent : le dépôt ne grossit plus. Puis commit + push de main comme d'habitude (le code).
+3. Une seule fois : sur GitHub, Settings → Pages → Build and deployment → Branch : gh-pages, dossier
+   / (root), Save. Le site, le jeu web et les téléchargements gardent les mêmes adresses.

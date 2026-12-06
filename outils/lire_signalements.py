@@ -46,7 +46,7 @@ for k in ids:
     m = d[k]
     date = datetime.datetime.fromtimestamp(float(m.get("date", 0)) / 1000)
     print("—————————————————————————————")
-    print("🕒 %s  ·  version %s  ·  %s  ·  code %s" % (date.strftime("%d/%m/%Y %H:%M"), m.get("version", "?"), m.get("plateforme", "?"), m.get("code", "")))
+    print("🕒 %s  ·  version %s  ·  %s  ·  joueur %s" % (date.strftime("%d/%m/%Y %H:%M"), m.get("version", "?"), m.get("plateforme", "?"), m.get("code") or "anonyme"))
     print(str(m.get("texte", "")))
 print("—————————————————————————————")
 

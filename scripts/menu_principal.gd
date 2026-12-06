@@ -16,6 +16,7 @@ const IMAGE_AUTRE_JEU := "res://interface/cuberra_isles.png"
 ## liste (au milieu), bas (bouton du bas) ou coin (petit bouton en bas à droite)
 const ENTREES := [
 	["Jouer en local", "jouer", "liste"],
+	["Arcade", "arcade", "liste"],
 	["Jouer en ligne", "en_ligne", "liste"],
 	["Boutique", "boutique", "droite"],
 	["Stats", "stats", "droite"],
@@ -26,21 +27,25 @@ const ENTREES := [
 ]
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
+const SCRIPT_ARCADE := preload("res://scripts/arcade.gd")
 ## 🏠 Taille de police et largeur des boutons selon l'emplacement (droite : au bord droit,
 ## à mi-hauteur, pour laisser la colonne de droite à ce qui viendra)
 const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "coin": [16, 190.0], "droite": [26, 200.0]}
 ## 🏠 Navigation au clavier, dans le sens de l'écran : Haut / Bas dans la colonne du milieu
-## (Jouer, Paramètres, Tutoriel), Droite vers Stats, Bas depuis Stats vers « Signaler un
-## problème » puis « Du même créateur », Gauche pour revenir ; indices dans ENTREES
+## (Jouer, Arcade, En ligne, Paramètres, Tutoriel), Droite vers Boutique / Stats, Bas depuis
+## Stats vers « Signaler un problème » puis « Du même créateur », Gauche pour revenir ;
+## indices dans ENTREES (0 jouer, 1 arcade, 2 en ligne, 3 boutique, 4 stats, 5 paramètres,
+## 6 tutoriel, 7 signaler, 8 autre jeu)
 const VOISINS := {
-	0: {"haut": 5, "bas": 1, "gauche": 2, "droite": 2},
-	1: {"haut": 0, "bas": 4, "gauche": 3, "droite": 3},
-	4: {"haut": 1, "bas": 5, "gauche": 3, "droite": 3},
-	5: {"haut": 4, "bas": 0, "gauche": 6, "droite": 6},
-	2: {"haut": 7, "bas": 3, "gauche": 0, "droite": 0},
-	3: {"haut": 2, "bas": 6, "gauche": 1, "droite": 1},
-	6: {"haut": 3, "bas": 7, "gauche": 5, "droite": 5},
-	7: {"haut": 6, "bas": 2, "gauche": 5, "droite": 5},
+	0: {"haut": 6, "bas": 1, "gauche": 3, "droite": 3},
+	1: {"haut": 0, "bas": 2, "gauche": 3, "droite": 3},
+	2: {"haut": 1, "bas": 5, "gauche": 4, "droite": 4},
+	5: {"haut": 2, "bas": 6, "gauche": 4, "droite": 4},
+	6: {"haut": 5, "bas": 0, "gauche": 7, "droite": 7},
+	3: {"haut": 8, "bas": 4, "gauche": 0, "droite": 0},
+	4: {"haut": 3, "bas": 7, "gauche": 2, "droite": 2},
+	7: {"haut": 4, "bas": 8, "gauche": 6, "droite": 6},
+	8: {"haut": 7, "bas": 3, "gauche": 6, "droite": 6},
 }
 
 @onready var titre: Label = $UI/Titre
@@ -66,6 +71,10 @@ var ornement_y := 0.0
 var version: Label = null ## 🎨 petite ligne en bas à gauche
 var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/boutique.gd
 var panneau_en_ligne: PanelContainer = null ## 🌐 voir en_ligne/en_ligne.gd
+var panneau_arcade: PanelContainer = null ## 🕹️ voir scripts/arcade.gd
+var cadre_niveau: VBoxContainer = null ## 🏅 niveau, titre et barre d'XP sous les pièces
+var texte_niveau: Label = null
+var barre_xp: ColorRect = null
 var compteur_pieces: Label = null ## 🪙 solde affiché en haut à droite
 var cadre_pieces: HBoxContainer = null ## 🪙 la pièce dessinée + le solde
 var panneau_mise_a_jour: PanelContainer = null ## 🔄 voir scripts/mise_a_jour.gd
@@ -99,6 +108,7 @@ func _ready() -> void:
 	_construire_autre_jeu()
 	_construire_boutique()
 	_construire_en_ligne()
+	_construire_arcade()
 	# 🔄 Version Windows : un petit panneau en bas à droite si une nouvelle Release existe
 	panneau_mise_a_jour = SCRIPT_MISE_A_JOUR.new()
 	panneau_mise_a_jour.name = "MiseAJour"
@@ -114,6 +124,10 @@ func _ready() -> void:
 		# 🏷️ Retour du combat d'attente (ou un joueur est arrivé pendant) : le panneau se rouvre où il faut
 		Partie.reseau.salon_a_rouvrir = false
 		_ouvrir_en_ligne.call_deferred()
+	elif Partie.arcade_a_rouvrir:
+		# 🕹️ Retour d'une Arcade (finie, perdue ou abandonnée) : le panneau Arcade et ses records
+		Partie.arcade_a_rouvrir = false
+		_ouvrir_arcade.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -145,6 +159,12 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 				var garde := bas + dir * r * 0.55
 				c.draw_line(garde - dir.orthogonal() * r * 0.3, garde + dir.orthogonal() * r * 0.3, couleur, t * 0.1, true)
 				c.draw_circle(bas, t * 0.09, couleur)
+		"arcade":
+			# 🕹️ Manette d'arcade : socle, manche penché, boule, bouton
+			c.draw_rect(Rect2(centre.x - r, centre.y + r * 0.25, r * 2.0, r * 0.75), couleur)
+			c.draw_line(centre + Vector2(0.0, r * 0.3), centre + Vector2(r * 0.25, -r * 0.4), couleur, t * 0.11, true)
+			c.draw_circle(centre + Vector2(r * 0.32, -r * 0.6), r * 0.36, couleur)
+			c.draw_circle(centre + Vector2(-r * 0.55, r * 0.62), r * 0.15, fond)
 		"en_ligne":
 			# 🌐 Globe : cercle, méridien, équateur
 			c.draw_arc(centre, r, 0.0, TAU, 32, couleur, t * 0.09, true)
@@ -281,6 +301,8 @@ func _montrer_menu(visible_menu: bool) -> void:
 		socle.visible = visible_menu
 	if cadre_pieces != null:
 		cadre_pieces.visible = visible_menu
+	if cadre_niveau != null:
+		cadre_niveau.visible = visible_menu
 	if ornement != null:
 		ornement.visible = visible_menu
 		version.visible = visible_menu
@@ -311,12 +333,52 @@ func _construire_boutique() -> void:
 	compteur_pieces.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
 	compteur_pieces.add_theme_constant_override("outline_size", 8)
 	$UI.add_child(cadre_pieces)
+	# 🏅 Niveau et titre sous les pièces, avec une petite barre d'XP
+	cadre_niveau = VBoxContainer.new()
+	cadre_niveau.name = "Niveau"
+	cadre_niveau.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	cadre_niveau.offset_left = -360.0
+	cadre_niveau.offset_right = -24.0
+	cadre_niveau.offset_top = 54.0
+	cadre_niveau.offset_bottom = 90.0
+	cadre_niveau.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	cadre_niveau.add_theme_constant_override("separation", 3)
+	texte_niveau = Label.new()
+	texte_niveau.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	texte_niveau.add_theme_font_size_override("font_size", 17)
+	texte_niveau.add_theme_color_override("font_color", Color(0.93, 0.91, 0.97))
+	texte_niveau.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
+	texte_niveau.add_theme_constant_override("outline_size", 6)
+	cadre_niveau.add_child(texte_niveau)
+	var porte := HBoxContainer.new()
+	porte.alignment = BoxContainer.ALIGNMENT_END
+	var zone := Control.new()
+	zone.custom_minimum_size = Vector2(160.0, 6.0)
+	var fond_xp := ColorRect.new()
+	fond_xp.color = Color(1.0, 1.0, 1.0, 0.18)
+	fond_xp.size = Vector2(160.0, 6.0)
+	zone.add_child(fond_xp)
+	barre_xp = ColorRect.new()
+	barre_xp.color = ACCENT
+	barre_xp.size = Vector2(0.0, 6.0)
+	zone.add_child(barre_xp)
+	porte.add_child(zone)
+	cadre_niveau.add_child(porte)
+	$UI.add_child(cadre_niveau)
 	_rafraichir_pieces()
 
 
 func _rafraichir_pieces() -> void:
 	var n: int = Partie.pieces
 	compteur_pieces.text = "%d pièce%s" % [n, "" if n == 1 else "s"]
+	if texte_niveau != null:
+		# 🏅 « Niveau 3  ·  Bagarreur  ·  2 étoiles » et la barre d'XP du niveau en cours
+		var progres: Array[int] = Partie.progres_niveau()
+		var etoiles := ""
+		if Partie.etoiles > 0:
+			etoiles = "  ·  %d étoile%s" % [Partie.etoiles, "" if Partie.etoiles == 1 else "s"]
+		texte_niveau.text = "Niveau %d  ·  %s%s" % [Partie.niveau(), Partie.titre(), etoiles]
+		barre_xp.size.x = 160.0 * float(progres[0]) / float(maxi(progres[1], 1))
 
 
 func _ouvrir_boutique() -> void:
@@ -326,6 +388,30 @@ func _ouvrir_boutique() -> void:
 
 func _fermer_boutique() -> void:
 	panneau_boutique.visible = false
+	_montrer_menu(true)
+	_rafraichir_pieces()
+
+
+## 🕹️ Panneau Arcade (scripts/arcade.gd)
+func _construire_arcade() -> void:
+	panneau_arcade = SCRIPT_ARCADE.new()
+	panneau_arcade.name = "Arcade"
+	panneau_arcade.visible = false
+	panneau_arcade.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	panneau_arcade.set_anchors_preset(Control.PRESET_CENTER)
+	panneau_arcade.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panneau_arcade.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(panneau_arcade)
+	panneau_arcade.ferme.connect(_fermer_arcade)
+
+
+func _ouvrir_arcade() -> void:
+	_montrer_menu(false)
+	panneau_arcade.ouvrir()
+
+
+func _fermer_arcade() -> void:
+	panneau_arcade.visible = false
 	_montrer_menu(true)
 	_rafraichir_pieces()
 
@@ -502,12 +588,12 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) 		or (panneau_en_ligne != null and panneau_en_ligne.visible) or autre_jeu_ouvert or stats_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or autre_jeu_ouvert or stats_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible):
-		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne) qui écoute
+	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible):
+		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne, arcade) qui écoute
 	if autre_jeu_ouvert:
 		if Partie.action_pressee(event, "ui_cancel"):
 			Sons.jouer("retour")
@@ -540,17 +626,32 @@ func _valider() -> void:
 	match ENTREES[selection][1]:
 		"jouer":
 			get_tree().change_scene_to_file(SCENE_SELECTION)
+		"arcade":
+			_ouvrir_arcade()
 		"stats":
 			var parties := Partie.victoires + Partie.defaites
 			var taux := int(round(100.0 * Partie.victoires / parties)) if parties > 0 else 0
-			texte_stats.text = "Victoires : %d\nDéfaites : %d\nParties jouées : %d\nTaux de victoire : %d %%" % [Partie.victoires, Partie.defaites, parties, taux]
+			# 🏅 D'abord la progression : niveau, titre, XP, étoiles de la semaine, Arcade
+			var progres: Array[int] = Partie.progres_niveau()
+			texte_stats.text = "Niveau %d  ·  %s        (%d / %d XP vers le niveau %d)" % [Partie.niveau(), Partie.titre(), progres[0], progres[1], Partie.niveau() + 1]
+			texte_stats.text += "\nÉtoiles de la semaine : %d        Arcades terminées : %d" % [Partie.etoiles, Partie.arcade_finies]
+			if not Partie.arcade_records.is_empty():
+				texte_stats.text += "        Meilleur temps : %s" % Partie.temps_texte(float(Partie.arcade_records[0]["temps"]))
+			texte_stats.text += "\n\nVictoires : %d\nDéfaites : %d\nParties jouées : %d\nTaux de victoire : %d %%" % [Partie.victoires, Partie.defaites, parties, taux]
 			# 📊 Le bilan de chaque combattant que tu as joué, les plus joués d'abord
 			var ids: Array = Partie.stats_persos.keys()
 			ids.sort_custom(func(a: String, b: String) -> bool: return int(Partie.stats_persos[a]["parties"]) > int(Partie.stats_persos[b]["parties"]))
 			texte_stats.text += "\n\nPar combattant :" if not ids.is_empty() else "\n\nPar combattant : joue un match !"
 			for id in ids:
 				var s: Dictionary = Partie.stats_persos[id]
-				texte_stats.text += "\n%s : %d parties, %d victoires, %d KO donnés, %d reçus" % [Partie.nom_affiche(String(id)), int(s.get("parties", 0)), int(s.get("victoires", 0)), int(s.get("ko_donnes", 0)), int(s.get("ko_recus", 0))]
+				# 🏅 Le rang gagné avec lui, ou ce qu'il manque pour le premier
+				var rang: Dictionary = Partie.rang_de(String(id))
+				var mention := ""
+				if String(rang["nom"]) != "":
+					mention = "  ·  rang %s" % String(rang["nom"])
+				elif int(rang["suivant"]) > 0:
+					mention = "  ·  Bronze à %d victoires" % int(rang["suivant"])
+				texte_stats.text += "\n%s : %d parties, %d victoires, %d KO donnés, %d reçus%s" % [Partie.nom_affiche(String(id)), int(s.get("parties", 0)), int(s.get("victoires", 0)), int(s.get("ko_donnes", 0)), int(s.get("ko_recus", 0)), mention]
 			_montrer_menu(false)
 			panneau_stats.visible = true
 			stats_ouvertes = true

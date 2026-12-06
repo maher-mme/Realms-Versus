@@ -25,6 +25,7 @@ var modeles := {} ## id -> sprite modèle (dupliqué pour chaque carte)
 var noms := {} ## id -> nom affiché (avec ses accents)
 var animation_message: Tween = null
 var lignes_defis: Array[Label] = [] ## 🗓️ les trois défis du jour
+var ligne_semaine: Label = null ## 📅 le défi de la semaine, sous ceux du jour
 
 
 func _ready() -> void:
@@ -84,6 +85,11 @@ func _ready() -> void:
 		l.add_theme_font_size_override("font_size", 15)
 		rangee_defis.add_child(l)
 		lignes_defis.append(l)
+	# 📅 Le défi de la semaine, plus dur et mieux payé, en dessous
+	ligne_semaine = Label.new()
+	ligne_semaine.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ligne_semaine.add_theme_font_size_override("font_size", 15)
+	bloc_defis.add_child(ligne_semaine)
 	var aide := Label.new()
 	aide.text = "Chaque match en local rapporte des pièces : %d si tu gagnes, %d si tu perds." % [Partie.PIECES_VICTOIRE, Partie.PIECES_DEFAITE]
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -144,24 +150,34 @@ func _carte(id: String) -> Dictionary:
 	return {"id": id, "cadre": cadre, "sprite": sprite, "prix": prix, "cadenas": cadenas, "apercu": apercu}
 
 
+## 🖼️ Le sprite modèle d'un combattant (hors de l'arbre, à dupliquer) et son nom affiché, lus
+## dans sa scène ; sert aussi au panneau Arcade. {"sprite": AnimatedSprite2D, "nom": String}
+static func charger_modele(id: String) -> Dictionary:
+	var instance := Partie.scene_personnage(id).instantiate()
+	var original: AnimatedSprite2D = instance.get_node("Sprite")
+	var sprite: AnimatedSprite2D = original.duplicate()
+	var hauteur_corps := 95.0
+	var forme: CollisionShape2D = instance.get_node_or_null("Forme")
+	if forme != null and forme.shape is RectangleShape2D:
+		hauteur_corps = forme.shape.size.y
+	sprite.set_meta("facteur_echelle", original.scale.x / 0.5 * minf(1.0, 95.0 / hauteur_corps))
+	var nom := Partie.nom_affiche(id)
+	if instance.has_method("nom_affiche"):
+		# 🏷️ Le nom de la scène sert s'il a un espace ou un accent (« Mère Gertrude »), sinon
+		# celui tiré de l'identifiant (« Roi Demon » plutôt que « RoiDemon »), comme menu.gd
+		var nom_scene := String(instance.nom_affiche())
+		if nom_scene.contains(" ") or nom_scene.to_utf8_buffer().size() != nom_scene.length():
+			nom = nom_scene
+	instance.free()
+	return {"sprite": sprite, "nom": nom}
+
+
 ## 🖼️ Copie du sprite d'un combattant, comme dans le menu de sélection (voir menu.gd)
 func _sprite_de(id: String) -> AnimatedSprite2D:
 	if not modeles.has(id):
-		var instance := Partie.scene_personnage(id).instantiate()
-		var original: AnimatedSprite2D = instance.get_node("Sprite")
-		var sprite: AnimatedSprite2D = original.duplicate()
-		var hauteur_corps := 95.0
-		var forme: CollisionShape2D = instance.get_node_or_null("Forme")
-		if forme != null and forme.shape is RectangleShape2D:
-			hauteur_corps = forme.shape.size.y
-		sprite.set_meta("facteur_echelle", original.scale.x / 0.5 * minf(1.0, 95.0 / hauteur_corps))
-		if instance.has_method("nom_affiche"):
-			# 🏷️ Le nom de la scène sert s'il a un espace ou un accent (« Mère Gertrude »), sinon
-			# celui tiré de l'identifiant (« Roi Demon » plutôt que « RoiDemon »), comme menu.gd
-			var nom_scene := String(instance.nom_affiche())
-			noms[id] = nom_scene if (nom_scene.contains(" ") or nom_scene.to_utf8_buffer().size() != nom_scene.length()) else Partie.nom_affiche(id)
-		instance.free()
-		modeles[id] = sprite
+		var m := charger_modele(id)
+		modeles[id] = m["sprite"]
+		noms[id] = m["nom"]
 	var copie: AnimatedSprite2D = modeles[id].duplicate()
 	copie.play("repos")
 	return copie
@@ -207,6 +223,11 @@ func _rafraichir() -> void:
 			lignes_defis[k].add_theme_color_override("font_color", VERT if fait else GRIS)
 		else:
 			lignes_defis[k].text = ""
+	var semaine: Dictionary = Partie.defi_de_la_semaine()
+	var fait_semaine := bool(semaine["fait"])
+	var etat := "•  réussi" if fait_semaine else "(%d / %d)" % [int(semaine["progres"]), int(semaine["param"])]
+	ligne_semaine.text = "Défi de la semaine (+%d pièces, +%d XP, 1 étoile) :  %s  %s" % [Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE, String(semaine["texte"]), etat]
+	ligne_semaine.add_theme_color_override("font_color", VERT if fait_semaine else Color("ffd36b"))
 	for k in cartes.size():
 		var c: Dictionary = cartes[k]
 		var id: String = c["id"]

@@ -240,6 +240,13 @@ func _ready() -> void:
 		couleur_joueur1 = int(reglages.get_value("partie", "couleur_joueur1", 0))
 		couleur_joueur2 = int(reglages.get_value("partie", "couleur_joueur2", 0))
 		pieces = int(reglages.get_value("progression", "pieces", 0))
+		xp = maxi(int(reglages.get_value("progression", "xp", 0)), 0)
+		etoiles = maxi(int(reglages.get_value("progression", "etoiles", 0)), 0)
+		arcade_finies = maxi(int(reglages.get_value("arcade", "finies", 0)), 0)
+		var json_records: Variant = JSON.parse_string(String(reglages.get_value("arcade", "records", "[]")))
+		arcade_records = json_records if json_records is Array else []
+		var json_semaine: Variant = JSON.parse_string(String(reglages.get_value("defis", "semaine", "{}")))
+		defi_semaine = json_semaine if json_semaine is Dictionary else {}
 		defis_date = String(reglages.get_value("defis", "date", ""))
 		matchs_du_jour = int(reglages.get_value("defis", "matchs", 0))
 		var json_defis: Variant = JSON.parse_string(String(reglages.get_value("defis", "json", "[]")))
@@ -428,6 +435,11 @@ func _sauver_reglages() -> void:
 	reglages.set_value("partie", "joueur2", joueur2)
 	reglages.set_value("partie", "equipes", equipes)
 	reglages.set_value("progression", "pieces", pieces)
+	reglages.set_value("progression", "xp", xp)
+	reglages.set_value("progression", "etoiles", etoiles)
+	reglages.set_value("arcade", "finies", arcade_finies)
+	reglages.set_value("arcade", "records", JSON.stringify(arcade_records))
+	reglages.set_value("defis", "semaine", JSON.stringify(defi_semaine))
 	reglages.set_value("defis", "date", defis_date)
 	reglages.set_value("defis", "matchs", matchs_du_jour)
 	reglages.set_value("defis", "json", JSON.stringify(defis))
@@ -444,6 +456,18 @@ func _sauver_reglages() -> void:
 	reglages.set_value("partie", "couleur_joueur2", couleur_joueur2)
 	for b in couleurs_bots.size():
 		reglages.set_value("partie", "couleur_bot_%d" % (b + 1), couleurs_bots[b])
+	if arcade_actif:
+		# 🕹️ Pendant une Arcade, ce sont TES réglages d'avant qui sont gardés sur le disque
+		# (si le jeu est fermé en pleine Arcade, tu retrouves ton mode, tes vies, tes bots)
+		reglages.set_value("jeu", "vies", arcade_reglages["vies"])
+		reglages.set_value("jeu", "mode_jeu", arcade_reglages["mode_jeu"])
+		reglages.set_value("partie", "nombre_joueurs", arcade_reglages["nombre_joueurs"])
+		reglages.set_value("partie", "joueur2_actif", arcade_reglages["joueur2_actif"])
+		reglages.set_value("partie", "equipes", arcade_reglages["equipes"])
+		reglages.set_value("partie", "joueur1", arcade_reglages["joueur1"])
+		for b in 3:
+			reglages.set_value("partie", "niveau_bot_%d" % (b + 1), arcade_reglages["niveaux_bots"][b])
+			reglages.set_value("partie", "choix_bot_%d" % (b + 1), arcade_reglages["choix_bots"][b])
 	reglages.save(FICHIER_REGLAGES)
 	if OS.has_feature("web"):
 		# 🌐 Copie de secours dans le navigateur (le disque virtuel de Godot peut être perdu)
@@ -587,12 +611,7 @@ func verifier_defis(id_perso: String, victoire: bool, ko_donnes: int, ko_recus: 
 	var reussis: Array[String] = []
 	defis_du_jour()
 	matchs_du_jour += 1
-	var expert := false
-	for b in nombre_bots():
-		if en_equipes() and b == 0:
-			continue # 🤝 (le bot 1 est mon allié en 2 contre 2)
-		if b < niveaux_bots.size() and niveaux_bots[b] == NIVEAUX.size() - 1:
-			expert = true
+	var expert := bot_expert_present()
 	for d in defis:
 		if bool(d["fait"]):
 			continue
@@ -626,6 +645,381 @@ func verifier_defis(id_perso: String, victoire: bool, ko_donnes: int, ko_recus: 
 			reussis.append(String(d["texte"]))
 	_sauver_reglages()
 	return reussis
+
+
+## 🤖 Un bot Expert en face (pas mon allié en 2 contre 2)
+func bot_expert_present() -> bool:
+	for b in nombre_bots():
+		if en_equipes() and b == 0:
+			continue # 🤝 (le bot 1 est mon allié en 2 contre 2)
+		if b < niveaux_bots.size() and niveaux_bots[b] == NIVEAUX.size() - 1:
+			return true
+	return false
+
+
+# 🏅 --- Progression : XP, niveaux, titres, rangs par combattant ---------------------------
+
+const XP_VICTOIRE := 40
+const XP_DEFAITE := 15
+const XP_ETAPE_ARCADE := 30
+const XP_ARCADE_FINIE := 150
+const XP_DEFI_SEMAINE := 300
+## 🏅 Titre porté à partir d'un niveau : [niveau, titre] (le dernier atteint s'affiche)
+const TITRES := [[1, "Novice"], [2, "Apprenti"], [4, "Bagarreur"], [6, "Combattant"], [8, "Vétéran"], [10, "Champion"], [13, "Maître"], [16, "Légende"], [20, "Mythe"]]
+## 🏅 Rang d'un combattant d'après tes victoires avec lui : [victoires, nom, couleur]
+const RANGS := [[3, "Bronze", Color("d08a4a")], [10, "Argent", Color("cfd3e0")], [25, "Or", Color("f2c14e")], [60, "Diamant", Color("8ef0ff")]]
+var xp := 0 ## 🏅 points d'expérience (enregistrés)
+var etoiles := 0 ## ⭐ défis de la semaine réussis (enregistrés)
+
+
+## 🏅 XP qu'il faut pour passer du niveau n au suivant : 120 au niveau 1, puis 40 de plus par niveau
+static func xp_du_niveau(n: int) -> int:
+	return 80 + 40 * maxi(n, 1)
+
+
+## 🏅 Niveau atteint avec un total de points (1 au départ)
+static func niveau_pour(points: int) -> int:
+	var n := 1
+	var reste := maxi(points, 0)
+	while reste >= xp_du_niveau(n):
+		reste -= xp_du_niveau(n)
+		n += 1
+	return n
+
+
+func niveau() -> int:
+	return niveau_pour(xp)
+
+
+## 🏅 [points déjà faits dans le niveau en cours, points que demande ce niveau]
+func progres_niveau() -> Array[int]:
+	var n := 1
+	var reste := maxi(xp, 0)
+	while reste >= xp_du_niveau(n):
+		reste -= xp_du_niveau(n)
+		n += 1
+	return [reste, xp_du_niveau(n)]
+
+
+static func titre_du_niveau(n: int) -> String:
+	var t := String(TITRES[0][1])
+	for paire in TITRES:
+		if n >= int(paire[0]):
+			t = String(paire[1])
+	return t
+
+
+func titre() -> String:
+	return titre_du_niveau(niveau())
+
+
+## 🏅 Ce que rapporte un match normal (en ligne : moitié en plus)
+func calculer_xp(victoire: bool) -> int:
+	var n := XP_VICTOIRE if victoire else XP_DEFAITE
+	return int(n * 1.5) if en_ligne else n
+
+
+## 🏅 Ajoute des points ; renvoie le nouveau niveau si on vient d'en passer un, sinon 0
+func gagner_xp(n: int) -> int:
+	var avant := niveau()
+	xp += maxi(n, 0)
+	_sauver_reglages()
+	return niveau() if niveau() > avant else 0
+
+
+## 🏅 Rang d'un combattant : {nom ("" si aucun encore), couleur, victoires, suivant (victoires
+## du prochain rang, 0 au dernier)}
+func rang_de(id: String) -> Dictionary:
+	var s: Dictionary = stats_persos.get(id, {})
+	var v := int(s.get("victoires", 0))
+	var r := {"nom": "", "couleur": Color(0.8, 0.8, 0.86), "victoires": v, "suivant": 0}
+	for palier in RANGS:
+		if v >= int(palier[0]):
+			r["nom"] = String(palier[1])
+			r["couleur"] = palier[2]
+		elif int(r["suivant"]) == 0:
+			r["suivant"] = int(palier[0])
+	return r
+
+
+# 📅 --- Défi de la semaine ------------------------------------------------------------------
+
+const PIECES_DEFI_SEMAINE := 80
+const TYPES_DEFIS_SEMAINE := ["arcade", "victoires", "expert", "sans_chute", "ko", "persos"]
+var defi_semaine := {} ## 📅 {semaine, type, param, texte, progres, liste, fait}
+
+
+## 📅 Numéro de la semaine (du lundi au dimanche) d'une date, en secondes locales depuis 1970
+static func semaine_de(secondes: float) -> String:
+	return "S%d" % int(floor((secondes / 86400.0 + 3.0) / 7.0)) # (le 1er janvier 1970 était un jeudi)
+
+
+func semaine_actuelle() -> String:
+	var d := Time.get_datetime_dict_from_system()
+	d["hour"] = 12
+	d["minute"] = 0
+	d["second"] = 0
+	return semaine_de(float(Time.get_unix_time_from_datetime_dict(d)))
+
+
+## 📅 Le défi de cette semaine : le même du lundi au dimanche, un nouveau le lundi suivant
+func defi_de_la_semaine() -> Dictionary:
+	var cle := semaine_actuelle()
+	var valide := defi_semaine.has_all(["semaine", "type", "param", "texte", "progres", "liste", "fait"])
+	if not valide or String(defi_semaine["semaine"]) != cle:
+		defi_semaine = tirer_defi_semaine(cle)
+		_sauver_reglages()
+	return defi_semaine
+
+
+## 📅 Un défi plus dur que ceux du jour, toujours le même pour une semaine donnée
+func tirer_defi_semaine(cle: String) -> Dictionary:
+	var g := RandomNumberGenerator.new()
+	g.seed = hash("semaine " + cle)
+	var type: String = TYPES_DEFIS_SEMAINE[g.randi_range(0, TYPES_DEFIS_SEMAINE.size() - 1)]
+	var param := 1
+	var texte := ""
+	match type:
+		"arcade":
+			texte = "Termine l'Arcade"
+		"victoires":
+			param = 7
+			texte = "Gagne 7 matchs cette semaine"
+		"expert":
+			param = 3
+			texte = "Gagne 3 matchs contre un bot Expert"
+		"sans_chute":
+			param = 3
+			texte = "Gagne 3 matchs sans perdre une seule vie"
+		"ko":
+			param = 25
+			texte = "Fais 25 KO cette semaine"
+		"persos":
+			param = 5
+			texte = "Gagne avec 5 combattants différents"
+	return {"semaine": cle, "type": type, "param": param, "texte": texte, "progres": 0, "liste": [], "fait": false}
+
+
+## 📅 Après un vrai match (ou une Arcade terminée) : avance le défi de la semaine ; s'il vient
+## d'être réussi, donne ses pièces, son XP et une étoile, et renvoie {reussi, texte, niveau}
+func verifier_defi_semaine(id_perso: String, victoire: bool, ko_donnes: int, ko_recus: int, arcade_finie: bool) -> Dictionary:
+	var d := defi_de_la_semaine()
+	if bool(d["fait"]):
+		return {"reussi": false}
+	var progres := int(d["progres"])
+	match String(d["type"]):
+		"arcade":
+			if arcade_finie:
+				progres += 1
+		"victoires":
+			if victoire:
+				progres += 1
+		"expert":
+			if victoire and bot_expert_present():
+				progres += 1
+		"sans_chute":
+			if victoire and ko_recus == 0:
+				progres += 1
+		"ko":
+			progres += ko_donnes
+		"persos":
+			if victoire:
+				var liste: Array = d["liste"]
+				if not liste.has(id_perso):
+					liste.append(id_perso)
+				d["liste"] = liste
+				progres = liste.size()
+	d["progres"] = mini(progres, int(d["param"]))
+	if progres >= int(d["param"]):
+		d["fait"] = true
+		pieces += PIECES_DEFI_SEMAINE
+		etoiles += 1
+		var n := gagner_xp(XP_DEFI_SEMAINE) # (enregistre)
+		return {"reussi": true, "texte": String(d["texte"]), "niveau": n}
+	_sauver_reglages()
+	return {"reussi": false}
+
+
+# 🕹️ --- Mode Arcade -------------------------------------------------------------------------
+# Sept combats d'affilée, de plus en plus durs, le Roi démon à la fin ; le chrono des combats
+# tourne et les cinq meilleurs temps sont gardés. Perdre termine l'Arcade (les pièces des
+# étapes réussies restent acquises). Tes réglages (mode, vies, bots…) sont mis de côté
+# pendant l'Arcade et rendus à la fin.
+
+## 🕹️ Par étape : [niveau des bots (indice dans NIVEAUX), nombre d'adversaires] ; la dernière = le boss
+const ARCADE_ETAPES := [[0, 1], [1, 1], [1, 1], [2, 1], [2, 2], [3, 1], [4, 1]]
+const ARCADE_BOSS := "roi_demon"
+const ARCADE_TERRAIN_BOSS := "chateau_noir"
+const ARCADE_VIES := 3
+const PIECES_ETAPE_ARCADE := 15
+const PIECES_ARCADE_FINIE := 100
+const ARCADE_RECORDS_MAX := 5
+const SCENE_COMBAT := "res://scenes/combat.tscn"
+var arcade_actif := false
+var arcade_etape := 0 ## 🕹️ étape en cours, à partir de 0
+var arcade_temps := 0.0 ## 🕹️ secondes de combat cumulées (sans la pause ni le « Prêt ? »)
+var arcade_adversaires: Array = [] ## 🕹️ par étape, les ids des adversaires
+var arcade_terrains: Array[String] = []
+var arcade_reglages := {} ## 🕹️ tes réglages d'avant l'Arcade, rendus à la fin
+var arcade_records: Array = [] ## 🕹️ {perso, temps, date} : les meilleurs temps (enregistrés)
+var arcade_finies := 0 ## 🕹️ Arcades terminées (enregistré)
+var arcade_a_rouvrir := false ## 🕹️ le menu principal rouvre le panneau Arcade (fin ou abandon)
+
+
+## 🕹️ Prépare une Arcade avec ce combattant et lance le premier combat
+func arcade_commencer(perso: String) -> void:
+	arcade_preparer(perso, randi())
+	arcade_lancer_etape()
+
+
+## 🕹️ Met tes réglages de côté, règle le match type Arcade et tire les étapes (sans rien lancer)
+func arcade_preparer(perso: String, graine: int) -> void:
+	if not arcade_actif:
+		arcade_reglages = {"vies": vies, "mode_jeu": mode_jeu, "nombre_joueurs": nombre_joueurs, "joueur2_actif": joueur2_actif,
+			"equipes": equipes, "joueur1": joueur1, "terrain": terrain, "niveaux_bots": niveaux_bots.duplicate(), "choix_bots": choix_bots.duplicate()}
+	arcade_actif = true
+	arcade_etape = 0
+	arcade_temps = 0.0
+	joueur1 = perso if est_debloque(perso) else GRATUITS[0]
+	joueur2_actif = false
+	equipes = false
+	mode_jeu = 0
+	vies = ARCADE_VIES
+	en_ligne = false
+	arcade_tirer(joueur1, graine)
+
+
+## 🕹️ Tire les adversaires (tous différents tant que possible, jamais toi ni le boss avant la fin)
+## et les terrains de chaque étape ; la graine rend le tirage rejouable par les tests
+func arcade_tirer(perso: String, graine: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = graine
+	var ids := personnages_disponibles()
+	ids.erase(perso)
+	var boss := ARCADE_BOSS if ids.has(ARCADE_BOSS) else ""
+	if boss != "":
+		ids.erase(boss)
+	var sac: Array[String] = []
+	arcade_adversaires = []
+	for k in ARCADE_ETAPES.size():
+		var etape: Array = []
+		if k == ARCADE_ETAPES.size() - 1 and boss != "":
+			etape.append(boss)
+		for n in int(ARCADE_ETAPES[k][1]):
+			if etape.size() >= int(ARCADE_ETAPES[k][1]):
+				break
+			if sac.is_empty():
+				sac.assign(ids)
+				if sac.is_empty():
+					sac.append(perso) # (un seul combattant dans le jeu : contre lui-même)
+			etape.append(sac.pop_at(g.randi_range(0, sac.size() - 1)))
+		arcade_adversaires.append(etape)
+	var terrains := terrains_disponibles()
+	arcade_terrains = []
+	var sac_terrains: Array[String] = []
+	for k in ARCADE_ETAPES.size():
+		if k == ARCADE_ETAPES.size() - 1 and terrains.has(ARCADE_TERRAIN_BOSS):
+			arcade_terrains.append(ARCADE_TERRAIN_BOSS) # 🏰 le boss chez lui
+			continue
+		if sac_terrains.is_empty():
+			sac_terrains.assign(terrains)
+			sac_terrains.erase(ARCADE_TERRAIN_BOSS)
+			if sac_terrains.is_empty():
+				sac_terrains.append(terrain_jouable("terrain_de_base"))
+		arcade_terrains.append(sac_terrains.pop_at(g.randi_range(0, sac_terrains.size() - 1)))
+
+
+## 🕹️ Règle le match de l'étape en cours et le lance (écran de chargement, puis combat)
+func arcade_lancer_etape() -> void:
+	arcade_regler_etape()
+	lancer(SCENE_COMBAT)
+
+
+## 🕹️ Les adversaires, leur niveau et le terrain de l'étape en cours
+func arcade_regler_etape() -> void:
+	var e: Array = ARCADE_ETAPES[arcade_etape]
+	var adversaires: Array = arcade_adversaires[arcade_etape]
+	nombre_joueurs = 1 + adversaires.size()
+	for b in niveaux_bots.size():
+		niveaux_bots[b] = int(e[0])
+	pnjs.assign(adversaires)
+	for b in choix_bots.size():
+		choix_bots[b] = String(adversaires[b]) if b < adversaires.size() else "?"
+	terrain = arcade_terrains[arcade_etape]
+
+
+func arcade_etape_suivante() -> void:
+	arcade_etape = mini(arcade_etape + 1, ARCADE_ETAPES.size() - 1)
+	arcade_lancer_etape()
+
+
+## 🕹️ Fin d'un combat d'Arcade : pièces et XP de l'étape (plus la prime si c'était le boss),
+## record noté ; renvoie {pieces, xp, niveau (nouveau niveau ou 0), fini, perdu, record (place 1 à 5 ou 0)}
+func arcade_resultat(victoire: bool) -> Dictionary:
+	var r := {"pieces": 0, "xp": 0, "niveau": 0, "fini": false, "perdu": not victoire, "record": 0}
+	if not arcade_actif or not victoire:
+		return r
+	r["pieces"] = PIECES_ETAPE_ARCADE
+	r["xp"] = XP_ETAPE_ARCADE
+	if arcade_etape >= ARCADE_ETAPES.size() - 1:
+		r["fini"] = true
+		r["pieces"] = int(r["pieces"]) + PIECES_ARCADE_FINIE
+		r["xp"] = int(r["xp"]) + XP_ARCADE_FINIE
+		arcade_finies += 1
+		r["record"] = arcade_noter_record(joueur1, arcade_temps)
+	gagner_pieces(int(r["pieces"]))
+	r["niveau"] = gagner_xp(int(r["xp"]))
+	return r
+
+
+## 🕹️ Garde ce temps s'il est parmi les cinq meilleurs ; renvoie sa place (1 = le meilleur), ou 0
+func arcade_noter_record(perso: String, temps: float) -> int:
+	var entree := {"perso": perso, "temps": snappedf(temps, 0.1), "date": Time.get_date_string_from_system()}
+	arcade_records.append(entree)
+	arcade_records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["temps"]) < float(b["temps"]))
+	var place := arcade_records.find(entree) + 1
+	if arcade_records.size() > ARCADE_RECORDS_MAX:
+		arcade_records.resize(ARCADE_RECORDS_MAX)
+	_sauver_reglages()
+	return place if place <= ARCADE_RECORDS_MAX else 0
+
+
+## 🕹️ Fin de l'Arcade (terminée, perdue ou abandonnée) : tes réglages d'avant sont rendus
+func arcade_terminer() -> void:
+	if not arcade_actif:
+		return
+	arcade_actif = false
+	for cle in ["vies", "mode_jeu", "nombre_joueurs", "joueur2_actif", "equipes", "joueur1", "terrain"]:
+		set(cle, arcade_reglages[cle])
+	niveaux_bots.assign(arcade_reglages["niveaux_bots"])
+	choix_bots.assign(arcade_reglages["choix_bots"])
+	arcade_reglages = {}
+	_sauver_reglages()
+
+
+## 🕹️ « Combat 3/7 »
+func arcade_nom_etape(k := -1) -> String:
+	var e := arcade_etape if k < 0 else k
+	return "Combat %d/%d" % [e + 1, ARCADE_ETAPES.size()]
+
+
+## 🕹️ « Zahir (Normal) sur Désert » ; à deux adversaires : « Zahir et Sélène (Normal) sur Désert »
+func arcade_description_etape(k := -1) -> String:
+	var e := arcade_etape if k < 0 else k
+	if e < 0 or e >= arcade_adversaires.size():
+		return ""
+	var noms: Array[String] = []
+	for id in arcade_adversaires[e]:
+		noms.append(nom_affiche(String(id)))
+	return "%s (%s) sur %s" % [" et ".join(noms), nom_du_niveau(int(ARCADE_ETAPES[e][0])), nom_terrain(arcade_terrains[e])]
+
+
+## ⏱️ « 4 min 32 s » (« 48 s » sous la minute)
+static func temps_texte(secondes: float) -> String:
+	var total := int(round(secondes))
+	if total < 60:
+		return "%d s" % total
+	return "%d min %02d s" % [total / 60, total % 60]
 
 
 ## 💾 Terrains dans l'ordre du menu : celui de NOMS_TERRAINS (les terrains d'origine

@@ -47,7 +47,7 @@ func _run() -> void:
 		var m: Dictionary = d[id]
 		var date := Time.get_datetime_dict_from_unix_time(int(float(m.get("date", 0.0)) / 1000.0))
 		print("—————————————————————————————")
-		print("🕒 %02d/%02d/%04d %02d:%02d  ·  version %s  ·  %s  ·  code %s" % [date["day"], date["month"], date["year"], date["hour"], date["minute"], m.get("version", "?"), m.get("plateforme", "?"), m.get("code", "")])
+		print("🕒 %02d/%02d/%04d %02d:%02d  ·  version %s  ·  %s  ·  joueur %s" % [date["day"], date["month"], date["year"], date["hour"], date["minute"], m.get("version", "?"), m.get("plateforme", "?"), String(m.get("code", "")) if String(m.get("code", "")) != "" else "anonyme"])
 		print(String(m.get("texte", "")))
 	print("—————————————————————————————")
 	if EFFACER_APRES_LECTURE:

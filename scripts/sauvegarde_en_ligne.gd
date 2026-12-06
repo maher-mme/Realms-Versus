@@ -14,7 +14,8 @@ signal etat_change(texte: String) ## ☁️ pour le panneau Paramètres
 const ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const LONGUEUR_CODE := 16
 const DELAI_ENVOI := 3.0 ## s après le dernier enregistrement local
-const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos", "tutoriel_fait", "defis_date", "matchs_du_jour", "defis", "pseudo", "pseudo_reserve"]
+const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos", "tutoriel_fait", "defis_date", "matchs_du_jour", "defis", "pseudo", "pseudo_reserve",
+	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine"] # 🏅 progression et Arcade (depuis la 1.13)
 
 var code := "" ## ☁️ le code de sauvegarde (Partie.code_sauvegarde)
 var horodatage := 0.0 ## ☁️ date (s Unix) de la dernière progression connue, locale ou en ligne
@@ -195,8 +196,14 @@ func _depaqueter(p: Dictionary) -> void:
 					if not liste.has(id):
 						liste.append(id)
 				Partie.debloques = liste
-			"pieces", "victoires", "defaites", "matchs_du_jour":
+			"pieces", "victoires", "defaites", "matchs_du_jour", "xp", "etoiles", "arcade_finies":
 				Partie.set(champ, int(valeur))
+			"arcade_records":
+				if valeur is Array:
+					Partie.arcade_records = valeur
+			"defi_semaine":
+				if valeur is Dictionary:
+					Partie.defi_semaine = valeur
 			"tutoriel_fait", "pseudo_reserve":
 				Partie.set(champ, bool(valeur) or bool(Partie.get(champ)))
 			"stats_persos":

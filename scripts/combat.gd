@@ -263,6 +263,8 @@ func _construire_collisions(profil: PackedVector2Array, plateformes: Array, lac:
 
 
 func _process(delta: float) -> void:
+	if Partie.arcade_actif and hud.chrono_actif and not hud.fini:
+		Partie.arcade_temps += delta # 🕹️ le chrono de l'Arcade : du « Partez ! » à la fin (la pause fige tout)
 	if hud.fini or Partie.reseau.invite_en_match():
 		return # 🌐 (en ligne, seul l'hôte fait tomber objets et cristaux)
 	# 💎 Les cristaux d'ultime tombent même si les objets sont désactivés, mais jamais deux à la
@@ -370,11 +372,22 @@ func _rejouer() -> void:
 		Partie.reseau.retour_salon() # 🌐 en ligne : retour au salon pour les deux, on s'y remet « prêt »
 		return
 	get_tree().paused = false
+	if Partie.arcade_actif:
+		# 🕹️ Arcade : l'étape suivante ; une Arcade finie ou perdue repart du premier combat
+		if bool(hud.arcade_bilan.get("fini", false)) or bool(hud.arcade_bilan.get("perdu", false)):
+			Partie.arcade_commencer(Partie.joueur1)
+		else:
+			Partie.arcade_etape_suivante()
+		return
 	Partie.choisir_pnjs()
 	Partie.lancer(scene_file_path) # ⏳ écran de chargement, puis la même scène (combat ou tutoriel)
 
 
 func _retour_menu() -> void:
+	if Partie.arcade_actif:
+		# 🕹️ Fin ou abandon de l'Arcade : tes réglages sont rendus, le menu rouvre le panneau Arcade
+		Partie.arcade_terminer()
+		Partie.arcade_a_rouvrir = true
 	if Partie.reseau.en_attente_bot:
 		# 🤖 Fin du combat d'attente : retour à l'écran du code, sans fermer le salon
 		Partie.reseau.fin_attente_bot()

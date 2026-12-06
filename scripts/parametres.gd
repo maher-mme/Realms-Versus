@@ -652,7 +652,7 @@ func _envoyer_signalement() -> void:
 		"version": String(Partie.reseau.VERSION_JEU),
 		"plateforme": OS.get_name(),
 		"date": {".sv": "timestamp"},
-		"code": Partie.code_sauvegarde,
+		"code": Partie.pseudo, # 📣 ton pseudo s'il y en a un (le champ s'appelle « code » dans la base, 16 signes max)
 	}
 	var erreur := http_signalement.request(String(Partie.reseau.URL_FIREBASE) + "/signalements.json", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(corps))
 	if erreur != OK:
