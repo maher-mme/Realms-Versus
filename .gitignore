@@ -35,3 +35,4 @@ Thumbs.db
 # 🔐 Secrets : jamais dans le projet (le vrai fichier vit dans AppData/Local/CuberraPublication)
 firebase-secret*.txt
 *.keystore
+outils/publier_site_resultat.txt
