@@ -32,7 +32,7 @@ const BOUTONS_COMBAT := [
 ]
 ## 📱 Le seul bouton des menus : Retour, en bas à gauche (le reste se touche directement)
 const BOUTONS_MENU := [
-	{"action": "ui_cancel", "coin": "bas_gauche", "a": Vector2(96.0, -72.0), "rayon": 46.0, "dessin": "retour", "couleur": Color("ff6b5e")},
+	{"action": "ui_cancel", "coin": "bas_gauche", "a": Vector2(74.0, -64.0), "rayon": 40.0, "dessin": "retour", "couleur": Color("ff6b5e")}, # 📐 (petit : il ne doit pas mordre sur les panneaux)
 ]
 const DIRECTIONS_COMBAT := ["p1_gauche", "p1_droite", "p1_haut", "p1_bas"]
 const DIRECTIONS_MENU := ["ui_left", "ui_right", "ui_up", "ui_down"]

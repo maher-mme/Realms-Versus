@@ -499,12 +499,18 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	var couleur: Color = gagnant.couleur if gagnant != null else ACCENT
 	if gagnant != null and gagnant.equipe != 0:
 		couleur = COULEURS_EQUIPES.get(gagnant.equipe, couleur)
+	# 📊 Lignes en plus sous le nom (pièces, défis, XP, niveau, rang, semaine, Arcade) : le
+	# bandeau s'épaissit pour qu'elles restent dessus au lieu de déborder sur le décor
+	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_niveau > 0) + int(not nouveau_rang.is_empty()) + int(bool(defi_semaine.get("reussi", false)))
+	if not arcade_bilan.is_empty():
+		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
+	var hauteur_bandeau := 220.0 + float(lignes_en_plus) * 30.0
 	var bandeau := ColorRect.new()
 	bandeau.color = Color(couleur, 0.9)
-	bandeau.size = Vector2(ecran.x * 1.6, 210.0)
+	bandeau.size = Vector2(ecran.x * 1.6, hauteur_bandeau)
 	bandeau.pivot_offset = bandeau.size * 0.5
 	bandeau.rotation = -0.07
-	bandeau.position = Vector2(-ecran.x * 1.6, ecran.y * 0.5 - 105.0)
+	bandeau.position = Vector2(-ecran.x * 1.6, ecran.y * 0.5 - hauteur_bandeau * 0.5)
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bandeau)
 	var liseret := ColorRect.new()
@@ -545,7 +551,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 
 	# 📊 Textes à droite
 	var colonne := VBoxContainer.new()
-	colonne.position = Vector2(ecran.x * 0.47, ecran.y * 0.5 - 132.0)
+	colonne.position = Vector2(ecran.x * 0.45, ecran.y * 0.5 - hauteur_bandeau * 0.5 - 12.0)
 	colonne.add_theme_constant_override("separation", 0)
 	colonne.modulate.a = 0.0
 	add_child(colonne)
@@ -632,7 +638,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	# encaissés, plus gros coup ; il apparaît après l'animation du vainqueur
 	var tableau := GridContainer.new()
 	tableau.columns = 7
-	tableau.add_theme_constant_override("h_separation", 18)
+	tableau.add_theme_constant_override("h_separation", 12) # 📐 (le tableau doit tenir à droite de l'écran)
 	tableau.add_theme_constant_override("v_separation", 2)
 	tableau.modulate.a = 0.0
 	for entete in ["", "KO donnés", "KO reçus", "Chutes", "Infligés", "Encaissés", "Plus gros coup"]:
@@ -674,6 +680,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	invite.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	invite.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	invite.position.y -= 70.0
+	invite.position.x -= ecran.x * 0.24 # 📐 à gauche, sous le vainqueur : le tableau des stats est à droite
 	invite.modulate.a = 0.0
 	add_child(invite)
 

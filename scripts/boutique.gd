@@ -43,7 +43,7 @@ func _ready() -> void:
 	solde = ligne_solde.get_meta("etiquette")
 	# 🛒 La vitrine défile : deux rangées visibles, la carte choisie est toujours amenée à l'écran
 	defilement = ScrollContainer.new()
-	defilement.custom_minimum_size = Vector2(740.0, 330.0)
+	defilement.custom_minimum_size = Vector2(740.0, 290.0) # 📱 (assez bas pour un écran de téléphone)
 	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defilement.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	colonne.add_child(defilement)
@@ -77,7 +77,7 @@ func _ready() -> void:
 	bloc_defis.add_child(titre_defis)
 	var rangee_defis := HBoxContainer.new()
 	rangee_defis.alignment = BoxContainer.ALIGNMENT_CENTER
-	rangee_defis.add_theme_constant_override("separation", 22)
+	rangee_defis.add_theme_constant_override("separation", 12) # (serré : le panneau ne doit pas toucher le bouton Retour tactile)
 	bloc_defis.add_child(rangee_defis)
 	for k in Partie.NOMBRE_DEFIS:
 		var l := Label.new()
@@ -90,8 +90,9 @@ func _ready() -> void:
 	ligne_semaine.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ligne_semaine.add_theme_font_size_override("font_size", 15)
 	bloc_defis.add_child(ligne_semaine)
+	# 🛒 Deux lignes d'aide courtes (une longue élargirait le panneau jusque sous le bouton Retour tactile)
 	var aide := Label.new()
-	aide.text = "Chaque match en local rapporte des pièces : %d si tu gagnes, %d si tu perds." % [Partie.PIECES_VICTOIRE, Partie.PIECES_DEFAITE]
+	aide.text = "Un match rapporte %d pièces (%d si tu perds)" % [Partie.PIECES_VICTOIRE, Partie.PIECES_DEFAITE]
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aide.add_theme_font_size_override("font_size", 16)
 	aide.add_theme_color_override("font_color", GRIS)

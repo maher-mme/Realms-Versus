@@ -214,7 +214,7 @@ func _styliser_titre() -> void:
 	ornement.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	ornement.offset_left = -200.0
 	ornement.offset_right = 200.0
-	ornement.offset_top = 196.0
+	ornement.offset_top = 176.0
 	ornement.offset_bottom = 220.0
 	ornement.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	ornement.draw.connect(func() -> void:
