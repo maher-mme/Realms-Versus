@@ -58,7 +58,7 @@ const DELAI_CONNEXION := 25.0 ## s après l'échange avant d'abandonner
 # un joueur au hasard.
 const URL_FIREBASE := "https://realms-versus-default-rtdb.europe-west1.firebasedatabase.app"
 const ALPHABET_SALON := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" ## pas de 0, O, 1, I
-const VERSION_JEU := "1.13" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
+const VERSION_JEU := "1.14" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
 const DELAI_SONDAGE := 2.0 ## s entre deux regards sur la réponse
 const DELAI_RAFRAICHIR := 240.0 ## s avant de renouveler l'invitation (les adresses vieillissent)
 const DELAI_RESCAN := 15.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)

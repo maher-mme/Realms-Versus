@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // 👥 Deuxième exemplaire d'un même combattant dans un match : on décale la teinte de tout
-// son dessin (sans toucher à la luminosité ni à la transparence) pour le distinguer du premier.
+// son dessin, sauf la peau (sans toucher à la luminosité ni à la transparence) pour le distinguer du premier.
 // Posé par Personnage.poser_variante(), avec le décalage de teinte de 0 à 1 (tour complet).
 
 uniform float decalage_teinte : hint_range(0.0, 1.0) = 0.0;
@@ -31,9 +31,22 @@ void vertex() {
 }
 
 
+// 👕 Part « peau » d'un pixel (0 : vêtement, 1 : chair) : teinte orangée (de -0,02 à 0,11 tour,
+// le rose-rouge passant par 0), saturation modérée, assez clair. Ces pixels gardent leur
+// couleur : seuls les vêtements, cheveux vifs et accessoires changent, sinon le personnage
+// recoloré a l'air d'un zombie.
+float part_peau(vec3 tsv) {
+	float teinte = tsv.x > 0.9 ? tsv.x - 1.0 : tsv.x;
+	float p = smoothstep(-0.04, -0.02, teinte) * (1.0 - smoothstep(0.11, 0.14, teinte));
+	p *= smoothstep(0.1, 0.2, tsv.y) * (1.0 - smoothstep(0.72, 0.85, tsv.y));
+	p *= smoothstep(0.35, 0.5, tsv.z);
+	return p;
+}
+
+
 void fragment() {
 	vec4 image = texture(TEXTURE, UV);
 	vec3 tsv = rvb_vers_tsv(image.rgb);
-	tsv.x = fract(tsv.x + decalage_teinte);
+	tsv.x = fract(tsv.x + decalage_teinte * (1.0 - part_peau(tsv)));
 	COLOR = vec4(tsv_vers_rvb(tsv), image.a) * modulation;
 }

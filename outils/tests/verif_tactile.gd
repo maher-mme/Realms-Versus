@@ -53,6 +53,8 @@ func _physics_process(_delta: float) -> bool:
 			_glisser(1, Vector2(200.0 + 78.0, 500.0)) # 🕹️ poussée à fond vers la droite
 		22:
 			_verifier("joystick à droite : p1_droite pressée à %.2f, pas p1_gauche" % Input.get_action_strength("p1_droite"), Input.get_action_strength("p1_droite") > 0.9 and not Input.is_action_pressed("p1_gauche"))
+			_glisser(1, Vector2(200.0 + 70.0, 500.0 - 25.0)) # 🕹️ à droite, pouce un peu de travers
+			_verifier("joystick à droite un peu vers le haut : p1_droite pressée, pas p1_haut (spécial côté possible)", Input.is_action_pressed("p1_droite") and not Input.is_action_pressed("p1_haut"))
 			_glisser(1, Vector2(200.0, 500.0 - 60.0))
 			_verifier("joystick poussé en haut : p1_haut pressée, p1_droite relâchée, et un saut", Input.is_action_pressed("p1_haut") and not Input.is_action_pressed("p1_droite") and Input.is_action_pressed("p1_saut"))
 		23:

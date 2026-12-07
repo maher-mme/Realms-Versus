@@ -52,6 +52,7 @@ var taille_dessin := Vector2(40.0, 20.0) ## 🫧 taille du dessin, pour centrer 
 var derniers_coups := {} ## 🛡️ adversaire → âge du projectile à son dernier coup
 var age := 0.0
 var cadres: SpriteFrames
+var materiau: Material = null ## 🎨 la teinte (couleur n) du lanceur, pour un projectile dessiné
 var decalage := Vector2.ZERO
 var echelle := Vector2.ONE
 var proprietaire: Node = null
@@ -85,6 +86,7 @@ func _ready() -> void:
 		sprite.centered = false
 		sprite.offset = decalage
 		sprite.scale = echelle
+		sprite.material = materiau # 🎨 même couleur que le personnage qui l'a lancé
 		add_child(sprite)
 		sprite_anime = sprite
 		# 🏹 L'animation est choisie une fois le sprite dans l'arbre : avant, play() ne la

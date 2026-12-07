@@ -1308,6 +1308,7 @@ func _creer_projectile(p: Dictionary, animation_defaut: String) -> Area2D:
 	projectile.delai_retouche = float(p.get("retouche", 0.0))
 	projectile.image_fixe = int(p.get("image", -1))
 	projectile.cadres = sprite.sprite_frames
+	projectile.materiau = sprite.material # 🎨 projectile dessiné teinté comme son lanceur
 	# 🏹 Le décalage « vers la droite » du sprite, pas celui du moment : quand le personnage
 	# regarde à gauche, son offset est déjà retourné, et le projectile partait 700 px derrière
 	projectile.decalage = sprite.get_meta("offset_droite", sprite.offset)

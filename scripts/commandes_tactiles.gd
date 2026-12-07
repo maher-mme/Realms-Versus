@@ -208,7 +208,11 @@ func _pousser() -> void:
 		for d: String in directions_tenues.keys():
 			_envoyer(d, false)
 		directions_tenues.clear()
-		var forces := [-poussee.x, poussee.x, -poussee.y, poussee.y]
+		# 🕹️ Gauche/droite dès que le pouce part de côté ; haut/bas seulement si la poussée est
+		# franchement verticale. Avant, un pouce à peine de travers « tenait » Haut ou Bas, et
+		# le spécial côté devenait toujours un spécial haut ou bas.
+		var vertical := absf(poussee.y) > 0.5 and absf(poussee.y) > absf(poussee.x)
+		var forces := [-poussee.x, poussee.x, -poussee.y if vertical else 0.0, poussee.y if vertical else 0.0]
 		for i in 4:
 			if forces[i] > 0.0:
 				Input.action_press(DIRECTIONS_COMBAT[i], float(forces[i]))
