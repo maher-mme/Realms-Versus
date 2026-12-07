@@ -1312,7 +1312,9 @@ func _creer_projectile(p: Dictionary, animation_defaut: String) -> Area2D:
 	# 🏹 Le décalage « vers la droite » du sprite, pas celui du moment : quand le personnage
 	# regarde à gauche, son offset est déjà retourné, et le projectile partait 700 px derrière
 	projectile.decalage = sprite.get_meta("offset_droite", sprite.offset)
-	projectile.echelle = sprite.scale
+	# 🔍 « echelle » réduit ou agrandit le dessin du projectile (et sa zone de contact) par rapport au
+	# personnage : utile quand la planche du projectile est dessinée plus grosse que dans l'animation
+	projectile.echelle = sprite.scale * float(p.get("echelle", 1.0))
 	projectile.proprietaire = self
 	projectile.position = position + Vector2(float(d[0]) * regard, float(d[1]))
 	# 🌿 Projectile fixe (racines) : planté à une position donnée, sous une cible, avec son délai d'éclosion

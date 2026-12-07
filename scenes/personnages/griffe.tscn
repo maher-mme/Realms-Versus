@@ -16,6 +16,7 @@ projectiles = {
 "decalage": [55, -55],
 "degats": 7,
 "duree": 1.3,
+"echelle": 0.75,
 "force": 0.9,
 "frame": 3,
 "gravite": 0,
