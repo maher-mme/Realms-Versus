@@ -40,3 +40,6 @@ outils/publier_site_resultat.txt
 # 🌐 Jeu web, zip et apk : publiés sur la branche gh-pages par outils/publier_site.py, jamais sur main
 docs/jeu/
 docs/telechargements/
+
+# 🔧 Réglages locaux de Claude Code (autorisations), propres à ce PC
+.claude/settings.local.json
