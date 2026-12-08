@@ -92,7 +92,8 @@ func _process(delta: float) -> void:
 	etiquette.text = "Chargement" + ".".repeat(int(temps * 3.0) % 4)
 	anneau.rotation += delta * 4.0
 	anneau.queue_redraw()
-	if fini and temps >= DUREE_MIN and fraction_affichee >= 0.999 and not lance:
+	# ⏳ (la jauge doit être pleine à l'écran, mais jamais plus de 3 s d'attente pour ça)
+	if fini and temps >= DUREE_MIN and (fraction_affichee >= 0.999 or temps > 3.0) and not lance:
 		lance = true
 		if not Sons.pret:
 			push_warning("⏳ Les bruitages ne sont pas tous prêts, le combat démarre quand même")
