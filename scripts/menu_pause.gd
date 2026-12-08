@@ -376,6 +376,8 @@ func _emettre_quitter() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not ouvert:
 		return
+	if not is_inside_tree(): # 🚪 (panneau retiré pendant ce même événement)
+		return
 	match page:
 		"menu":
 			if Partie.action_pressee(event, "ui_cancel"):

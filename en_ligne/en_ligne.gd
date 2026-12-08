@@ -151,6 +151,7 @@ func _construire_accueil() -> void:
 	texte_r.add_theme_font_size_override("font_size", 22)
 	rangee.add_child(texte_r)
 	champ_code = LineEdit.new()
+	Partie.preparer_champ(champ_code)
 	champ_code.placeholder_text = "son code (ex. KR7PX)"
 	champ_code.max_length = 5
 	champ_code.custom_minimum_size = Vector2(230.0, 0.0)
@@ -231,6 +232,7 @@ func _construire_pseudo() -> void:
 	l.add_theme_font_size_override("font_size", 24)
 	rangee.add_child(l)
 	champ_pseudo = LineEdit.new()
+	Partie.preparer_champ(champ_pseudo)
 	champ_pseudo.placeholder_text = "ton pseudo"
 	champ_pseudo.max_length = LONGUEUR_PSEUDO
 	champ_pseudo.custom_minimum_size = Vector2(260.0, 0.0)
@@ -566,6 +568,7 @@ func _construire_autres() -> void:
 	texte_r.add_theme_font_size_override("font_size", 22)
 	rangee.add_child(texte_r)
 	champ_adresse = LineEdit.new()
+	Partie.preparer_champ(champ_adresse)
 	champ_adresse.placeholder_text = "code de l'hôte (ex. 7KP-2Q9X) ou son adresse"
 	champ_adresse.text = Partie.adresse_en_ligne
 	champ_adresse.custom_minimum_size = Vector2(330.0, 0.0)

@@ -40,7 +40,9 @@ func _ready() -> void:
 		k = combat.k
 		bord = combat.bord
 	if type == "lustre":
-		var arene: Node = combat.get_node_or_null("Arene") if combat != null else null
+		var arene: Node = null
+		if combat != null:
+			arene = combat.get_node_or_null("Arene")
 		if arene != null:
 			lustre = arene.find_child("Lustre", true, false)
 		if lustre != null:

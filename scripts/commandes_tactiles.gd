@@ -370,7 +370,9 @@ func _dessiner_icone(genre: String, c: Vector2, rayon: float, couleur: Color) ->
 ## ⌨️ Le champ qui a le focus (LineEdit ou TextEdit) : le clavier apparaît avec lui, disparaît sans lui
 func _suivre_champ() -> void:
 	var focus := get_viewport().gui_get_focus_owner()
-	var champ: Control = focus if (focus is LineEdit or focus is TextEdit) else null
+	var champ: Control = null
+	if focus is LineEdit or focus is TextEdit:
+		champ = focus
 	if champ != champ_actif:
 		champ_actif = champ
 		if champ_actif != null:

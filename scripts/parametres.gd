@@ -518,6 +518,7 @@ func _construire_sauvegarde() -> void:
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rangee.add_child(nom)
 	champ_code_sauvegarde = LineEdit.new()
+	Partie.preparer_champ(champ_code_sauvegarde)
 	champ_code_sauvegarde.placeholder_text = "ABCD-EFGH-JKLM-NPQR"
 	champ_code_sauvegarde.max_length = 19
 	champ_code_sauvegarde.custom_minimum_size = Vector2(260.0, 0.0)
@@ -615,6 +616,7 @@ func _construire_signalement() -> void:
 	bloc_signalement.add_child(_etiquette_page("Un bug, un plantage, quelque chose de bizarre ? Décris ce que tu faisais et ce qui s'est passé. Le message n'est lu que par le créateur du jeu.", 17, Color(0.85, 0.85, 0.9)))
 	var cadre := PanelContainer.new()
 	champ_signalement = TextEdit.new()
+	Partie.preparer_champ(champ_signalement)
 	champ_signalement.placeholder_text = "Décris le problème ici…"
 	champ_signalement.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	champ_signalement.custom_minimum_size = Vector2(580.0, 150.0)

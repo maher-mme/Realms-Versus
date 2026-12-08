@@ -27,6 +27,7 @@ var defis_reussis: Array[String] = [] ## 🗓️ défis du jour réussis à ce m
 var gain_xp := 0 ## 🏅 XP gagnée à ce match
 var nouveau_niveau := 0 ## 🏅 niveau passé à ce match (0 sinon)
 var nouveau_rang := {} ## 🏅 rang gagné avec ce combattant à ce match ({} sinon)
+var texte_rang := "" ## 🏅 progression de rang du joueur 1 après ce match ("" si non compté)
 var defi_semaine := {} ## 📅 {reussi, texte, niveau} si le défi de la semaine vient d'être réussi
 var arcade_bilan := {} ## 🕹️ voir Partie.arcade_resultat ({} hors Arcade)
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd") # 🪙 pour la pièce dessinée
@@ -408,6 +409,7 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 		var rang_apres: Dictionary = Partie.rang_de(premier.id_personnage)
 		if String(rang_apres["nom"]) != rang_avant:
 			nouveau_rang = rang_apres # 🏅 un rang de plus avec ce combattant
+		texte_rang = "%s : %s" % [premier.nom_affiche(), Partie.rang_texte(premier.id_personnage)]
 		# 🪙 Pièces pour la boutique : seulement un vrai match (pas le tutoriel, et jamais à l'entraînement)
 		var scene_actuelle := get_tree().current_scene
 		var tutoriel: bool = scene_actuelle != null and scene_actuelle.scene_file_path.ends_with("tutoriel.tscn")
@@ -501,7 +503,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		couleur = COULEURS_EQUIPES.get(gagnant.equipe, couleur)
 	# 📊 Lignes en plus sous le nom (pièces, défis, XP, niveau, rang, semaine, Arcade) : le
 	# bandeau s'épaissit pour qu'elles restent dessus au lieu de déborder sur le décor
-	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_niveau > 0) + int(not nouveau_rang.is_empty()) + int(bool(defi_semaine.get("reussi", false)))
+	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_niveau > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false)))
 	if not arcade_bilan.is_empty():
 		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
 	var hauteur_bandeau := 220.0 + float(lignes_en_plus) * 30.0
@@ -615,6 +617,8 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	if not nouveau_rang.is_empty():
 		var couleur_rang: Color = nouveau_rang["couleur"]
 		_ligne_resultat(colonne, "Rang %s avec %s !" % [String(nouveau_rang["nom"]), premier.nom_affiche()], 22, couleur_rang)
+	if texte_rang != "":
+		_ligne_resultat(colonne, texte_rang, 19, Color(0.85, 0.85, 0.9))
 	if bool(defi_semaine.get("reussi", false)):
 		_ligne_resultat(colonne, "Défi de la semaine réussi : %s  (+%d pièces, +%d XP, 1 étoile)" % [String(defi_semaine["texte"]), Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE], 19, Color("ffd36b"))
 	if not arcade_bilan.is_empty():

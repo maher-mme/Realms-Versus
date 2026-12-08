@@ -9,12 +9,14 @@ extends Node
 
 const ACCENT := Color("f2c14e")
 const FOND := Color("0a0812")
+const BLEU_JAUGE := Color("4fc3ff") ## 📊 couleur de la jauge de chargement (demande : en bleu)
 const DUREE_MIN := 0.6 ## ⏳ secondes d'affichage au minimum, pour ne pas clignoter
 const CHAUFFE_IMAGES := 3 ## 🔥 images dessinées avec l'arène cachée (la première compile les shaders)
 
 var chemins: Array[String] = []
 var temps := 0.0
 var lance := false
+var fraction_affichee := 0.0 ## 📊 la jauge rattrape l'avancement réel en douceur, pour qu'on la voie se remplir
 var barre: ColorRect
 var etiquette: Label
 var anneau: Node2D
@@ -85,11 +87,12 @@ func _process(delta: float) -> void:
 		# ⏳ (au-delà de 8 s, on part quand même : les sons manquants seront ajoutés plus tard)
 		fraction = minf(fraction, 0.92)
 		fini = false
-	barre.size.x = 420.0 * clampf(fraction, 0.0, 1.0)
+	fraction_affichee = move_toward(fraction_affichee, clampf(fraction, 0.0, 1.0), delta * 2.5)
+	barre.size.x = 420.0 * fraction_affichee
 	etiquette.text = "Chargement" + ".".repeat(int(temps * 3.0) % 4)
 	anneau.rotation += delta * 4.0
 	anneau.queue_redraw()
-	if fini and temps >= DUREE_MIN and not lance:
+	if fini and temps >= DUREE_MIN and fraction_affichee >= 0.999 and not lance:
 		lance = true
 		if not Sons.pret:
 			push_warning("⏳ Les bruitages ne sont pas tous prêts, le combat démarre quand même")
@@ -145,7 +148,7 @@ func _chauffer() -> void:
 	chauffe_images = CHAUFFE_IMAGES
 
 
-## ⏳ Fond sombre, anneau qui tourne, « Chargement... », barre, et le résumé du match
+## ⏳ Affiche assombrie en fond, anneau qui tourne, « Chargement... », barre, et le résumé du match
 func _construire() -> void:
 	var calque := CanvasLayer.new()
 	calque.name = "Calque"
@@ -155,6 +158,20 @@ func _construire() -> void:
 	fond.color = FOND
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	calque.add_child(fond)
+	# 🖼️ L'affiche du jeu en fond (la même image que l'écran de démarrage), assombrie
+	# pour que l'anneau, le texte et la barre restent lisibles par-dessus
+	var affiche := TextureRect.new()
+	affiche.name = "Affiche"
+	affiche.texture = load("res://interface/splash.png")
+	affiche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	affiche.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	affiche.set_anchors_preset(Control.PRESET_FULL_RECT)
+	calque.add_child(affiche)
+	var voile := ColorRect.new()
+	voile.name = "Voile"
+	voile.color = Color(FOND, 0.62)
+	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+	calque.add_child(voile)
 
 	var centre := Control.new()
 	centre.name = "Centre"
@@ -182,15 +199,15 @@ func _construire() -> void:
 
 	var fond_barre := ColorRect.new()
 	fond_barre.name = "FondBarre"
-	fond_barre.color = Color(1.0, 1.0, 1.0, 0.12)
-	fond_barre.position = Vector2(-210.0, 30.0)
-	fond_barre.size = Vector2(420.0, 10.0)
+	fond_barre.color = Color(0.0, 0.0, 0.0, 0.55)
+	fond_barre.position = Vector2(-212.0, 28.0)
+	fond_barre.size = Vector2(424.0, 18.0)
 	centre.add_child(fond_barre)
 	barre = ColorRect.new()
 	barre.name = "Barre"
-	barre.color = ACCENT
+	barre.color = BLEU_JAUGE
 	barre.position = Vector2(-210.0, 30.0)
-	barre.size = Vector2(0.0, 10.0)
+	barre.size = Vector2(0.0, 14.0)
 	centre.add_child(barre)
 
 	var resume := Label.new()
@@ -201,7 +218,7 @@ func _construire() -> void:
 	resume.text = " contre ".join(noms) + "  ·  " + String(Partie.NOMS_TERRAINS.get(Partie.terrain, Partie.terrain.capitalize()))
 	resume.add_theme_font_size_override("font_size", 18)
 	resume.add_theme_color_override("font_color", Color(0.8, 0.8, 0.86))
-	resume.position = Vector2(-300.0, 56.0)
+	resume.position = Vector2(-300.0, 62.0)
 	resume.custom_minimum_size = Vector2(600.0, 0.0)
 	resume.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	centre.add_child(resume)

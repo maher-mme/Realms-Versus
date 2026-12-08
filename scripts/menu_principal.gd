@@ -154,13 +154,13 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 		"jouer":
 			# ⚔️ Deux épées croisées
 			for sens in [1.0, -1.0]:
-				var bas := centre + Vector2(-r * sens, r)
+				var pied := centre + Vector2(-r * sens, r)
 				var haut := centre + Vector2(r * sens, -r)
-				c.draw_line(bas, haut, couleur, t * 0.13, true)
-				var dir := (haut - bas).normalized()
-				var garde := bas + dir * r * 0.55
+				c.draw_line(pied, haut, couleur, t * 0.13, true)
+				var dir := (haut - pied).normalized()
+				var garde := pied + dir * r * 0.55
 				c.draw_line(garde - dir.orthogonal() * r * 0.3, garde + dir.orthogonal() * r * 0.3, couleur, t * 0.1, true)
-				c.draw_circle(bas, t * 0.09, couleur)
+				c.draw_circle(pied, t * 0.09, couleur)
 		"arcade":
 			# 🕹️ Manette d'arcade : socle, manche penché, boule, bouton
 			c.draw_rect(Rect2(centre.x - r, centre.y + r * 0.25, r * 2.0, r * 0.75), couleur)
@@ -211,6 +211,15 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 ## large, la zone utile est basse et la liste remontait dans le trait orné). S'il manque de la
 ## place en bas, la liste rétrécit pour laisser le bouton Tutoriel tranquille.
 func _disposer() -> void:
+	# 📐 Le trait orné et la liste se placent d'après la hauteur réelle du titre (les lettres
+	# dépassent la boîte du Label en police 88), quelle que soit la police ou la fenêtre
+	var bas_titre := titre.offset_top + titre.get_line_height() + 6.0
+	if ornement != null:
+		ornement.offset_top = bas_titre
+		ornement.offset_bottom = bas_titre + 44.0
+		ornement_y = bas_titre
+	liste.offset_top = bas_titre + 42.0
+	liste.offset_bottom = liste.offset_top
 	var hauteur := get_viewport().get_visible_rect().size.y
 	var place := hauteur - liste.offset_top - 110.0 # 📐 (110 : le bouton Tutoriel et sa marge)
 	var facteur := clampf(place / maxf(liste.size.y, 1.0), 0.6, 1.0)
@@ -658,12 +667,7 @@ func _valider() -> void:
 			for id in ids:
 				var s: Dictionary = Partie.stats_persos[id]
 				# 🏅 Le rang gagné avec lui, ou ce qu'il manque pour le premier
-				var rang: Dictionary = Partie.rang_de(String(id))
-				var mention := ""
-				if String(rang["nom"]) != "":
-					mention = "  ·  rang %s" % String(rang["nom"])
-				elif int(rang["suivant"]) > 0:
-					mention = "  ·  Bronze à %d victoires" % int(rang["suivant"])
+				var mention := "  ·  rang : " + Partie.rang_texte(String(id))
 				texte_stats.text += "\n%s : %d parties, %d victoires, %d KO donnés, %d reçus%s" % [Partie.nom_affiche(String(id)), int(s.get("parties", 0)), int(s.get("victoires", 0)), int(s.get("ko_donnes", 0)), int(s.get("ko_recus", 0)), mention]
 			_montrer_menu(false)
 			panneau_stats.visible = true

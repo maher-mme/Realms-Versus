@@ -396,6 +396,20 @@ func _tuile_combattant(id: String) -> PanelContainer:
 		sprite.scale = Vector2(0.42, 0.42) * facteur_tuile * float(sprite.get_meta("facteur_echelle", 1.0))
 		apercu.add_child(sprite)
 		var rang: Dictionary = Partie.rang_de(id)
+		# 🏅 Petite jauge vers le prochain rang (la même progression que les stats et les résultats)
+		var fond_jauge := ColorRect.new()
+		fond_jauge.color = Color(0.0, 0.0, 0.0, 0.45)
+		fond_jauge.position = Vector2(4.0, 20.0 if facteur_tuile >= 1.0 else 16.0)
+		fond_jauge.size = Vector2(44.0 * facteur_tuile, 4.0)
+		fond_jauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		apercu.add_child(fond_jauge)
+		var jauge := ColorRect.new()
+		var couleur_jauge: Color = rang["couleur"] # (sans rang encore : la couleur du Bronze à venir)
+		jauge.color = couleur_jauge if String(rang["nom"]) != "" else Color("d08a4a")
+		jauge.position = fond_jauge.position
+		jauge.size = Vector2(44.0 * facteur_tuile * Partie.rang_fraction(id), 4.0)
+		jauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		apercu.add_child(jauge)
 		if String(rang["nom"]) != "":
 			# 🏅 Le rang gagné avec ce combattant (Bronze, Argent, Or, Diamant), en haut à gauche du portrait
 			var badge := Label.new()

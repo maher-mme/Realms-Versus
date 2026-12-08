@@ -381,6 +381,8 @@ static func dessiner_cadenas(c: CanvasItem, centre: Vector2, taille: float, coul
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if not is_inside_tree(): # 🚪 (panneau retiré pendant ce même événement)
+		return
 	if Partie.action_pressee(event, "ui_cancel"):
 		Sons.jouer("retour")
 		visible = false

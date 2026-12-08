@@ -742,6 +742,36 @@ func rang_de(id: String) -> Dictionary:
 	return r
 
 
+## 🏅 La même phrase de progression partout (stats, résultats, tuiles) :
+## « Argent · 12 / 25 victoires vers Or », « 1 / 3 victoires vers Bronze », « Diamant · 72 victoires »
+func rang_texte(id: String) -> String:
+	var r := rang_de(id)
+	var v := int(r["victoires"])
+	var suivant := int(r["suivant"])
+	if suivant == 0:
+		return "%s · %d victoires" % [String(r["nom"]), v]
+	var nom_suivant := ""
+	for palier in RANGS:
+		if int(palier[0]) == suivant:
+			nom_suivant = String(palier[1])
+	if String(r["nom"]) == "":
+		return "%d / %d victoires vers %s" % [v, suivant, nom_suivant]
+	return "%s · %d / %d victoires vers %s" % [String(r["nom"]), v, suivant, nom_suivant]
+
+
+## 🏅 Avancement vers le prochain rang, de 0 à 1 (1 au dernier rang)
+func rang_fraction(id: String) -> float:
+	var r := rang_de(id)
+	var suivant := int(r["suivant"])
+	if suivant == 0:
+		return 1.0
+	var plancher := 0
+	for palier in RANGS:
+		if int(palier[0]) < suivant:
+			plancher = int(palier[0])
+	return clampf(float(int(r["victoires"]) - plancher) / float(suivant - plancher), 0.0, 1.0)
+
+
 # 📅 --- Défi de la semaine ------------------------------------------------------------------
 
 const PIECES_DEFI_SEMAINE := 80
@@ -1015,7 +1045,7 @@ func arcade_description_etape(k := -1) -> String:
 
 
 ## ⏱️ « 4 min 32 s » (« 48 s » sous la minute)
-static func temps_texte(secondes: float) -> String:
+func temps_texte(secondes: float) -> String:
 	var total := int(round(secondes))
 	if total < 60:
 		return "%d s" % total
@@ -1377,8 +1407,14 @@ func tactile_actif() -> bool:
 
 
 ## 📱 Un texte d'aide selon la façon de jouer : au clavier, ou au doigt (écran tactile)
-func aide(clavier: String, tactile: String) -> String:
-	return tactile if tactile_actif() else clavier
+func aide(clavier: String, au_doigt: String) -> String:
+	return au_doigt if tactile_actif() else clavier
+
+
+## 📱 Un champ de texte du jeu : avec les commandes tactiles, c'est le clavier dessiné par le jeu
+## qui sert, donc le clavier automatique du téléphone (ou du navigateur) ne doit pas apparaître
+func preparer_champ(champ: Control) -> void:
+	champ.set("virtual_keyboard_enabled", not tactile_actif())
 
 
 func action_pressee(event: InputEvent, action: String) -> bool:

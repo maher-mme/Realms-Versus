@@ -235,6 +235,8 @@ func _plaque(texte: String, action: Callable) -> PanelContainer:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if not is_inside_tree(): # 🚪 (panneau retiré pendant ce même événement)
+		return
 	if Partie.action_pressee(event, "ui_cancel"):
 		Sons.jouer("retour")
 		ferme.emit()
