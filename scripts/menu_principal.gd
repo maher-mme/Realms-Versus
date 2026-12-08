@@ -114,6 +114,8 @@ func _ready() -> void:
 	panneau_mise_a_jour.name = "MiseAJour"
 	$UI.add_child(panneau_mise_a_jour)
 	_styliser_titre()
+	_disposer()
+	get_viewport().size_changed.connect(_disposer)
 	_construire_mascotte()
 	# 🌐 De retour d'un match en ligne coupé : le panneau s'ouvre avec la raison
 	if Partie.reseau.message != "":
@@ -203,6 +205,17 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 				var a := -PI / 2.0 + TAU * i / 10.0
 				etoile.append(centre + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
 			c.draw_colored_polygon(etoile, couleur)
+
+
+## 📐 La liste des boutons est accrochée sous le titre (et plus centrée : sur une fenêtre très
+## large, la zone utile est basse et la liste remontait dans le trait orné). S'il manque de la
+## place en bas, la liste rétrécit pour laisser le bouton Tutoriel tranquille.
+func _disposer() -> void:
+	var hauteur := get_viewport().get_visible_rect().size.y
+	var place := hauteur - liste.offset_top - 110.0 # 📐 (110 : le bouton Tutoriel et sa marge)
+	var facteur := clampf(place / maxf(liste.size.y, 1.0), 0.6, 1.0)
+	liste.pivot_offset = Vector2(liste.size.x * 0.5, 0.0)
+	liste.scale = Vector2(facteur, facteur)
 
 
 ## 🏠 Gros titre doré avec contour sombre et ombre portée, trait orné dessous, version en bas
