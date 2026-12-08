@@ -1,13 +1,13 @@
 @tool
 extends Node2D
-## 🎨 Fond du menu, entièrement dessiné par code : ciel de crépuscule, étoiles qui
-## scintillent, halo de soleil, silhouettes d'îles volantes qui dérivent sur trois plans,
+## 🎨 Fond du menu, entièrement dessiné par code : ciel bleu de jour (plus clair vers le bas),
+## quelques étoiles discrètes, halo de soleil, îles volantes qui dérivent sur trois plans,
 ## et petits cubes colorés qui flottent, clin d'œil aux combattants. (@tool : il se dessine
 ## aussi dans l'éditeur, vue 2D, pour que les scènes de menu n'y paraissent pas vides.)
 
-const HAUT := Color("1a1838")
-const MILIEU := Color("5a2a52")
-const BAS := Color("e8804e")
+const HAUT := Color("2f72d6") ## 🎨 bleu franc en haut
+const MILIEU := Color("79bdf2") ## 🎨 bleu clair (à la place du violet du crépuscule)
+const BAS := Color("d9f1ff") ## 🎨 bleu encore plus clair vers le bas (à la place de l'orangé)
 const PALETTE := [Color("6cc24a"), Color("3b78d4"), Color("f2c14e"), Color("e8742a"), Color("c8352e"), Color("a86fd6")]
 
 var temps := 0.0
@@ -78,16 +78,16 @@ func _draw() -> void:
 			couleur = MILIEU.lerp(BAS, (t - 0.6) / 0.4)
 		draw_rect(Rect2(0.0, taille.y * i / bandes, taille.x, taille.y / bandes + 1.0), couleur)
 
-	# 🎨 Halo du soleil couchant
+	# 🎨 Halo du soleil
 	var soleil := Vector2(taille.x * 0.7, taille.y * 0.66)
 	for k in 6:
-		draw_circle(soleil, 170.0 - k * 26.0, Color(1.0, 0.82, 0.55, 0.04 + k * 0.035))
+		draw_circle(soleil, 170.0 - k * 26.0, Color(1.0, 0.98, 0.85, 0.05 + k * 0.04))
 
 	# 🎨 Étoiles qui scintillent, plus discrètes vers l'horizon
 	for e in etoiles:
 		var pos: Vector2 = e[0]
 		var scintille := 0.5 + 0.5 * sin(temps * 1.7 + e[2])
-		var alpha := (0.3 + 0.7 * scintille) * (1.0 - pos.y / (taille.y * 0.55))
+		var alpha := (0.3 + 0.7 * scintille) * (1.0 - pos.y / (taille.y * 0.55)) * 0.7
 		draw_circle(pos, e[1], Color(1.0, 1.0, 1.0, alpha))
 
 	# 🎨 Îles volantes, du plan le plus lointain au plus proche
@@ -110,8 +110,9 @@ func _dessiner_ile(ile: Dictionary) -> void:
 	var y: float = ile["y"]
 	var l: float = ile["l"]
 	var plan: int = ile["plan"]
-	var teintes_corps := [Color(0.42, 0.27, 0.48, 0.5), Color(0.27, 0.15, 0.32, 0.85), Color(0.12, 0.07, 0.18, 1.0)]
-	var teintes_herbe := [Color(0.78, 0.5, 0.62, 0.55), Color(0.74, 0.36, 0.47, 0.9), Color(0.68, 0.22, 0.32, 1.0)]
+	# 🎨 Terre brune et herbe verte comme dans le jeu, voilées de bleu au loin
+	var teintes_corps := [Color(0.55, 0.62, 0.78, 0.55), Color(0.5, 0.4, 0.33, 0.9), Color(0.42, 0.3, 0.22, 1.0)]
+	var teintes_herbe := [Color(0.62, 0.8, 0.7, 0.6), Color(0.45, 0.72, 0.36, 0.95), Color(0.36, 0.66, 0.28, 1.0)]
 	var corps: Color = teintes_corps[plan]
 	var herbe: Color = teintes_herbe[plan]
 	var h := l * 0.42

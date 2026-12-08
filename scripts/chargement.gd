@@ -17,6 +17,7 @@ var chemins: Array[String] = []
 var temps := 0.0
 var lance := false
 var fraction_affichee := 0.0 ## 📊 la jauge rattrape l'avancement réel en douceur, pour qu'on la voie se remplir
+var images := 0 ## 🌐 images écoulées (sur le web, on charge une scène par image à partir de la deuxième)
 var barre: ColorRect
 var etiquette: Label
 var anneau: Node2D
@@ -46,9 +47,7 @@ func _ready() -> void:
 			chemins.append(chemin)
 	Partie.prechargees.clear()
 	for c in chemins:
-		if OS.has_feature("web"):
-			Partie.prechargees[c] = load(c) # 🌐 pas de chargement en arrière-plan dans le navigateur
-		else:
+		if not OS.has_feature("web"): # 🌐 (dans le navigateur, _process charge une scène par image)
 			ResourceLoader.load_threaded_request(c, "", true)
 	_construire()
 
@@ -60,11 +59,22 @@ func _process(delta: float) -> void:
 		get_tree().change_scene_to_file("res://scenes/menu_principal.tscn")
 		return
 	temps += delta
+	images += 1
 	var total := 0.0
 	var fini := true
+	var web_charge_une := false
 	for c in chemins:
 		if Partie.prechargees.has(c):
 			total += 1.0
+			continue
+		if OS.has_feature("web"):
+			# 🌐 Pas de chargement en arrière-plan dans le navigateur : une scène par image, après
+			# que l'écran a été dessiné une fois, pour voir la jauge avancer entre deux
+			if images >= 2 and not web_charge_une:
+				Partie.prechargees[c] = load(c)
+				web_charge_une = true
+				total += 1.0
+			fini = false
 			continue
 		var avancement: Array = []
 		match ResourceLoader.load_threaded_get_status(c, avancement):

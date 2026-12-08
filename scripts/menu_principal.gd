@@ -255,7 +255,7 @@ func _styliser_titre() -> void:
 	version.name = "Version"
 	version.text = "Realms Versus  ·  version %s" % Partie.reseau.VERSION_JEU
 	version.add_theme_font_size_override("font_size", 13)
-	version.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.45))
+	version.add_theme_color_override("font_color", Color(0.08, 0.1, 0.3, 0.65)) # 🎨 lisible sur le ciel bleu
 	version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	version.offset_left = 16.0
 	version.offset_top = -26.0
