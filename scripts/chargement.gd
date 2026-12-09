@@ -25,30 +25,35 @@ var terrain_chemin := "" ## 🔥 scène du terrain à chauffer ("" : aucune)
 var chauffe: Node3D = null ## 🔥 l'arène cachée et sa caméra, le temps de quelques images
 var chauffe_images := 0
 var chauffe_faite := false
+var demarrage := false ## 🚀 premier écran du jeu : on charge le menu principal (jauge au lancement, comme sur le web)
 
 
 func _ready() -> void:
 	var cible: String = Partie.scene_a_charger
-	if cible == "":
-		cible = "res://scenes/combat.tscn"
+	demarrage = cible == ""
+	if demarrage:
+		# 🚀 Première scène du jeu (run/main_scene) : on charge le menu principal et on attend les
+		# bruitages, jauge visible, au lieu de rester figé sur l'affiche de démarrage
+		cible = "res://scenes/menu_principal.tscn"
 	chemins.append(cible)
-	var terrain: String = Partie.DOSSIER_TERRAINS + Partie.terrain + ".tscn"
-	if ResourceLoader.exists(terrain):
-		chemins.append(terrain)
-		terrain_chemin = terrain
-	chauffe_faite = not _chauffe_voulue()
-	var ids: Array[String] = [Partie.joueur1]
-	if Partie.nombre_humains() >= 2 and not ids.has(Partie.joueur2):
-		# 🌐 Le 2e humain (en ligne ou au même clavier) : sans ça, son combattant se chargeait
-		# d'un coup au démarrage du combat, pendant que cet écran restait affiché (long sur le web)
-		ids.append(Partie.joueur2)
-	for id in Partie.pnjs:
-		if not ids.has(id):
-			ids.append(id)
-	for id in ids:
-		var chemin: String = Partie.DOSSIER_PERSONNAGES + id + ".tscn"
-		if ResourceLoader.exists(chemin):
-			chemins.append(chemin)
+	chauffe_faite = demarrage or not _chauffe_voulue()
+	if not demarrage:
+		var terrain: String = Partie.DOSSIER_TERRAINS + Partie.terrain + ".tscn"
+		if ResourceLoader.exists(terrain):
+			chemins.append(terrain)
+			terrain_chemin = terrain
+		var ids: Array[String] = [Partie.joueur1]
+		if Partie.nombre_humains() >= 2 and not ids.has(Partie.joueur2):
+			# 🌐 Le 2e humain (en ligne ou au même clavier) : sans ça, son combattant se chargeait
+			# d'un coup au démarrage du combat, pendant que cet écran restait affiché (long sur le web)
+			ids.append(Partie.joueur2)
+		for id in Partie.pnjs:
+			if not ids.has(id):
+				ids.append(id)
+		for id in ids:
+			var chemin: String = Partie.DOSSIER_PERSONNAGES + id + ".tscn"
+			if ResourceLoader.exists(chemin):
+				chemins.append(chemin)
 	Partie.prechargees.clear()
 	for c in chemins:
 		if not OS.has_feature("web"): # 🌐 (dans le navigateur, _process charge une scène par image)
@@ -230,7 +235,7 @@ func _construire() -> void:
 	var noms: Array[String] = []
 	for id in [Partie.joueur1] + Array(Partie.pnjs.slice(0, Partie.nombre_bots())):
 		noms.append(String(id).capitalize())
-	resume.text = " contre ".join(noms) + "  ·  " + String(Partie.NOMS_TERRAINS.get(Partie.terrain, Partie.terrain.capitalize()))
+	resume.text = "Version " + Partie.reseau.VERSION_JEU if demarrage else " contre ".join(noms) + "  ·  " + String(Partie.NOMS_TERRAINS.get(Partie.terrain, Partie.terrain.capitalize()))
 	resume.add_theme_font_size_override("font_size", 18)
 	resume.add_theme_color_override("font_color", Color(0.8, 0.8, 0.86))
 	resume.position = Vector2(-300.0, 62.0)

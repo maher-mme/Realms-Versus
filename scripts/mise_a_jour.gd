@@ -40,11 +40,40 @@ func _ready() -> void:
 	if not OS.has_feature("windows") or OS.has_feature("editor") or OS.has_feature("web"):
 		return # 🔄 (seule la version Windows installée se met à jour)
 	_construire()
+	if _installer_version_en_attente():
+		return
 	http = HTTPRequest.new()
 	http.timeout = 20.0
 	add_child(http)
 	http.request_completed.connect(_sur_derniere_version)
 	http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
+
+
+## 🔄 Une version téléchargée et décompressée lors d'une session précédente mais jamais installée
+## (le jeu s'est fermé brutalement, l'installation à la fermeture n'a pas eu lieu) : on l'installe
+## tout de suite au lancement, et le jeu se relance. Un seul essai par version (marque), pour ne
+## pas tourner en rond si la copie échoue.
+func _installer_version_en_attente() -> bool:
+	var dossier := ProjectSettings.globalize_path(DOSSIER_MAJ)
+	var fichier := dossier.path_join(FICHIER_VERSION_PRETE)
+	if not FileAccess.file_exists(fichier):
+		return false
+	var prete := FileAccess.get_file_as_string(fichier).strip_edges()
+	var source := dossier_exe(dossier)
+	if source == "" or not plus_recente(prete, Partie.reseau.VERSION_JEU):
+		return false
+	var marque := dossier.path_join("tentative.txt")
+	if FileAccess.file_exists(marque) and FileAccess.get_file_as_string(marque).strip_edges() == prete:
+		return false # (déjà essayé pour cette version : on laisse faire le chemin normal)
+	var f := FileAccess.open(marque, FileAccess.WRITE)
+	if f != null:
+		f.store_string(prete)
+		f.close()
+	version_distante = prete
+	etiquette.text = "Installation de la version %s…" % prete
+	visible = true
+	_installer_et_relancer(source)
+	return true
 
 
 func _exit_tree() -> void:
