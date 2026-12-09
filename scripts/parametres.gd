@@ -85,6 +85,7 @@ func _ready() -> void:
 	defilement.custom_minimum_size = Vector2(640.0, 430.0)
 	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	colonne.add_child(defilement)
+	Partie.preparer_defilement(defilement) # 📱 barre large, attrapable au doigt
 	contenu = VBoxContainer.new()
 	contenu.add_theme_constant_override("separation", 6)
 	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL

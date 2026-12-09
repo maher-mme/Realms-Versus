@@ -47,6 +47,7 @@ func _ready() -> void:
 	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defilement.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	colonne.add_child(defilement)
+	Partie.preparer_defilement(defilement) # 📱 barre large, attrapable au doigt
 	grille = GridContainer.new()
 	grille.columns = 5
 	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

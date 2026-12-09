@@ -103,6 +103,7 @@ var victoires := 0
 var defaites := 0
 ## 📊 Bilan par combattant joué : id → {parties, victoires, ko_donnes, ko_recus, degats}
 var stats_persos := {}
+var niveaux_joues := {} ## 🤖 niveau de bot -> nombre de matchs joués contre (pour le bot d'attente en ligne)
 ## ⚙️ Réglages du menu Paramètres (voir scripts/parametres.gd)
 var volume_general := 100 ## en pourcents
 var volume_musique := 80
@@ -219,6 +220,8 @@ func _ready() -> void:
 		defaites = reglages.get_value("stats", "defaites", 0)
 		var json_stats: Variant = JSON.parse_string(String(reglages.get_value("stats", "personnages", "{}")))
 		stats_persos = json_stats if json_stats is Dictionary else {}
+		var json_niveaux: Variant = JSON.parse_string(String(reglages.get_value("stats", "niveaux_joues", "{}")))
+		niveaux_joues = json_niveaux if json_niveaux is Dictionary else {}
 		volume_general = reglages.get_value("audio", "volume_general", 100)
 		volume_musique = reglages.get_value("audio", "volume_musique", 80)
 		volume_effets = reglages.get_value("audio", "volume_effets", 80)
@@ -413,6 +416,7 @@ func _sauver_reglages() -> void:
 	reglages.set_value("stats", "victoires", victoires)
 	reglages.set_value("stats", "defaites", defaites)
 	reglages.set_value("stats", "personnages", JSON.stringify(stats_persos))
+	reglages.set_value("stats", "niveaux_joues", JSON.stringify(niveaux_joues))
 	reglages.set_value("audio", "volume_general", volume_general)
 	reglages.set_value("audio", "volume_musique", volume_musique)
 	reglages.set_value("audio", "volume_effets", volume_effets)
@@ -1121,6 +1125,23 @@ func nom_niveau(bot := 0) -> String:
 	return nom_du_niveau(niveaux_bots[clampi(bot, 0, niveaux_bots.size() - 1)])
 
 
+## 🤖 Compte un match joué contre un bot de ce niveau (appelé par le combat au départ)
+func noter_niveau_joue(niveau: int) -> void:
+	var cle := str(niveau)
+	niveaux_joues[cle] = int(niveaux_joues.get(cle, 0)) + 1
+
+
+## 🤖 Le niveau de bot contre lequel on a le plus joué (Normal si on n'a encore rien joué)
+func niveau_prefere() -> int:
+	var meilleur := 2
+	var compte := -1
+	for cle in niveaux_joues:
+		if int(niveaux_joues[cle]) > compte:
+			compte = int(niveaux_joues[cle])
+			meilleur = int(cle)
+	return clampi(meilleur, 0, NIVEAUX.size() - 1)
+
+
 func nom_du_niveau(indice: int) -> String:
 	return NIVEAUX[clampi(indice, 0, NIVEAUX.size() - 1)]
 
@@ -1453,6 +1474,28 @@ func aide(clavier: String, au_doigt: String) -> String:
 ## qui sert, donc le clavier automatique du téléphone (ou du navigateur) ne doit pas apparaître
 func preparer_champ(champ: Control) -> void:
 	champ.set("virtual_keyboard_enabled", not tactile_actif())
+
+
+## 📱 Barre de défilement verticale bien large (boutique, paramètres) : la barre de 8 px de
+## Godot était presque impossible à attraper au doigt ; large dès que les commandes tactiles
+## sont voulues, un peu plus large que d'origine à la souris aussi
+func preparer_defilement(defilement: ScrollContainer) -> void:
+	var largeur := 26.0 if tactile_actif() else 14.0
+	var barre := defilement.get_v_scroll_bar()
+	barre.custom_minimum_size.x = largeur
+	var piste := StyleBoxFlat.new()
+	piste.bg_color = Color(1.0, 1.0, 1.0, 0.08)
+	piste.set_corner_radius_all(int(largeur * 0.5))
+	piste.set_content_margin_all(3.0)
+	var poignee := StyleBoxFlat.new()
+	poignee.bg_color = Color("f2c14e")
+	poignee.set_corner_radius_all(int(largeur * 0.5) - 3)
+	var poignee_pressee := poignee.duplicate()
+	poignee_pressee.bg_color = Color("ffd978")
+	barre.add_theme_stylebox_override("scroll", piste)
+	barre.add_theme_stylebox_override("grabber", poignee)
+	barre.add_theme_stylebox_override("grabber_highlight", poignee_pressee)
+	barre.add_theme_stylebox_override("grabber_pressed", poignee_pressee)
 
 
 func action_pressee(event: InputEvent, action: String) -> bool:

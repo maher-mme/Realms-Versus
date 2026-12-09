@@ -41,6 +41,7 @@ var dernieres_entrees: Array = []
 var entrees_total := 0 ## hôte : paquets de touches reçus (pour les tests)
 var etats_recus := 0 ## invité : états reçus (pour les tests)
 var effets_en_attente: Array = []
+const EFFETS_LEGERS := ["son", "chiffre", "etincelles", "secousse", "arret"] ## 🔊 envoyés avec l'état (canal rapide)
 var rids := {} ## hôte : nœud (objet, projectile) -> numéro envoyé à l'invité
 var prochain_rid := 1
 var miroirs := {} ## invité : numéro -> nœud miroir
@@ -58,7 +59,7 @@ const DELAI_CONNEXION := 25.0 ## s après l'échange avant d'abandonner
 # un joueur au hasard.
 const URL_FIREBASE := "https://realms-versus-default-rtdb.europe-west1.firebasedatabase.app"
 const ALPHABET_SALON := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" ## pas de 0, O, 1, I
-const VERSION_JEU := "1.24" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
+const VERSION_JEU := "1.25" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
 const DELAI_SONDAGE := 2.0 ## s entre deux regards sur la réponse
 const DELAI_RAFRAICHIR := 240.0 ## s avant de renouveler l'invitation (les adresses vieillissent)
 const DELAI_RESCAN := 15.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)
@@ -735,17 +736,30 @@ func _envoyer_etat() -> void:
 		if is_instance_valid(n) and n.is_inside_tree():
 			o_tab.append([rids[n]] + n.etat_reseau())
 	var temps: float = float(combat.hud.temps_restant) if combat.hud.get("temps_restant") != null else 0.0
-	rpc("_rpc_etat", tick, p_tab, o_tab, temps)
-	if not effets_en_attente.is_empty():
-		rpc("_rpc_effets", effets_en_attente)
-		effets_en_attente = []
+	# 🔊 Les effets légers (sons, chiffres, étincelles, secousses) partent avec l'état, sur le
+	# canal rapide : sur le canal fiable, un paquet perdu retardait tout ce qui suivait, et le
+	# « gling » du gel arrivait 3 s après le gel. Un effet léger perdu ne manque à personne ;
+	# les autres (textes, fin du match…) restent sur le canal fiable.
+	var legers := []
+	var lourds := []
+	for e in effets_en_attente:
+		if String(e[0]) in EFFETS_LEGERS:
+			legers.append(e)
+		else:
+			lourds.append(e)
+	effets_en_attente = []
+	rpc("_rpc_etat", tick, p_tab, o_tab, temps, legers)
+	if not lourds.is_empty():
+		rpc("_rpc_effets", lourds)
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _rpc_etat(_t: int, p_tab: Array, o_tab: Array, temps: float) -> void:
+func _rpc_etat(_t: int, p_tab: Array, o_tab: Array, temps: float, legers: Array = []) -> void:
 	if combat == null or not is_instance_valid(combat):
 		return
 	etats_recus += 1
+	for e in legers:
+		_appliquer_effet(String(e[0]), e[1])
 	var persos: Array = combat.combattants
 	for i in mini(persos.size(), p_tab.size()):
 		persos[i].appliquer_etat_reseau(p_tab[i])
@@ -1288,8 +1302,9 @@ func _quitter_salon_firebase() -> void:
 func combat_en_attendant() -> void:
 	if not (par_code and est_hote) or en_attente_bot:
 		return
-	reglages_attente = {"mode_jeu": Partie.mode_jeu, "nombre_joueurs": Partie.nombre_joueurs, "joueur2_actif": Partie.joueur2_actif, "equipes": Partie.equipes, "choix_bots": Partie.choix_bots.duplicate()}
+	reglages_attente = {"mode_jeu": Partie.mode_jeu, "nombre_joueurs": Partie.nombre_joueurs, "joueur2_actif": Partie.joueur2_actif, "equipes": Partie.equipes, "choix_bots": Partie.choix_bots.duplicate(), "niveaux_bots": Partie.niveaux_bots.duplicate()}
 	en_attente_bot = true
+	Partie.niveaux_bots[0] = Partie.niveau_prefere() # 🤖 le niveau contre lequel on joue le plus
 	Partie.mode_jeu = 0
 	Partie.nombre_joueurs = 2
 	Partie.joueur2_actif = false
@@ -1311,6 +1326,7 @@ func fin_attente_bot() -> void:
 		Partie.joueur2_actif = bool(reglages_attente["joueur2_actif"])
 		Partie.equipes = bool(reglages_attente["equipes"])
 		Partie.choix_bots.assign(reglages_attente["choix_bots"])
+		Partie.niveaux_bots.assign(reglages_attente["niveaux_bots"])
 	reglages_attente = {}
 
 

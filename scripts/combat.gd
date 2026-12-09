@@ -67,6 +67,8 @@ func _ready() -> void:
 		var bot := _creer(Partie.pnjs[b], combattants.size() + 1, Vector2(places[combattants.size()] * bord, -40.0), not entrainement, Partie.niveaux_bots[b], entrainement)
 		bot.numero_bot = b + 1 # 🤖 le même numéro que sa pancarte dans le menu
 		combattants.append(bot)
+		if not entrainement and not Partie.reseau.en_attente_bot:
+			Partie.noter_niveau_joue(Partie.niveaux_bots[b]) # 🤖 (le bot d'attente prendra le niveau le plus joué)
 	# 🎨 La couleur choisie sur chaque pancarte du menu (en ligne : celles du salon, que l'hôte
 	# envoie aux deux) ; deux fois le même combattant dans la même couleur : le suivant prend la
 	# première couleur libre

@@ -13,7 +13,7 @@ couleur = Color(0.788, 0.776, 0.961, 1)
 projectiles = {
 "neutre": {
 "angle": 25,
-"decalage": [50, -55],
+"decalage": [50, -38],
 "degats": 6,
 "duree": 1.2,
 "force": 0.8,
