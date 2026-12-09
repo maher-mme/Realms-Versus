@@ -14,7 +14,7 @@ ruee_special_cote = false
 projectiles = {
 "neutre": {
 "angle": 20,
-"decalage": [60, -60],
+"decalage": [60, -38],
 "degats": 7,
 "duree": 1.1,
 "force": 0.9,

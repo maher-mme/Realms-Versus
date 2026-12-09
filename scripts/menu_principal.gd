@@ -227,6 +227,24 @@ func _disposer() -> void:
 	liste.scale = Vector2(facteur, facteur)
 
 
+## 📐 Le texte des stats grandit avec le nombre de combattants joués : la police descend
+## jusqu'à ce que la ligne la plus longue et toutes les lignes tiennent dans la fenêtre
+func _ajuster_police_stats() -> void:
+	var lignes := texte_stats.text.split("\n")
+	var police := texte_stats.get_theme_font("font")
+	var vue := get_viewport().get_visible_rect().size
+	var taille := 24
+	while taille > 13:
+		var largeur := 0.0
+		for l in lignes:
+			largeur = maxf(largeur, police.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1.0, taille).x)
+		var hauteur := float(lignes.size()) * police.get_height(taille) * 1.15 + 140.0
+		if largeur <= vue.x - 120.0 and hauteur <= vue.y - 40.0:
+			break
+		taille -= 1
+	texte_stats.add_theme_font_size_override("font_size", taille)
+
+
 ## 🏠 Gros titre doré avec contour sombre et ombre portée, trait orné dessous, version en bas
 func _styliser_titre() -> void:
 	titre_y = titre.position.y
@@ -669,6 +687,7 @@ func _valider() -> void:
 				# 🏅 Le rang gagné avec lui, ou ce qu'il manque pour le premier
 				var mention := "  ·  rang : " + Partie.rang_texte(String(id))
 				texte_stats.text += "\n%s : %d parties, %d victoires, %d KO donnés, %d reçus%s" % [Partie.nom_affiche(String(id)), int(s.get("parties", 0)), int(s.get("victoires", 0)), int(s.get("ko_donnes", 0)), int(s.get("ko_recus", 0)), mention]
+			_ajuster_police_stats()
 			_montrer_menu(false)
 			panneau_stats.visible = true
 			stats_ouvertes = true

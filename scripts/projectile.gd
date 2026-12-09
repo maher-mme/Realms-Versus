@@ -52,7 +52,8 @@ var taille_dessin := Vector2(40.0, 20.0) ## 🫧 taille du dessin, pour centrer 
 var derniers_coups := {} ## 🛡️ adversaire → âge du projectile à son dernier coup
 var age := 0.0
 var cadres: SpriteFrames
-var materiau: Material = null ## 🎨 la teinte (couleur n) du lanceur, pour un projectile dessiné
+var materiau: Material = null ## 🎨 la teinte (couleur n) du lanceur, pour un projectile en sprite
+var decalage_teinte := 0.0 ## 🎨 décalage de teinte de la couleur n du lanceur, pour un projectile dessiné par code
 var decalage := Vector2.ZERO
 var echelle := Vector2.ONE
 var proprietaire: Node = null
@@ -317,10 +318,17 @@ func _draw() -> void:
 			_dessiner_orbe()
 
 
+## 🎨 Une couleur du dessin, décalée comme le lanceur l'est dans sa couleur n
+func _t(c: Color) -> Color:
+	if is_zero_approx(decalage_teinte):
+		return c
+	return Color.from_hsv(fposmod(c.h + decalage_teinte, 1.0), c.s, c.v, c.a)
+
+
 ## 🔥 Boule de feu : cœur blanc-jaune, flammes orange qui s'étirent vers l'arrière, halo rouge
 func _dessiner_boule_de_feu() -> void:
 	var arriere := -vitesse.normalized() if vitesse.length() > 1.0 else Vector2.ZERO
-	draw_circle(centre, (27.0 + sin(temps * 30.0) * 2.0) * taille, Color(1.0, 0.25, 0.05, 0.22))
+	draw_circle(centre, (27.0 + sin(temps * 30.0) * 2.0) * taille, _t(Color(1.0, 0.25, 0.05, 0.22)))
 	var flammes := PackedVector2Array()
 	for i in 16:
 		var a := TAU * i / 16.0
@@ -330,14 +338,14 @@ func _dessiner_boule_de_feu() -> void:
 		var etirement := maxf(0.0, direction.dot(arriere))
 		rayon += 18.0 * etirement * (0.7 + 0.3 * sin(temps * 55.0 + i * 1.7))
 		flammes.append(centre + direction * rayon * taille)
-	draw_colored_polygon(flammes, Color(1.0, 0.42, 0.08))
-	draw_circle(centre, 10.5 * taille, Color(1.0, 0.8, 0.2))
-	draw_circle(centre, 5.5 * taille, Color(1.0, 0.98, 0.8))
+	draw_colored_polygon(flammes, _t(Color(1.0, 0.42, 0.08)))
+	draw_circle(centre, 10.5 * taille, _t(Color(1.0, 0.8, 0.2)))
+	draw_circle(centre, 5.5 * taille, _t(Color(1.0, 0.98, 0.8)))
 
 
 ## 🔮 Orbe magique géant de l'ultime : cœur violet, pointes qui tournent, halo
 func _dessiner_orbe_ultime() -> void:
-	var violet := Color("b57cff")
+	var violet := _t(Color("b57cff"))
 	draw_circle(centre, (46.0 + sin(temps * 12.0) * 4.0) * taille, Color(violet, 0.2))
 	var pointes := PackedVector2Array()
 	for i in 24:
@@ -345,7 +353,7 @@ func _dessiner_orbe_ultime() -> void:
 		var rayon := (34.0 if i % 2 == 0 else 24.0) * taille
 		pointes.append(centre + Vector2(cos(a), sin(a)) * rayon)
 	draw_colored_polygon(pointes, Color(violet, 0.85))
-	draw_circle(centre, 18.0 * taille, Color("d8bfff"))
+	draw_circle(centre, 18.0 * taille, _t(Color("d8bfff")))
 	draw_circle(centre, 8.0 * taille, Color(1.0, 1.0, 1.0, 0.95))
 
 

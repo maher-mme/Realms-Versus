@@ -10,7 +10,8 @@ size = Vector2(71, 95)
 collision_mask = 3
 script = ExtResource("1_perso")
 couleur = Color(0.290, 0.094, 0.063, 1)
-ruee_special_cote = false
+ruee_special_cote = true
+effet_ruee = "feu"
 projectiles = {
 "bas": {
 "angle": 70,
@@ -26,18 +27,22 @@ projectiles = {
 "neutre": {
 "angle": 25,
 "decalage": [50, -40],
-"degats": 7,
+"degats": 4,
 "dessin": "boule_de_feu",
 "duree": 1.4,
-"force": 0.85,
+"eventail": 24,
+"force": 0.7,
 "frame": 3,
 "gravite": 0,
+"nombre": 3,
 "vitesse": [800, 0]
 }
 }
 coups = {
 "special_cote": {
-"degats": 12
+"actif": [1, 22],
+"degats": 12,
+"force": 1.2
 }
 }
 ultime_config = {

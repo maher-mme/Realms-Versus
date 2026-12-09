@@ -114,6 +114,14 @@ func _match_hote() -> void:
 		p1.regard = -1
 		combat.apparaitre_objet("cristal_ultime", 260.0, true)
 		_verifier("hôte : le cristal est enregistré pour l'invité (%d)" % reseau.rids.size(), reseau.rids.size() >= 1)
+	if tick_phase == 300:
+		# 🎒 L'hôte ramasse le cristal (changement de parent) : l'invité doit garder son miroir
+		for n in combat.get_node("Monde2D").get_children():
+			if n.get("type") == "cristal_ultime" and n.has_method("ramasser"):
+				n.ramasser(p0)
+				p0.objet_tenu = n
+	if tick_phase == 330:
+		_verifier("hôte : le cristal ramassé reste enregistré (%d)" % reseau.rids.size(), reseau.rids.size() >= 1)
 	if tick_phase == 420:
 		_verifier("hôte : l'invité a frappé, dégâts de l'hôte = %.0f" % p0.degats, p0.degats > 0.0)
 	if tick_phase > 60 * 40:
@@ -135,7 +143,11 @@ func _match_invite() -> void:
 		_verifier("invité : états reçus de l'hôte (%d)" % reseau.etats_recus, reseau.etats_recus > 100)
 		_verifier("invité : l'hôte a pris des dégâts (%.0f)" % p0.degats, p0.degats > 0.0)
 		_verifier("invité : position reçue de l'hôte (%s)" % p0.position, absf(p0.position.x + 60.0) < 250.0)
-		_verifier("invité : le cristal a son miroir (%d)" % reseau.miroirs.size(), reseau.miroirs.size() >= 1)
+		var miroir_vivant := false
+		for m in reseau.miroirs.values():
+			if is_instance_valid(m) and m.is_inside_tree() and m.get("type") == "cristal_ultime":
+				miroir_vivant = true
+		_verifier("invité : le cristal ramassé par l'hôte a toujours son miroir (%d)" % reseau.miroirs.size(), miroir_vivant)
 		_capture("reseau_invite.png")
 	if tick_phase == 420:
 		reseau.quitter("")

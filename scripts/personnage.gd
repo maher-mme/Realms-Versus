@@ -46,6 +46,8 @@ var equipe := 0
 @export var vies := 3
 ## ⚔️ Le spécial côté fait foncer le personnage en avant (traits de vitesse sur le dessin)
 @export var ruee_special_cote := true
+## 🔥 Effet dessiné autour du personnage pendant la ruée ("" : rien, "feu" : flammes, dans sa couleur n)
+@export var effet_ruee := ""
 ## ⚔️ Projectiles des spéciaux, par direction (neutre, cote, haut, bas) :
 ## {"frame": image de l'animation où il part, "vitesse": [x, y], "gravite", "degats",
 ##  "angle", "force", "duree", "decalage": [x, y] depuis les pieds}
@@ -1276,7 +1278,21 @@ func _verifier_projectile() -> void:
 	if sprite.frame < int(p.get("frame", 2)):
 		return
 	projectile_lance = true
-	_creer_projectile(p, "projectile_" + cle)
+	# 🔥 « nombre » projectiles d'un coup, répartis sur « eventail » degrés (un seul par défaut)
+	var nombre := int(p.get("nombre", 1))
+	if nombre <= 1:
+		_creer_projectile(p, "projectile_" + cle)
+		return
+	var eventail := deg_to_rad(float(p.get("eventail", 20.0)))
+	var v: Array = p.get("vitesse", [800.0, 0.0])
+	var base := Vector2(float(v[0]), float(v[1]))
+	for k in nombre:
+		var copie := p.duplicate()
+		var angle := lerpf(-eventail * 0.5, eventail * 0.5, float(k) / float(nombre - 1))
+		var tourne := base.rotated(angle)
+		copie["vitesse"] = [tourne.x, tourne.y]
+		copie["muet"] = k > 0 # 🔊 un seul son
+		_creer_projectile(copie, "projectile_" + cle)
 
 
 ## 🏹 Crée un projectile d'après sa description (voir « projectiles » et l'ultime). Si
@@ -1308,7 +1324,8 @@ func _creer_projectile(p: Dictionary, animation_defaut: String) -> Area2D:
 	projectile.delai_retouche = float(p.get("retouche", 0.0))
 	projectile.image_fixe = int(p.get("image", -1))
 	projectile.cadres = sprite.sprite_frames
-	projectile.materiau = sprite.material # 🎨 projectile dessiné teinté comme son lanceur
+	projectile.materiau = sprite.material # 🎨 projectile en sprite teinté comme son lanceur
+	projectile.decalage_teinte = DECALAGES_VARIANTES[variante] # 🎨 et celui dessiné par code aussi
 	# 🏹 Le décalage « vers la droite » du sprite, pas celui du moment : quand le personnage
 	# regarde à gauche, son offset est déjà retourné, et le projectile partait 700 px derrière
 	projectile.decalage = sprite.get_meta("offset_droite", sprite.offset)

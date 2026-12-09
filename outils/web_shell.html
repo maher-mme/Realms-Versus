@@ -79,21 +79,25 @@ body {
 	margin: 0 auto;
 	appearance: none;
 	-webkit-appearance: none;
-	border: 2px solid #f2c14e;
+	border: 2px solid #ffffff;
 	border-radius: 9px;
-	background: #1a1230;
+	background: #0a1a40;
+	box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
 	overflow: hidden;
 }
-#status-progress::-webkit-progress-bar { background: #1a1230; }
-#status-progress::-webkit-progress-value { background: linear-gradient(90deg, #c98f1e, #ffe08a); }
-#status-progress::-moz-progress-bar { background: linear-gradient(90deg, #c98f1e, #ffe08a); }
+#status-progress::-webkit-progress-bar { background: #0a1a40; }
+#status-progress::-webkit-progress-value { background: linear-gradient(90deg, #1e8fe0, #4fc3ff); }
+#status-progress::-moz-progress-bar { background: linear-gradient(90deg, #1e8fe0, #4fc3ff); }
 #status-texte {
 	position: absolute;
-	left: 0;
-	right: 0;
+	left: 50%;
+	transform: translateX(-50%);
 	bottom: calc(12% + 26px);
+	padding: 6px 18px;
+	border-radius: 12px;
+	background: rgba(5, 10, 30, 0.65);
 	text-align: center;
-	color: #f2c14e;
+	color: #ffffff;
 	font-size: 22px;
 	letter-spacing: 1px;
 	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
@@ -265,10 +269,14 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
+				const texte = document.getElementById('status-texte');
+				if (!initializing || texte === null) {
+					return; // 🌐 l'écran de chargement est déjà retiré
+				}
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
-					document.getElementById('status-texte').textContent = 'Chargement de Realms Versus… ' + Math.round(100 * current / total) + ' %';
+					texte.textContent = 'Chargement de Realms Versus… ' + Math.round(100 * current / total) + ' %';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');

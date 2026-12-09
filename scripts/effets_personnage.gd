@@ -58,6 +58,8 @@ func _draw() -> void:
 		_dessiner_aura()
 	if perso.etat == "garde":
 		_dessiner_garde()
+	if perso.etat == "special_cote" and perso.ruee_special_cote and String(perso.effet_ruee) == "feu" and perso.frame < 26:
+		_dessiner_feu_ruee(regard)
 	if perso.noyade:
 		_dessiner_mousse()
 	if perso.trou_noir > 0.0:
@@ -74,6 +76,40 @@ func _draw() -> void:
 		_dessiner_plume()
 	if perso.a_effet("lent"):
 		_dessiner_sablier()
+
+
+## 🔥 Ruée enflammée : traînée de flammes derrière le corps, langues de feu tout autour et
+## braises qui s'envolent ; les couleurs suivent la couleur n du personnage
+func _dessiner_feu_ruee(regard: int) -> void:
+	var n: int = perso.variante
+	var rouge := Personnage.couleur_variante(Color(1.0, 0.25, 0.05), n)
+	var orange := Personnage.couleur_variante(Color(1.0, 0.45, 0.08), n)
+	var jaune := Personnage.couleur_variante(Color(1.0, 0.82, 0.25), n)
+	var corps := Vector2(0.0, -50.0)
+	var avancee := minf(float(perso.frame) / 6.0, 1.0) # 🔥 le feu s'allume sur les premières images
+	# 🔥 Traînée derrière : trois langues de plus en plus longues
+	for k in 3:
+		var longueur := (70.0 + 30.0 * float(k)) * avancee * (0.85 + 0.15 * sin(temps * 45.0 + float(k) * 2.0))
+		var y := corps.y + (float(k) - 1.0) * 22.0
+		var pointe := Vector2(-regard * longueur, y + sin(temps * 30.0 + float(k)) * 6.0)
+		var base_haut := Vector2(-regard * 10.0, y - 14.0)
+		var base_bas := Vector2(-regard * 10.0, y + 14.0)
+		draw_colored_polygon(PackedVector2Array([base_haut, pointe, base_bas]), Color(orange if k != 1 else jaune, 0.75))
+	# 🔥 Langues de feu tout autour du corps
+	var pts := PackedVector2Array()
+	for i in 14:
+		var a := TAU * float(i) / 14.0
+		var r := 48.0 + 14.0 * sin(temps * 40.0 + float(i) * 2.3)
+		if i % 2 == 1:
+			r *= 0.72
+		pts.append(corps + Vector2(cos(a), sin(a)) * r * avancee)
+	draw_colored_polygon(pts, Color(rouge, 0.35))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(jaune, 0.7), 3.0, true)
+	# 🔥 Braises
+	for i in 6:
+		var phase := fmod(temps * 2.5 + float(i) * 0.37, 1.0)
+		var p := corps + Vector2(-regard * (20.0 + 90.0 * phase) + sin(float(i) * 3.0 + temps * 9.0) * 8.0, -10.0 - 40.0 * phase + float(i % 3) * 14.0)
+		draw_circle(p, (4.0 - 3.0 * phase) * avancee, Color(jaune, 1.0 - phase))
 
 
 ## 🕳️ Le trou noir de l'aimant d'ombre : disque noir, anneaux violets qui tournent et se resserrent,

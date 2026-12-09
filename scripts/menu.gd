@@ -106,6 +106,11 @@ func _ready() -> void:
 		pancartes_modes.append(_pancarte_mode(m))
 	selection_mode = clampi(Partie.mode_jeu, 0, MODES.size() - 1)
 	_selectionner_mode(selection_mode)
+	# 📐 Les cadres se réduisent s'ils dépassent de l'écran (deux rangées de tuiles + plaques des bots)
+	get_viewport().size_changed.connect(_ajuster_cadres)
+	for pg: Control in [page_mode, page_joueurs, page_combattants, page_terrains]:
+		pg.get_node("Cadre").resized.connect(_ajuster_cadres)
+	_ajuster_cadres.call_deferred()
 	# 🎮 Un joueur 2 enregistré, mais plus de manette branchée : la pancarte redevient un bot
 	if Partie.joueur2_actif and Input.get_connected_joypads().is_empty():
 		Partie.joueur2_actif = false
@@ -221,6 +226,7 @@ func _pancarte_mode(m: int) -> PanelContainer:
 	colonne.add_child(titre)
 	var image := Control.new()
 	image.custom_minimum_size = Vector2(280.0, 124.0)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE # 📱 le tap sur le dessin va à la pancarte
 	var genre: String = MODES[m][2]
 	image.draw.connect(func() -> void: _dessiner_icone_mode(image, genre))
 	colonne.add_child(image)
@@ -311,6 +317,7 @@ func _pancarte_joueurs(n: int) -> PanelContainer:
 
 	var image := Control.new()
 	image.custom_minimum_size = Vector2(320.0, 124.0)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE # 📱 le tap sur le dessin va à la pancarte
 	colonne.add_child(image)
 	# 🗂️ À trois ou quatre, les combattants sont plus petits et répartis sur toute la largeur
 	var pas := 320.0 / (n + 1)
@@ -376,6 +383,7 @@ func _tuile_combattant(id: String) -> PanelContainer:
 
 	var apercu := Control.new()
 	apercu.custom_minimum_size = Vector2(136.0, 90.0) * facteur_tuile
+	apercu.mouse_filter = Control.MOUSE_FILTER_IGNORE # 📱 le tap sur le portrait va à la tuile
 	colonne.add_child(apercu)
 	if id == ALEATOIRE:
 		couleurs.append(ACCENT)
@@ -532,6 +540,7 @@ func _carte(i: int) -> Dictionary:
 
 	var portrait := Control.new()
 	portrait.custom_minimum_size = Vector2(196.0, 54.0)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE # 📱 le tap sur le portrait va à la plaque
 	colonne.add_child(portrait)
 	bloc["portrait"] = portrait
 
@@ -1146,8 +1155,22 @@ func _selectionner_terrain(index: int) -> void:
 		tuiles_terrain[k].z_index = 1 if actif else 0
 
 
+## 📐 Réduit un cadre trop haut pour l'écran (pivot en haut pour celui des combattants, accroché
+## sous le sous-titre ; au centre pour les autres, centrés), sans jamais l'agrandir
+func _ajuster_cadres() -> void:
+	var hauteur := get_viewport().get_visible_rect().size.y
+	for pg: Control in [page_mode, page_joueurs, page_combattants, page_terrains]:
+		var cadre: Control = pg.get_node("Cadre")
+		var en_haut: bool = pg == page_combattants
+		var place := hauteur - (86.0 + 12.0 if en_haut else 150.0)
+		var facteur := clampf(place / maxf(cadre.size.y, 1.0), 0.5, 1.0)
+		cadre.pivot_offset = Vector2(cadre.size.x * 0.5, 0.0 if en_haut else cadre.size.y * 0.5)
+		cadre.scale = Vector2(facteur, facteur)
+
+
 func _afficher_page(numero: int) -> void:
 	page = numero
+	_ajuster_cadres.call_deferred()
 	page_mode.visible = page == 0
 	page_joueurs.visible = page == 1
 	page_combattants.visible = page == 2
