@@ -252,4 +252,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		_selectionner(selection - COLONNES)
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	Partie.evenement_traite()

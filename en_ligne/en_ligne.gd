@@ -822,7 +822,7 @@ func _construire_salon() -> void:
 				pastille.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				pastille.gui_input.connect(func(event: InputEvent) -> void:
 					if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-						get_viewport().set_input_as_handled()
+						Partie.evenement_traite()
 						_choisir_couleur(k)
 				)
 				pastilles_couleur.add_child(pastille)
@@ -871,7 +871,7 @@ func _remplir_vitrine() -> void:
 		zone.add_child(sprite)
 		case_perso.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-				get_viewport().set_input_as_handled()
+				Partie.evenement_traite()
 				_choisir_perso(k)
 		)
 		vitrine_persos.add_child(case_perso)
@@ -1200,6 +1200,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			_valider()
 		else:
 			return
-	var vue := get_viewport()
-	if vue != null: # (le combat d'attente vient de changer de scène : le panneau n'est plus dans l'arbre)
-		vue.set_input_as_handled()
+	Partie.evenement_traite() # (le combat d'attente vient peut-être de changer de scène)

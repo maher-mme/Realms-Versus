@@ -409,4 +409,4 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ⏸️ Pendant le combat, Échap ouvre le menu pause ; à la fin, c'est le HUD qui écoute
 	if event.is_action_pressed("ui_cancel") and not hud.fini and not pause.ouvert:
 		pause.ouvrir()
-		get_viewport().set_input_as_handled()
+		Partie.evenement_traite()

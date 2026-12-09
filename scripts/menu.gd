@@ -1225,7 +1225,7 @@ func _input(event: InputEvent) -> void:
 			if i >= 0:
 				jetons[i]["glisse"] = true
 				_activer_etape(_etape_de(i, "jeton"))
-				get_viewport().set_input_as_handled()
+				Partie.evenement_traite()
 		else:
 			for i in jetons.size():
 				if jetons[i]["glisse"]:
@@ -1233,7 +1233,7 @@ func _input(event: InputEvent) -> void:
 					var tuile := _tuile_sous(event.position)
 					if tuile >= 0:
 						_poser_jeton(i, tuile)
-					get_viewport().set_input_as_handled()
+					Partie.evenement_traite()
 	elif event is InputEventMouseMotion:
 		for i in jetons.size():
 			if jetons[i]["glisse"]:

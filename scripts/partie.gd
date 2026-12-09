@@ -206,6 +206,7 @@ func _ready() -> void:
 	sauvegarde_en_ligne = SCRIPT_SAUVEGARDE.new()
 	sauvegarde_en_ligne.name = "SauvegardeEnLigne"
 	add_child(sauvegarde_en_ligne)
+	_autopilote()
 	var reglages := ConfigFile.new()
 	var charge := reglages.load(FICHIER_REGLAGES) == OK
 	if not charge and OS.has_feature("web"):
@@ -1197,6 +1198,43 @@ func musique_du_terrain(id: String) -> AudioStream:
 	elif flux != null and "loop" in flux:
 		flux.loop = true
 	return flux
+
+
+## ⌨️ Marque l'événement en cours comme traité, à la place de get_viewport().set_input_as_handled()
+## dans les scènes : quand l'action vient de changer de scène (Entrée sur « Combattre un bot »,
+## « Jouer », « Quitter »…), le nœud qui traite la touche n'est déjà plus dans l'arbre et son
+## get_viewport() rend null. Dans l'éditeur c'était une simple erreur rouge ; dans la version
+## finale (sans ces vérifications), c'était un plantage net : l'écran se figeait puis la fenêtre
+## se fermait. Partie, lui, reste toujours dans l'arbre.
+func evenement_traite() -> void:
+	get_viewport().set_input_as_handled()
+
+
+## 🧪 Pilote d'essai : REALMS_AUTOPILOTE = chemin d'un script (Node) hors du projet, ajouté sous
+## Partie au lancement. Permet de rejouer un enchaînement du menu dans le vrai exécutable exporté
+## (qui ignore --script), par exemple pour retrouver un plantage qui n'arrive qu'en version finale.
+func _autopilote() -> void:
+	if not OS.has_environment("REALMS_AUTOPILOTE"):
+		return
+	var chemin := OS.get_environment("REALMS_AUTOPILOTE")
+	var script: Script = null
+	if FileAccess.file_exists(chemin):
+		# 🧪 (dans l'exécutable final, load() refuse un chemin hors de res:// : on lit le texte)
+		var source := GDScript.new()
+		source.source_code = FileAccess.get_file_as_string(chemin)
+		if source.reload() == OK:
+			script = source
+	var trace := FileAccess.open("user://autopilote.txt", FileAccess.WRITE)
+	if trace != null:
+		trace.store_line("%s -> %s" % [chemin, "chargé" if script != null else "ILLISIBLE"])
+		trace.close()
+	if script == null:
+		push_warning("🧪 Autopilote illisible : " + chemin)
+		return
+	var pilote := Node.new()
+	pilote.name = "Autopilote"
+	pilote.set_script(script)
+	add_child(pilote)
 
 
 ## ⏳ Passe par l'écran de chargement avant d'ouvrir la scène donnée (combat, tutoriel)

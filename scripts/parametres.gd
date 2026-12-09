@@ -451,7 +451,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if attente:
 			if _capturer(event):
 				_selectionner_commande(selection_commande)
-				get_viewport().set_input_as_handled()
+				Partie.evenement_traite()
 			return
 		if Partie.action_pressee(event, "ui_cancel"):
 			Sons.jouer("retour")
@@ -468,7 +468,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_valider_commande()
 		else:
 			return
-		get_viewport().set_input_as_handled()
+		Partie.evenement_traite()
 		return
 	if page == "sauvegarde" or page == "signaler":
 		_clavier_page_texte(event)
@@ -488,7 +488,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_valider()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	Partie.evenement_traite()
 
 
 # ☁️ --- Page de la sauvegarde en ligne ------------------------------------------------------
@@ -702,4 +702,4 @@ func _clavier_page_texte(event: InputEvent) -> void:
 			liste[selection_page].get_meta("action").call()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	Partie.evenement_traite()

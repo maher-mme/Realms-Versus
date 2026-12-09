@@ -413,4 +413,4 @@ func _unhandled_input(event: InputEvent) -> void:
 				_valider_confirmation()
 			else:
 				return
-	get_viewport().set_input_as_handled()
+	Partie.evenement_traite()
