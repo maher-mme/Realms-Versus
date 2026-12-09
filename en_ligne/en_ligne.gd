@@ -1200,4 +1200,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_valider()
 		else:
 			return
-	get_viewport().set_input_as_handled()
+	var vue := get_viewport()
+	if vue != null: # (le combat d'attente vient de changer de scène : le panneau n'est plus dans l'arbre)
+		vue.set_input_as_handled()

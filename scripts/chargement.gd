@@ -38,6 +38,10 @@ func _ready() -> void:
 		terrain_chemin = terrain
 	chauffe_faite = not _chauffe_voulue()
 	var ids: Array[String] = [Partie.joueur1]
+	if Partie.nombre_humains() >= 2 and not ids.has(Partie.joueur2):
+		# 🌐 Le 2e humain (en ligne ou au même clavier) : sans ça, son combattant se chargeait
+		# d'un coup au démarrage du combat, pendant que cet écran restait affiché (long sur le web)
+		ids.append(Partie.joueur2)
 	for id in Partie.pnjs:
 		if not ids.has(id):
 			ids.append(id)
