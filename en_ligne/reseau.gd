@@ -59,7 +59,7 @@ const DELAI_CONNEXION := 25.0 ## s après l'échange avant d'abandonner
 # un joueur au hasard.
 const URL_FIREBASE := "https://realms-versus-default-rtdb.europe-west1.firebasedatabase.app"
 const ALPHABET_SALON := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" ## pas de 0, O, 1, I
-const VERSION_JEU := "1.25" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
+const VERSION_JEU := "1.26" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
 const DELAI_SONDAGE := 2.0 ## s entre deux regards sur la réponse
 const DELAI_RAFRAICHIR := 240.0 ## s avant de renouveler l'invitation (les adresses vieillissent)
 const DELAI_RESCAN := 15.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)
@@ -1299,8 +1299,14 @@ func _quitter_salon_firebase() -> void:
 
 # 🤖 Combat contre un bot en attendant un joueur (hôte par code)
 
+## 🤖 Un combat d'attente a un sens pour l'hôte (son code est prêt) et pour qui cherche au hasard
+## (en train d'essayer les hôtes qui attendent, ou déjà hôte lui-même dans la liste)
+func attente_bot_possible() -> bool:
+	return par_code and ((est_hote and code_salon != "") or hasard)
+
+
 func combat_en_attendant() -> void:
-	if not (par_code and est_hote) or en_attente_bot:
+	if not attente_bot_possible() or en_attente_bot:
 		return
 	reglages_attente = {"mode_jeu": Partie.mode_jeu, "nombre_joueurs": Partie.nombre_joueurs, "joueur2_actif": Partie.joueur2_actif, "equipes": Partie.equipes, "choix_bots": Partie.choix_bots.duplicate(), "niveaux_bots": Partie.niveaux_bots.duplicate()}
 	en_attente_bot = true

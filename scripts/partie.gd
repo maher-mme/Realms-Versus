@@ -1266,6 +1266,18 @@ func lancer(chemin: String) -> void:
 	get_tree().change_scene_to_file("res://scenes/chargement.tscn")
 
 
+## 🎯 Le menu local ne sert que de sélecteur de combattant (un seul jeton, le tien, et sa couleur) :
+## "" (non), "arcade" (l'Arcade démarre ensuite), "en_ligne" (le choix part dans le salon),
+## "attente" (le choix part dans le salon, puis le combat d'attente contre un bot démarre)
+var selection_seule := ""
+
+
+## 🎯 Ouvre le vrai sélecteur de combattant (l'écran des combattants du menu local) pour un seul choix
+func ouvrir_selecteur(mode: String) -> void:
+	selection_seule = mode
+	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
 ## 🎵 Lance la musique des menus si elle existe (et si elle ne joue pas déjà)
 func jouer_musique_menu() -> void:
 	if lecteur_menu != null and lecteur_menu.playing:
@@ -1470,10 +1482,10 @@ func aide(clavier: String, au_doigt: String) -> String:
 	return au_doigt if tactile_actif() else clavier
 
 
-## 📱 Un champ de texte du jeu : avec les commandes tactiles, c'est le clavier dessiné par le jeu
-## qui sert, donc le clavier automatique du téléphone (ou du navigateur) ne doit pas apparaître
+## 📱 Un champ de texte du jeu : le clavier du téléphone (ou du navigateur) s'ouvre dès qu'on le
+## touche ; le clavier dessiné par le jeu a été retiré (il couvrait l'écran et le bouton Retour)
 func preparer_champ(champ: Control) -> void:
-	champ.set("virtual_keyboard_enabled", not tactile_actif())
+	champ.set("virtual_keyboard_enabled", true)
 
 
 ## 📱 Barre de défilement verticale bien large (boutique, paramètres) : la barre de 8 px de

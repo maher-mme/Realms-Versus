@@ -11,6 +11,8 @@ extends Node
 ## (façon Smash) : clic sur une pastille, ou la touche d'attaque / de spécial quand la pancarte
 ## est active ; deux jetons identiques sur la même tuile prennent des couleurs différentes.
 ## Écran 3 : le terrain. Échap revient en arrière.
+## 🎯 Sélecteur seul (Partie.selection_seule : Arcade, salon en ligne, bot d'attente) : droit à
+## l'écran 2 avec ton seul jeton ; Entrée (ou « Valider ») renvoie le choix là où il doit aller.
 ## 🎮 La deuxième pancarte a un bouton « → Joueur 2 (manette) » : s'il y a une manette branchée,
 ## elle passe à un deuxième humain (jeton P2) ; sinon un message, et elle reste un bot.
 ## Les combattants et les terrains viennent des dossiers scenes/personnages et scenes/arenes.
@@ -90,6 +92,9 @@ var liste_modes: HBoxContainer = null
 var pancartes_modes: Array = []
 var selection_mode := 0
 var etiquettes_equipes: Array = [] ## 🗂️ sous-titre de chaque pancarte « n joueurs »
+## 🎯 Sélecteur seul : les réglages de Partie mis de côté (un seul joueur le temps du choix)
+var reglages_avant := {}
+const SOUS_TITRES_SELECTION := {"arcade": "Ton combattant pour l'Arcade", "en_ligne": "Ton combattant pour le match en ligne", "attente": "Ton combattant en attendant ton ami"}
 
 
 func _ready() -> void:
@@ -115,6 +120,14 @@ func _ready() -> void:
 	if Partie.joueur2_actif and Input.get_connected_joypads().is_empty():
 		Partie.joueur2_actif = false
 		Partie.configurer_manettes()
+	# 🎯 Sélecteur seul (Arcade, salon en ligne, bot d'attente) : un seul joueur, toi, le temps du choix
+	if Partie.selection_seule != "":
+		reglages_avant = {"mode_jeu": Partie.mode_jeu, "nombre_joueurs": Partie.nombre_joueurs, "joueur2_actif": Partie.joueur2_actif, "equipes": Partie.equipes, "en_ligne": Partie.en_ligne}
+		Partie.mode_jeu = 0
+		Partie.nombre_joueurs = 1
+		Partie.joueur2_actif = false
+		Partie.equipes = false
+		Partie.en_ligne = false
 
 	for n in Partie.NOMBRES_JOUEURS:
 		pancartes_joueurs.append(_pancarte_joueurs(n))
@@ -150,7 +163,7 @@ func _ready() -> void:
 	onglet_terrain = 1 if (Partie.sans_3d() or Partie.est_terrain_2d(Partie.terrain)) else 0
 	_remplir_terrains()
 
-	_afficher_page(0)
+	_afficher_page(2 if Partie.selection_seule != "" else 0)
 
 
 func _process(delta: float) -> void:
@@ -808,6 +821,8 @@ func _preparer_jetons_si_besoin() -> void:
 
 
 func _exit_tree() -> void:
+	if Partie.selection_seule != "":
+		_restaurer_reglages() # 🎯 (sélecteur quitté autrement : Partie retrouve ses réglages)
 	for m in modeles.values():
 		m.free() # 🖼️ (les modèles de sprites ne sont jamais dans l'arbre)
 
@@ -1184,6 +1199,8 @@ func _afficher_page(numero: int) -> void:
 			_rafraichir_sous_titres_joueurs()
 		2:
 			_cacher_fiche()
+			if Partie.selection_seule != "":
+				sous_titre.text = String(SOUS_TITRES_SELECTION.get(Partie.selection_seule, "Choisis ton combattant"))
 			_montrer_bouton_terrain()
 		3:
 			sous_titre.text = "Choisis le terrain"
@@ -1210,6 +1227,8 @@ func _montrer_bouton_terrain() -> void:
 				_valider()
 		)
 		page_combattants.add_child(bouton_terrain)
+	var etiquette_bouton: Label = bouton_terrain.get_child(0)
+	etiquette_bouton.text = "Valider  ▶" if Partie.selection_seule != "" else "Terrain  ▶"
 	bouton_terrain.visible = Partie.tactile_actif()
 
 
@@ -1296,6 +1315,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				Sons.jouer("retour")
 				if etape > 0:
 					_activer_etape(etape - 1)
+				elif Partie.selection_seule != "":
+					_annuler_selection() # 🎯 retour au panneau qui a ouvert le sélecteur
 				else:
 					_afficher_page(0 if Partie.en_entrainement() else 1) # 🎯 (l'entraînement n'a pas l'écran du nombre)
 		3:
@@ -1360,6 +1381,9 @@ func _valider() -> void:
 			for b in Partie.nombre_bots():
 				var tuile_bot: int = jetons[humains + b]["tuile"]
 				Partie.choix_bots[b] = ids[tuile_bot] if tuile_bot < ids.size() else ALEATOIRE
+			if Partie.selection_seule != "":
+				_terminer_selection() # 🎯 Arcade, salon en ligne ou bot d'attente : pas d'écran du terrain
+				return
 			_afficher_page(3)
 		3:
 			if terrains.is_empty():
@@ -1368,3 +1392,52 @@ func _valider() -> void:
 			Partie.choisir_pnjs()
 			Partie.enregistrer_choix()
 			Partie.lancer(SCENE_COMBAT) # ⏳ écran de chargement, puis le combat
+
+
+# 🎯 --- Sélecteur seul (Arcade, salon en ligne, bot d'attente) ---------------------------------
+
+## 🎯 Partie retrouve les réglages mis de côté à l'ouverture du sélecteur
+func _restaurer_reglages() -> void:
+	Partie.selection_seule = ""
+	if reglages_avant.is_empty():
+		return
+	Partie.mode_jeu = int(reglages_avant["mode_jeu"])
+	Partie.nombre_joueurs = int(reglages_avant["nombre_joueurs"])
+	Partie.joueur2_actif = bool(reglages_avant["joueur2_actif"])
+	Partie.equipes = bool(reglages_avant["equipes"])
+	Partie.en_ligne = bool(reglages_avant["en_ligne"])
+	reglages_avant = {}
+
+
+## 🎯 Combattant et couleur choisis : l'Arcade démarre, ou le choix part dans le salon en ligne
+## (puis le combat d'attente contre un bot démarre si l'ami n'est pas encore là)
+func _terminer_selection() -> void:
+	var mode := Partie.selection_seule
+	_restaurer_reglages()
+	Partie.enregistrer_choix()
+	var reseau: Node = Partie.reseau
+	match mode:
+		"arcade":
+			Partie.arcade_commencer(Partie.joueur1)
+		"en_ligne", "attente":
+			reseau.choisir("couleur", Partie.couleur_joueur1)
+			reseau.choisir("perso", Partie.joueur1)
+			reseau.choisir("pret", false)
+			if mode == "attente" and reseau.attente_bot_possible() and reseau.multiplayer.get_peers().is_empty():
+				reseau.combat_en_attendant()
+			else:
+				reseau.salon_a_rouvrir = true # 🛋️ (ou l'ami est arrivé pendant le choix : droit au salon)
+				get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)
+		_:
+			get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)
+
+
+## 🎯 Échap dans le sélecteur : retour au panneau qui l'a ouvert, sans rien changer
+func _annuler_selection() -> void:
+	var mode := Partie.selection_seule
+	_restaurer_reglages()
+	if mode == "arcade":
+		Partie.arcade_a_rouvrir = true
+	else:
+		Partie.reseau.salon_a_rouvrir = true
+	get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)

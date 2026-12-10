@@ -51,10 +51,6 @@ var texte_aide: Label
 var points_aide: Label
 # 🛋️ Salon
 var mes_persos: Array[String] = []
-var indice_perso := 0
-var vitrine_persos: HBoxContainer = null ## 🛋️ les portraits de mes combattants, sous la ligne du choix
-var cases_persos: Array = [] ## 🛋️ une case par combattant de mes_persos
-var pastilles_couleur: HBoxContainer = null ## 🎨 les huit couleurs
 var couleurs_base := {} ## id -> couleur du combattant (pour les pastilles)
 var colonnes := {} ## "moi" / "ami" -> {portrait, nom, pret}
 var lignes_salon: Array = [] ## [{cle, cadre, valeur}] : perso, terrain, mode (hôte), pret
@@ -117,7 +113,7 @@ func ouvrir(texte := "") -> void:
 		_montrer_page("salon")
 		if String(reseau.salon[reseau.mon_camp()]["perso"]) == "":
 			_entrer_salon() # 🤖 le joueur est arrivé pendant le combat d'attente : je choisis maintenant
-	elif reseau.par_code and reseau.est_hote:
+	elif reseau.par_code and (reseau.est_hote or reseau.hasard):
 		_montrer_page("recherche" if reseau.hasard else "code") # 🤖 retour du combat d'attente
 	elif Partie.pseudo == "" or not Partie.pseudo_reserve:
 		_montrer_page("pseudo") # 🏷️ une seule fois (ou à confirmer s'il n'a jamais été réservé)
@@ -208,12 +204,13 @@ func _chercher_au_hasard() -> void:
 
 
 ## 🤖 Hôte : un combat local contre un bot, le salon continue d'attendre derrière
+## 🤖 D'abord le vrai sélecteur de combattant ; le combat d'attente démarre à la validation (menu.gd)
 func _combattre_un_bot() -> void:
 	var reseau: Node = Partie.reseau
-	if not (reseau.par_code and reseau.est_hote):
+	if not reseau.attente_bot_possible():
 		return
 	Sons.jouer("valider")
-	reseau.combat_en_attendant()
+	Partie.ouvrir_selecteur("attente")
 
 
 # 🏷️ --- Pseudo (une fois) ------------------------------------------------------------------
@@ -310,8 +307,8 @@ func _ouvrir_aide() -> void:
 func _rafraichir_aide() -> void:
 	titre_aide.text = String(AIDE[ecran_aide][0])
 	var texte := String(AIDE[ecran_aide][1])
-	if Partie.tactile_actif(): # 📱 au doigt : OK du clavier à l'écran, et la ligne « Je suis prêt »
-		texte = texte.replace("et appuie sur Entrée", "et touche OK").replace("et Entrée quand tu es prêt", "et « Je suis prêt » quand tu es prêt")
+	if Partie.tactile_actif(): # 📱 au doigt : la touche Entrée du clavier du téléphone, et la ligne « Je suis prêt »
+		texte = texte.replace("et appuie sur Entrée", "et touche Entrée sur ton clavier").replace("et Entrée quand tu es prêt", "et « Je suis prêt » quand tu es prêt")
 	texte_aide.text = texte
 	var points := ""
 	for k in AIDE.size():
@@ -514,16 +511,18 @@ func _construire_recherche() -> void:
 	p.add_child(_etiquette_petite(Partie.aide("Échap : annuler", "Bouton ← : annuler")))
 
 
-## 🤖 Le bouton du bot n'a de sens que pour celui qui héberge
+## 🤖 Le bouton du bot : pour celui qui héberge, et pour qui cherche une partie au hasard (la
+## recherche continue pendant le combat : Reseau vit sous Partie, et ramène au salon à la liaison)
 func _rafraichir_recherche() -> void:
 	var reseau: Node = Partie.reseau
-	cadre_bot_recherche.visible = reseau.par_code and reseau.est_hote and reseau.code_salon != ""
+	cadre_bot_recherche.visible = reseau.attente_bot_possible()
 
 
 func _sur_code_pret(code: String) -> void:
 	etiquette_code.text = " ".join(code.split(""))
 	if page == "code":
 		Sons.jouer("valider")
+	_rafraichir_recherche() # 🎲 (au hasard sans personne : je viens de devenir l'hôte, le bot est proposé)
 
 
 func _sur_salon_etat(m: String) -> void:
@@ -795,39 +794,15 @@ func _construire_salon() -> void:
 		bloc.add_child(pret)
 		rangee.add_child(bloc)
 		colonnes[camp] = {"portrait": portrait, "nom": nom, "pret": pret}
-	# 🛋️ Les lignes réglables (le combattant pour tous, le terrain et le mode pour l'hôte, puis Prêt)
+	# 🛋️ Les lignes réglables (le combattant pour tous : il ouvre le vrai sélecteur ; le terrain et
+	# le mode pour l'hôte ; puis Prêt)
 	for cle in ["perso", "terrain", "mode", "pret"]:
 		var cadre := _cadre_ligne()
 		var etiquette := Label.new()
 		etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		etiquette.custom_minimum_size = Vector2(520.0, 0.0)
 		etiquette.add_theme_font_size_override("font_size", 20)
-		if cle == "perso":
-			# 🛋️ Sous la ligne : tous mes combattants en petit (clic pour choisir), puis les huit couleurs
-			var bloc := VBoxContainer.new()
-			bloc.add_theme_constant_override("separation", 6)
-			cadre.add_child(bloc)
-			bloc.add_child(etiquette)
-			vitrine_persos = HBoxContainer.new()
-			vitrine_persos.alignment = BoxContainer.ALIGNMENT_CENTER
-			vitrine_persos.add_theme_constant_override("separation", 3)
-			bloc.add_child(vitrine_persos)
-			pastilles_couleur = HBoxContainer.new()
-			pastilles_couleur.alignment = BoxContainer.ALIGNMENT_CENTER
-			pastilles_couleur.add_theme_constant_override("separation", 6)
-			bloc.add_child(pastilles_couleur)
-			for k in Personnage.DECALAGES_VARIANTES.size():
-				var pastille := Panel.new()
-				pastille.custom_minimum_size = Vector2(16.0, 16.0)
-				pastille.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				pastille.gui_input.connect(func(event: InputEvent) -> void:
-					if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-						Partie.evenement_traite()
-						_choisir_couleur(k)
-				)
-				pastilles_couleur.add_child(pastille)
-		else:
-			cadre.add_child(etiquette)
+		cadre.add_child(etiquette)
 		cadre.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 				var k := _indice_ligne(cle)
@@ -850,67 +825,6 @@ func _indice_ligne(cle: String) -> int:
 	return -1
 
 
-## 🛋️ Les portraits de mes combattants débloqués, un clic pour en choisir un
-func _remplir_vitrine() -> void:
-	if vitrine_persos == null:
-		return
-	for enfant in vitrine_persos.get_children():
-		enfant.queue_free()
-	cases_persos.clear()
-	for k in mes_persos.size():
-		var id: String = mes_persos[k]
-		var case_perso := PanelContainer.new()
-		case_perso.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		case_perso.tooltip_text = _nom_de(id)
-		var zone := Control.new()
-		zone.custom_minimum_size = Vector2(36.0, 38.0)
-		case_perso.add_child(zone)
-		var sprite := _sprite_de(id)
-		sprite.position = Vector2(18.0, 36.0)
-		sprite.scale = Vector2(0.15, 0.15) * float(sprite.get_meta("facteur_echelle", 1.0))
-		zone.add_child(sprite)
-		case_perso.gui_input.connect(func(event: InputEvent) -> void:
-			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-				Partie.evenement_traite()
-				_choisir_perso(k)
-		)
-		vitrine_persos.add_child(case_perso)
-		cases_persos.append(case_perso)
-
-
-func _style_case(choisi: bool) -> StyleBoxFlat:
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(ACCENT, 0.25) if choisi else Color(1.0, 1.0, 1.0, 0.04)
-	st.border_color = Color.WHITE if choisi else Color(1.0, 1.0, 1.0, 0.12)
-	st.set_border_width_all(2 if choisi else 1)
-	st.set_corner_radius_all(8)
-	st.set_content_margin_all(2.0)
-	return st
-
-
-## 🛋️ Choisir un combattant par sa case (clic)
-func _choisir_perso(k: int) -> void:
-	if k < 0 or k >= mes_persos.size():
-		return
-	indice_perso = k
-	Sons.jouer("curseur")
-	Partie.reseau.choisir("perso", mes_persos[k])
-	Partie.reseau.choisir("pret", false)
-	_selectionner(_indice_ligne("perso"))
-
-
-## 🎨 Choisir une couleur (clic sur une pastille, ou attaque / spécial sur la ligne du combattant)
-func _choisir_couleur(k: int) -> void:
-	var couleur := wrapi(k, 0, Personnage.DECALAGES_VARIANTES.size())
-	if couleur != int(Partie.reseau.salon[Partie.reseau.mon_camp()].get("couleur", 0)):
-		Sons.jouer("curseur")
-	Partie.reseau.choisir("couleur", couleur)
-
-
-func _changer_couleur(sens: int) -> void:
-	_choisir_couleur(int(Partie.reseau.salon[Partie.reseau.mon_camp()].get("couleur", 0)) + sens)
-
-
 ## 🛋️ Rafraîchit tout le salon d'après Partie.reseau.salon
 func _rafraichir_salon() -> void:
 	if page != "salon":
@@ -922,20 +836,6 @@ func _rafraichir_salon() -> void:
 	var ma_couleur := int(moi.get("couleur", 0))
 	_montrer_combattant("moi", String(moi["perso"]), ma_couleur)
 	_montrer_combattant("ami", String(ami["perso"]), int(ami.get("couleur", 0)))
-	# 🛋️ La case de mon combattant en avant, et les pastilles dans ses teintes
-	for k in cases_persos.size():
-		cases_persos[k].add_theme_stylebox_override("panel", _style_case(k < mes_persos.size() and mes_persos[k] == String(moi["perso"])))
-	if pastilles_couleur != null:
-		pastilles_couleur.visible = moi["perso"] != ""
-		var base: Color = couleurs_base.get(String(moi["perso"]), ACCENT)
-		var vive := Color.from_hsv(base.h, maxf(base.s, 0.6), maxf(base.v, 0.75))
-		for k in pastilles_couleur.get_child_count():
-			var st := StyleBoxFlat.new()
-			st.bg_color = Personnage.couleur_variante(vive, k)
-			st.set_corner_radius_all(8)
-			st.border_color = Color.WHITE if k == ma_couleur else Color(0.0, 0.0, 0.0, 0.35)
-			st.set_border_width_all(2 if k == ma_couleur else 1)
-			pastilles_couleur.get_child(k).add_theme_stylebox_override("panel", st)
 	colonnes["moi"]["pret"].text = "Prêt !" if moi["pret"] else "Pas encore prêt"
 	colonnes["moi"]["pret"].add_theme_color_override("font_color", VERT if moi["pret"] else GRIS)
 	colonnes["ami"]["pret"].text = "Prêt !" if ami["pret"] else ("Choisit…" if ami["perso"] == "" else "Pas encore prêt")
@@ -947,7 +847,7 @@ func _rafraichir_salon() -> void:
 		var visible_ligne := true
 		match cle:
 			"perso":
-				ligne["valeur"].text = "Ton combattant :  ◀  %s  ▶" % _nom_de(String(moi["perso"]))
+				ligne["valeur"].text = Partie.aide("Ton combattant :  %s     ◀ ▶  changer", "Ton combattant :  %s     (touche pour changer)") % _nom_de(String(moi["perso"]))
 			"terrain":
 				visible_ligne = reseau.est_hote
 				ligne["valeur"].text = "Terrain :  ◀  %s  ▶" % Partie.nom_terrain(String(salon["terrain"]))
@@ -1021,12 +921,7 @@ func _changer(sens: int) -> void:
 	var cle: String = lignes_salon[selection]["cle"]
 	match cle:
 		"perso":
-			if mes_persos.is_empty():
-				return
-			indice_perso = wrapi(indice_perso + sens, 0, mes_persos.size())
-			Sons.jouer("curseur")
-			reseau.choisir("perso", mes_persos[indice_perso])
-			reseau.choisir("pret", false)
+			_ouvrir_selecteur() # 🎯 le vrai sélecteur (grille, jeton, couleurs) ; le salon se rouvre au retour
 		"terrain":
 			var liste: Array[String] = terrains
 			if reseau.un_joueur_web():
@@ -1065,11 +960,16 @@ func _sur_connecte() -> void:
 ## 🛋️ Mon combattant de départ : le dernier joué s'il est débloqué, sinon le premier
 func _entrer_salon() -> void:
 	mes_persos = Partie.personnages_debloques()
-	indice_perso = maxi(mes_persos.find(Partie.joueur1), 0)
-	_remplir_vitrine()
 	Partie.reseau.choisir("couleur", Partie.couleur_joueur1) # 🎨 ma couleur habituelle
 	if not mes_persos.is_empty():
-		Partie.reseau.choisir("perso", mes_persos[indice_perso])
+		Partie.reseau.choisir("perso", Partie.joueur1 if mes_persos.has(Partie.joueur1) else mes_persos[0])
+
+
+## 🎯 Le vrai sélecteur de combattant (l'écran des combattants du menu local) ; le menu principal
+## rouvre le salon au retour, avec le choix envoyé à l'ami
+func _ouvrir_selecteur() -> void:
+	Sons.jouer("valider")
+	Partie.ouvrir_selecteur("en_ligne")
 
 
 func _sur_deconnecte(raison: String) -> void:
@@ -1174,10 +1074,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_changer(-1)
 		elif Partie.action_pressee(event, "ui_right"):
 			_changer(1)
-		elif Partie.action_pressee(event, "p1_attaque"):
-			_changer_couleur(1) # 🎨 couleur suivante / précédente, comme sur les pancartes du menu
-		elif Partie.action_pressee(event, "p1_special"):
-			_changer_couleur(-1)
 		elif Partie.action_pressee(event, "ui_accept"):
 			_basculer_pret()
 		else:

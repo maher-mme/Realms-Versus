@@ -1,7 +1,7 @@
 @tool
 extends Node2D
 ## 🎨 Fond du menu, entièrement dessiné par code : ciel bleu de jour (plus clair vers le bas),
-## quelques étoiles discrètes, halo de soleil, îles volantes qui dérivent sur trois plans,
+## quelques étoiles discrètes, halo de soleil, îles volantes de quatre formes qui dérivent sur trois plans,
 ## et petits cubes colorés qui flottent, clin d'œil aux combattants. (@tool : il se dessine
 ## aussi dans l'éditeur, vue 2D, pour que les scènes de menu n'y paraissent pas vides.)
 ## ⚡ Chaque élément est un petit nœud dessiné UNE fois, puis simplement déplacé : redessiner
@@ -58,7 +58,7 @@ func _dimensionner() -> void:
 			ile.set_meta("l", l)
 			ile.set_meta("v", 5.0 + plan * 7.0)
 			ile.position = Vector2(rng.randf() * taille.x, taille.y * (0.4 + 0.17 * plan) + rng.randf_range(-30.0, 30.0))
-			ile.dessin = _dessiner_ile.bind(l, plan)
+			ile.dessin = _dessiner_ile.bind(l, plan, (plan + i) % 4) # 🏝️ quatre silhouettes différentes
 			add_child(ile)
 			iles.append(ile)
 	# 🎨 Cubes qui flottent
@@ -112,21 +112,62 @@ func _dessiner_ciel(c: CanvasItem) -> void:
 		c.draw_circle(pos, des.randf_range(1.0, 2.6), Color(1.0, 1.0, 1.0, alpha))
 
 
-## 🎨 Une île dessinée autour de son origine (le milieu de sa surface)
-func _dessiner_ile(c: CanvasItem, l: float, plan: int) -> void:
+## 🏝️ Une île volante en quatre silhouettes (0 classique, 1 pointue, 2 large et plate, 3 à deux
+## étages), pour que le ciel ne montre pas neuf fois la même île
+func _dessiner_ile(c: CanvasItem, l: float, plan: int, variante: int) -> void:
 	var corps: Color = TEINTES_CORPS[plan]
 	var herbe: Color = TEINTES_HERBE[plan]
-	var h := l * 0.42
-	var points := PackedVector2Array([
-		Vector2(-l * 0.5, 0.0), Vector2(l * 0.5, 0.0),
-		Vector2(l * 0.42, h * 0.3), Vector2(l * 0.22, h * 0.7),
-		Vector2(0.0, h), Vector2(-l * 0.25, h * 0.68), Vector2(-l * 0.44, h * 0.28),
-	])
-	c.draw_colored_polygon(points, corps)
-	c.draw_rect(Rect2(-l * 0.5, -l * 0.035, l, l * 0.06), herbe)
-	# 🎨 Deux petites plateformes au-dessus, comme dans le jeu
-	c.draw_rect(Rect2(-l * 0.33, -l * 0.2, l * 0.26, l * 0.04), herbe)
-	c.draw_rect(Rect2(l * 0.07, -l * 0.2, l * 0.26, l * 0.04), herbe)
+	var roche := Color(corps.r * 0.7, corps.g * 0.7, corps.b * 0.7, corps.a)
+	match variante:
+		1:
+			# 🏔️ Pointue : un long cône de terre, une butte, une plateforme perchée au milieu
+			var h := l * 0.62
+			c.draw_colored_polygon(PackedVector2Array([
+				Vector2(-l * 0.5, 0.0), Vector2(l * 0.5, 0.0), Vector2(l * 0.3, h * 0.35),
+				Vector2(l * 0.08, h * 0.8), Vector2(-l * 0.02, h), Vector2(-l * 0.12, h * 0.75), Vector2(-l * 0.36, h * 0.3),
+			]), corps)
+			c.draw_rect(Rect2(-l * 0.5, -l * 0.035, l, l * 0.06), herbe)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-l * 0.22, -l * 0.03), Vector2(-l * 0.06, -l * 0.13), Vector2(l * 0.1, -l * 0.03)]), roche)
+			c.draw_rect(Rect2(-l * 0.14, -l * 0.3, l * 0.28, l * 0.04), herbe)
+		2:
+			# 🏝️ Large et plate : un socle mince hérissé de pointes, une colline avec sa grotte, une plateforme à gauche
+			var h := l * 0.28
+			c.draw_colored_polygon(PackedVector2Array([
+				Vector2(-l * 0.5, 0.0), Vector2(l * 0.5, 0.0), Vector2(l * 0.44, h * 0.5), Vector2(l * 0.3, h * 0.9),
+				Vector2(l * 0.22, h * 0.5), Vector2(l * 0.05, h), Vector2(-l * 0.08, h * 0.55), Vector2(-l * 0.25, h * 0.85), Vector2(-l * 0.42, h * 0.45),
+			]), corps)
+			c.draw_rect(Rect2(-l * 0.5, -l * 0.035, l, l * 0.06), herbe)
+			c.draw_circle(Vector2(l * 0.24, -l * 0.03), l * 0.17, herbe)
+			c.draw_circle(Vector2(l * 0.2, -l * 0.09), l * 0.05, roche)
+			c.draw_rect(Rect2(-l * 0.42, -l * 0.17, l * 0.24, l * 0.04), herbe)
+		3:
+			# 🏯 À deux étages : une petite île posée sur la grande, une plateforme et un cristal
+			var h := l * 0.4
+			c.draw_colored_polygon(PackedVector2Array([
+				Vector2(-l * 0.5, 0.0), Vector2(l * 0.5, 0.0), Vector2(l * 0.38, h * 0.45), Vector2(l * 0.1, h * 0.75),
+				Vector2(-l * 0.15, h), Vector2(-l * 0.4, h * 0.4),
+			]), corps)
+			c.draw_rect(Rect2(-l * 0.5, -l * 0.035, l, l * 0.06), herbe)
+			var e := l * 0.2
+			c.draw_colored_polygon(PackedVector2Array([
+				Vector2(-l * 0.4, -e), Vector2(l * 0.1, -e), Vector2(l * 0.02, -e + l * 0.12),
+				Vector2(-l * 0.15, -e + l * 0.2), Vector2(-l * 0.32, -e + l * 0.1),
+			]), corps)
+			c.draw_rect(Rect2(-l * 0.4, -e - l * 0.035, l * 0.5, l * 0.06), herbe)
+			c.draw_rect(Rect2(l * 0.2, -l * 0.14, l * 0.24, l * 0.04), herbe)
+			var cristal := Vector2(l * 0.32, -l * 0.14)
+			c.draw_colored_polygon(PackedVector2Array([cristal + Vector2(0.0, -l * 0.1), cristal + Vector2(l * 0.035, -l * 0.03), cristal, cristal + Vector2(-l * 0.035, -l * 0.03)]), Color(PALETTE[1], 0.85))
+		_:
+			# 🏞️ Classique : le socle du jeu et ses deux petites plateformes
+			var h := l * 0.42
+			c.draw_colored_polygon(PackedVector2Array([
+				Vector2(-l * 0.5, 0.0), Vector2(l * 0.5, 0.0),
+				Vector2(l * 0.42, h * 0.3), Vector2(l * 0.22, h * 0.7),
+				Vector2(0.0, h), Vector2(-l * 0.25, h * 0.68), Vector2(-l * 0.44, h * 0.28),
+			]), corps)
+			c.draw_rect(Rect2(-l * 0.5, -l * 0.035, l, l * 0.06), herbe)
+			c.draw_rect(Rect2(-l * 0.33, -l * 0.2, l * 0.26, l * 0.04), herbe)
+			c.draw_rect(Rect2(l * 0.07, -l * 0.2, l * 0.26, l * 0.04), herbe)
 
 
 ## 🎨 Un cube translucide avec son contour, centré sur son origine
