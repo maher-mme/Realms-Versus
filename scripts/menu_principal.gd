@@ -77,8 +77,6 @@ var texte_niveau: Label = null
 var barre_xp: ColorRect = null
 var compteur_pieces: Label = null ## 🪙 solde affiché en haut à droite
 var cadre_pieces: HBoxContainer = null ## 🪙 la pièce dessinée + le solde
-var panneau_mise_a_jour: PanelContainer = null ## 🔄 voir scripts/mise_a_jour.gd
-const SCRIPT_MISE_A_JOUR := preload("res://scripts/mise_a_jour.gd")
 
 
 func _ready() -> void:
@@ -109,10 +107,6 @@ func _ready() -> void:
 	_construire_boutique()
 	_construire_en_ligne()
 	_construire_arcade()
-	# 🔄 Version Windows : un petit panneau en bas à droite si une nouvelle Release existe
-	panneau_mise_a_jour = SCRIPT_MISE_A_JOUR.new()
-	panneau_mise_a_jour.name = "MiseAJour"
-	$UI.add_child(panneau_mise_a_jour)
 	_styliser_titre()
 	_disposer()
 	get_viewport().size_changed.connect(_disposer)

@@ -33,8 +33,12 @@ var pid_curl := -1 ## 🛡️ le curl.exe en cours (-1 : aucun)
 var fichier_curl := "" ## 🛡️ où curl écrit
 var suite_curl: Callable ## 🛡️ quoi faire quand curl a fini (reçoit true si ça a marché)
 var tic := 0.0
+var souhaite_visible := false ## 🔄 le panneau a quelque chose à dire : il ne s'affiche que sur le menu principal
+var http_essaye := false ## 🛡️ la connexion directe a été tentée (après curl.exe)
 
 
+## 🔄 Le panneau vit sous Partie (créé dans partie.gd), pas dans le menu : un téléchargement lancé
+## continue pendant un combat ; le panneau ne s'affiche que sur le menu principal.
 func _ready() -> void:
 	visible = false
 	if not OS.has_feature("windows") or OS.has_feature("editor") or OS.has_feature("web"):
@@ -46,7 +50,9 @@ func _ready() -> void:
 	http.timeout = 20.0
 	add_child(http)
 	http.request_completed.connect(_sur_derniere_version)
-	http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
+	# 🛡️ curl.exe (celui de Windows) d'abord : sur certains PC la connexion directe à GitHub est
+	# refusée et mettait 20 s à échouer ; si curl manque, la connexion directe prend le relais
+	_curl(URL_DERNIERE, FICHIER_VERSION, _sur_version_curl, 20)
 
 
 ## 🔄 Une version téléchargée et décompressée lors d'une session précédente mais jamais installée
@@ -118,22 +124,26 @@ func _construire() -> void:
 	bouton_plus_tard = Button.new()
 	bouton_plus_tard.text = "D'accord"
 	bouton_plus_tard.focus_mode = Control.FOCUS_NONE
-	bouton_plus_tard.pressed.connect(hide)
+	bouton_plus_tard.pressed.connect(func() -> void:
+		souhaite_visible = false
+		hide()
+	)
 	rangee.add_child(bouton_plus_tard)
 
 
 func _sur_derniere_version(resultat: int, code: int, _entetes: PackedStringArray, corps: PackedByteArray) -> void:
-	if resultat != HTTPRequest.RESULT_SUCCESS:
-		_curl(URL_DERNIERE, FICHIER_VERSION, _sur_version_curl) # 🛡️ (connexion refusée : antivirus ?)
-		return
-	if code != 200:
-		return # (site injoignable : on ne dit rien)
+	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
+		return # (site injoignable, et curl.exe avait déjà échoué : on ne dit rien)
 	_traiter_version(corps.get_string_from_utf8())
 
 
-## 🛡️ version.json est arrivé par curl.exe : la suite passera aussi par lui
+## 🛡️ version.json est arrivé par curl.exe : la suite passera aussi par lui. Sans curl.exe (ou
+## s'il a échoué), la connexion directe est tentée une fois.
 func _sur_version_curl(ok: bool) -> void:
 	if not ok or not FileAccess.file_exists(fichier_curl):
+		if not http_essaye and http != null:
+			http_essaye = true
+			http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
 		return
 	via_curl = true
 	_traiter_version(FileAccess.get_file_as_string(fichier_curl))
@@ -173,6 +183,7 @@ func _telecharger() -> void:
 	if http == null or OS.has_feature("editor"):
 		# 🧪 (tests, éditeur : on ne télécharge rien, on dit juste ce qu'on ferait)
 		etiquette.text = "Nouvelle version %s disponible (tu as la %s) : elle se téléchargerait en silence" % [version_distante, Partie.reseau.VERSION_JEU]
+		souhaite_visible = true
 		visible = true
 		return
 	# 🔄 Déjà téléchargée et décompressée lors d'un lancement précédent : rien à refaire
@@ -195,6 +206,8 @@ func _telecharger() -> void:
 
 
 func _process(delta: float) -> void:
+	if souhaite_visible:
+		visible = _au_menu() # 🔄 (jamais par-dessus un combat : il vit sous Partie, pas dans le menu)
 	if pid_curl > 0:
 		tic += delta
 		if not OS.is_process_running(pid_curl):
@@ -232,7 +245,7 @@ func _sur_zip_curl(ok: bool) -> void:
 
 ## 🛡️ Lance curl.exe (celui de Windows) pour écrire l'adresse dans le fichier ; « suite » est
 ## appelée à la fin avec true si tout s'est bien passé. Rien ne bloque : on surveille dans _process.
-func _curl(url: String, fichier: String, suite: Callable) -> void:
+func _curl(url: String, fichier: String, suite: Callable, max_temps := 900) -> void:
 	if pid_curl > 0:
 		return
 	fichier_curl = ProjectSettings.globalize_path(fichier)
@@ -243,7 +256,7 @@ func _curl(url: String, fichier: String, suite: Callable) -> void:
 	var exe := OS.get_environment("SystemRoot").path_join("System32/curl.exe")
 	if not FileAccess.file_exists(exe):
 		exe = "curl.exe"
-	pid_curl = OS.create_process(exe, ["-sSL", "--fail", "--max-time", "900", "-A", "RealmsVersus", "-H", "Cache-Control: no-cache", "-o", fichier_curl, url])
+	pid_curl = OS.create_process(exe, ["-sSL", "--fail", "--max-time", str(max_temps), "-A", "RealmsVersus", "-H", "Cache-Control: no-cache", "-o", fichier_curl, url])
 	if pid_curl <= 0:
 		pid_curl = -1
 		suite.call(false)
@@ -276,7 +289,14 @@ func _prete(source: String) -> void:
 	etiquette.add_theme_color_override("font_color", VERT)
 	bouton.disabled = false
 	bouton_plus_tard.disabled = false
-	visible = true
+	souhaite_visible = true
+	visible = _au_menu()
+
+
+## 🔄 Le panneau n'a sa place que sur le menu principal (le jeu continue de télécharger ailleurs)
+func _au_menu() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == "res://scenes/menu_principal.tscn"
 
 
 ## 🔄 « Installer maintenant » : on ferme le jeu, le script copie les fichiers et le relance
@@ -371,3 +391,5 @@ func _echec(texte: String) -> void:
 	etiquette.add_theme_color_override("font_color", ROUGE)
 	bouton.disabled = false
 	bouton_plus_tard.disabled = false
+	souhaite_visible = true
+	visible = _au_menu()

@@ -118,6 +118,7 @@ const SCRIPT_TACTILE := preload("res://scripts/commandes_tactiles.gd")
 const SCRIPT_MISE_A_JOUR := preload("res://scripts/mise_a_jour.gd")
 var maj_prete := "" ## 🔄 dossier de la nouvelle version déjà téléchargée : installée à la fermeture du jeu (voir mise_a_jour.gd)
 var maj_version := "" ## 🔄 son numéro
+var mise_a_jour: PanelContainer = null ## 🔄 le panneau (sous un calque, pour rester au-dessus des menus)
 const AIDE_RETOUR_TACTILE := "Bouton ← en bas à gauche : retour" ## 📱 rappel du bouton Retour des menus tactiles
 ## 🔤 Police de secours : Open Sans (police par défaut) n'a ni les flèches ni ◀ ▶ ⇧ ⌫ ; sur le web il
 ## n'y a pas de police système pour les remplacer (petits carrés), DejaVu Sans prend le relais partout
@@ -207,6 +208,15 @@ func _ready() -> void:
 	sauvegarde_en_ligne = SCRIPT_SAUVEGARDE.new()
 	sauvegarde_en_ligne.name = "SauvegardeEnLigne"
 	add_child(sauvegarde_en_ligne)
+	# 🔄 Mise à jour (Windows) : ici et pas dans le menu, pour qu'un téléchargement survive aux
+	# changements de scène (il était tué dès qu'on lançait un combat)
+	var calque_maj := CanvasLayer.new()
+	calque_maj.name = "CalqueMiseAJour"
+	calque_maj.layer = 60
+	add_child(calque_maj)
+	mise_a_jour = SCRIPT_MISE_A_JOUR.new()
+	mise_a_jour.name = "MiseAJour"
+	calque_maj.add_child(mise_a_jour)
 	_autopilote()
 	var reglages := ConfigFile.new()
 	var charge := reglages.load(FICHIER_REGLAGES) == OK
