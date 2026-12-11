@@ -13,9 +13,9 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 ## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
 ## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
 const LISTE := [
-	{"version": "1.31", "titre": "Terrains 2D plus fluides", "texte": "Les dix arènes dessinées (volcan, abysses, aurore…) coûtent beaucoup moins au navigateur et au téléphone.", "dessin": "bot"},
-	{"version": "1.31", "titre": "Plus de projectiles fantômes", "texte": "En ligne, les projectiles et objets détruits chez l'hôte disparaissent bien chez l'invité.", "dessin": "meteore"},
-	{"version": "1.31", "titre": "Mise à jour plus légère", "texte": "Sur PC, seul le fichier du jeu se télécharge quand l'exe n'a pas changé : deux fois plus vite.", "dessin": "cristal"},
+	{"version": "1.31", "titre": "Terrains 2D plus fluides", "texte": "Volcan, abysses, aurore… les dix arènes dessinées tournent deux fois plus vite, surtout sur navigateur et téléphone.", "dessin": "arene"},
+	{"version": "1.31", "titre": "Adieu les fantômes", "texte": "En ligne, un projectile détruit chez l'hôte disparaît aussi chez l'invité, au lieu de hanter l'écran.", "dessin": "fantome"},
+	{"version": "1.31", "titre": "Mise à jour express", "texte": "Sur PC, seul le fichier du jeu se télécharge quand l'exe n'a pas changé : deux fois plus léger.", "dessin": "telechargement"},
 	{"version": "1.30", "titre": "Quoi de neuf", "texte": "Cette carte te montre les nouveautés de chaque version. Ouvre-la pour tout lire.", "dessin": "journal"},
 	{"version": "1.30", "titre": "Fiches de combat", "texte": "Pendant le chargement d'un combat, les combattants du match et leurs coups s'affichent.", "dessin": "fiche"},
 	{"version": "1.30", "titre": "Bots plus malins", "texte": "Les bots lancent leur ultime à la bonne distance, selon son type.", "dessin": "bot"},
@@ -294,6 +294,45 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 				c.draw_circle(p, u * 0.14 + k * u * 0.03, Color(1.0, 0.55, 0.15, 0.35 - k * 0.05))
 			c.draw_circle(centre + Vector2(-u * 0.1, u * 0.2), u * 0.5, Color("ff7a1a"))
 			c.draw_circle(centre + Vector2(-u * 0.15, u * 0.15), u * 0.3, Color("ffd34d"))
+		"arene":
+			# 🌋 Un volcan au-dessus d'un lac de lave, des braises, et un éclair doré : « plus fluide »
+			var sol := centre.y + u * 0.55
+			c.draw_rect(Rect2(r.position.x, sol, r.size.x, r.end.y - sol), Color("7a1d0c"))
+			c.draw_rect(Rect2(r.position.x, sol, r.size.x, u * 0.12), Color("ff8a2a"))
+			c.draw_colored_polygon(PackedVector2Array([Vector2(centre.x - u * 1.9, sol), Vector2(centre.x - u * 0.9, centre.y - u * 0.45), Vector2(centre.x - u * 0.1, sol)]), Color(0.22, 0.12, 0.2))
+			c.draw_colored_polygon(PackedVector2Array([Vector2(centre.x - u * 0.3, sol), Vector2(centre.x + u * 0.6, centre.y - u * 0.85), Vector2(centre.x + u * 1.7, sol)]), Color(0.3, 0.15, 0.22))
+			c.draw_colored_polygon(PackedVector2Array([Vector2(centre.x + u * 0.42, centre.y - u * 0.62), Vector2(centre.x + u * 0.6, centre.y - u * 0.85), Vector2(centre.x + u * 0.78, centre.y - u * 0.62)]), Color("ff8a2a"))
+			for k in 7:
+				var braise := Vector2(centre.x - u * 1.5 + k * u * 0.5, sol - u * 0.3 - fposmod(k * 23.0, u * 0.9))
+				c.draw_circle(braise, u * 0.05, Color(1.0, 0.7, 0.3, 0.9))
+			var eclair := PackedVector2Array([centre + Vector2(-u * 1.35, -u * 0.95), centre + Vector2(-u * 1.55, -u * 0.35), centre + Vector2(-u * 1.3, -u * 0.4), centre + Vector2(-u * 1.5, u * 0.15)])
+			c.draw_polyline(eclair, ACCENT, 4.0, true)
+		"fantome":
+			# 👻 Une boule de feu bien réelle, une flèche, puis son fantôme qui s'efface en « pouf »
+			c.draw_circle(centre + Vector2(-u * 1.1, 0.0), u * 0.42, Color("ff7a1a"))
+			c.draw_circle(centre + Vector2(-u * 1.15, -u * 0.05), u * 0.24, Color("ffd34d"))
+			c.draw_line(centre + Vector2(-u * 0.5, 0.0), centre + Vector2(u * 0.15, 0.0), Color(0.8, 0.8, 0.9), 3.0)
+			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(u * 0.3, 0.0), centre + Vector2(u * 0.05, -u * 0.18), centre + Vector2(u * 0.05, u * 0.18)]), Color(0.8, 0.8, 0.9))
+			var tete := centre + Vector2(u * 1.0, -u * 0.1)
+			var drap := PackedVector2Array([tete + Vector2(-u * 0.4, 0.0), tete + Vector2(-u * 0.4, u * 0.55), tete + Vector2(-u * 0.25, u * 0.4), tete + Vector2(-u * 0.1, u * 0.55), tete + Vector2(u * 0.1, u * 0.4), tete + Vector2(u * 0.25, u * 0.55), tete + Vector2(u * 0.4, u * 0.4), tete + Vector2(u * 0.4, 0.0)])
+			c.draw_circle(tete, u * 0.4, Color(1.0, 1.0, 1.0, 0.38))
+			c.draw_colored_polygon(drap, Color(1.0, 1.0, 1.0, 0.38))
+			for s in [-1.0, 1.0]:
+				c.draw_circle(tete + Vector2(s * u * 0.15, -u * 0.05), u * 0.06, Color(0.1, 0.08, 0.2, 0.6))
+			for k in 6:
+				var a := k * TAU / 6.0
+				c.draw_line(tete + Vector2(cos(a), sin(a)) * u * 0.62, tete + Vector2(cos(a), sin(a)) * u * 0.85, Color(1.0, 1.0, 1.0, 0.6), 2.0)
+		"telechargement":
+			# ⬇️ Une flèche qui plonge dans un bac, une barre déjà bien remplie, et une plume : léger
+			c.draw_rect(Rect2(centre + Vector2(-u * 0.55, -u * 0.95), Vector2(u * 0.3, u * 0.8)), ACCENT)
+			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(-u * 0.9, -u * 0.2), centre + Vector2(0.0, -u * 0.2), centre + Vector2(-u * 0.4, u * 0.3)]), ACCENT)
+			c.draw_polyline(PackedVector2Array([centre + Vector2(-u * 1.2, u * 0.15), centre + Vector2(-u * 1.2, u * 0.5), centre + Vector2(u * 0.4, u * 0.5), centre + Vector2(u * 0.4, u * 0.15)]), Color(0.8, 0.8, 0.9), 3.0)
+			var barre := Rect2(centre + Vector2(-u * 1.3, u * 0.72), Vector2(u * 2.6, u * 0.2))
+			c.draw_rect(barre, Color(0.2, 0.16, 0.32))
+			c.draw_rect(Rect2(barre.position, Vector2(barre.size.x * 0.7, barre.size.y)), Color("5bffb0"))
+			var plume := centre + Vector2(u * 1.1, -u * 0.45)
+			c.draw_colored_polygon(PackedVector2Array([plume + Vector2(0.0, -u * 0.5), plume + Vector2(u * 0.3, -u * 0.1), plume + Vector2(0.0, u * 0.45), plume + Vector2(-u * 0.3, -u * 0.1)]), Color(0.9, 0.9, 1.0, 0.9))
+			c.draw_line(plume + Vector2(0.0, -u * 0.45), plume + Vector2(0.0, u * 0.6), Color(0.5, 0.5, 0.7), 2.0)
 		"grille":
 			# 🧩 Une grille de cases et un jeton doré sur l'une d'elles
 			for i in 3:
