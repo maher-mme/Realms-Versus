@@ -130,8 +130,9 @@ func _reflechir(e: Dictionary) -> void:
 			e["special"] = true
 		return
 
-	# 💥 Jauge pleine et cible à portée de l'onde : ultime (pas au niveau Très facile)
-	if perso.niveau_ia >= 1 and perso.ultime_pret and absf(d.x) < 230.0 and absf(d.y) < 130.0:
+	# 💥 Jauge pleine et cible à portée de l'ultime (selon son type) : ultime (pas au niveau Très facile)
+	var portee_ultime := _portee_ultime()
+	if perso.niveau_ia >= 1 and perso.ultime_pret and absf(d.x) < portee_ultime.x and absf(d.y) < portee_ultime.y:
 		deplacement = 0.0
 		_regarder(d.x) # 💥 face à la cible pour les ultimes « devant »
 		e["ultime"] = true
@@ -228,6 +229,26 @@ func _reflechir(e: Dictionary) -> void:
 	if special and touche == "special" and perso.projectiles.has("neutre") and not e["haut"] and not e["bas"] and deplacement == 0.0 and absf(d.x) < 90.0:
 		touche = "attaque" # 🏹 un projectile à bout portant rate souvent : un coup direct à la place
 	e[touche] = true
+
+
+## 💥 Jusqu'où l'ultime porte (en x, en y), d'après sa description : « autour » son rayon (un peu
+## moins, pour toucher à coup sûr), « devant » sa zone depuis les pieds, et les ultimes qui
+## couvrent tout le terrain ou poursuivent la cible (racines, essaim, projectiles) de loin
+func _portee_ultime() -> Vector2:
+	var cfg: Dictionary = perso.ultime_config
+	match String(cfg.get("type", "autour")):
+		"autour":
+			var r := float(cfg.get("rayon", 230.0))
+			return Vector2(r * 0.85, r * 0.6)
+		"devant":
+			var zone: Array = cfg.get("zone", [])
+			if zone.size() == 4:
+				return Vector2(float(zone[0]) + float(zone[2]) - 20.0, maxf(absf(float(zone[1])), float(zone[3])))
+		"racines", "essaim", "projectiles":
+			return Vector2(520.0, 260.0)
+		"orbite", "bulle":
+			return Vector2(200.0, 120.0)
+	return Vector2(230.0, 130.0)
 
 
 ## 🧪 Le bot tire à pile ou face, une seule fois par objet, s'il a envie de le ramasser.

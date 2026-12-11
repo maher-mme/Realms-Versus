@@ -99,6 +99,7 @@ var sac_hasard: Array[String] = []
 var terrain := "terrain_de_base"
 ## 💾 true une fois le tutoriel joué ou passé : il ne se relance plus tout seul
 var tutoriel_fait := false
+var version_vue := "" ## 📰 dernière version dont le joueur a ouvert « Quoi de neuf » (ruban NOUVEAU sinon)
 var victoires := 0
 var defaites := 0
 ## 📊 Bilan par combattant joué : id → {parties, victoires, ko_donnes, ko_recus, degats}
@@ -226,6 +227,7 @@ func _ready() -> void:
 		charge = texte != "" and reglages.parse(texte) == OK
 	if charge:
 		tutoriel_fait = reglages.get_value("tutoriel", "fait", false)
+		version_vue = str(reglages.get_value("nouveautes", "version_vue", ""))
 		victoires = reglages.get_value("stats", "victoires", 0)
 		defaites = reglages.get_value("stats", "defaites", 0)
 		var json_stats: Variant = JSON.parse_string(String(reglages.get_value("stats", "personnages", "{}")))
@@ -349,6 +351,14 @@ func marquer_tutoriel_fait() -> void:
 	_sauver_reglages()
 
 
+## 📰 Le joueur a ouvert « Quoi de neuf » : plus de ruban NOUVEAU jusqu'à la prochaine version
+func marquer_nouveautes_vues() -> void:
+	if version_vue == reseau.VERSION_JEU:
+		return
+	version_vue = reseau.VERSION_JEU
+	_sauver_reglages()
+
+
 ## 💾 À la fin d'un vrai match : une victoire ou une défaite de plus pour le joueur
 func enregistrer_resultat(gagne: bool) -> void:
 	if gagne:
@@ -423,6 +433,7 @@ func _sauver_reglages() -> void:
 	var reglages := ConfigFile.new()
 	reglages.load(FICHIER_REGLAGES)
 	reglages.set_value("tutoriel", "fait", tutoriel_fait)
+	reglages.set_value("nouveautes", "version_vue", version_vue)
 	reglages.set_value("stats", "victoires", victoires)
 	reglages.set_value("stats", "defaites", defaites)
 	reglages.set_value("stats", "personnages", JSON.stringify(stats_persos))

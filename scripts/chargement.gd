@@ -26,6 +26,7 @@ var chauffe: Node3D = null ## 🔥 l'arène cachée et sa caméra, le temps de q
 var chauffe_images := 0
 var chauffe_faite := false
 var demarrage := false ## 🚀 premier écran du jeu : on charge le menu principal (jauge au lancement, comme sur le web)
+var fiches: Array[Dictionary] = [] ## 🪪 par combattant du match : {id, chemin, carte, scene (Control du dessin), lignes (Label), remplie}
 
 
 func _ready() -> void:
@@ -106,6 +107,7 @@ func _process(delta: float) -> void:
 		# ⏳ (au-delà de 8 s, on part quand même : les sons manquants seront ajoutés plus tard)
 		fraction = minf(fraction, 0.92)
 		fini = false
+	_remplir_fiches()
 	fraction_affichee = move_toward(fraction_affichee, clampf(fraction, 0.0, 1.0), delta * 2.5)
 	barre.size.x = 420.0 * fraction_affichee
 	etiquette.text = "Chargement" + ".".repeat(int(temps * 3.0) % 4)
@@ -121,6 +123,119 @@ func _process(delta: float) -> void:
 			get_tree().change_scene_to_packed(scene)
 		else:
 			get_tree().change_scene_to_file(chemins[0])
+
+
+## 🪪 Une carte par combattant du match, dans l'ordre du combat (toi, le joueur 2, les bots) :
+## qui le dirige, son nom, puis, dès que sa scène est chargée, son dessin et sa fiche
+func _construire_fiches(calque: CanvasLayer) -> void:
+	var ids: Array[String] = [Partie.joueur1]
+	var sous_titres: Array[String] = ["Joueur 1"]
+	var couleurs: Array[int] = [Partie.couleur_joueur1]
+	if Partie.nombre_humains() >= 2:
+		ids.append(Partie.joueur2)
+		sous_titres.append("Joueur 2")
+		couleurs.append(Partie.couleur_joueur2)
+	for b in Partie.nombre_bots():
+		if b >= Partie.pnjs.size():
+			break
+		ids.append(Partie.pnjs[b])
+		sous_titres.append("Bot  ·  " + Partie.nom_du_niveau(Partie.niveaux_bots[b] if b < Partie.niveaux_bots.size() else 2))
+		couleurs.append(Partie.couleurs_bots[b] if b < Partie.couleurs_bots.size() else 0)
+	if Partie.en_ligne:
+		# 🌐 En ligne : « toi » est le joueur 1 chez l'hôte, le joueur 2 chez l'invité
+		var moi := Partie.indice_local()
+		for k in sous_titres.size():
+			sous_titres[k] += "  (toi)" if k == moi else ""
+	var porte := Control.new()
+	porte.name = "Fiches"
+	porte.set_anchors_preset(Control.PRESET_CENTER)
+	calque.add_child(porte)
+	var largeur_vue := get_viewport().get_visible_rect().size.x
+	var pas := 268.0
+	var echelle := clampf(largeur_vue / (pas * float(ids.size()) + 40.0), 0.6, 1.0)
+	porte.scale = Vector2(echelle, echelle)
+	for k in ids.size():
+		var carte := PanelContainer.new()
+		carte.name = "Fiche%d" % (k + 1)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.07, 0.05, 0.13, 0.9)
+		# 🤝 En équipes : le cadre prend la couleur de l'équipe (les deux premiers contre les deux autres)
+		style.border_color = (Color("5b8cff") if k < 2 else Color("ff6b5e")) if Partie.en_equipes() else ACCENT
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(14)
+		style.set_content_margin_all(10.0)
+		carte.add_theme_stylebox_override("panel", style)
+		carte.position = Vector2((float(k) - float(ids.size() - 1) * 0.5) * pas - 125.0, -250.0)
+		carte.custom_minimum_size = Vector2(250.0, 300.0)
+		porte.add_child(carte)
+		var colonne := VBoxContainer.new()
+		colonne.add_theme_constant_override("separation", 4)
+		carte.add_child(colonne)
+		var sous_titre := Label.new()
+		sous_titre.text = sous_titres[k]
+		sous_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sous_titre.add_theme_font_size_override("font_size", 14)
+		sous_titre.add_theme_color_override("font_color", Color(0.8, 0.8, 0.86))
+		colonne.add_child(sous_titre)
+		var scene := Control.new()
+		scene.name = "Dessin"
+		scene.custom_minimum_size = Vector2(230.0, 130.0)
+		colonne.add_child(scene)
+		var nom := Label.new()
+		nom.text = Partie.nom_affiche(ids[k])
+		nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nom.add_theme_font_size_override("font_size", 24)
+		nom.add_theme_color_override("font_color", ACCENT)
+		colonne.add_child(nom)
+		var lignes: Array[Label] = []
+		for l in 3:
+			var ligne := Label.new()
+			ligne.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ligne.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ligne.custom_minimum_size = Vector2(230.0, 0.0)
+			ligne.add_theme_font_size_override("font_size", 13)
+			ligne.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
+			colonne.add_child(ligne)
+			lignes.append(ligne)
+		fiches.append({"id": ids[k], "chemin": Partie.DOSSIER_PERSONNAGES + ids[k] + ".tscn", "scene": scene, "lignes": lignes, "couleur": couleurs[k], "remplie": false})
+
+
+## 🪪 Dès qu'une scène de combattant est chargée, sa fiche reçoit son dessin (au repos, dans sa
+## couleur) et les trois morceaux de sa ligne « fiche » (style · coups · ultime)
+func _remplir_fiches() -> void:
+	for f in fiches:
+		if f["remplie"] or not Partie.prechargees.has(f["chemin"]):
+			continue
+		f["remplie"] = true
+		var paquet: PackedScene = Partie.prechargees[f["chemin"]]
+		if paquet == null:
+			continue
+		var instance: Node = paquet.instantiate()
+		var original: AnimatedSprite2D = instance.get_node_or_null("Sprite")
+		var zone: Control = f["scene"]
+		if original != null:
+			var sprite: AnimatedSprite2D = original.duplicate()
+			sprite.flip_h = false
+			sprite.rotation = 0.0
+			sprite.material = Personnage.materiau_variante(int(f["couleur"]))
+			# 📐 Les pieds en bas de la zone, l'image ramenée à 118 px de haut (d'après la hauteur de
+			# la première image au repos, ce qui met tous les combattants à la même échelle de carte)
+			var hauteur_image := 200.0
+			if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("repos"):
+				var texture := sprite.sprite_frames.get_frame_texture("repos", 0)
+				if texture != null and texture.get_height() > 0:
+					hauteur_image = float(texture.get_height())
+			sprite.scale = Vector2.ONE * (118.0 / hauteur_image)
+			sprite.position = Vector2(zone.custom_minimum_size.x * 0.5, zone.custom_minimum_size.y - 6.0)
+			if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("repos"):
+				sprite.play("repos")
+			zone.add_child(sprite)
+		var fiche := String(instance.get("fiche")) if instance.get("fiche") != null else ""
+		var morceaux := fiche.split(" · ")
+		var lignes: Array[Label] = f["lignes"]
+		for l in lignes.size():
+			lignes[l].text = morceaux[l].strip_edges() if l < morceaux.size() else ""
+		instance.free()
 
 
 ## 🔥 Seulement dans le navigateur (le PC compile ses shaders sans figer) ; REALMS_CHAUFFE force
@@ -197,6 +312,12 @@ func _construire() -> void:
 	centre.name = "Centre"
 	centre.set_anchors_preset(Control.PRESET_CENTER)
 	calque.add_child(centre)
+	if not demarrage:
+		# 🪪 Les fiches des combattants occupent le milieu ; l'anneau, le texte et la jauge
+		# descendent sous elles
+		_construire_fiches(calque)
+		centre.offset_top = 170.0
+		centre.offset_bottom = 170.0
 
 	anneau = Node2D.new()
 	anneau.name = "Anneau"
@@ -234,7 +355,7 @@ func _construire() -> void:
 	resume.name = "Resume"
 	var noms: Array[String] = []
 	for id in [Partie.joueur1] + Array(Partie.pnjs.slice(0, Partie.nombre_bots())):
-		noms.append(String(id).capitalize())
+		noms.append(Partie.nom_affiche(String(id)))
 	resume.text = "Version " + Partie.reseau.VERSION_JEU if demarrage else " contre ".join(noms) + "  ·  " + String(Partie.NOMS_TERRAINS.get(Partie.terrain, Partie.terrain.capitalize()))
 	resume.add_theme_font_size_override("font_size", 18)
 	resume.add_theme_color_override("font_color", Color(0.8, 0.8, 0.86))

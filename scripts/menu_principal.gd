@@ -3,6 +3,8 @@ extends Node
 ## bas, un petit Tutoriel pour le refaire. « Jouer » ouvre un sous-menu à sa place : Jouer en
 ## local, Arcade, Jouer en ligne. « Signaler un problème » et « Du même créateur » (l'image de
 ## Cuberra Isles, qui ouvre sa page) vivent dans les Paramètres (voir scripts/parametres.gd).
+## En haut à gauche, la carte « Quoi de neuf » (scripts/nouveautes.gd) fait tourner les nouveautés
+## de la version et ouvre leur panneau.
 ## Haut / Bas pour choisir, Entrée pour valider, Échap pour quitter le sous-menu, ou clic.
 ## Au tout premier lancement, le tutoriel démarre à la place du menu.
 
@@ -20,6 +22,7 @@ const ENTREES := [
 	["Stats", "stats", "liste"],
 	["Paramètres", "parametres", "liste"],
 	["Tutoriel", "tutoriel", "bas"],
+	["Nouveautés", "nouveautes", "carte"],
 	["Jouer en local", "local", "sous"],
 	["Arcade", "arcade", "sous"],
 	["Jouer en ligne", "en_ligne", "sous"],
@@ -27,6 +30,7 @@ const ENTREES := [
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/arcade.gd")
+const SCRIPT_NOUVEAUTES := preload("res://scripts/nouveautes.gd")
 ## 🏠 Taille de police et largeur des boutons selon l'emplacement
 const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "sous": [30, 380.0]}
 
@@ -47,6 +51,9 @@ var mascotte: AnimatedSprite2D = null ## 🏠 le dernier combattant ajouté, qui
 var socle: Node2D = null
 var titre_y := 0.0
 var sous_menu: VBoxContainer = null ## 🏠 le sous-menu « Jouer », à la place de la liste
+var carte_nouveautes: PanelContainer = null ## 📰 la carte en haut à gauche
+var panneau_nouveautes: PanelContainer = null ## 📰 voir scripts/nouveautes.gd
+var nouveautes_ouvertes := false
 var sous_menu_ouvert := false
 var ornement: Control = null ## 🎨 trait orné sous le titre, qui flotte avec lui
 var ornement_y := 0.0
@@ -70,7 +77,10 @@ func _ready() -> void:
 	_construire_sous_menu()
 	var parents := {"liste": liste, "bas": bas, "sous": sous_menu}
 	for i in ENTREES.size():
-		boutons.append(_bouton(ENTREES[i][0], i, parents[ENTREES[i][2]], ENTREES[i][2]))
+		if ENTREES[i][2] == "carte":
+			boutons.append(_carte_nouveautes(i))
+		else:
+			boutons.append(_bouton(ENTREES[i][0], i, parents[ENTREES[i][2]], ENTREES[i][2]))
 	# 🏠 L'aide du sous-menu, après ses boutons
 	var aide := Label.new()
 	aide.name = "Aide"
@@ -93,6 +103,7 @@ func _ready() -> void:
 	_construire_boutique()
 	_construire_en_ligne()
 	_construire_arcade()
+	_construire_nouveautes()
 	_styliser_titre()
 	_disposer()
 	get_viewport().size_changed.connect(_disposer)
@@ -124,6 +135,8 @@ func _process(delta: float) -> void:
 		if k == selection and ENTREES[k][2] != "bas":
 			boutons[k].pivot_offset = boutons[k].size * 0.5 # (la taille n'est connue qu'après la mise en page)
 			boutons[k].scale = Vector2.ONE * (1.0 + 0.012 * sin(temps * 5.0))
+	if carte_nouveautes != null and carte_nouveautes.visible:
+		SCRIPT_NOUVEAUTES.animer_carte(carte_nouveautes, delta)
 
 
 ## 🎨 Icônes des boutons, dessinées par code dans la couleur donnée (« fond » sert aux creux)
@@ -370,6 +383,8 @@ func _construire_mascotte() -> void:
 ## le menu revient, c'est la liste ou le sous-menu « Jouer », selon où on en était
 func _montrer_menu(visible_menu: bool) -> void:
 	titre.visible = visible_menu
+	if carte_nouveautes != null:
+		carte_nouveautes.visible = visible_menu and not sous_menu_ouvert
 	liste.visible = visible_menu and not sous_menu_ouvert
 	sous_menu.visible = visible_menu and sous_menu_ouvert
 	bas.visible = visible_menu and not sous_menu_ouvert
@@ -383,6 +398,48 @@ func _montrer_menu(visible_menu: bool) -> void:
 	if ornement != null:
 		ornement.visible = visible_menu
 		version.visible = visible_menu
+
+
+## 📰 La carte « Quoi de neuf » en haut à gauche (scripts/nouveautes.gd) ; elle se choisit et se
+## valide comme un bouton du menu
+func _carte_nouveautes(index: int) -> PanelContainer:
+	carte_nouveautes = SCRIPT_NOUVEAUTES.construire_carte()
+	carte_nouveautes.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	carte_nouveautes.offset_left = 20.0
+	carte_nouveautes.offset_top = 20.0
+	carte_nouveautes.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_selectionner(index)
+			_valider()
+	)
+	carte_nouveautes.mouse_entered.connect(func() -> void: _selectionner(index))
+	$UI.add_child(carte_nouveautes)
+	return carte_nouveautes
+
+
+func _construire_nouveautes() -> void:
+	panneau_nouveautes = SCRIPT_NOUVEAUTES.new()
+	panneau_nouveautes.name = "QuoiDeNeuf"
+	panneau_nouveautes.visible = false
+	panneau_nouveautes.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	panneau_nouveautes.set_anchors_preset(Control.PRESET_CENTER)
+	panneau_nouveautes.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panneau_nouveautes.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(panneau_nouveautes)
+
+
+func _ouvrir_nouveautes() -> void:
+	_montrer_menu(false)
+	panneau_nouveautes.ouvrir()
+	nouveautes_ouvertes = true
+	var ruban: Label = carte_nouveautes.get_meta("ruban")
+	ruban.visible = false
+
+
+func _fermer_nouveautes() -> void:
+	panneau_nouveautes.visible = false
+	nouveautes_ouvertes = false
+	_montrer_menu(true)
 
 
 ## 🛒 Panneau Boutique (scripts/boutique.gd), et le solde de pièces en haut à droite du menu
@@ -648,6 +705,11 @@ func _selectionner(index: int) -> void:
 		style.border_width_bottom = 2
 		style.set_corner_radius_all(16)
 		style.set_content_margin_all(12.0)
+		if ENTREES[k][2] == "carte":
+			# 📰 La carte des nouveautés garde son fond sombre (son dessin et son texte restent lisibles) :
+			# choisie, son cadre devient blanc et brille
+			style.bg_color = Color(0.06, 0.04, 0.12, 0.9)
+			style.set_border_width_all(3)
 		style.shadow_color = Color(ACCENT, 0.5) if actif else Color(0.0, 0.0, 0.0, 0.4)
 		style.shadow_size = 16 if actif else 6
 		style.shadow_offset = Vector2(0.0, 4.0)
@@ -656,7 +718,7 @@ func _selectionner(index: int) -> void:
 		if not actif:
 			boutons[k].scale = Vector2.ONE
 		var etiquette: Label = boutons[k].get_meta("etiquette")
-		etiquette.add_theme_color_override("font_color", Color(0.1, 0.08, 0.14) if actif else Color.WHITE)
+		etiquette.add_theme_color_override("font_color", Color(0.1, 0.08, 0.14) if actif and ENTREES[k][2] != "carte" else Color.WHITE)
 		var icone: Control = boutons[k].get_meta("icone")
 		icone.set_meta("actif", actif)
 		icone.queue_redraw()
@@ -665,7 +727,7 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or autre_jeu_ouvert or stats_ouvertes or sous_menu_ouvert
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or autre_jeu_ouvert or stats_ouvertes or sous_menu_ouvert or nouveautes_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -677,6 +739,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fermer_autre_jeu()
 		elif Partie.action_pressee(event, "ui_accept"):
 			_ouvrir_lien_autre_jeu()
+		return
+	if nouveautes_ouvertes:
+		if Partie.action_pressee(event, "ui_cancel") or Partie.action_pressee(event, "ui_accept"):
+			Sons.jouer("retour")
+			_fermer_nouveautes()
 		return
 	if stats_ouvertes:
 		if Partie.action_pressee(event, "ui_cancel") or Partie.action_pressee(event, "ui_accept"):
@@ -730,6 +797,8 @@ func _valider() -> void:
 			stats_ouvertes = true
 		"parametres":
 			_ouvrir_parametres()
+		"nouveautes":
+			_ouvrir_nouveautes()
 		"boutique":
 			_ouvrir_boutique()
 		"en_ligne":

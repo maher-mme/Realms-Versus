@@ -1,0 +1,302 @@
+extends PanelContainer
+## 📰 Les nouveautés du jeu, façon pancarte d'actualités : une carte en haut à gauche du menu
+## principal (illustration dessinée par code, titre, une ligne) qui tourne entre les nouveautés
+## de la version en cours, et ce panneau qui les détaille toutes quand on l'ouvre.
+## Un ruban « NOUVEAU » reste sur la carte tant que le joueur n'a pas ouvert le panneau depuis
+## la dernière mise à jour (Partie.version_vue).
+
+signal ferme
+
+const ACCENT := Color("f2c14e")
+const ENCRE := Color(0.1, 0.06, 0.16)
+const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveauté suivante
+## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
+## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
+const LISTE := [
+	{"version": "1.30", "titre": "Quoi de neuf", "texte": "Cette carte te montre les nouveautés de chaque version. Ouvre-la pour tout lire.", "dessin": "journal"},
+	{"version": "1.30", "titre": "Fiches de combat", "texte": "Pendant le chargement d'un combat, les combattants du match et leurs coups s'affichent.", "dessin": "fiche"},
+	{"version": "1.30", "titre": "Bots plus malins", "texte": "Les bots lancent leur ultime à la bonne distance, selon son type.", "dessin": "bot"},
+	{"version": "1.29", "titre": "Menu allégé", "texte": "Quatre gros boutons : « Jouer » ouvre Local, Arcade et En ligne.", "dessin": "menu"},
+	{"version": "1.29", "titre": "Nouvelle musique du menu", "texte": "Un nouveau thème signé roalteck t'accueille.", "dessin": "musique"},
+	{"version": "1.28", "titre": "Nouvelle icône", "texte": "Le cristal de l'ultime, seul, sur ton bureau et ton téléphone.", "dessin": "cristal"},
+	{"version": "1.27", "titre": "Météores géants", "texte": "L'ultime du Démon du feu fait tomber des boules de feu bien plus grosses.", "dessin": "meteore"},
+	{"version": "1.26", "titre": "Un seul sélecteur", "texte": "Arcade, salon en ligne et combat d'attente passent par la grille des combattants et ses couleurs.", "dessin": "grille"},
+]
+
+var defilement: ScrollContainer
+
+
+# 📰 --- Le panneau complet --------------------------------------------------------------
+
+func _ready() -> void:
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 8)
+	add_child(colonne)
+	var titre := Label.new()
+	titre.text = "Quoi de neuf"
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.add_theme_font_size_override("font_size", 30)
+	titre.add_theme_color_override("font_color", ACCENT)
+	colonne.add_child(titre)
+	defilement = ScrollContainer.new()
+	defilement.custom_minimum_size = Vector2(720.0, 430.0)
+	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	colonne.add_child(defilement)
+	Partie.preparer_defilement(defilement) # 📱 barre large, attrapable au doigt
+	var contenu := VBoxContainer.new()
+	contenu.add_theme_constant_override("separation", 10)
+	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defilement.add_child(contenu)
+	var version_courante := ""
+	for info in LISTE:
+		if String(info["version"]) != version_courante:
+			version_courante = String(info["version"])
+			var entete := Label.new()
+			entete.text = "Version " + version_courante + ("   ·   ta version" if version_courante == Partie.reseau.VERSION_JEU else "")
+			entete.add_theme_font_size_override("font_size", 20)
+			entete.add_theme_color_override("font_color", ACCENT)
+			contenu.add_child(entete)
+		contenu.add_child(_rangee(info))
+	var retour := Label.new()
+	retour.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
+	retour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	retour.add_theme_font_size_override("font_size", 16)
+	retour.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
+	colonne.add_child(retour)
+
+
+## 📰 Une nouveauté : son dessin à gauche, son titre et sa ligne à droite
+func _rangee(info: Dictionary) -> HBoxContainer:
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 14)
+	var dessin := Control.new()
+	dessin.custom_minimum_size = Vector2(150.0, 84.0)
+	dessin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dessin.draw.connect(func() -> void: dessiner_illustration(dessin, String(info["dessin"]), Rect2(Vector2.ZERO, dessin.size)))
+	rangee.add_child(dessin)
+	var textes := VBoxContainer.new()
+	textes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	textes.add_theme_constant_override("separation", 2)
+	var titre := Label.new()
+	titre.text = String(info["titre"])
+	titre.add_theme_font_size_override("font_size", 22)
+	textes.add_child(titre)
+	var texte := Label.new()
+	texte.text = String(info["texte"])
+	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texte.add_theme_font_size_override("font_size", 16)
+	texte.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
+	textes.add_child(texte)
+	rangee.add_child(textes)
+	return rangee
+
+
+func ouvrir() -> void:
+	visible = true
+	defilement.scroll_vertical = 0
+	Partie.marquer_nouveautes_vues()
+
+
+# 📰 --- La carte du menu principal -------------------------------------------------------
+
+## 📰 Les nouveautés que la carte fait tourner : celles de la version en cours, sinon les plus
+## récentes
+static func elements_carte() -> Array:
+	var courantes: Array = LISTE.filter(func(i: Dictionary) -> bool: return String(i["version"]) == Partie.reseau.VERSION_JEU)
+	if courantes.is_empty():
+		courantes = LISTE.filter(func(i: Dictionary) -> bool: return String(i["version"]) == String(LISTE[0]["version"]))
+	return courantes
+
+
+## 📰 La carte : illustration en haut, titre, une ligne, des points pour les autres nouveautés,
+## et un ruban « NOUVEAU » tant que le panneau n'a pas été ouvert depuis la mise à jour.
+## Elle garde les métadonnées « etiquette » et « icone » attendues par le menu principal (qui
+## la colore comme ses boutons quand elle est choisie).
+static func construire_carte() -> PanelContainer:
+	var carte := PanelContainer.new()
+	carte.name = "Nouveautes"
+	carte.custom_minimum_size = Vector2(270.0, 0.0)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 4)
+	carte.add_child(colonne)
+	var dessin := Control.new()
+	dessin.name = "Dessin"
+	dessin.custom_minimum_size = Vector2(246.0, 104.0)
+	dessin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dessin.set_meta("genre", "journal")
+	dessin.set_meta("actif", false)
+	dessin.draw.connect(func() -> void: dessiner_illustration(dessin, String(dessin.get_meta("genre")), Rect2(Vector2.ZERO, dessin.size)))
+	colonne.add_child(dessin)
+	var titre := Label.new()
+	titre.name = "Titre"
+	titre.add_theme_font_size_override("font_size", 20)
+	colonne.add_child(titre)
+	var texte := Label.new()
+	texte.name = "Texte"
+	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texte.custom_minimum_size = Vector2(246.0, 0.0)
+	texte.add_theme_font_size_override("font_size", 14)
+	texte.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
+	colonne.add_child(texte)
+	var points := HBoxContainer.new()
+	points.name = "Points"
+	points.alignment = BoxContainer.ALIGNMENT_CENTER
+	points.add_theme_constant_override("separation", 6)
+	colonne.add_child(points)
+	var elements := elements_carte()
+	for k in elements.size():
+		var point := ColorRect.new()
+		point.custom_minimum_size = Vector2(8.0, 8.0)
+		points.add_child(point)
+	# 📰 Le ruban « NOUVEAU », en haut à droite du dessin
+	var ruban := Label.new()
+	ruban.name = "Ruban"
+	ruban.text = "NOUVEAU"
+	ruban.add_theme_font_size_override("font_size", 12)
+	ruban.add_theme_color_override("font_color", Color.WHITE)
+	var style_ruban := StyleBoxFlat.new()
+	style_ruban.bg_color = Color("e5484d")
+	style_ruban.set_corner_radius_all(8)
+	style_ruban.content_margin_left = 8.0
+	style_ruban.content_margin_right = 8.0
+	style_ruban.content_margin_top = 2.0
+	style_ruban.content_margin_bottom = 2.0
+	ruban.add_theme_stylebox_override("normal", style_ruban)
+	ruban.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	ruban.offset_left = -84.0
+	ruban.offset_right = -6.0
+	ruban.offset_top = 6.0
+	ruban.offset_bottom = 26.0
+	ruban.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ruban.visible = Partie.version_vue != Partie.reseau.VERSION_JEU
+	dessin.add_child(ruban) # 📰 (dans le dessin, un Control libre : le PanelContainer imposerait sa mise en page)
+	carte.set_meta("etiquette", titre)
+	carte.set_meta("icone", dessin)
+	carte.set_meta("texte", texte)
+	carte.set_meta("points", points)
+	carte.set_meta("ruban", ruban)
+	carte.set_meta("elements", elements)
+	carte.set_meta("indice", -1)
+	carte.set_meta("chrono", 0.0)
+	tourner_carte(carte, 0)
+	return carte
+
+
+## 📰 Montre la nouveauté n sur la carte
+static func tourner_carte(carte: PanelContainer, n: int) -> void:
+	var elements: Array = carte.get_meta("elements")
+	if elements.is_empty():
+		return
+	n = wrapi(n, 0, elements.size())
+	if n == int(carte.get_meta("indice")):
+		return
+	carte.set_meta("indice", n)
+	var info: Dictionary = elements[n]
+	var titre: Label = carte.get_meta("etiquette")
+	titre.text = String(info["titre"])
+	var texte: Label = carte.get_meta("texte")
+	texte.text = String(info["texte"])
+	var dessin: Control = carte.get_meta("icone")
+	dessin.set_meta("genre", String(info["dessin"]))
+	dessin.queue_redraw()
+	var points: HBoxContainer = carte.get_meta("points")
+	for k in points.get_child_count():
+		(points.get_child(k) as ColorRect).color = ACCENT if k == n else Color(1.0, 1.0, 1.0, 0.3)
+
+
+## 📰 À appeler chaque image par le menu : la carte passe à la suivante toutes les DUREE_CARTE s
+static func animer_carte(carte: PanelContainer, delta: float) -> void:
+	var chrono: float = float(carte.get_meta("chrono")) + delta
+	if chrono >= DUREE_CARTE:
+		chrono = 0.0
+		tourner_carte(carte, int(carte.get_meta("indice")) + 1)
+	carte.set_meta("chrono", chrono)
+
+
+# 🎨 --- Les illustrations, dessinées par code --------------------------------------------
+
+## 🎨 Dessine l'illustration « genre » dans le rectangle : un fond nuit arrondi, puis la scène
+static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> void:
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = Color(0.09, 0.07, 0.18)
+	fond.set_corner_radius_all(10)
+	fond.draw(c.get_canvas_item(), r)
+	# 🎨 Quelques étoiles pour la profondeur
+	for k in 9:
+		var p := r.position + Vector2(fposmod(k * 61.7, r.size.x), fposmod(k * 37.3, r.size.y * 0.7))
+		c.draw_circle(p, 1.2, Color(1.0, 1.0, 1.0, 0.35))
+	var centre := r.get_center()
+	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
+	match genre:
+		"journal":
+			# 📰 Une feuille avec un gros titre et des lignes
+			var feuille := Rect2(centre + Vector2(-u * 1.3, -u * 0.8), Vector2(u * 2.6, u * 1.6))
+			c.draw_rect(feuille, Color(0.95, 0.93, 0.88))
+			c.draw_rect(Rect2(feuille.position + Vector2(u * 0.15, u * 0.15), Vector2(u * 1.2, u * 0.28)), ENCRE)
+			for k in 4:
+				c.draw_rect(Rect2(feuille.position + Vector2(u * 0.15, u * 0.6 + k * u * 0.22), Vector2(u * 2.3 - (k % 2) * u * 0.5, u * 0.09)), Color(0.45, 0.42, 0.5))
+			c.draw_rect(Rect2(feuille.position + Vector2(u * 1.55, u * 0.15), Vector2(u * 0.9, u * 0.3)), ACCENT)
+		"fiche":
+			# 🪪 Une carte de combattant : portrait rond et trois lignes
+			var carte := Rect2(centre + Vector2(-u * 0.9, -u * 0.85), Vector2(u * 1.8, u * 1.7))
+			c.draw_rect(carte, Color(0.14, 0.1, 0.24))
+			c.draw_rect(carte, ACCENT, false, 2.0)
+			c.draw_circle(carte.position + Vector2(u * 0.9, u * 0.5), u * 0.32, Color("5b8cff"))
+			c.draw_rect(Rect2(carte.position + Vector2(u * 0.68, u * 0.78), Vector2(u * 0.44, u * 0.3)), Color("5b8cff"))
+			for k in 3:
+				c.draw_rect(Rect2(carte.position + Vector2(u * 0.25, u * 1.18 + k * u * 0.16), Vector2(u * 1.3 - k * u * 0.25, u * 0.08)), Color(0.8, 0.8, 0.86))
+		"bot":
+			# 🤖 Une tête de robot avec des yeux qui brillent et une antenne
+			var tete := Rect2(centre + Vector2(-u * 0.8, -u * 0.55), Vector2(u * 1.6, u * 1.3))
+			c.draw_rect(tete, Color(0.55, 0.58, 0.68))
+			c.draw_rect(tete, ENCRE, false, 2.0)
+			c.draw_line(centre + Vector2(0.0, -u * 0.55), centre + Vector2(0.0, -u * 0.9), ENCRE, 3.0)
+			c.draw_circle(centre + Vector2(0.0, -u * 0.95), u * 0.1, ACCENT)
+			for s in [-1.0, 1.0]:
+				c.draw_circle(centre + Vector2(s * u * 0.35, -u * 0.1), u * 0.2, ENCRE)
+				c.draw_circle(centre + Vector2(s * u * 0.35, -u * 0.1), u * 0.12, Color("5bffb0"))
+			c.draw_rect(Rect2(centre + Vector2(-u * 0.45, u * 0.3), Vector2(u * 0.9, u * 0.16)), ENCRE)
+		"menu":
+			# 🏠 Quatre plaques empilées, la première dorée
+			for k in 4:
+				var plaque := Rect2(centre + Vector2(-u * 1.1, -u * 0.95 + k * u * 0.5), Vector2(u * 2.2, u * 0.38))
+				var style := StyleBoxFlat.new()
+				style.bg_color = ACCENT if k == 0 else Color(0.06, 0.04, 0.12, 0.9)
+				style.border_color = Color.WHITE if k == 0 else ACCENT
+				style.set_border_width_all(1)
+				style.border_width_left = 4
+				style.set_corner_radius_all(6)
+				style.draw(c.get_canvas_item(), plaque)
+		"musique":
+			# 🎵 Deux notes reliées
+			var bas := centre + Vector2(0.0, u * 0.5)
+			for s in [-1.0, 1.0]:
+				c.draw_circle(bas + Vector2(s * u * 0.55, s * u * 0.1), u * 0.22, ACCENT)
+				c.draw_line(bas + Vector2(s * u * 0.75, s * u * 0.1), bas + Vector2(s * u * 0.75, -u * 1.0 + s * u * 0.1), ACCENT, 4.0)
+			c.draw_line(centre + Vector2(-u * 0.2, -u * 0.6), centre + Vector2(u * 0.2, -u * 0.4), ACCENT, 7.0)
+		"cristal":
+			# 💎 La gemme à six faces, aux couleurs qui tournent
+			var sommets := [Vector2(0.0, -1.0), Vector2(0.6, -0.4), Vector2(0.5, 0.6), Vector2(0.0, 1.0), Vector2(-0.5, 0.6), Vector2(-0.6, -0.4)]
+			var contour := PackedVector2Array()
+			for s_ in sommets:
+				contour.append(centre + s_ * u * 0.85)
+			c.draw_circle(centre, u * 0.9, Color(1.0, 1.0, 1.0, 0.12))
+			for i in 6:
+				c.draw_colored_polygon(PackedVector2Array([centre, contour[i], contour[(i + 1) % 6]]), Color.from_hsv(i / 6.0, 0.7, 1.0))
+			c.draw_polyline(contour + PackedVector2Array([contour[0]]), ENCRE, 2.0, true)
+		"meteore":
+			# ☄️ Une boule de feu qui tombe, avec sa traînée
+			for k in 5:
+				var p := centre + Vector2(u * 0.9, -u * 0.9) * (0.3 + k * 0.17)
+				c.draw_circle(p, u * 0.14 + k * u * 0.03, Color(1.0, 0.55, 0.15, 0.35 - k * 0.05))
+			c.draw_circle(centre + Vector2(-u * 0.1, u * 0.2), u * 0.5, Color("ff7a1a"))
+			c.draw_circle(centre + Vector2(-u * 0.15, u * 0.15), u * 0.3, Color("ffd34d"))
+		"grille":
+			# 🧩 Une grille de cases et un jeton doré sur l'une d'elles
+			for i in 3:
+				for j in 3:
+					var case_ := Rect2(centre + Vector2(-u * 1.1 + i * u * 0.75, -u * 0.95 + j * u * 0.65), Vector2(u * 0.65, u * 0.55))
+					c.draw_rect(case_, Color(0.2, 0.16, 0.32))
+					c.draw_rect(case_, Color(0.5, 0.45, 0.65), false, 1.0)
+			c.draw_circle(centre + Vector2(-u * 0.025, -u * 0.025), u * 0.26, ACCENT)
+			c.draw_circle(centre + Vector2(-u * 0.025, -u * 0.025), u * 0.26, ENCRE, false, 2.0)
