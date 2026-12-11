@@ -202,7 +202,7 @@ func _eclater() -> void:
 
 ## 🦋 Tourne la vitesse vers l'adversaire le plus proche, d'au plus « guidage » radians par seconde
 func _guider(delta: float) -> void:
-	var cible: Node2D = null
+	var plus_proche: Node2D = null
 	var distance := INF
 	for n in get_tree().get_nodes_in_group("joueurs"):
 		if n == proprietaire or n in touches or n.get("est_elimine"):
@@ -212,10 +212,10 @@ func _guider(delta: float) -> void:
 		var d: float = global_position.distance_to(n.global_position)
 		if d < distance:
 			distance = d
-			cible = n
-	if cible == null or vitesse.length() < 1.0:
+			plus_proche = n
+	if plus_proche == null or vitesse.length() < 1.0:
 		return
-	var voulu: Vector2 = cible.global_position + Vector2(0.0, -45.0) - (global_position + Vector2(0.0, -12.0))
+	var voulu: Vector2 = plus_proche.global_position + Vector2(0.0, -45.0) - (global_position + Vector2(0.0, -12.0))
 	vitesse = Vector2.from_angle(rotate_toward(vitesse.angle(), voulu.angle(), guidage * delta)) * vitesse.length()
 
 

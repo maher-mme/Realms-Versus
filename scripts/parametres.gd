@@ -10,6 +10,7 @@ extends PanelContainer
 ## changement est appliqué et enregistré aussitôt par Partie (user://reglages.cfg).
 
 signal ferme
+signal autre_jeu ## 🏠 la ligne « Du même créateur » : le menu principal montre l'image du jeu
 
 const ACCENT := Color("f2c14e")
 const VERT := Color(0.5, 1.0, 0.6)
@@ -30,6 +31,8 @@ const TOUTES_LIGNES := [
 	{"cle": "commandes", "nom": "Commandes (clavier et manette)", "type": "page"},
 	{"cle": "sauvegarde", "nom": "Sauvegarde en ligne (même progression partout)", "type": "page"},
 	{"cle": "signaler", "nom": "Signaler un problème", "type": "page"},
+	# 🏠 Pas une page du panneau : le menu principal ouvre son cadre « Du même créateur »
+	{"cle": "autre_jeu", "nom": "Du même créateur : Cuberra Isles", "type": "page"},
 ]
 ## 🌐 Dans le navigateur, pas de plein écran : Échap (qu'on presse sans arrêt pour revenir en
 ## arrière) en ferait sortir à chaque fois. La ligne n'est pas proposée.
@@ -255,7 +258,10 @@ func _valider() -> void:
 		Partie.regler(info["cle"], not Partie.get(info["cle"]))
 	elif info["type"] == "page":
 		Sons.jouer("valider")
-		_montrer_page(String(info["cle"]))
+		if info["cle"] == "autre_jeu":
+			autre_jeu.emit()
+		else:
+			_montrer_page(String(info["cle"]))
 	_rafraichir()
 
 

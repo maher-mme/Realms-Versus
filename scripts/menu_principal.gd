@@ -1,9 +1,9 @@
 extends Node
-## 🏠 Menu principal : Jouer en local, Stats (victoires et défaites), Paramètres
-## (voir scripts/parametres.gd), tout en bas le Tutoriel pour le refaire, et en bas à
-## droite « Du même créateur » : l'image de Cuberra Isles, qui ouvre sa page quand on
-## clique dessus.
-## Haut / Bas pour choisir, Entrée pour valider, ou clic.
+## 🏠 Menu principal : quatre gros boutons (Jouer, Boutique, Stats, Paramètres) et, tout en
+## bas, un petit Tutoriel pour le refaire. « Jouer » ouvre un sous-menu à sa place : Jouer en
+## local, Arcade, Jouer en ligne. « Signaler un problème » et « Du même créateur » (l'image de
+## Cuberra Isles, qui ouvre sa page) vivent dans les Paramètres (voir scripts/parametres.gd).
+## Haut / Bas pour choisir, Entrée pour valider, Échap pour quitter le sous-menu, ou clic.
 ## Au tout premier lancement, le tutoriel démarre à la place du menu.
 
 const SCENE_SELECTION := "res://scenes/menu.tscn"
@@ -12,46 +12,27 @@ const ACCENT := Color("f2c14e")
 ## 🏠 Le jeu d'où viennent les combattants, et son image dans le dossier autre_jeu
 const LIEN_AUTRE_JEU := "https://maher-mme.github.io/cuberra-isles/"
 const IMAGE_AUTRE_JEU := "res://interface/cuberra_isles.png"
-## 🏠 [texte, action, emplacement] dans l'ordre de navigation :
-## liste (au milieu), bas (bouton du bas) ou coin (petit bouton en bas à droite)
+## 🏠 [texte, action, emplacement] dans l'ordre de navigation : liste (le menu), bas (le petit
+## bouton du bas) ou sous (le sous-menu « Jouer », qui remplace la liste)
 const ENTREES := [
-	["Jouer en local", "jouer", "liste"],
-	["Arcade", "arcade", "liste"],
-	["Jouer en ligne", "en_ligne", "liste"],
-	["Boutique", "boutique", "droite"],
-	["Stats", "stats", "droite"],
+	["Jouer", "jouer", "liste"],
+	["Boutique", "boutique", "liste"],
+	["Stats", "stats", "liste"],
 	["Paramètres", "parametres", "liste"],
 	["Tutoriel", "tutoriel", "bas"],
-	["Signaler un problème", "signaler", "coin"],
-	["Du même créateur", "autre_jeu", "coin"],
+	["Jouer en local", "local", "sous"],
+	["Arcade", "arcade", "sous"],
+	["Jouer en ligne", "en_ligne", "sous"],
 ]
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/arcade.gd")
-## 🏠 Taille de police et largeur des boutons selon l'emplacement (droite : au bord droit,
-## à mi-hauteur, pour laisser la colonne de droite à ce qui viendra)
-const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "coin": [16, 190.0], "droite": [26, 200.0]}
-## 🏠 Navigation au clavier, dans le sens de l'écran : Haut / Bas dans la colonne du milieu
-## (Jouer, Arcade, En ligne, Paramètres, Tutoriel), Droite vers Boutique / Stats, Bas depuis
-## Stats vers « Signaler un problème » puis « Du même créateur », Gauche pour revenir ;
-## indices dans ENTREES (0 jouer, 1 arcade, 2 en ligne, 3 boutique, 4 stats, 5 paramètres,
-## 6 tutoriel, 7 signaler, 8 autre jeu)
-const VOISINS := {
-	0: {"haut": 6, "bas": 1, "gauche": 3, "droite": 3},
-	1: {"haut": 0, "bas": 2, "gauche": 3, "droite": 3},
-	2: {"haut": 1, "bas": 5, "gauche": 4, "droite": 4},
-	5: {"haut": 2, "bas": 6, "gauche": 4, "droite": 4},
-	6: {"haut": 5, "bas": 0, "gauche": 7, "droite": 7},
-	3: {"haut": 8, "bas": 4, "gauche": 0, "droite": 0},
-	4: {"haut": 3, "bas": 7, "gauche": 2, "droite": 2},
-	7: {"haut": 4, "bas": 8, "gauche": 6, "droite": 6},
-	8: {"haut": 7, "bas": 3, "gauche": 6, "droite": 6},
-}
+## 🏠 Taille de police et largeur des boutons selon l'emplacement
+const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "sous": [30, 380.0]}
 
 @onready var titre: Label = $UI/Titre
 @onready var liste: VBoxContainer = $UI/Liste
 @onready var bas: Control = $UI/Bas
-@onready var coin: Control = $UI/Coin
 @onready var panneau_stats: PanelContainer = $UI/Stats
 @onready var texte_stats: Label = $UI/Stats/Colonne/Texte
 @onready var panneau_parametres: PanelContainer = $UI/Parametres
@@ -65,7 +46,8 @@ var temps := 0.0
 var mascotte: AnimatedSprite2D = null ## 🏠 le dernier combattant ajouté, qui attend à gauche du menu
 var socle: Node2D = null
 var titre_y := 0.0
-var droite: VBoxContainer = null ## 🏠 boutons du bord droit (Boutique, Stats)
+var sous_menu: VBoxContainer = null ## 🏠 le sous-menu « Jouer », à la place de la liste
+var sous_menu_ouvert := false
 var ornement: Control = null ## 🎨 trait orné sous le titre, qui flotte avec lui
 var ornement_y := 0.0
 var version: Label = null ## 🎨 petite ligne en bas à gauche
@@ -85,24 +67,28 @@ func _ready() -> void:
 		Partie.lancer.call_deferred(SCENE_TUTORIEL)
 		return
 	Partie.jouer_musique_menu() # 🎵 musique/menu.mp3, commune au menu principal et à la sélection
-	droite = VBoxContainer.new()
-	droite.name = "Droite"
-	droite.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	droite.offset_left = -260.0
-	droite.offset_right = -30.0
-	droite.offset_top = -30.0
-	droite.offset_bottom = 30.0
-	droite.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	droite.grow_vertical = Control.GROW_DIRECTION_BOTH
-	$UI.add_child(droite)
-	var parents := {"liste": liste, "bas": bas, "coin": coin, "droite": droite}
-	coin.grow_vertical = Control.GROW_DIRECTION_BEGIN # 📣 deux boutons dans le coin : la pile monte
+	_construire_sous_menu()
+	var parents := {"liste": liste, "bas": bas, "sous": sous_menu}
 	for i in ENTREES.size():
 		boutons.append(_bouton(ENTREES[i][0], i, parents[ENTREES[i][2]], ENTREES[i][2]))
+	# 🏠 L'aide du sous-menu, après ses boutons
+	var aide := Label.new()
+	aide.name = "Aide"
+	aide.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
+	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aide.add_theme_font_size_override("font_size", 16)
+	aide.add_theme_color_override("font_color", Color(0.93, 0.91, 0.97))
+	aide.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
+	aide.add_theme_constant_override("outline_size", 6)
+	sous_menu.add_child(aide)
 	_selectionner(0)
 	panneau_stats.visible = false
 	panneau_parametres.visible = false
 	panneau_parametres.ferme.connect(_fermer_parametres)
+	panneau_parametres.autre_jeu.connect(func() -> void:
+		_fermer_parametres()
+		_ouvrir_autre_jeu()
+	)
 	_construire_autre_jeu()
 	_construire_boutique()
 	_construire_en_ligne()
@@ -135,7 +121,7 @@ func _process(delta: float) -> void:
 	if mascotte != null:
 		mascotte.position.y = socle.position.y - 2.0 + sin(temps * 2.2) * 1.5
 	for k in boutons.size():
-		if k == selection and ENTREES[k][2] == "liste":
+		if k == selection and ENTREES[k][2] != "bas":
 			boutons[k].pivot_offset = boutons[k].size * 0.5 # (la taille n'est connue qu'après la mise en page)
 			boutons[k].scale = Vector2.ONE * (1.0 + 0.012 * sin(temps * 5.0))
 
@@ -145,6 +131,12 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 	var centre := Vector2(t * 0.5, t * 0.5)
 	var r := t * 0.42
 	match genre:
+		"local":
+			# 👥 Deux joueurs côte à côte : deux têtes, deux bustes
+			for sens in [-1.0, 1.0]:
+				var x: float = centre.x + sens * r * 0.5
+				c.draw_circle(Vector2(x, centre.y - r * 0.45), r * 0.36, couleur)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(x - r * 0.5, centre.y + r), Vector2(x + r * 0.5, centre.y + r), Vector2(x + r * 0.4, centre.y + r * 0.1), Vector2(x - r * 0.4, centre.y + r * 0.1)]), couleur)
 		"jouer":
 			# ⚔️ Deux épées croisées
 			for sens in [1.0, -1.0]:
@@ -192,13 +184,64 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(-r * 0.55, -r * 0.1), centre + Vector2(r * 0.55, -r * 0.1), centre + Vector2(r * 0.45, r * 0.7), centre + Vector2(-r * 0.45, r * 0.7)]), couleur)
 			c.draw_line(centre + Vector2(r * 1.05, -r * 0.35), centre + Vector2(r * 1.05, r * 0.5), couleur, t * 0.06, true)
 			c.draw_circle(centre + Vector2(r * 1.05, r * 0.55), t * 0.07, couleur)
-		"autre_jeu":
-			# ⭐ Étoile
-			var etoile := PackedVector2Array()
-			for i in 10:
-				var a := -PI / 2.0 + TAU * i / 10.0
-				etoile.append(centre + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
-			c.draw_colored_polygon(etoile, couleur)
+
+
+## 🏠 Le sous-menu « Jouer » : même place que la liste, un petit titre au-dessus de ses boutons
+func _construire_sous_menu() -> void:
+	sous_menu = VBoxContainer.new()
+	sous_menu.name = "SousMenu"
+	sous_menu.visible = false
+	sous_menu.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	sous_menu.offset_top = liste.offset_top
+	sous_menu.offset_bottom = liste.offset_top
+	sous_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	sous_menu.add_theme_constant_override("separation", 18)
+	$UI.add_child(sous_menu)
+	var entete := Label.new()
+	entete.name = "Entete"
+	entete.text = "Comment veux-tu jouer ?"
+	entete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	entete.add_theme_font_size_override("font_size", 22)
+	entete.add_theme_color_override("font_color", ACCENT)
+	entete.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
+	entete.add_theme_constant_override("outline_size", 8)
+	sous_menu.add_child(entete)
+
+
+func _ouvrir_sous_menu() -> void:
+	sous_menu_ouvert = true
+	_montrer_menu(true)
+	_selectionner(_premier("sous"))
+
+
+func _fermer_sous_menu() -> void:
+	sous_menu_ouvert = false
+	_montrer_menu(true)
+	_selectionner(_premier("liste"))
+
+
+## 🏠 Les boutons entre lesquels on navigue en ce moment : ceux du sous-menu, ou la liste et
+## le petit bouton du bas
+func _indices_actifs() -> Array[int]:
+	var actifs: Array[int] = []
+	for k in ENTREES.size():
+		if (ENTREES[k][2] == "sous") == sous_menu_ouvert:
+			actifs.append(k)
+	return actifs
+
+
+func _premier(emplacement: String) -> int:
+	for k in ENTREES.size():
+		if ENTREES[k][2] == emplacement:
+			return k
+	return 0
+
+
+## 🏠 Haut / Bas : le bouton suivant parmi ceux qu'on voit
+func _deplacer(sens: int) -> void:
+	var actifs := _indices_actifs()
+	var pos := actifs.find(selection)
+	_selectionner(actifs[wrapi(pos + sens, 0, actifs.size())])
 
 
 ## 📐 La liste des boutons est accrochée sous le titre (et plus centrée : sur une fenêtre très
@@ -212,13 +255,14 @@ func _disposer() -> void:
 		ornement.offset_top = bas_titre
 		ornement.offset_bottom = bas_titre + 44.0
 		ornement_y = bas_titre
-	liste.offset_top = bas_titre + 42.0
-	liste.offset_bottom = liste.offset_top
 	var hauteur := get_viewport().get_visible_rect().size.y
-	var place := hauteur - liste.offset_top - 110.0 # 📐 (110 : le bouton Tutoriel et sa marge)
-	var facteur := clampf(place / maxf(liste.size.y, 1.0), 0.6, 1.0)
-	liste.pivot_offset = Vector2(liste.size.x * 0.5, 0.0)
-	liste.scale = Vector2(facteur, facteur)
+	for colonne: VBoxContainer in [liste, sous_menu]:
+		colonne.offset_top = bas_titre + 42.0
+		colonne.offset_bottom = colonne.offset_top
+		var place := hauteur - colonne.offset_top - 110.0 # 📐 (110 : le bouton Tutoriel et sa marge)
+		var facteur := clampf(place / maxf(colonne.size.y, 1.0), 0.6, 1.0)
+		colonne.pivot_offset = Vector2(colonne.size.x * 0.5, 0.0)
+		colonne.scale = Vector2(facteur, facteur)
 
 
 ## 📐 Le texte des stats grandit avec le nombre de combattants joués : la police descend
@@ -322,14 +366,13 @@ func _construire_mascotte() -> void:
 	$UI.add_child(mascotte)
 
 
-## 🏠 Les panneaux (paramètres, autre jeu) remplacent le titre et les boutons
+## 🏠 Les panneaux (paramètres, boutique, stats…) remplacent le titre et les boutons ; quand
+## le menu revient, c'est la liste ou le sous-menu « Jouer », selon où on en était
 func _montrer_menu(visible_menu: bool) -> void:
 	titre.visible = visible_menu
-	liste.visible = visible_menu
-	bas.visible = visible_menu
-	coin.visible = visible_menu
-	if droite != null:
-		droite.visible = visible_menu
+	liste.visible = visible_menu and not sous_menu_ouvert
+	sous_menu.visible = visible_menu and sous_menu_ouvert
+	bas.visible = visible_menu and not sous_menu_ouvert
 	if mascotte != null:
 		mascotte.visible = visible_menu
 		socle.visible = visible_menu
@@ -599,7 +642,7 @@ func _selectionner(index: int) -> void:
 		# 🏠 Plaque sombre avec une barre dorée à gauche ; la plaque choisie devient dorée avec un halo
 		style.bg_color = ACCENT if actif else Color(0.06, 0.04, 0.12, 0.8)
 		style.border_color = Color.WHITE if actif else ACCENT
-		style.border_width_left = 10 if ENTREES[k][2] == "liste" else 4
+		style.border_width_left = 10 if ENTREES[k][2] != "bas" else 4
 		style.border_width_top = 2
 		style.border_width_right = 2
 		style.border_width_bottom = 2
@@ -622,7 +665,7 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or autre_jeu_ouvert or stats_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or autre_jeu_ouvert or stats_ouvertes or sous_menu_ouvert
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -642,23 +685,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			panneau_stats.visible = false
 			_montrer_menu(true)
 		return
-	var voisins: Dictionary = VOISINS.get(selection, {})
 	if Partie.action_pressee(event, "ui_down"):
-		_selectionner(int(voisins.get("bas", selection + 1)))
+		_deplacer(1)
 	elif Partie.action_pressee(event, "ui_up"):
-		_selectionner(int(voisins.get("haut", selection - 1)))
-	elif Partie.action_pressee(event, "ui_right"):
-		_selectionner(int(voisins.get("droite", selection)))
-	elif Partie.action_pressee(event, "ui_left"):
-		_selectionner(int(voisins.get("gauche", selection)))
+		_deplacer(-1)
 	elif Partie.action_pressee(event, "ui_accept"):
 		_valider()
+	elif Partie.action_pressee(event, "ui_cancel") and sous_menu_ouvert:
+		Sons.jouer("retour")
+		_fermer_sous_menu()
 
 
 func _valider() -> void:
 	Sons.jouer("valider")
 	match ENTREES[selection][1]:
 		"jouer":
+			_ouvrir_sous_menu()
+		"local":
 			get_tree().change_scene_to_file(SCENE_SELECTION)
 		"arcade":
 			_ouvrir_arcade()
@@ -687,14 +730,9 @@ func _valider() -> void:
 			stats_ouvertes = true
 		"parametres":
 			_ouvrir_parametres()
-		"signaler":
-			_ouvrir_parametres()
-			panneau_parametres._montrer_page("signaler") # 📣 directement sur la page du signalement
 		"boutique":
 			_ouvrir_boutique()
 		"en_ligne":
 			_ouvrir_en_ligne()
-		"autre_jeu":
-			_ouvrir_autre_jeu()
 		"tutoriel":
 			Partie.lancer(SCENE_TUTORIEL)

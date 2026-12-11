@@ -260,7 +260,7 @@ func _dessiner() -> void:
 
 ## 🎨 Le dessin au milieu d'un bouton : impact (attaque), étoile (spécial), cristal (ultime),
 ## bouclier (garde), pause, ou un mot (menus)
-func _dessiner_icone(genre: String, c: Vector2, rayon: float, couleur: Color) -> void:
+func _dessiner_icone(genre: String, c: Vector2, rayon: float, _couleur: Color) -> void:
 	var encre := Color(0.1, 0.06, 0.16)
 	match genre:
 		"impact":

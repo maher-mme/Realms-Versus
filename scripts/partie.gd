@@ -1136,8 +1136,8 @@ func nom_niveau(bot := 0) -> String:
 
 
 ## 🤖 Compte un match joué contre un bot de ce niveau (appelé par le combat au départ)
-func noter_niveau_joue(niveau: int) -> void:
-	var cle := str(niveau)
+func noter_niveau_joue(niveau_joue: int) -> void:
+	var cle := str(niveau_joue)
 	niveaux_joues[cle] = int(niveaux_joues.get(cle, 0)) + 1
 
 
