@@ -22,8 +22,8 @@ def remplacer(chemin, motif, nouveau, nombre=1):
 
 remplacer("en_ligne/reseau.gd", r'const VERSION_JEU := "[^"]+"', f'const VERSION_JEU := "{version}"')
 remplacer("project.godot", r'config/version="[^"]*"', f'config/version="{version}"')
-remplacer("export_presets.cfg", r'application/file_version="[^"]*"', f'application/file_version="{int(majeur)}.{int(mineur)}.0.0"')
-remplacer("export_presets.cfg", r'application/product_version="[^"]*"', f'application/product_version="{version}"')
+# 📦 (la version n'est plus écrite dans les métadonnées de l'exe Windows : l'exe reste identique
+#     d'une version à l'autre, et la mise à jour automatique ne télécharge alors que le .pck)
 remplacer("export_presets.cfg", r'version/name="[^"]*"', f'version/name="{version}"')
 cfg = (racine / "export_presets.cfg").read_text(encoding="utf8")
 code = int(re.search(r"version/code=(\d+)", cfg).group(1)) + 1

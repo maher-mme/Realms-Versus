@@ -268,7 +268,16 @@ func _disposer() -> void:
 		ornement.offset_top = bas_titre
 		ornement.offset_bottom = bas_titre + 44.0
 		ornement_y = bas_titre
-	var hauteur := get_viewport().get_visible_rect().size.y
+	var vue := get_viewport().get_visible_rect().size
+	var hauteur := vue.y
+	# 📰 La carte des nouveautés ne doit pas mordre sur le titre : si la fenêtre est étroite,
+	# elle rétrécit pour s'arrêter avant la première lettre
+	if carte_nouveautes != null:
+		var police := titre.get_theme_font("font")
+		var largeur_titre := police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, titre.get_theme_font_size("font_size")).x
+		var gauche_titre := (vue.x - largeur_titre) * 0.5
+		var facteur_carte := clampf((gauche_titre - 60.0) / 270.0, 0.5, 1.0)
+		carte_nouveautes.scale = Vector2(facteur_carte, facteur_carte)
 	for colonne: VBoxContainer in [liste, sous_menu]:
 		colonne.offset_top = bas_titre + 42.0
 		colonne.offset_bottom = colonne.offset_top

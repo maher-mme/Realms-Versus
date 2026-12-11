@@ -1,0 +1,49 @@
+# 📦 Prépare les téléchargements Windows après l'export (à lancer avant publier_site.py) :
+#    - docs/telechargements/RealmsVersus-Windows.zip : tout le dossier exporté (première installation)
+#    - docs/telechargements/RealmsVersus-pck.zip     : le fichier du jeu seul, pour la mise à jour
+#      automatique quand l'exe installé est le même que celui du site (deux fois plus léger)
+#    - docs/version.json : adresses, tailles et empreinte SHA-256 de l'exe (l'appli compare la sienne)
+#    L'exe reste verrouillé quelques secondes par OneDrive après l'export : on réessaie jusqu'à 60 s.
+import hashlib, io, json, os, sys, time, zipfile
+
+EXPORT = os.path.join("..", "export_realms_versus")
+DOSSIER = os.path.join("docs", "telechargements")
+SITE = "https://maher-mme.github.io/Realms-Versus"
+
+
+def zipper(cible, fichiers):
+    for essai in range(30):
+        try:
+            with zipfile.ZipFile(cible, "w", zipfile.ZIP_DEFLATED) as z:
+                for f in fichiers:
+                    z.write(os.path.join(EXPORT, f), f)
+            return
+        except PermissionError:
+            time.sleep(2)  # 🔒 (OneDrive tient encore le fichier)
+    raise SystemExit("fichier verrouillé : " + cible)
+
+
+fichiers = sorted(f for f in os.listdir(EXPORT) if not f.endswith(".truncated"))
+exe = [f for f in fichiers if f.endswith(".exe")]
+if not exe or "RealmsVersus.pck" not in fichiers:
+    raise SystemExit("export Windows introuvable dans " + EXPORT)
+os.makedirs(DOSSIER, exist_ok=True)
+complet = os.path.join(DOSSIER, "RealmsVersus-Windows.zip")
+leger = os.path.join(DOSSIER, "RealmsVersus-pck.zip")
+zipper(complet, fichiers)
+zipper(leger, ["RealmsVersus.pck"])
+sha = hashlib.sha256()
+with open(os.path.join(EXPORT, exe[0]), "rb") as f:
+    for bloc in iter(lambda: f.read(1 << 20), b""):
+        sha.update(bloc)
+chemin = os.path.join("docs", "version.json")
+d = json.load(io.open(chemin, encoding="utf8"))
+d["windows"] = SITE + "/telechargements/RealmsVersus-Windows.zip"
+d["pck"] = SITE + "/telechargements/RealmsVersus-pck.zip"
+d["exe_sha256"] = sha.hexdigest()
+d["taille_windows"] = os.path.getsize(complet)
+d["taille_pck"] = os.path.getsize(leger)
+with io.open(chemin, "w", encoding="utf8", newline="\n") as f:
+    json.dump(d, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+print("zip complet %d Mo, zip pck %d Mo, exe %s…" % (d["taille_windows"] >> 20, d["taille_pck"] >> 20, sha.hexdigest()[:12]))

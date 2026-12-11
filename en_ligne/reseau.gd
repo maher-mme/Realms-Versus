@@ -59,7 +59,7 @@ const DELAI_CONNEXION := 25.0 ## s après l'échange avant d'abandonner
 # un joueur au hasard.
 const URL_FIREBASE := "https://realms-versus-default-rtdb.europe-west1.firebasedatabase.app"
 const ALPHABET_SALON := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" ## pas de 0, O, 1, I
-const VERSION_JEU := "1.30" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
+const VERSION_JEU := "1.31" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
 const DELAI_SONDAGE := 2.0 ## s entre deux regards sur la réponse
 const DELAI_RAFRAICHIR := 240.0 ## s avant de renouveler l'invitation (les adresses vieillissent)
 const DELAI_RESCAN := 15.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)
@@ -788,12 +788,16 @@ func _supprimer(noeud: Node, rid: int) -> void:
 	# 🎒 Un objet ramassé ou lâché change de parent (retiré de l'arbre puis remis sous le
 	# combattant ou le monde) : tree_exited part quand même. On ne supprime le miroir de
 	# l'invité qu'à la fin de l'image, si l'objet n'est vraiment plus dans l'arbre, sinon
-	# le cristal disparaissait chez l'invité dès qu'on le prenait
-	_supprimer_vraiment.call_deferred(noeud, rid)
+	# le cristal disparaissait chez l'invité dès qu'on le prenait.
+	# 👻 On passe l'identifiant d'instance, pas le nœud : un projectile détruit (queue_free)
+	# est déjà libéré quand l'appel différé s'exécute, et un argument typé Node libéré
+	# faisait échouer l'appel entier : le miroir restait affiché chez l'invité pour toujours
+	_supprimer_vraiment.call_deferred(noeud.get_instance_id(), rid)
 
 
-func _supprimer_vraiment(noeud: Node, rid: int) -> void:
-	if is_instance_valid(noeud) and noeud.is_inside_tree() and not noeud.is_queued_for_deletion():
+func _supprimer_vraiment(id_noeud: int, rid: int) -> void:
+	var noeud: Object = instance_from_id(id_noeud)
+	if noeud is Node and noeud.is_inside_tree() and not noeud.is_queued_for_deletion():
 		return # 🎒 juste changé de parent
 	for n in rids.keys():
 		if not is_instance_valid(n) or n == noeud:

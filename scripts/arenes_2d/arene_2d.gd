@@ -8,8 +8,16 @@ extends Node2D
 ## `_fixe("nom", func...)` dessine un morceau immobile une seule fois (ses traits sont gardés),
 ## tout le reste est redessiné à chaque image (segment mobile ouvert tout seul au premier trait).
 ## Chaque segment garde son plan de parallaxe et glisse avec la caméra sans être redessiné.
+## 🎨 Les cercles, halos et anneaux sont des quads texturés (trois textures dessinées par code
+## au premier usage) : le moteur les regroupe en un seul tracé, alors qu'un cercle « polygone »
+## est un tracé à part — des centaines par image faisaient tomber les terrains 2D à 25 images/s.
 
 const K := 48.0 ## px par unité (PIXELS_PAR_UNITE 32 × échelle 1,5)
+const TAILLE_TEXTURE := 256
+
+static var texture_disque: Texture2D = null ## ⚪ disque plein, bord adouci
+static var texture_halo: Texture2D = null ## ✨ lueur qui s'éteint vers le bord
+static var texture_anneau: Texture2D = null ## ⭕ cercle creux (épaisseur 14 % du rayon)
 
 var temps := 0.0
 var graine := RandomNumberGenerator.new()
@@ -25,6 +33,7 @@ var facteur_courant := 0.0
 func _ready() -> void:
 	z_index = -20 # 🖼️ toujours derrière le monde 2D (combattants, objets, effets)
 	graine.seed = int(get_meta("graine", 7))
+	_preparer_textures()
 	_preparer()
 
 
@@ -37,8 +46,8 @@ func _process(delta: float) -> void:
 	temps += delta
 	var camera := get_viewport().get_camera_2d() if is_inside_tree() else null
 	centre_camera = to_local(camera.get_screen_center_position()) if camera != null else Vector2.ZERO
-	if OS.has_feature("web") and Engine.get_process_frames() % 2 == 1:
-		# 🌐 Navigateur : les parties animées ne sont redessinées qu'une image sur deux (la parallaxe, elle, suit)
+	if (OS.has_feature("web") or OS.has_feature("mobile")) and Engine.get_process_frames() % 2 == 1:
+		# 🌐📱 Navigateur et téléphone : les parties animées ne sont redessinées qu'une image sur deux (la parallaxe, elle, suit)
 		for s in fixes.values():
 			_glisser(s)
 		for s in mobiles:
@@ -82,7 +91,36 @@ func _dessiner() -> void:
 func _nouveau_segment() -> Dictionary:
 	var rid := RenderingServer.canvas_item_create()
 	RenderingServer.canvas_item_set_parent(rid, get_canvas_item())
+	RenderingServer.canvas_item_set_default_texture_filter(rid, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 	return {"rid": rid, "facteur": facteur_courant, "ordre": -1}
+
+
+# 🎨 --- Textures partagées ---------------------------------------------------------------------
+
+## 🎨 Fabrique les trois textures au premier terrain 2D (gardées ensuite pour tous)
+static func _preparer_textures() -> void:
+	if texture_disque != null:
+		return
+	texture_disque = _texture_radiale(func(d: float) -> float: return clampf((1.0 - d) * TAILLE_TEXTURE * 0.5, 0.0, 1.0))
+	texture_halo = _texture_radiale(func(d: float) -> float: return pow(clampf(1.0 - d, 0.0, 1.0), 0.8))
+	texture_anneau = _texture_radiale(func(d: float) -> float: return clampf((1.0 - d) * TAILLE_TEXTURE * 0.5, 0.0, 1.0) * clampf((d - 0.86) * TAILLE_TEXTURE * 0.5, 0.0, 1.0))
+
+
+## 🎨 Une texture blanche carrée dont l'alpha ne dépend que de la distance au centre (0 au centre, 1 au bord)
+static func _texture_radiale(alpha: Callable) -> Texture2D:
+	var image := Image.create(TAILLE_TEXTURE, TAILLE_TEXTURE, true, Image.FORMAT_RGBA8)
+	var moitie := TAILLE_TEXTURE * 0.5
+	for y in TAILLE_TEXTURE:
+		for x in TAILLE_TEXTURE:
+			var d: float = Vector2(x + 0.5 - moitie, y + 0.5 - moitie).length() / (moitie - 1.0)
+			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha.call(d)))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+## 🎨 Un quad texturé centré, teinté : regroupé par le moteur avec les autres quads du même type
+func _quad(texture: Texture2D, centre: Vector2, demi: float, couleur: Color) -> void:
+	RenderingServer.canvas_item_add_texture_rect(_cible(), Rect2(centre - Vector2(demi, demi), Vector2(demi, demi) * 2.0), texture.get_rid(), false, couleur)
 
 
 func _activer(s: Dictionary) -> void:
@@ -136,11 +174,15 @@ func _rect(rect: Rect2, couleur: Color, plein := true, largeur := -1.0) -> void:
 		_trait(PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0.0), rect.end, rect.position + Vector2(0.0, rect.size.y), rect.position]), couleur, largeur)
 
 
+## ⚪ Un disque (quad texturé) ; creux : un anneau texturé, sauf si le trait demandé est bien
+## plus fin que 8 % du rayon (grand cercle au trait fin : polyligne, comme avant)
 func _cercle(centre: Vector2, rayon: float, couleur: Color, plein := true, largeur := -1.0, lisse := false) -> void:
 	if plein:
-		RenderingServer.canvas_item_add_circle(_cible(), centre, rayon, couleur, lisse)
-	else:
+		_quad(texture_disque, centre, rayon, couleur)
+	elif largeur > 0.0 and largeur < rayon * 0.08:
 		_arc(centre, rayon, 0.0, TAU, 32, couleur, largeur, lisse)
+	else:
+		_quad(texture_anneau, centre, rayon, couleur)
 
 
 func _ligne(a: Vector2, b: Vector2, couleur: Color, largeur := -1.0, lisse := false) -> void:
@@ -153,6 +195,9 @@ func _trait(points: PackedVector2Array, couleur: Color, largeur := -1.0, lisse :
 
 
 func _arc(centre: Vector2, rayon: float, debut: float, fin: float, nombre: int, couleur: Color, largeur := -1.0, lisse := false) -> void:
+	if is_equal_approx(absf(fin - debut), TAU) and (largeur <= 0.0 or largeur >= rayon * 0.08):
+		_quad(texture_anneau, centre, rayon, couleur) # ⭕ tour complet : l'anneau texturé (regroupé) plutôt qu'une polyligne
+		return
 	var pts := PackedVector2Array()
 	var n := maxi(nombre, 2)
 	for i in n:
@@ -162,7 +207,13 @@ func _arc(centre: Vector2, rayon: float, debut: float, fin: float, nombre: int, 
 
 
 func _polygone(points: PackedVector2Array, couleur: Color) -> void:
-	if points.size() >= 3:
+	if points.size() == 3 or points.size() == 4:
+		# 🔺 Triangle ou quad : une « primitive », que le moteur regroupe (un polygone est un tracé à part)
+		var couleurs := PackedColorArray()
+		couleurs.resize(points.size())
+		couleurs.fill(couleur)
+		RenderingServer.canvas_item_add_primitive(_cible(), points, couleurs, PackedVector2Array(), RID())
+	elif points.size() >= 3:
 		RenderingServer.canvas_item_add_polygon(_cible(), points, PackedColorArray([couleur]))
 
 
@@ -229,11 +280,10 @@ func _demi_largeur() -> float:
 	return float(get_meta("bord", 12.0)) * K
 
 
-## ✨ Un halo doux : plusieurs disques de plus en plus transparents
+## ✨ Un halo doux : un seul quad à lueur dégradée (même aspect que les anciens disques empilés :
+## plus de couches = centre plus dense, le bord s'éteint à 84 % du rayon)
 func _halo(centre: Vector2, rayon: float, couleur: Color, couches := 4) -> void:
-	for i in couches:
-		var f := 1.0 - float(i) / float(couches)
-		_cercle(centre, rayon * (0.35 + 0.65 * (1.0 - f)), Color(couleur, couleur.a * f * 0.35))
+	_quad(texture_halo, centre, rayon * 0.84, Color(couleur, couleur.a * (0.25 + 0.09 * couches)))
 
 
 ## ☁️ Un nuage moelleux : quelques disques et une base plate

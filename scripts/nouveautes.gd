@@ -13,6 +13,9 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 ## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
 ## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
 const LISTE := [
+	{"version": "1.31", "titre": "Terrains 2D plus fluides", "texte": "Les dix arènes dessinées (volcan, abysses, aurore…) coûtent beaucoup moins au navigateur et au téléphone.", "dessin": "bot"},
+	{"version": "1.31", "titre": "Plus de projectiles fantômes", "texte": "En ligne, les projectiles et objets détruits chez l'hôte disparaissent bien chez l'invité.", "dessin": "meteore"},
+	{"version": "1.31", "titre": "Mise à jour plus légère", "texte": "Sur PC, seul le fichier du jeu se télécharge quand l'exe n'a pas changé : deux fois plus vite.", "dessin": "cristal"},
 	{"version": "1.30", "titre": "Quoi de neuf", "texte": "Cette carte te montre les nouveautés de chaque version. Ouvre-la pour tout lire.", "dessin": "journal"},
 	{"version": "1.30", "titre": "Fiches de combat", "texte": "Pendant le chargement d'un combat, les combattants du match et leurs coups s'affichent.", "dessin": "fiche"},
 	{"version": "1.30", "titre": "Bots plus malins", "texte": "Les bots lancent leur ultime à la bonne distance, selon son type.", "dessin": "bot"},

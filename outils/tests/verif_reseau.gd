@@ -122,7 +122,13 @@ func _match_hote() -> void:
 				p0.objet_tenu = n
 	if tick_phase == 330:
 		_verifier("hôte : le cristal ramassé reste enregistré (%d)" % reseau.rids.size(), reseau.rids.size() >= 1)
-	if tick_phase == 420:
+	if tick_phase == 345:
+		# 👻 Le cristal est consommé (queue_free) : son miroir doit disparaître chez l'invité
+		if is_instance_valid(p0.objet_tenu):
+			p0.objet_tenu.queue_free()
+			p0.objet_tenu = null
+	if tick_phase == 380:
+		# ⏱️ (tôt : l'invité, en fenêtre, a 20 à 40 ticks d'avance sur l'hôte headless et part à 420)
 		_verifier("hôte : l'invité a frappé, dégâts de l'hôte = %.0f" % p0.degats, p0.degats > 0.0)
 	if tick_phase > 60 * 40:
 		_verifier("hôte : l'invité n'est jamais parti", false)
@@ -143,16 +149,23 @@ func _match_invite() -> void:
 		_verifier("invité : états reçus de l'hôte (%d)" % reseau.etats_recus, reseau.etats_recus > 100)
 		_verifier("invité : l'hôte a pris des dégâts (%.0f)" % p0.degats, p0.degats > 0.0)
 		_verifier("invité : position reçue de l'hôte (%s)" % p0.position, absf(p0.position.x + 60.0) < 250.0)
-		var miroir_vivant := false
-		for m in reseau.miroirs.values():
-			if is_instance_valid(m) and m.is_inside_tree() and m.get("type") == "cristal_ultime":
-				miroir_vivant = true
-		_verifier("invité : le cristal ramassé par l'hôte a toujours son miroir (%d)" % reseau.miroirs.size(), miroir_vivant)
 		_capture("reseau_invite.png")
+	if tick_phase == 340:
+		_verifier("invité : le cristal ramassé par l'hôte a toujours son miroir (%d)" % reseau.miroirs.size(), _miroir_cristal())
+	if tick_phase == 410:
+		_verifier("invité : le cristal détruit par l'hôte n'a plus de miroir (%d)" % reseau.miroirs.size(), not _miroir_cristal())
 	if tick_phase == 420:
 		reseau.quitter("")
 	if tick_phase == 440:
 		_finir()
+
+
+## 💎 L'invité a-t-il encore un miroir de cristal dans l'arbre ?
+func _miroir_cristal() -> bool:
+	for m in reseau.miroirs.values():
+		if is_instance_valid(m) and m.is_inside_tree() and m.get("type") == "cristal_ultime":
+			return true
+	return false
 
 
 func _finir() -> void:

@@ -135,7 +135,7 @@ func _dessiner() -> void:
 	for b in bulles:
 		var y: float = 700.0 - fmod(float(b["y"]) + temps * float(b["vitesse"]), 1600.0)
 		var x: float = float(b["x"]) + sin(temps * 1.5 + y * 0.02) * 10.0
-		_arc(Vector2(x, y), float(b["rayon"]), 0.0, TAU, 10, Color(0.8, 0.95, 1.0, 0.5), 1.5)
+		_cercle(Vector2(x, y), float(b["rayon"]), Color(0.8, 0.95, 1.0, 0.5), false)
 	var lanterne := Vector2(demi + 300.0 + sin(temps * 0.4) * 60.0, 700.0 + sin(temps * 0.7) * 30.0)
 	_halo(lanterne, 90.0, Color(0.6, 1.0, 0.9, 0.9), 5)
 	_cercle(lanterne, 6.0, Color("d9fff5"))

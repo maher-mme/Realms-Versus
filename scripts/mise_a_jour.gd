@@ -20,6 +20,12 @@ const FICHIER_ZIP := "user://mise_a_jour.zip"
 const FICHIER_VERSION := "user://version_distante.json"
 const DOSSIER_MAJ := "user://mise_a_jour"
 const FICHIER_VERSION_PRETE := "version_prete.txt" ## 🔄 dans DOSSIER_MAJ : la version déjà décompressée
+const NOM_PCK := "RealmsVersus.pck" ## 📦 le fichier du jeu seul (l'exe ne change presque jamais)
+
+var taille_zip := 0 ## 📦 octets annoncés par version.json pour le zip choisi (0 : inconnu), pour le pourcentage avec curl
+var sha_exe := "" ## 📦 empreinte de notre exe, calculée dans un fil à part
+var tache_sha := -1
+var version_en_attente := "" ## 📦 version.json lu avant la fin du calcul de l'empreinte
 
 var version_distante := ""
 var url_zip := ""
@@ -50,6 +56,7 @@ func _ready() -> void:
 	http.timeout = 20.0
 	add_child(http)
 	http.request_completed.connect(_sur_derniere_version)
+	tache_sha = WorkerThreadPool.add_task(_calculer_sha_exe) # 📦 (sans bloquer le menu)
 	# 🛡️ curl.exe (celui de Windows) d'abord : sur certains PC la connexion directe à GitHub est
 	# refusée et mettait 20 s à échouer ; si curl manque, la connexion directe prend le relais
 	_curl(URL_DERNIERE, FICHIER_VERSION, _sur_version_curl, 20)
@@ -65,7 +72,7 @@ func _installer_version_en_attente() -> bool:
 	if not FileAccess.file_exists(fichier):
 		return false
 	var prete := FileAccess.get_file_as_string(fichier).strip_edges()
-	var source := dossier_exe(dossier)
+	var source := dossier_jeu(dossier)
 	if source == "" or not plus_recente(prete, Partie.reseau.VERSION_JEU):
 		return false
 	var marque := dossier.path_join("tentative.txt")
@@ -152,16 +159,39 @@ func _sur_version_curl(ok: bool) -> void:
 ## 🔄 Lit version.json ; si le site a une version plus récente que la nôtre, elle se télécharge
 ## en silence
 func _traiter_version(texte: String) -> void:
+	if tache_sha >= 0 and not WorkerThreadPool.is_task_completed(tache_sha):
+		version_en_attente = texte # 📦 (l'empreinte de l'exe n'est pas encore calculée : _process reprendra)
+		return
+	version_en_attente = ""
 	var json: Variant = JSON.parse_string(texte)
 	if not (json is Dictionary):
 		return
 	version_distante = String(json.get("version", "")).trim_prefix("v").trim_prefix("V")
-	url_zip = String(json.get("windows", ""))
-	if not url_zip.begins_with("http"):
-		url_zip = SITE + "/" + url_zip.trim_prefix("/") if url_zip != "" else ""
+	url_zip = _url(String(json.get("windows", "")))
+	taille_zip = int(json.get("taille_windows", 0))
+	# 📦 Même exe que sur le site : seul le fichier du jeu (deux fois plus léger) est téléchargé
+	var url_pck := _url(String(json.get("pck", "")))
+	var sha_site := String(json.get("exe_sha256", ""))
+	if url_pck != "" and sha_site != "" and sha_exe != "" and sha_site == sha_exe:
+		url_zip = url_pck
+		taille_zip = int(json.get("taille_pck", 0))
 	if url_zip == "" or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
 	_telecharger()
+
+
+## 🔄 Une adresse de version.json, complète ou relative au site ; "" si vide
+func _url(brute: String) -> String:
+	if brute == "":
+		return ""
+	return brute if brute.begins_with("http") else SITE + "/" + brute.trim_prefix("/")
+
+
+## 📦 Empreinte SHA-256 de notre exe (dans un fil du WorkerThreadPool)
+func _calculer_sha_exe() -> void:
+	var exe := OS.get_executable_path()
+	if FileAccess.file_exists(exe):
+		sha_exe = FileAccess.get_sha256(exe)
 
 
 ## 🔄 « 1.10 » est plus récente que « 1.9 » : on compare nombre par nombre
@@ -189,8 +219,8 @@ func _telecharger() -> void:
 	# 🔄 Déjà téléchargée et décompressée lors d'un lancement précédent : rien à refaire
 	var dossier := ProjectSettings.globalize_path(DOSSIER_MAJ)
 	var deja := dossier.path_join(FICHIER_VERSION_PRETE)
-	if FileAccess.file_exists(deja) and FileAccess.get_file_as_string(deja).strip_edges() == version_distante and dossier_exe(dossier) != "":
-		_prete(dossier_exe(dossier))
+	if FileAccess.file_exists(deja) and FileAccess.get_file_as_string(deja).strip_edges() == version_distante and dossier_jeu(dossier) != "":
+		_prete(dossier_jeu(dossier))
 		return
 	en_telechargement = true
 	if via_curl:
@@ -208,6 +238,10 @@ func _telecharger() -> void:
 func _process(delta: float) -> void:
 	if souhaite_visible:
 		visible = _au_menu() # 🔄 (jamais par-dessus un combat : il vit sous Partie, pas dans le menu)
+	if version_en_attente != "" and tache_sha >= 0 and WorkerThreadPool.is_task_completed(tache_sha):
+		WorkerThreadPool.wait_for_task_completion(tache_sha)
+		tache_sha = -1
+		_traiter_version(version_en_attente)
 	if pid_curl > 0:
 		tic += delta
 		if not OS.is_process_running(pid_curl):
@@ -217,7 +251,9 @@ func _process(delta: float) -> void:
 		elif en_telechargement and tic > 0.5:
 			tic = 0.0
 			var fichier := FileAccess.open(fichier_curl, FileAccess.READ)
-			if fichier != null:
+			if fichier != null and taille_zip > 0:
+				etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, mini(100, int(100.0 * fichier.get_length() / taille_zip))]
+			elif fichier != null:
 				etiquette.text = "Téléchargement de la version %s… %d Mo" % [version_distante, fichier.get_length() / 1048576]
 	elif en_telechargement and http != null and http.get_body_size() > 0:
 		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * http.get_downloaded_bytes() / http.get_body_size())]
@@ -268,7 +304,7 @@ func _preparer() -> void:
 	if not extraire(ProjectSettings.globalize_path(FICHIER_ZIP), dossier):
 		_echec("Le zip de la mise à jour est illisible")
 		return
-	var source := dossier_exe(dossier)
+	var source := dossier_jeu(dossier)
 	if source == "":
 		_echec("Pas de jeu dans ce zip")
 		return
@@ -332,16 +368,17 @@ static func extraire(chemin_zip: String, dossier: String) -> bool:
 	return true
 
 
-## 🔄 Le dossier (dans l'arborescence décompressée) qui contient l'exe du jeu, ou ""
-static func dossier_exe(dossier: String) -> String:
+## 🔄 Le dossier (dans l'arborescence décompressée) qui contient le jeu : son exe, ou seulement
+## son fichier .pck (mise à jour légère, l'exe installé n'ayant pas changé) ; "" sinon
+static func dossier_jeu(dossier: String) -> String:
 	var acces := DirAccess.open(dossier)
 	if acces == null:
 		return ""
 	for fichier in acces.get_files():
-		if fichier.to_lower().ends_with(".exe"):
+		if fichier.to_lower().ends_with(".exe") or fichier == NOM_PCK:
 			return dossier
 	for sous in acces.get_directories():
-		var trouve := dossier_exe(dossier.path_join(sous))
+		var trouve := dossier_jeu(dossier.path_join(sous))
 		if trouve != "":
 			return trouve
 	return ""

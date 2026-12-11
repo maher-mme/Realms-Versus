@@ -21,7 +21,7 @@ version = "?"
 if os.path.exists("docs/version.json"):
     import json
     version = str(json.load(io.open("docs/version.json", encoding="utf8")).get("version", "?"))
-for f in ["docs/index.html", "docs/jeu/index.html", "docs/jeu/index.pck", "docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus.apk"]:
+for f in ["docs/index.html", "docs/jeu/index.html", "docs/jeu/index.pck", "docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus-pck.zip", "docs/telechargements/RealmsVersus.apk"]:
     if not os.path.exists(f):
         raise SystemExit("il manque " + f + " : refais les exports avant de publier")
 
