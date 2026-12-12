@@ -32,10 +32,11 @@ const NOMS_TERRAINS := {
 	"canyon": "Canyon ardent",
 	"aurore": "Toundra des aurores",
 	"marais": "Marais hanté",
+	"coeur_silicium": "Le Cœur de silicium",
 }
 ## 🖼️ Terrains dessinés en 2D (scripts/arenes_2d), montrés dans l'onglet « Terrains 2D » ;
 ## les autres sont des arènes 3D
-const TERRAINS_2D := ["foret_lanternes", "toits_cite", "plage_coraux", "volcan", "sanctuaire_nuages", "ruelle_neon", "abysses", "canyon", "aurore", "marais"]
+const TERRAINS_2D := ["foret_lanternes", "toits_cite", "plage_coraux", "volcan", "sanctuaire_nuages", "ruelle_neon", "abysses", "canyon", "aurore", "marais", "coeur_silicium"]
 
 ## 💾 Réglages et statistiques conservés d'une partie à l'autre, dans le dossier
 ## utilisateur de Godot (user://), donc jamais remis à zéro par une mise à jour du jeu
@@ -74,6 +75,7 @@ const MUSIQUE_EMPRUNTEE := {
 	"canyon": "desert", # 🏜️ roche et sable
 	"aurore": "neige", # ❄️ nuit polaire
 	"marais": "chateau_noir", # 👻 hanté
+	"coeur_silicium": "terrain_de_base",
 }
 
 var joueur1 := "petit_cube"
