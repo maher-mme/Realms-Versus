@@ -15,6 +15,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.34", "titre": "Combat sur processeur", "texte": "Nouveau terrain 2D : le Cœur de silicium, une puce géante qui flotte devant un soleil de silicium, avec trois plateformes.", "dessin": "puce"},
 	{"version": "1.33", "titre": "Gaiko entre en scène", "texte": "Un épéiste à la queue de dragon rejoint les combattants : lames vertes, rayon d'énergie, tourbillon, et une tempête de lames en ultime.", "dessin": "lame"},
 	{"version": "1.32", "titre": "Moteur tout neuf", "texte": "Le jeu tourne maintenant sur Godot 4.8 : même jeu, moteur plus récent, prêt pour la suite.", "dessin": "moteur"},
 	{"version": "1.31", "titre": "Terrains 2D plus fluides", "texte": "Volcan, abysses, aurore… les dix arènes dessinées tournent deux fois plus vite, surtout sur navigateur et téléphone.", "dessin": "arene"},
@@ -254,6 +255,30 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 				c.draw_polyline(croissant, Color(0.3, 1.0, 0.5, 0.35), u * 0.26, true)
 				c.draw_polyline(croissant, Color(0.85, 1.0, 0.9), u * 0.07, true)
 			c.draw_circle(centre + Vector2(u * 0.1, -u * 0.25), u * 0.12, Color(1.0, 1.0, 1.0, 0.9))
+		"puce":
+			# 💾 Le soleil de silicium quadrillé, et devant lui la puce flottante et ses trois plateformes
+			var soleil := centre + Vector2(0.0, -u * 0.1)
+			c.draw_circle(soleil, u * 0.84, Color("f3dfa6"))
+			c.draw_circle(soleil, u * 0.78, Color("e6bf6c"))
+			for k in range(-3, 4):
+				var d := k * u * 0.2
+				var demi_corde := sqrt(maxf(0.0, u * u * 0.5 - d * d))
+				c.draw_line(soleil + Vector2(d, -demi_corde), soleil + Vector2(d, demi_corde), Color("f3dfa6"), 1.0)
+				c.draw_line(soleil + Vector2(-demi_corde, d), soleil + Vector2(demi_corde, d), Color("f3dfa6"), 1.0)
+			for pf: Vector2 in [Vector2(-0.95, -0.2), Vector2(0.95, -0.2), Vector2(0.0, -0.58)]:
+				c.draw_rect(Rect2(centre + pf * u + Vector2(-u * 0.3, 0.0), Vector2(u * 0.6, u * 0.11)), Color("123b33"))
+				c.draw_rect(Rect2(centre + pf * u + Vector2(-u * 0.3, -u * 0.04), Vector2(u * 0.6, u * 0.05)), ACCENT)
+			for k in 3:
+				var demi_etage := u * (1.4 - k * 0.45)
+				var haut := centre.y + u * (0.3 + k * 0.19)
+				for b in 5:
+					for s: float in [-1.0, 1.0]:
+						c.draw_rect(Rect2(centre.x + s * (demi_etage - u * (0.06 + b * 0.09)) - 1.0, haut + u * 0.19, 2.0, u * 0.1), ACCENT)
+			for k in range(2, -1, -1):
+				var demi_etage := u * (1.4 - k * 0.45)
+				c.draw_rect(Rect2(centre.x - demi_etage, centre.y + u * (0.3 + k * 0.19), demi_etage * 2.0, u * 0.2), Color("123b33").darkened(k * 0.2))
+			c.draw_rect(Rect2(centre + Vector2(-u * 1.4, u * 0.27), Vector2(u * 2.8, u * 0.06)), Color("c9833f"))
+			c.draw_rect(Rect2(centre + Vector2(-u * 0.3, u * 0.37), Vector2(u * 0.6, u * 0.1)), ACCENT)
 		"moteur":
 			# ⚙️ Un engrenage doré qui tourne avec une étiquette « 4.8 » et une fusée qui décolle
 			var ray := u * 0.62
