@@ -691,6 +691,70 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# ✂️ Gaiko : épéiste à la queue de dragon, lames et énergie vertes. Une planche de 12 rangées
+	# (repos, course, saut/chute, dégâts/relevé, attaque, attaque haut, attaque côté/bas, spécial côté,
+	# spécial haut, spécial neutre + rayon, spécial bas, ultime) ; les lueurs relient rangées et
+	# dessins : rangées imposées, dessins collés scindés.
+	"gaiko": {
+		"dossier": "Gaiko",
+		"nom_scene": "Gaiko",
+		"ruee": true,
+		"bandes": {"Gaiko_planche.png": [[9, 142], [153, 270], [271, 388], [389, 518], [519, 647], [648, 770], [773, 890], [894, 1015], [1018, 1144], [1149, 1240], [1241, 1362], [1363, 1520]]},
+		"rallonges": {"Gaiko_planche.png": {3: [[870, 1003, 399]]}}, # 🦶 le pied du 3e dessin de chute descend sous la bande
+		"seuil_colonne": {"Gaiko_planche.png": 2},
+		"largeur_min": {"Gaiko_planche.png": 12},
+		"alpha_min": 40, # brume résiduelle du fond
+		"couleur_corps": "121212", # le noir du pantalon et des chaussures (il donne les pieds)
+		"marge_douce": 24, # garde les bords estompés des lueurs vertes
+		"couleur_menu": "3ddc5a", # le vert de son énergie (pancartes, aura, bulle de garde)
+		"tolerance": 50,
+		"echelle": 1.15,
+		# ⚖️ Épéiste vif, un peu plus lourd que Griffe
+		"proprietes": {"fiche": "Épéiste au dragon, puissant et vif · lames vertes, rayon, tourbillon · Ultime : tempête de lames", "vitesse_course": 430.0, "poids": 1.05, "hauteur_special_haut": 12.0},
+		"coups": {
+			# 💪 Un des plus forts du jeu (l'utilisateur y tient), sans tricher : coups un cran au-dessus, ultime lent à charger
+			"attaque": {"degats": 9, "zone": [10, -90, 125, 80], "actif": [2, 5]},
+			"attaque_haut": {"degats": 10, "zone": [-30, -160, 120, 150], "actif": [2, 5]},
+			"attaque_bas": {"degats": 8, "zone": [0, -55, 130, 55], "actif": [1, 3]},
+			"attaque_cote": {"degats": 12, "force": 1.25, "zone": [10, -100, 145, 95], "actif": [3, 6]},
+			"special_bas": {"degats": 14, "force": 1.45, "zone": [-105, -90, 210, 95], "actif": [2, 5]},
+			"special_cote": {"degats": 13, "force": 1.35, "actif": [1, 5], "zone": [10, -85, 130, 75]},
+			"special_haut": {"degats": 10, "force": 1.1, "zone": [-50, -165, 100, 145], "actif": [1, 4]},
+		},
+		# 🌪️ Rayon d'énergie verte lancé droit devant
+		"projectiles": {"neutre": {"frame": 2, "vitesse": [1000, 0], "gravite": 0, "degats": 10, "angle": 20, "force": 1.1, "duree": 1.0, "decalage": [75, -40], "echelle": 0.9}},
+		# 🌪️ Tempête de lames : un tourbillon géant tout autour de lui, qui fait très mal
+		"ultime": {"type": "autour", "rayon": 340, "degats": 36, "angle": 60, "force": 2.0, "frame": 4, "couleur": "3ddc5a",
+			"description": "il déchaîne une tempête de lames : un tourbillon vert géant frappe tout autour de lui, très fort"},
+		"planches": {
+			"Gaiko_planche.png": [
+				{"nom": "repos", "fps": 5, "boucle": true, "ecart": 6},
+				{"nom": "course", "fps": 12, "boucle": true, "ecart": 6, "coupes": [887]},
+				{"ecart": 6, "parties": [
+					{"nom": "saut", "fps": 10, "boucle": false, "frames": [0, 3]},
+					{"nom": "chute", "fps": 8, "boucle": false, "frames": [4, 6]},
+				]},
+				{"ecart": 6, "parties": [ # 🤕 touché, puis il se relève (sert d'atterrissage)
+					{"nom": "ejection", "fps": 10, "boucle": false, "frames": [0, 3]},
+					{"nom": "atterrissage", "fps": 10, "boucle": false, "frames": [4, 6]},
+				]},
+				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 6, "coupes": [310, 458, 594]},
+				{"nom": "attaque_haut", "fps": 12, "boucle": false, "ecart": 6, "coupes": [314, 441, 731]},
+				{"ecart": 6, "coupes": [153, 301, 588, 719], "parties": [ # 🗡️ grande taille circulaire : côté ; les premières poses basses : bas
+					{"nom": "attaque_cote", "fps": 12, "boucle": false, "frames": [0, 6]},
+					{"nom": "attaque_bas", "fps": 12, "boucle": false, "frames": [0, 3]},
+				]},
+				{"nom": "special_cote", "fps": 12, "boucle": false, "ecart": 6, "coupes": [156, 295, 430, 891]},
+				{"ecart": 6, "coupes": [163, 325, 485, 766, 893], "parties": [{"nom": "special_haut", "fps": 10, "boucle": false, "indices": [0, 1, 2, 3, 5]}]}, # (sans les deux ailes ratées)
+				{"ecart": 6, "parties": [ # 3 poses du lancer, puis 3 rayons (projectile)
+					{"nom": "special_neutre", "fps": 12, "boucle": false, "frames": [0, 2], "zoom": 1.35},
+					{"nom": "projectile_neutre", "fps": 10, "boucle": true, "frames": [3, 5]},
+				]},
+				{"nom": "special_bas", "fps": 12, "boucle": false, "ecart": 6, "coupes": [682, 853]},
+				{"nom": "ultime", "fps": 8, "boucle": false, "ecart": 6, "coupes": [133, 245, 347, 647, 828]},
+			],
+		},
+	},
 }
 
 ## 💥 Attaque ultime de chaque personnage du modèle commun (voir Personnage.ultime_config) :
@@ -701,7 +765,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65,
 }
 
 const ULTIMES := {
@@ -920,6 +984,41 @@ func _traiter_personnage(id: String, config: Dictionary, dossier_apercu: String)
 			var spec: Dictionary = attendu[r] if r < attendu.size() else {"nom": "%s_rangee_%d" % [fichier.get_basename().validate_filename(), r + 1], "fps": 10, "boucle": false}
 			var ecart: int = spec.get("ecart", ECART_FRAMES)
 			var zones := _decouper_colonnes(img, rangees[r], int(spec["colonnes"])) if spec.has("colonnes") else _decouper_frames(img, rangees[r], ecart, seuil_colonne, largeur_min, int(config.get("marge_douce", 0)))
+			var rallonges: Array = config.get("rallonges", {}).get(fichier, {}).get(r + 1, [])
+			if not rallonges.is_empty():
+				# ✂️ "rallonges": {planche: {rangée: [[x0, x1, y_bas]]}} : les dessins qui chevauchent x0..x1
+				# sont repris jusqu'à y_bas (un pied qui dépasse sous la bande, là où la rangée suivante
+				# ne commence pas encore)
+				var rallongees := []
+				for z in zones:
+					var boite: Rect2i = z["bbox"]
+					var bas := boite.end.y
+					for ra in rallonges:
+						if boite.end.x > int(ra[0]) and boite.position.x < int(ra[1]):
+							bas = maxi(bas, int(ra[2]) + 1)
+					if bas != boite.end.y:
+						_ajouter_frame(rallongees, img, Rect2i(boite.position.x, boite.position.y, boite.size.x, bas - boite.position.y))
+					else:
+						rallongees.append(z)
+				zones = rallongees
+			if spec.has("coupes"):
+				# ✂️ "coupes": [x, x…] (colonnes de la planche) : tout dessin qui chevauche une de ces colonnes
+				# est coupé là, quel que soit son rang (plus sûr que « scinder » quand les lueurs
+				# relient les dessins de façon imprévisible)
+				var coupees := []
+				for z in zones:
+					var boite: Rect2i = z["bbox"]
+					var bornes := [boite.position.x]
+					for x in spec["coupes"]:
+						if int(x) > boite.position.x + 8 and int(x) < boite.end.x - 8:
+							bornes.append(int(x))
+					bornes.append(boite.end.x)
+					if bornes.size() == 2:
+						coupees.append(z)
+						continue
+					for k in bornes.size() - 1:
+						_ajouter_frame(coupees, img, Rect2i(bornes[k], boite.position.y, bornes[k + 1] - bornes[k], boite.size.y))
+				zones = coupees
 			if spec.has("scinder"):
 				# ✂️ "scinder": {indice: n} coupe une image qui contient n dessins collés en n moitiés égales
 				var scindees := []
@@ -1025,6 +1124,7 @@ func _traiter_personnage(id: String, config: Dictionary, dossier_apercu: String)
 						var fin: int = mini(partie["frames"][1], frames.size() - 1)
 						sous = frames.slice(debut, fin + 1) if debut < frames.size() else []
 						print("  rangee %d -> %-16s frames %d-%d (%d)" % [r + 1, partie["nom"], debut, fin, sous.size()])
+					sous = _zoomer(sous, float(partie.get("zoom", 1.0)))
 					animations.append({"nom": partie["nom"], "fps": _fps_de(String(partie["nom"]), int(partie["fps"]), sous.size()), "boucle": partie["boucle"], "frames": sous, "planche": fichier})
 			else:
 				animations.append({"nom": spec["nom"], "fps": _fps_de(String(spec["nom"]), int(spec["fps"]), frames.size()), "boucle": spec["boucle"], "frames": frames, "planche": fichier})
@@ -1188,6 +1288,19 @@ func _decouper_frames(img: Image, rangee: Vector2i, ecart: int, seuil := 1, larg
 				droite += 1
 		_ajouter_frame(frames, img, Rect2i(gauche, y0, droite - gauche + 1, hauteur))
 	return frames
+
+
+## ✂️ "zoom": agrandit les images d'une animation dessinée plus petite que les autres sur la planche
+## (le spécial neutre de Gaiko) ; l'ancre suit.
+func _zoomer(frames: Array, zoom: float) -> Array:
+	if is_equal_approx(zoom, 1.0):
+		return frames
+	var sortie := []
+	for f in frames:
+		var im: Image = f["image"].duplicate()
+		im.resize(int(round(f["bw"] * zoom)), int(round(f["bh"] * zoom)), Image.INTERPOLATE_LANCZOS)
+		sortie.append({"image": im, "bbox": f["bbox"], "bw": im.get_width(), "bh": im.get_height(), "ax": int(round(f["ax"] * zoom)), "ay": int(round(f["ay"] * zoom))})
+	return sortie
 
 
 func _ajouter_frame(frames: Array, img: Image, zone: Rect2i) -> void:

@@ -15,6 +15,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.33", "titre": "Gaiko entre en scène", "texte": "Un épéiste à la queue de dragon rejoint les combattants : lames vertes, rayon d'énergie, tourbillon, et une tempête de lames en ultime.", "dessin": "lame"},
 	{"version": "1.32", "titre": "Moteur tout neuf", "texte": "Le jeu tourne maintenant sur Godot 4.8 : même jeu, moteur plus récent, prêt pour la suite.", "dessin": "moteur"},
 	{"version": "1.31", "titre": "Terrains 2D plus fluides", "texte": "Volcan, abysses, aurore… les dix arènes dessinées tournent deux fois plus vite, surtout sur navigateur et téléphone.", "dessin": "arene"},
 	{"version": "1.31", "titre": "Adieu les fantômes", "texte": "En ligne, un projectile détruit chez l'hôte disparaît aussi chez l'invité, au lieu de hanter l'écran.", "dessin": "fantome"},
@@ -234,6 +235,25 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"lame":
+			# 🗡️ Une queue de dragon verte qui ondule et deux croissants de lame qui tranchent
+			var points := PackedVector2Array()
+			for k in 13:
+				var t := k / 12.0
+				points.append(centre + Vector2(-u * 1.3 + t * u * 1.4, u * 0.55 + sin(t * TAU * 0.9) * u * 0.28 - t * u * 0.6))
+			c.draw_polyline(points, Color("2e9e46"), u * 0.22, true)
+			c.draw_polyline(points, Color("5be07a"), u * 0.1, true)
+			for k in range(0, 13, 3):
+				c.draw_circle(points[k] + Vector2(0.0, -u * 0.12), u * 0.06, Color("1f6b31"))
+			for s: float in [-1.0, 1.0]:
+				var a0: float = -PI * 0.55 + s * 0.4
+				var croissant := PackedVector2Array()
+				for k in 17:
+					var a: float = a0 + k / 16.0 * PI * 0.9
+					croissant.append(centre + Vector2(u * 0.55 * s + u * 0.1, -u * 0.25) + Vector2.from_angle(a) * u * (0.62 + 0.08 * s))
+				c.draw_polyline(croissant, Color(0.3, 1.0, 0.5, 0.35), u * 0.26, true)
+				c.draw_polyline(croissant, Color(0.85, 1.0, 0.9), u * 0.07, true)
+			c.draw_circle(centre + Vector2(u * 0.1, -u * 0.25), u * 0.12, Color(1.0, 1.0, 1.0, 0.9))
 		"moteur":
 			# ⚙️ Un engrenage doré qui tourne avec une étiquette « 4.8 » et une fusée qui décolle
 			var ray := u * 0.62

@@ -146,7 +146,7 @@ const DUREES := [120, 180, 300]
 ## ne pas tout avoir trop vite), et ce que rapporte un match (10 pièces une partie gagnée en
 ## local, 5 une partie perdue ; en ligne 20 et 10)
 const GRATUITS := ["petit_cube", "sylvain", "neree", "grondar"]
-const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "griffe": 150, "roi_demon": 300}
+const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "griffe": 150, "gaiko": 220, "roi_demon": 300}
 const PRIX_DEFAUT := 150 ## 🛒 un combattant ajouté plus tard sans prix dans PRIX
 const PIECES_VICTOIRE := 10
 const PIECES_DEFAITE := 5

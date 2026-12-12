@@ -1,0 +1,843 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 133,
+			"cellule_largeur": 156,
+			"fichier": "res://personnages/Gaiko/frames/attaque.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 77,
+					"ancre_y": 111,
+					"hauteur": 129,
+					"largeur": 152,
+					"planche_x": 10,
+					"planche_y": 519
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 109,
+					"hauteur": 115,
+					"largeur": 142,
+					"planche_x": 168,
+					"planche_y": 521
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 107,
+					"hauteur": 113,
+					"largeur": 148,
+					"planche_x": 310,
+					"planche_y": 526
+				},
+				{
+					"ancre_x": 67,
+					"ancre_y": 110,
+					"hauteur": 112,
+					"largeur": 136,
+					"planche_x": 458,
+					"planche_y": 525
+				},
+				{
+					"ancre_x": 73,
+					"ancre_y": 111,
+					"hauteur": 113,
+					"largeur": 142,
+					"planche_x": 594,
+					"planche_y": 530
+				},
+				{
+					"ancre_x": 73,
+					"ancre_y": 105,
+					"hauteur": 111,
+					"largeur": 129,
+					"planche_x": 740,
+					"planche_y": 536
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 128,
+					"hauteur": 129,
+					"largeur": 145,
+					"planche_x": 877,
+					"planche_y": 519
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 115,
+			"cellule_largeur": 152,
+			"fichier": "res://personnages/Gaiko/frames/attaque_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 71,
+					"ancre_y": 101,
+					"hauteur": 104,
+					"largeur": 138,
+					"planche_x": 15,
+					"planche_y": 774
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 107,
+					"hauteur": 109,
+					"largeur": 148,
+					"planche_x": 153,
+					"planche_y": 773
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 104,
+					"hauteur": 110,
+					"largeur": 137,
+					"planche_x": 301,
+					"planche_y": 776
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 108,
+					"hauteur": 111,
+					"largeur": 141,
+					"planche_x": 447,
+					"planche_y": 777
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"attaque_cote": {
+			"boucle": false,
+			"cellule_hauteur": 115,
+			"cellule_largeur": 153,
+			"fichier": "res://personnages/Gaiko/frames/attaque_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 71,
+					"ancre_y": 101,
+					"hauteur": 104,
+					"largeur": 138,
+					"planche_x": 15,
+					"planche_y": 774
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 107,
+					"hauteur": 109,
+					"largeur": 148,
+					"planche_x": 153,
+					"planche_y": 773
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 104,
+					"hauteur": 110,
+					"largeur": 137,
+					"planche_x": 301,
+					"planche_y": 776
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 108,
+					"hauteur": 111,
+					"largeur": 141,
+					"planche_x": 447,
+					"planche_y": 777
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 103,
+					"hauteur": 109,
+					"largeur": 131,
+					"planche_x": 588,
+					"planche_y": 782
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 104,
+					"hauteur": 108,
+					"largeur": 149,
+					"planche_x": 719,
+					"planche_y": 781
+				},
+				{
+					"ancre_x": 68,
+					"ancre_y": 97,
+					"hauteur": 103,
+					"largeur": 138,
+					"planche_x": 882,
+					"planche_y": 784
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 127,
+			"cellule_largeur": 156,
+			"fichier": "res://personnages/Gaiko/frames/attaque_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 78,
+					"ancre_y": 114,
+					"hauteur": 116,
+					"largeur": 152,
+					"planche_x": 11,
+					"planche_y": 648
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 112,
+					"hauteur": 113,
+					"largeur": 144,
+					"planche_x": 170,
+					"planche_y": 649
+				},
+				{
+					"ancre_x": 65,
+					"ancre_y": 114,
+					"hauteur": 115,
+					"largeur": 125,
+					"planche_x": 314,
+					"planche_y": 651
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 110,
+					"hauteur": 117,
+					"largeur": 140,
+					"planche_x": 441,
+					"planche_y": 653
+				},
+				{
+					"ancre_x": 60,
+					"ancre_y": 107,
+					"hauteur": 111,
+					"largeur": 140,
+					"planche_x": 591,
+					"planche_y": 658
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 105,
+					"hauteur": 108,
+					"largeur": 135,
+					"planche_x": 735,
+					"planche_y": 663
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 119,
+					"hauteur": 123,
+					"largeur": 140,
+					"planche_x": 875,
+					"planche_y": 648
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 134,
+			"cellule_largeur": 130,
+			"fichier": "res://personnages/Gaiko/frames/atterrissage.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 78,
+					"ancre_y": 104,
+					"hauteur": 115,
+					"largeur": 126,
+					"planche_x": 595,
+					"planche_y": 401
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 118,
+					"hauteur": 127,
+					"largeur": 126,
+					"planche_x": 735,
+					"planche_y": 389
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 126,
+					"hauteur": 130,
+					"largeur": 119,
+					"planche_x": 875,
+					"planche_y": 389
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"chute": {
+			"boucle": false,
+			"cellule_hauteur": 131,
+			"cellule_largeur": 135,
+			"fichier": "res://personnages/Gaiko/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 73,
+					"ancre_y": 91,
+					"hauteur": 100,
+					"largeur": 127,
+					"planche_x": 606,
+					"planche_y": 286
+				},
+				{
+					"ancre_x": 71,
+					"ancre_y": 98,
+					"hauteur": 106,
+					"largeur": 121,
+					"planche_x": 742,
+					"planche_y": 283
+				},
+				{
+					"ancre_x": 80,
+					"ancre_y": 116,
+					"hauteur": 127,
+					"largeur": 131,
+					"planche_x": 874,
+					"planche_y": 271
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"course": {
+			"boucle": true,
+			"cellule_hauteur": 122,
+			"cellule_largeur": 137,
+			"fichier": "res://personnages/Gaiko/frames/course.png",
+			"fps": 7,
+			"frames": [
+				{
+					"ancre_x": 79,
+					"ancre_y": 89,
+					"hauteur": 118,
+					"largeur": 133,
+					"planche_x": 58,
+					"planche_y": 153
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 90,
+					"hauteur": 105,
+					"largeur": 116,
+					"planche_x": 204,
+					"planche_y": 154
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 92,
+					"hauteur": 105,
+					"largeur": 128,
+					"planche_x": 339,
+					"planche_y": 155
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 97,
+					"hauteur": 110,
+					"largeur": 130,
+					"planche_x": 490,
+					"planche_y": 155
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 89,
+					"hauteur": 104,
+					"largeur": 130,
+					"planche_x": 630,
+					"planche_y": 162
+				},
+				{
+					"ancre_x": 68,
+					"ancre_y": 91,
+					"hauteur": 104,
+					"largeur": 119,
+					"planche_x": 768,
+					"planche_y": 166
+				},
+				{
+					"ancre_x": 72,
+					"ancre_y": 93,
+					"hauteur": 104,
+					"largeur": 121,
+					"planche_x": 887,
+					"planche_y": 167
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"ejection": {
+			"boucle": false,
+			"cellule_hauteur": 134,
+			"cellule_largeur": 139,
+			"fichier": "res://personnages/Gaiko/frames/ejection.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 84,
+					"ancre_y": 114,
+					"hauteur": 130,
+					"largeur": 135,
+					"planche_x": 18,
+					"planche_y": 389
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 104,
+					"hauteur": 111,
+					"largeur": 125,
+					"planche_x": 171,
+					"planche_y": 396
+				},
+				{
+					"ancre_x": 80,
+					"ancre_y": 107,
+					"hauteur": 114,
+					"largeur": 128,
+					"planche_x": 316,
+					"planche_y": 394
+				},
+				{
+					"ancre_x": 68,
+					"ancre_y": 102,
+					"hauteur": 110,
+					"largeur": 120,
+					"planche_x": 461,
+					"planche_y": 397
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"projectile_neutre": {
+			"boucle": true,
+			"cellule_hauteur": 55,
+			"cellule_largeur": 188,
+			"fichier": "res://personnages/Gaiko/frames/projectile_neutre.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 92,
+					"ancre_y": 51,
+					"hauteur": 51,
+					"largeur": 184,
+					"planche_x": 479,
+					"planche_y": 1159
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 49,
+					"hauteur": 49,
+					"largeur": 169,
+					"planche_x": 663,
+					"planche_y": 1158
+				},
+				{
+					"ancre_x": 87,
+					"ancre_y": 48,
+					"hauteur": 48,
+					"largeur": 175,
+					"planche_x": 838,
+					"planche_y": 1156
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 138,
+			"cellule_largeur": 127,
+			"fichier": "res://personnages/Gaiko/frames/repos.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 82,
+					"ancre_y": 131,
+					"hauteur": 134,
+					"largeur": 122,
+					"planche_x": 19,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 81,
+					"ancre_y": 131,
+					"hauteur": 134,
+					"largeur": 119,
+					"planche_x": 152,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 80,
+					"ancre_y": 131,
+					"hauteur": 134,
+					"largeur": 119,
+					"planche_x": 283,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 80,
+					"ancre_y": 129,
+					"hauteur": 133,
+					"largeur": 120,
+					"planche_x": 424,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 128,
+					"hauteur": 133,
+					"largeur": 123,
+					"planche_x": 567,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 129,
+					"hauteur": 133,
+					"largeur": 121,
+					"planche_x": 713,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 127,
+					"hauteur": 131,
+					"largeur": 123,
+					"planche_x": 858,
+					"planche_y": 12
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 122,
+			"cellule_largeur": 139,
+			"fichier": "res://personnages/Gaiko/frames/saut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 84,
+					"ancre_y": 101,
+					"hauteur": 118,
+					"largeur": 135,
+					"planche_x": 23,
+					"planche_y": 271
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 98,
+					"hauteur": 112,
+					"largeur": 134,
+					"planche_x": 175,
+					"planche_y": 276
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 99,
+					"hauteur": 108,
+					"largeur": 129,
+					"planche_x": 324,
+					"planche_y": 273
+				},
+				{
+					"ancre_x": 75,
+					"ancre_y": 97,
+					"hauteur": 107,
+					"largeur": 127,
+					"planche_x": 464,
+					"planche_y": 277
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 126,
+			"cellule_largeur": 175,
+			"fichier": "res://personnages/Gaiko/frames/special_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 70,
+					"ancre_y": 88,
+					"hauteur": 90,
+					"largeur": 138,
+					"planche_x": 11,
+					"planche_y": 1248
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 83,
+					"hauteur": 89,
+					"largeur": 157,
+					"planche_x": 162,
+					"planche_y": 1249
+				},
+				{
+					"ancre_x": 82,
+					"ancre_y": 93,
+					"hauteur": 122,
+					"largeur": 167,
+					"planche_x": 343,
+					"planche_y": 1241
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 88,
+					"hauteur": 119,
+					"largeur": 153,
+					"planche_x": 528,
+					"planche_y": 1244
+				},
+				{
+					"ancre_x": 99,
+					"ancre_y": 93,
+					"hauteur": 122,
+					"largeur": 171,
+					"planche_x": 682,
+					"planche_y": 1241
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 78,
+					"hauteur": 121,
+					"largeur": 162,
+					"planche_x": 855,
+					"planche_y": 1242
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 117,
+			"cellule_largeur": 157,
+			"fichier": "res://personnages/Gaiko/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 80,
+					"ancre_y": 99,
+					"hauteur": 109,
+					"largeur": 149,
+					"planche_x": 7,
+					"planche_y": 894
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 103,
+					"hauteur": 106,
+					"largeur": 139,
+					"planche_x": 156,
+					"planche_y": 895
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 106,
+					"hauteur": 110,
+					"largeur": 135,
+					"planche_x": 295,
+					"planche_y": 894
+				},
+				{
+					"ancre_x": 81,
+					"ancre_y": 103,
+					"hauteur": 112,
+					"largeur": 153,
+					"planche_x": 430,
+					"planche_y": 896
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 100,
+					"hauteur": 107,
+					"largeur": 142,
+					"planche_x": 599,
+					"planche_y": 900
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 104,
+					"hauteur": 113,
+					"largeur": 146,
+					"planche_x": 745,
+					"planche_y": 903
+				},
+				{
+					"ancre_x": 60,
+					"ancre_y": 90,
+					"hauteur": 95,
+					"largeur": 122,
+					"planche_x": 891,
+					"planche_y": 918
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 120,
+			"cellule_largeur": 166,
+			"fichier": "res://personnages/Gaiko/frames/special_haut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 81,
+					"ancre_y": 105,
+					"hauteur": 113,
+					"largeur": 160,
+					"planche_x": 3,
+					"planche_y": 1022
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 96,
+					"hauteur": 108,
+					"largeur": 162,
+					"planche_x": 163,
+					"planche_y": 1025
+				},
+				{
+					"ancre_x": 70,
+					"ancre_y": 97,
+					"hauteur": 111,
+					"largeur": 160,
+					"planche_x": 325,
+					"planche_y": 1024
+				},
+				{
+					"ancre_x": 57,
+					"ancre_y": 93,
+					"hauteur": 106,
+					"largeur": 107,
+					"planche_x": 485,
+					"planche_y": 1026
+				},
+				{
+					"ancre_x": 90,
+					"ancre_y": 102,
+					"hauteur": 116,
+					"largeur": 125,
+					"planche_x": 768,
+					"planche_y": 1029
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 119,
+			"cellule_largeur": 227,
+			"fichier": "res://personnages/Gaiko/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 81,
+					"ancre_y": 109,
+					"hauteur": 115,
+					"largeur": 169,
+					"planche_x": 11,
+					"planche_y": 1149
+				},
+				{
+					"ancre_x": 101,
+					"ancre_y": 103,
+					"hauteur": 111,
+					"largeur": 196,
+					"planche_x": 145,
+					"planche_y": 1153
+				},
+				{
+					"ancre_x": 139,
+					"ancre_y": 103,
+					"hauteur": 111,
+					"largeur": 223,
+					"planche_x": 296,
+					"planche_y": 1159
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 162,
+			"cellule_largeur": 198,
+			"fichier": "res://personnages/Gaiko/frames/ultime.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 64,
+					"ancre_y": 123,
+					"hauteur": 126,
+					"largeur": 122,
+					"planche_x": 11,
+					"planche_y": 1380
+				},
+				{
+					"ancre_x": 61,
+					"ancre_y": 119,
+					"hauteur": 120,
+					"largeur": 112,
+					"planche_x": 133,
+					"planche_y": 1386
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 121,
+					"hauteur": 123,
+					"largeur": 102,
+					"planche_x": 245,
+					"planche_y": 1385
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 143,
+					"hauteur": 145,
+					"largeur": 126,
+					"planche_x": 347,
+					"planche_y": 1363
+				},
+				{
+					"ancre_x": 94,
+					"ancre_y": 124,
+					"hauteur": 157,
+					"largeur": 167,
+					"planche_x": 480,
+					"planche_y": 1363
+				},
+				{
+					"ancre_x": 91,
+					"ancre_y": 126,
+					"hauteur": 158,
+					"largeur": 181,
+					"planche_x": 647,
+					"planche_y": 1363
+				},
+				{
+					"ancre_x": 98,
+					"ancre_y": 119,
+					"hauteur": 158,
+					"largeur": 194,
+					"planche_x": 828,
+					"planche_y": 1363
+				}
+			],
+			"planche": "Gaiko_planche.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 139,
+		"ancre_y": 143,
+		"hauteur": 186,
+		"largeur": 235
+	},
+	"marge_cellule": 2
+}

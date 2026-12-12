@@ -1,0 +1,92 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnages/Gaiko/gaiko.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(119, 146)
+
+[node name="Gaiko" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.239, 0.863, 0.353, 1)
+projectiles = {
+"neutre": {
+"angle": 20,
+"decalage": [75, -40],
+"degats": 10,
+"duree": 1.0,
+"echelle": 0.9,
+"force": 1.1,
+"frame": 2,
+"gravite": 0,
+"vitesse": [1000, 0]
+}
+}
+coups = {
+"attaque": {
+"actif": [2, 5],
+"degats": 9,
+"zone": [10, -90, 125, 80]
+},
+"attaque_bas": {
+"actif": [1, 3],
+"degats": 8,
+"zone": [0, -55, 130, 55]
+},
+"attaque_cote": {
+"actif": [3, 6],
+"degats": 12,
+"force": 1.25,
+"zone": [10, -100, 145, 95]
+},
+"attaque_haut": {
+"actif": [2, 5],
+"degats": 10,
+"zone": [-30, -160, 120, 150]
+},
+"special_bas": {
+"actif": [2, 5],
+"degats": 14,
+"force": 1.45,
+"zone": [-105, -90, 210, 95]
+},
+"special_cote": {
+"actif": [1, 5],
+"degats": 13,
+"force": 1.35,
+"zone": [10, -85, 130, 75]
+},
+"special_haut": {
+"actif": [1, 4],
+"degats": 10,
+"force": 1.1,
+"zone": [-50, -165, 100, 145]
+}
+}
+ultime_config = {
+"angle": 60,
+"couleur": "3ddc5a",
+"degats": 36,
+"description": "il déchaîne une tempête de lames : un tourbillon vert géant frappe tout autour de lui, très fort",
+"force": 2.0,
+"frame": 4,
+"rayon": 340,
+"type": "autour"
+}
+fiche = "Épéiste au dragon, puissant et vif · lames vertes, rayon, tourbillon · Ultime : tempête de lames"
+vitesse_course = 430.0
+poids = 1.05
+hauteur_special_haut = 12.0
+charge_ultime = 0.65
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.15, 1.15)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-139, -143)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -73)
+shape = SubResource("Corps")

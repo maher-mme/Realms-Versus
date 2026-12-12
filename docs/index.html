@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Realms Versus</title>
-<meta name="description" content="Realms Versus : un jeu de combat façon Smash, 16 combattants, 18 terrains, jusqu'à 4 joueurs, en ligne avec un simple code. Gratuit, pour Windows et Android.">
+<meta name="description" content="Realms Versus : un jeu de combat façon Smash, 17 combattants, 18 terrains, jusqu'à 4 joueurs, en ligne avec un simple code. Gratuit, pour Windows et Android.">
 <link rel="icon" href="images/icone.svg">
 <style>
   /* 🎨 Les couleurs du menu du jeu : nuit violette et or */
@@ -162,7 +162,7 @@
       <div>
         <h1>Realms Versus</h1>
         <p class="slogan">Un jeu de combat façon Smash, à jouer seul contre des bots, à deux, ou en ligne avec un simple code.</p>
-        <p class="detail">16 combattants, 18 terrains, des objets qui tombent du ciel, jusqu'à 4 joueurs. Gratuit.</p>
+        <p class="detail">17 combattants, 18 terrains, des objets qui tombent du ciel, jusqu'à 4 joueurs. Gratuit.</p>
         <div class="boutons">
           <a class="bouton" id="bouton-windows" href="#telecharger">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 11 4.4v7.1H3zm0 13 8 1.1v-7.1H3zm9 1.2 9 1.3v-8.5h-9zm0-16.4v7.2h9V2z"/></svg>
@@ -190,7 +190,7 @@
       <h2>Le jeu</h2>
       <p class="intro">Envoie tes adversaires hors du terrain : plus ils encaissent de dégâts, plus ils volent loin. Le dernier debout gagne.</p>
       <div class="cartes">
-        <div class="carte"><div class="emoji">⚔️</div><h3>16 combattants</h3><p>Chacun avec ses coups, ses spéciaux, son ultime et huit couleurs au choix. Deux fois le même ? Ils se distinguent tout seuls.</p></div>
+        <div class="carte"><div class="emoji">⚔️</div><h3>17 combattants</h3><p>Chacun avec ses coups, ses spéciaux, son ultime et huit couleurs au choix. Deux fois le même ? Ils se distinguent tout seuls.</p></div>
         <div class="carte"><div class="emoji">🗺️</div><h3>18 terrains</h3><p>Huit îles en 3D et dix décors en 2D dessinés à la main par le code : volcan, abysses, ruelle néon, toundra des aurores…</p></div>
         <div class="carte"><div class="emoji">👥</div><h3>Jusqu'à 4 joueurs</h3><p>Chacun pour soi ou 2 contre 2, avec des bots de cinq niveaux, du débutant à l'expert.</p></div>
         <div class="carte"><div class="emoji">🎁</div><h3>Des objets</h3><p>Bouclier de cristal, plume de vent, ancre, bombe de colle, bloc de glace, sablier… réglables ou désactivables.</p></div>
@@ -226,6 +226,7 @@
         <div class="combattant"><div class="image"><img src="images/combattants/grondar.png" alt="Grondar" loading="lazy"></div><strong>Grondar</strong><span>Golem de cristal · Ultime : séisme</span></div>
         <div class="combattant"><div class="image"><img src="images/combattants/ghost.png" alt="Ghost" loading="lazy"></div><strong>Ghost</strong><span>Chevalier spectral · Ultime : trou noir</span></div>
         <div class="combattant"><div class="image"><img src="images/combattants/griffe.png" alt="Griffe" loading="lazy"></div><strong>Griffe</strong><span>Chat des toits · Ultime : boucle infinie</span></div>
+        <div class="combattant"><div class="image"><img src="images/combattants/gaiko.png" alt="Gaiko" loading="lazy"></div><strong>Gaiko</strong><span>Épéiste au dragon · Ultime : tempête de lames</span></div>
       </div>
     </div>
   </section>
@@ -275,7 +276,7 @@
     <div class="contenu">
       <h2>Télécharger</h2>
       <p class="intro">Version <span id="version">—</span>. Le jeu est gratuit et sans publicité.</p>
-      <img class="affiche" src="images/affiche.jpg" alt="L'affiche de Realms Versus : les seize combattants autour du titre" loading="lazy" width="1440" height="810">
+      <img class="affiche" src="images/affiche.jpg" alt="L'affiche de Realms Versus : les dix-sept combattants autour du titre" loading="lazy" width="1440" height="810">
       <div class="plateformes">
         <div class="plateforme">
           <h3>🪟 Windows</h3>
@@ -320,7 +321,7 @@
   // numéro de version dans docs/version.json, lu par la mise à jour automatique du jeu).
   // Laisse "" pour un bouton pas encore disponible : il devient gris avec « bientôt ».
   const LIENS = {
-    version: "1.32",
+    version: "1.33",
     windows: "telechargements/RealmsVersus-Windows.zip", // le zip de la version Windows (exe + pck)
     android: "telechargements/RealmsVersus.apk", // l'apk Android (arm64, à installer en autorisant les sources inconnues)
     web: "jeu/index.html", // l'export Web de Godot posé dans docs/jeu/ ("" pour cacher le bouton)
