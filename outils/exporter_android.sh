@@ -9,7 +9,17 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$CLES/realms-versus-release.keystore
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="realmsversus"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$CLES/realms-versus-mot-de-passe.txt")"
 mkdir -p docs/telechargements
-"$G" --headless --path . --export-release "Android" docs/telechargements/RealmsVersus.apk
+# 📦 Export hors de OneDrive : la synchronisation verrouillait l'apk pendant que apksigner
+# le renommait (« utilisé par un autre processus ») et l'apk publié n'était pas signé
+TMP="C:/Users/Essaf/AppData/Local/CuberraPublication/export_tmp"
+mkdir -p "$TMP"
+"$G" --headless --path . --export-release "Android" "$TMP/RealmsVersus.apk"
 code=$?
-ls -la docs/telechargements/RealmsVersus.apk 2>/dev/null
+if [ $code -eq 0 ] && unzip -l "$TMP/RealmsVersus.apk" | grep -q "META-INF/"; then
+	cp -f "$TMP/RealmsVersus.apk" docs/telechargements/RealmsVersus.apk
+	ls -la docs/telechargements/RealmsVersus.apk
+else
+	echo "❌ apk non signé ou export raté (code $code) : rien copié"
+	[ $code -eq 0 ] && code=2
+fi
 exit $code
