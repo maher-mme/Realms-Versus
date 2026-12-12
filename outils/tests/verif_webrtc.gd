@@ -18,6 +18,7 @@ var phase := "debut"
 var combat: Node = null
 var fini := false
 var texte_applique := false
+var cristal_vu_tick := -1 ## 💎 invité : tic où le miroir du cristal est apparu
 
 
 func _physics_process(_delta: float) -> bool:
@@ -144,7 +145,7 @@ func _match_hote() -> void:
 		p1.velocity = Vector2.ZERO
 		p1.regard = -1
 		combat.apparaitre_objet("cristal_ultime", 260.0, true)
-	if tick_phase == 420:
+	if tick_phase == 400: # ⏱️ (l'invité frappe jusqu'à ~140 tics après avoir vu le cristal, puis repart)
 		_verifier("hôte : l'invité a frappé, dégâts de l'hôte = %.0f" % p0.degats, p0.degats > 0.0)
 	if tick_phase > 60 * 40:
 		_verifier("hôte : l'invité n'est jamais parti", false)
@@ -157,18 +158,28 @@ func _match_invite() -> void:
 	var p0: Node = combat.combattants[0]
 	if tick_phase == 100:
 		_verifier("invité : ses combattants sont des miroirs", p0.miroir and combat.combattants[1].miroir)
-	if tick_phase == 260 or tick_phase == 300 or tick_phase == 340:
+	# 💎 Tout se cale sur l'arrivée du miroir du cristal (l'hôte le fait apparaître à son tic 200 :
+	# son horloge n'est pas la nôtre, l'hôte headless charge plus lentement)
+	if cristal_vu_tick < 0:
+		if reseau.miroirs.size() >= 1:
+			cristal_vu_tick = tick_phase
+			_verifier("invité : le cristal a son miroir (tic %d)" % tick_phase, true)
+		elif tick_phase > 60 * 40:
+			_verifier("invité : le cristal n'a jamais eu de miroir", false)
+			_finir()
+		return
+	var depuis := tick_phase - cristal_vu_tick
+	if depuis == 60 or depuis == 100 or depuis == 140:
 		Input.action_press("p1_attaque")
-	if tick_phase == 263 or tick_phase == 303 or tick_phase == 343:
+	if depuis == 63 or depuis == 103 or depuis == 143:
 		Input.action_release("p1_attaque")
-	if tick_phase == 400:
+	if depuis == 200:
 		_verifier("invité : états reçus de l'hôte par WebRTC (%d)" % reseau.etats_recus, reseau.etats_recus > 100)
 		_verifier("invité : l'hôte a pris des dégâts (%.0f)" % p0.degats, p0.degats > 0.0)
-		_verifier("invité : le cristal a son miroir (%d)" % reseau.miroirs.size(), reseau.miroirs.size() >= 1)
 		_capture("webrtc_invite.png")
-	if tick_phase == 420:
+	if depuis == 220:
 		reseau.quitter("")
-	if tick_phase == 440:
+	if depuis == 240:
 		_finir()
 
 

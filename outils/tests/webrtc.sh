@@ -4,7 +4,7 @@
 # fichiers du scratchpad. Depuis le dossier du projet :
 #   bash outils/tests/webrtc.sh
 cd "$(dirname "$0")/../.." || exit 1
-G="/c/Users/Essaf/OneDrive/Bureau/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+G="/c/Users/Essaf/OneDrive/Bureau/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe"
 SORTIE="${SORTIE:-$TEMP}"
 ROLE=hote timeout 200 "$G" --headless --path . --script res://outils/tests/verif_webrtc.gd > "$SORTIE/webrtc_hote.txt" 2>&1 &
 sleep 4

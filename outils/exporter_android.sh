@@ -3,7 +3,7 @@
 # hors du projet, jamais écrit dans export_presets.cfg). Depuis le dossier du projet :
 #   bash outils/exporter_android.sh
 cd "$(dirname "$0")/.." || exit 1
-G="/c/Users/Essaf/OneDrive/Bureau/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+G="/c/Users/Essaf/OneDrive/Bureau/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe"
 CLES="C:/Users/Essaf/AppData/Local/CuberraPublication/android"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$CLES/realms-versus-release.keystore"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="realmsversus"

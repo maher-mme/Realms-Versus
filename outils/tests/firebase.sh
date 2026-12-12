@@ -6,7 +6,7 @@
 #   bash outils/tests/firebase.sh bot      (combat contre un bot en attendant)
 #   bash outils/tests/firebase.sh faux     (invité seul : codes faux)
 cd "$(dirname "$0")/../.." || exit 1
-G="/c/Users/Essaf/OneDrive/Bureau/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+G="/c/Users/Essaf/OneDrive/Bureau/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe"
 SORTIE="${SORTIE:-$TEMP}"
 MODE="${1:-code}"
 if [ "$MODE" != "faux" ]; then

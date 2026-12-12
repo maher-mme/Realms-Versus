@@ -58,7 +58,9 @@ func _ready() -> void:
 	Partie.prechargees.clear()
 	for c in chemins:
 		if not OS.has_feature("web"): # 🌐 (dans le navigateur, _process charge une scène par image)
-			ResourceLoader.load_threaded_request(c, "", true)
+			# ⏳ (un seul fil de chargement : avec les sous-fils, Godot 4.8 lisait parfois deux fois la même
+			# ressource en parallèle et l'une des lectures échouait en « Parse Error »)
+			ResourceLoader.load_threaded_request(c, "", false)
 	_construire()
 
 

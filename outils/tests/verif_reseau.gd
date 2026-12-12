@@ -16,6 +16,8 @@ var reseau: Node
 var phase := "debut"
 var combat: Node = null
 var fini := false
+var cristal_vu_tick := -1 ## 💎 invité : tic où le miroir du cristal est apparu
+var tick_fin := -1 ## 🏁 invité : tic où les vérifications finales ont été faites
 
 
 func _physics_process(_delta: float) -> bool:
@@ -65,6 +67,8 @@ func _physics_process(_delta: float) -> bool:
 				_verifier("%s : démarrage du match depuis le salon" % role, false)
 				_finir()
 		"chargement":
+			if tick_phase % 60 == 0:
+				_raconter_chargement()
 			if reseau.combat != null and is_instance_valid(reseau.combat):
 				combat = reseau.combat
 				phase = "match"
@@ -145,18 +149,29 @@ func _match_invite() -> void:
 		Input.action_press("p1_attaque")
 	if tick_phase == 263 or tick_phase == 303 or tick_phase == 343:
 		Input.action_release("p1_attaque")
-	if tick_phase == 400:
-		_verifier("invité : états reçus de l'hôte (%d)" % reseau.etats_recus, reseau.etats_recus > 100)
-		_verifier("invité : l'hôte a pris des dégâts (%.0f)" % p0.degats, p0.degats > 0.0)
-		_verifier("invité : position reçue de l'hôte (%s)" % p0.position, absf(p0.position.x + 60.0) < 250.0)
-		_capture("reseau_invite.png")
-	if tick_phase == 340:
-		_verifier("invité : le cristal ramassé par l'hôte a toujours son miroir (%d)" % reseau.miroirs.size(), _miroir_cristal())
-	if tick_phase == 410:
-		_verifier("invité : le cristal détruit par l'hôte n'a plus de miroir (%d)" % reseau.miroirs.size(), not _miroir_cristal())
-	if tick_phase == 420:
+	# 💎 Le cristal suit le rythme de l'hôte, pas le nôtre (l'hôte headless charge plus lentement) :
+	# on attend de voir son miroir, puis de le voir partir, et c'est ça qui déclenche la fin
+	if tick_fin < 0:
+		if cristal_vu_tick < 0 and _miroir_cristal():
+			cristal_vu_tick = tick_phase
+			_verifier("invité : le miroir du cristal est apparu (tic %d)" % tick_phase, true)
+		elif cristal_vu_tick >= 0 and not _miroir_cristal():
+			var vecu := tick_phase - cristal_vu_tick
+			# 🎒 Ramassé par l'hôte à 300, consommé à 345 : s'il a vécu moins de 90 tics, c'est le ramassage qui l'a tué
+			_verifier("invité : le cristal ramassé par l'hôte a gardé son miroir (vécu %d tics)" % vecu, vecu >= 90)
+			_verifier("invité : le cristal détruit par l'hôte n'a plus de miroir (%d)" % reseau.miroirs.size(), true)
+			tick_fin = tick_phase
+		elif tick_phase > 60 * 40:
+			_verifier("invité : le miroir du cristal n'est jamais %s" % ("parti" if cristal_vu_tick >= 0 else "apparu"), false)
+			tick_fin = tick_phase
+		if tick_fin >= 0:
+			_verifier("invité : états reçus de l'hôte (%d)" % reseau.etats_recus, reseau.etats_recus > 100)
+			_verifier("invité : l'hôte a pris des dégâts (%.0f)" % p0.degats, p0.degats > 0.0)
+			_verifier("invité : position reçue de l'hôte (%s)" % p0.position, absf(p0.position.x + 60.0) < 250.0)
+			_capture("reseau_invite.png")
+	elif tick_phase == tick_fin + 10:
 		reseau.quitter("")
-	if tick_phase == 440:
+	elif tick_phase == tick_fin + 30:
 		_finir()
 
 
@@ -186,3 +201,16 @@ func _verifier(nom: String, ok: bool) -> void:
 	print(("OK   " if ok else "RATE ") + nom)
 	if not ok:
 		rates += 1
+
+
+## ⏳ Où en est l'écran de chargement (pour comprendre un chargement trop long)
+func _raconter_chargement() -> void:
+	var sc: Node = current_scene
+	var nom := "aucune" if sc == null else sc.scene_file_path.get_file()
+	var detail := ""
+	if sc != null and sc.scene_file_path.ends_with("chargement.tscn"):
+		detail = " temps=%.1f lance=%s chauffe=%s sons=%s prechargees=%d/%d" % [sc.temps, sc.lance, sc.chauffe_faite, root.get_node("Sons").pret, root.get_node("Partie").prechargees.size(), sc.chemins.size()]
+		for c in sc.chemins:
+			var av: Array = []
+			detail += " | %s:%d" % [c.get_file(), ResourceLoader.load_threaded_get_status(c, av)]
+	print("   [%s] chargement tic %d : %s%s" % [role, tick_phase, nom, detail])

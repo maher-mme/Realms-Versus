@@ -12,7 +12,10 @@ const ENCRE := Color(0.1, 0.06, 0.16)
 const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveauté suivante
 ## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
 ## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
+const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
+
 const LISTE := [
+	{"version": "1.32", "titre": "Moteur tout neuf", "texte": "Le jeu tourne maintenant sur Godot 4.8 : même jeu, moteur plus récent, prêt pour la suite.", "dessin": "moteur"},
 	{"version": "1.31", "titre": "Terrains 2D plus fluides", "texte": "Volcan, abysses, aurore… les dix arènes dessinées tournent deux fois plus vite, surtout sur navigateur et téléphone.", "dessin": "arene"},
 	{"version": "1.31", "titre": "Adieu les fantômes", "texte": "En ligne, un projectile détruit chez l'hôte disparaît aussi chez l'invité, au lieu de hanter l'écran.", "dessin": "fantome"},
 	{"version": "1.31", "titre": "Mise à jour express", "texte": "Sur PC, seul le fichier du jeu se télécharge quand l'exe n'a pas changé : deux fois plus léger.", "dessin": "telechargement"},
@@ -51,7 +54,7 @@ func _ready() -> void:
 	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	defilement.add_child(contenu)
 	var version_courante := ""
-	for info in LISTE:
+	for info in LISTE.slice(0, MAX_PANNEAU): # 📰 (les dix dernières seulement, pas une liste à rallonge)
 		if String(info["version"]) != version_courante:
 			version_courante = String(info["version"])
 			var entete := Label.new()
@@ -231,6 +234,25 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"moteur":
+			# ⚙️ Un engrenage doré qui tourne avec une étiquette « 4.8 » et une fusée qui décolle
+			var ray := u * 0.62
+			for k in 10:
+				var a := TAU * k / 10.0
+				var dent := Rect2(centre + Vector2.from_angle(a) * ray - Vector2(u * 0.11, u * 0.11), Vector2(u * 0.22, u * 0.22))
+				c.draw_rect(dent, ACCENT)
+			c.draw_circle(centre, ray, ACCENT)
+			c.draw_circle(centre, ray * 0.55, Color(0.09, 0.07, 0.18))
+			c.draw_circle(centre, ray * 0.55, ENCRE, false, 2.0)
+			var police := ThemeDB.fallback_font
+			c.draw_string(police, centre + Vector2(-u * 0.3, u * 0.14), "4.8", HORIZONTAL_ALIGNMENT_CENTER, u * 0.6, int(u * 0.36), Color(1.0, 0.96, 0.8))
+			# 🚀 La fusée qui file vers le haut à droite
+			var base := centre + Vector2(u * 1.15, u * 0.45)
+			var pointe := base + Vector2(u * 0.55, -u * 0.95)
+			c.draw_line(base, pointe, Color(0.85, 0.9, 1.0), 6.0)
+			c.draw_circle(pointe, u * 0.13, Color("ff6a3d"))
+			for k in 3:
+				c.draw_circle(base - Vector2(u * 0.12, -u * 0.18) * (k + 1), u * (0.09 - k * 0.02), Color(1.0, 0.7, 0.3, 0.8 - k * 0.2))
 		"journal":
 			# 📰 Une feuille avec un gros titre et des lignes
 			var feuille := Rect2(centre + Vector2(-u * 1.3, -u * 0.8), Vector2(u * 2.6, u * 1.6))
