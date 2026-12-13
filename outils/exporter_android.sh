@@ -15,6 +15,12 @@ TMP="C:/Users/Essaf/AppData/Local/CuberraPublication/export_tmp"
 mkdir -p "$TMP"
 "$G" --headless --path . --export-release "Android" "$TMP/RealmsVersus.apk"
 code=$?
+# 🌍 Une bibliothèque absente du projet part VIDE dans l'apk sans faire échouer l'export :
+# jusqu'à la 1.34, le jeu en ligne ne pouvait pas marcher sur Android à cause de ça
+if [ $code -eq 0 ] && unzip -l "$TMP/RealmsVersus.apk" | grep -qE "^ +0 .*\.so$"; then
+	echo "❌ bibliothèque vide dans l'apk : voir addons/webrtc_native/lib"
+	code=3
+fi
 if [ $code -eq 0 ] && unzip -l "$TMP/RealmsVersus.apk" | grep -q "META-INF/"; then
 	cp -f "$TMP/RealmsVersus.apk" docs/telechargements/RealmsVersus.apk
 	ls -la docs/telechargements/RealmsVersus.apk
