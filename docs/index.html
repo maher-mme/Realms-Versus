@@ -291,6 +291,7 @@
         <div class="plateforme">
           <h3>🤖 Android</h3>
           <ul>
+            <li>Déjà installé ? Télécharge la nouvelle version et installe-la par-dessus, sans désinstaller : ta progression reste.</li>
             <li>Ouvre le fichier apk sur ton téléphone et accepte l'installation depuis une source inconnue.</li>
             <li>Commandes tactiles à l'écran, ou une manette Bluetooth.</li>
           </ul>
@@ -322,7 +323,7 @@
   // numéro de version dans docs/version.json, lu par la mise à jour automatique du jeu).
   // Laisse "" pour un bouton pas encore disponible : il devient gris avec « bientôt ».
   const LIENS = {
-    version: "1.35",
+    version: "1.36",
     windows: "telechargements/RealmsVersus-Windows.zip", // le zip de la version Windows (exe + pck)
     android: "telechargements/RealmsVersus.apk", // l'apk Android (arm64, à installer en autorisant les sources inconnues)
     web: "jeu/index.html", // l'export Web de Godot posé dans docs/jeu/ ("" pour cacher le bouton)
@@ -347,6 +348,15 @@
   }
   brancher("bouton-windows", "lien-windows", LIENS.windows, "Bientôt");
   brancher("bouton-android", "lien-android", LIENS.android, "Bientôt");
+  // 📱 L'apk s'enregistre avec son numéro de version : plus moyen d'ouvrir par erreur un vieux
+  // RealmsVersus.apk resté dans les téléchargements du téléphone
+  if (LIENS.android) {
+    for (const id of ["bouton-android", "lien-android"]) {
+      const a = document.getElementById(id);
+      a.href = LIENS.android + "?v=" + LIENS.version;
+      a.download = "RealmsVersus-" + LIENS.version + ".apk";
+    }
+  }
   brancher("bouton-web", "lien-web", LIENS.web, "Bientôt");
   if (!LIENS.web) {
     document.getElementById("sous-titre-web").textContent = "bientôt";

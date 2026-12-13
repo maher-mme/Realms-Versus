@@ -7,6 +7,8 @@ extends PanelContainer
 ## installer_a_la_fermeture : un petit script .bat attend que le jeu soit fermé et copie les
 ## nouveaux fichiers par-dessus les anciens (« Installer maintenant » relance le jeu en plus).
 ## Rien ne se passe dans l'éditeur ni dans le navigateur.
+## 📱 Sur Android, une appli ne peut pas se remplacer toute seule : le panneau prévient qu'une
+## version est sortie et son bouton ouvre la page de téléchargement du site.
 ## ⏯️ Jeu fermé avant la fin : le morceau déjà reçu est gardé, et le téléchargement reprend là au
 ## lancement suivant (avant, il repartait de zéro et n'aboutissait jamais sur une partie courte).
 ## 🔁 Le site est relu toutes les 10 minutes tant que le jeu est ouvert (une version publiée pendant
@@ -28,6 +30,8 @@ const DELAI_VERIFICATION := 600.0 ## 🔁 s entre deux regards sur le site, jeu 
 const DELAI_REESSAI := 30.0 ## 🔁 s avant de reprendre un téléchargement coupé (doublé à chaque échec, 10 min au plus)
 const NOM_PCK := "RealmsVersus.pck" ## 📦 le fichier du jeu seul (l'exe ne change presque jamais)
 
+var android := OS.has_feature("android") ## 📱 on prévient seulement, le joueur installe l'apk lui-même
+var version_ecartee := "" ## 📱 « Plus tard » : on ne redemande pas pour cette version avant le prochain lancement
 var attente := DELAI_VERIFICATION ## 🔁 s avant le prochain regard sur le site
 var echecs := 0 ## 🔁 téléchargements ratés d'affilée
 var taille_zip := 0 ## 📦 octets annoncés par version.json pour le zip choisi (0 : inconnu), pour le pourcentage avec curl
@@ -57,8 +61,16 @@ var http_essaye := false ## 🛡️ la connexion directe a été tentée (après
 ## continue pendant un combat ; le panneau ne s'affiche que sur le menu principal.
 func _ready() -> void:
 	visible = false
+	if android and not OS.has_feature("editor"):
+		_construire()
+		http = HTTPRequest.new()
+		http.timeout = 20.0
+		add_child(http)
+		http.request_completed.connect(_sur_derniere_version)
+		http.request(_url_fraiche(), ["Cache-Control: no-cache"])
+		return
 	if not OS.has_feature("windows") or OS.has_feature("editor") or OS.has_feature("web"):
-		return # 🔄 (seule la version Windows installée se met à jour)
+		return # 🔄 (seule la version Windows installée se met à jour toute seule)
 	_construire()
 	if _installer_version_en_attente():
 		return
@@ -81,6 +93,10 @@ static func _url_fraiche() -> String:
 func _reverifier() -> void:
 	attente = DELAI_VERIFICATION
 	if http == null or pid_curl > 0 or en_telechargement or Partie.maj_prete != "":
+		return
+	if android:
+		http.cancel_request()
+		http.request(_url_fraiche(), ["Cache-Control: no-cache"])
 		return
 	if http.request_completed.is_connected(_sur_zip_recu):
 		# 🛡️ (le dernier téléchargement direct a été coupé : la connexion sert de nouveau à version.json)
@@ -136,7 +152,7 @@ func _construire() -> void:
 	style.set_content_margin_all(12.0)
 	add_theme_stylebox_override("panel", style)
 	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	offset_left = -400.0
+	offset_left = -384.0
 	offset_right = -24.0
 	offset_top = -118.0
 	offset_bottom = -44.0
@@ -164,6 +180,7 @@ func _construire() -> void:
 	bouton_plus_tard.text = "D'accord"
 	bouton_plus_tard.focus_mode = Control.FOCUS_NONE
 	bouton_plus_tard.pressed.connect(func() -> void:
+		version_ecartee = version_distante
 		souhaite_visible = false
 		hide()
 	)
@@ -199,6 +216,9 @@ func _traiter_version(texte: String) -> void:
 	if not (json is Dictionary):
 		return
 	version_distante = String(json.get("version", "")).trim_prefix("v").trim_prefix("V")
+	if android:
+		_prevenir_android()
+		return
 	url_zip = _url(String(json.get("windows", "")))
 	taille_zip = int(json.get("taille_windows", 0))
 	sha_zip = String(json.get("sha256_windows", ""))
@@ -212,6 +232,25 @@ func _traiter_version(texte: String) -> void:
 	if url_zip == "" or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
 	_telecharger()
+
+
+## 📱 Une version plus récente est sur le site : on le dit, et le bouton ouvre la page de téléchargement
+func _prevenir_android() -> void:
+	if version_distante == version_ecartee or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
+		return
+	etiquette.text = "La version %s est sortie (tu as la %s). Télécharge-la et installe-la par-dessus : ta progression reste." % [version_distante, Partie.reseau.VERSION_JEU]
+	bouton.text = "Télécharger"
+	bouton_plus_tard.text = "Plus tard"
+	for b: Button in [bouton, bouton_plus_tard]:
+		b.custom_minimum_size = Vector2(150.0, 52.0) # 👆 (assez grand pour un doigt)
+	souhaite_visible = true
+	visible = _au_menu()
+
+
+## 📱 La page du site et pas l'apk directement : le fichier y porte le numéro de sa version, on ne
+## risque plus d'ouvrir un vieux RealmsVersus.apk resté dans les téléchargements
+func url_page_android() -> String:
+	return SITE + "/?v=" + version_distante.uri_encode() + "#telecharger"
 
 
 ## 🔄 Une adresse de version.json, complète ou relative au site ; "" si vide
@@ -424,6 +463,9 @@ func _au_menu() -> bool:
 
 ## 🔄 « Installer maintenant » : on ferme le jeu, le script copie les fichiers et le relance
 func _installer_maintenant() -> void:
+	if android:
+		OS.shell_open(url_page_android())
+		return
 	if Partie.maj_prete == "":
 		return
 	bouton.disabled = true

@@ -87,6 +87,23 @@ func _lancer() -> void:
 	panneau.sha_zip = "0000"
 	panneau._preparer()
 	_verifier("un zip abîmé est refusé et effacé", not FileAccess.file_exists("user://mise_a_jour_99.0_complet.zip") and root.get_node("Partie").maj_prete == "")
+	# 📱 Android : le panneau prévient, ne télécharge rien, et « Plus tard » est respecté
+	var tel: PanelContainer = SCRIPT.new()
+	root.add_child(tel)
+	tel._construire()
+	tel.android = true
+	tel._traiter_version('{"version": "%s", "android": "t/RealmsVersus.apk"}' % locale)
+	_verifier("Android : rien à dire quand on a la dernière version", not tel.souhaite_visible)
+	tel._traiter_version('{"version": "99.0", "android": "t/RealmsVersus.apk"}')
+	_verifier("Android : une version plus récente est annoncée", tel.souhaite_visible and tel.etiquette.text.contains("99.0") and tel.etiquette.text.contains(locale))
+	_verifier("Android : rien n'est téléchargé", not tel.en_telechargement and tel.url_zip == "" and tel.pid_curl <= 0)
+	_verifier("Android : le bouton mène à la page du site (%s)" % tel.url_page_android(), tel.url_page_android() == SCRIPT.SITE + "/?v=99.0#telecharger")
+	tel.bouton_plus_tard.pressed.emit()
+	tel._traiter_version('{"version": "99.0", "android": "t/RealmsVersus.apk"}')
+	_verifier("Android : « Plus tard » ne redemande pas pour la même version", not tel.souhaite_visible)
+	tel._traiter_version('{"version": "99.1", "android": "t/RealmsVersus.apk"}')
+	_verifier("Android : la version suivante est annoncée", tel.souhaite_visible)
+	tel.free()
 	# 🛡️ Repli curl.exe : va chercher le vrai version.json du site (marche même derrière Avast)
 	fichier_curl = ProjectSettings.globalize_path("user://test_version_curl.json")
 	panneau._curl(SCRIPT.URL_DERNIERE, fichier_curl, _sur_curl)

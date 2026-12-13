@@ -15,6 +15,8 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.36", "titre": "Nuage de confiance", "texte": "Ta progression en ligne ne peut plus être écrasée par une partie vide : le jeu garde toujours la plus avancée.", "dessin": "nuage"},
+	{"version": "1.36", "titre": "Tout à sa place", "texte": "Une douzaine de défauts d'affichage corrigés : panneaux qui débordaient, grille des combattants, noms avec leurs accents.", "dessin": "cadrage"},
 	{"version": "1.35", "titre": "Quatre sabres, zéro pitié", "texte": "Gaiko est redessiné : un sabre dans chaque main, un entre les crocs, un au bout de la queue, et un vrai visage de dragon.", "dessin": "sabres"},
 	{"version": "1.35", "titre": "Enfin réunis !", "texte": "Partie au hasard : deux joueurs qui se cherchent se trouvent, même si un ancien joueur parti sans prévenir traîne dans la file.", "dessin": "rencontre"},
 	{"version": "1.35", "titre": "Progression protégée", "texte": "Une sauvegarde illisible au démarrage n'est plus remplacée par une partie vide, et une copie de secours est gardée.", "dessin": "coffre"},
@@ -334,6 +336,79 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 				c.draw_rect(Rect2(o + Vector2(-e * 0.8, e * 0.06), Vector2(e * 1.6, e * 0.09)), ACCENT * voile)
 				c.draw_rect(Rect2(o + Vector2(-e * 0.15, e * 0.1), Vector2(e * 0.3, e * 0.3)), ACCENT * voile)
 				c.draw_circle(o + Vector2(0.0, e * 0.22), e * 0.06, ENCRE * voile)
+		"nuage":
+			# ☁️ Un nuage serein qui porte l'escalier doré de la progression (drapeau au sommet), et une sauvegarde vide qui rebondit sur son bouclier
+			var n: Vector2 = centre + Vector2(-u * 0.55, u * 0.1)
+			for k in 4: # 🪜 les marches : toujours plus haut
+				var haut: float = -u * (0.25 + k * 0.18)
+				var marche := Rect2(n.x + u * (-0.6 + k * 0.32), n.y + haut, u * 0.26, u * 0.3 - haut)
+				c.draw_rect(marche.grow(maxf(1.0, u * 0.035)), ENCRE)
+				c.draw_rect(marche, ACCENT)
+				c.draw_rect(Rect2(marche.position, Vector2(marche.size.x, u * 0.07)), Color("ffe9a8"))
+			var mat: Vector2 = n + Vector2(u * 0.49, -u * 0.79)
+			c.draw_line(mat, mat + Vector2(0.0, -u * 0.26), Color("ffe9a8"), maxf(1.5, u * 0.04))
+			c.draw_colored_polygon(PackedVector2Array([mat + Vector2(0.0, -u * 0.26), mat + Vector2(u * 0.26, -u * 0.17), mat + Vector2(0.0, -u * 0.08)]), Color("ff6a3d"))
+			var bosses: Array[Vector3] = [Vector3(-0.7, 0.37, 0.38), Vector3(-0.25, 0.28, 0.42), Vector3(0.3, 0.3, 0.4), Vector3(0.7, 0.43, 0.32)]
+			for passe in 2: # ☁️ d'abord le contour d'encre, puis le blanc par-dessus
+				var marge: float = u * 0.05 if passe == 0 else 0.0
+				var teinte: Color = ENCRE if passe == 0 else Color("eef0ff")
+				for b: Vector3 in bosses:
+					c.draw_circle(n + Vector2(b.x, b.y) * u, b.z * u + marge, teinte)
+				c.draw_rect(Rect2(n + Vector2(-u * 0.7, u * 0.3), Vector2(u * 1.4, u * 0.45 + marge)), teinte)
+			c.draw_rect(Rect2(n + Vector2(-u * 0.7, u * 0.62), Vector2(u * 1.4, u * 0.13)), Color("c9cdf2"))
+			for x: float in [-0.24, 0.12]: # 😌 un visage tranquille
+				c.draw_rect(Rect2(n + Vector2(u * x, u * 0.2), Vector2(u * 0.08, u * 0.17)), ENCRE)
+			c.draw_arc(n + Vector2(-u * 0.02, u * 0.42), u * 0.1, 0.35, PI - 0.35, 8, ENCRE, maxf(1.5, u * 0.04), true)
+			# 🛡️ Le bouclier doré, l'éclat du choc, et la sauvegarde vide qui repart
+			c.draw_arc(n + Vector2(u * 0.7, u * 0.43), u * 0.5, -1.15, 0.85, 14, ACCENT, maxf(2.0, u * 0.08), true)
+			var choc: Vector2 = n + Vector2(u * 1.3, u * 0.22)
+			var eclat := PackedVector2Array()
+			for k in 8:
+				eclat.append(choc + Vector2.from_angle(TAU * k / 8.0) * u * (0.17 if k % 2 == 0 else 0.06))
+			c.draw_colored_polygon(eclat, Color(1.0, 0.96, 0.8))
+			var vide: Vector2 = centre + Vector2(u * 1.36, u * 0.52)
+			for k in 2:
+				c.draw_circle(choc.lerp(vide, 0.3 + k * 0.22), u * (0.045 - k * 0.01), Color(0.8, 0.78, 0.95, 0.8))
+			var coins := PackedVector2Array()
+			for k in 4:
+				coins.append(vide + Vector2.from_angle(0.35 + PI * 0.25 + TAU * k / 4.0) * u * 0.27)
+			for k in 4:
+				c.draw_dashed_line(coins[k], coins[(k + 1) % 4], Color(0.8, 0.78, 0.95), maxf(1.5, u * 0.04), u * 0.09)
+		"cadrage":
+			# 📐 Un écran aux coins dorés où les combattants sont bien rangés : le dernier, qui dépassait, saute dans sa case (et le premier a retrouvé son accent)
+			var o: Vector2 = centre + Vector2(-u * 0.12, 0.0)
+			var ecran := Rect2(o + Vector2(-u * 1.45, -u * 0.82), Vector2(u * 2.4, u * 1.64))
+			c.draw_rect(ecran, Color(0.17, 0.13, 0.32))
+			c.draw_rect(ecran, Color(0.5, 0.45, 0.65), false, 1.0)
+			var epais: float = maxf(2.0, u * 0.07)
+			for sx: float in [-1.0, 1.0]: # 📐 les quatre repères de cadrage
+				for sy: float in [-1.0, 1.0]:
+					var coin: Vector2 = ecran.get_center() + Vector2(sx * ecran.size.x, sy * ecran.size.y) * 0.5
+					c.draw_line(coin + Vector2(-sx * epais * 0.5, 0.0), coin + Vector2(-sx * u * 0.3, 0.0), ACCENT, epais)
+					c.draw_line(coin + Vector2(0.0, -sy * epais * 0.5), coin + Vector2(0.0, -sy * u * 0.3), ACCENT, epais)
+			var teintes: Array[Color] = [Color("5b8cff"), Color("5be07a"), Color("ff6a3d"), Color("ff6a3d"), Color("5b8cff"), Color("5be07a")]
+			var derniere := Rect2()
+			for j in 2:
+				for i in 3:
+					var case_ := Rect2(o + Vector2(u * (-1.2 + i * 0.7), u * (-0.48 + j * 0.64)), Vector2(u * 0.5, u * 0.5))
+					c.draw_rect(case_, teintes[j * 3 + i])
+					c.draw_rect(case_, ENCRE, false, maxf(1.5, u * 0.04))
+					for x: float in [-0.14, 0.06]:
+						c.draw_rect(Rect2(case_.get_center() + Vector2(u * x, -u * 0.12), Vector2(u * 0.08, u * 0.16)), Color.WHITE)
+					derniere = case_
+			c.draw_rect(derniere.grow(u * 0.05), ACCENT, false, maxf(2.0, u * 0.06))
+			c.draw_line(o + Vector2(-u * 1.0, -u * 0.55), o + Vector2(-u * 0.84, -u * 0.72), ACCENT, epais) # ´ l'accent retrouvé
+			# 👻 L'ancienne place, hors de l'écran et de travers, et le saut jusqu'à la case
+			var avant: Vector2 = o + Vector2(u * 1.46, u * 0.48)
+			var fantome := PackedVector2Array()
+			for k in 4:
+				fantome.append(avant + Vector2.from_angle(0.4 + PI * 0.25 + TAU * k / 4.0) * u * 0.33)
+			for k in 4:
+				c.draw_dashed_line(fantome[k], fantome[(k + 1) % 4], Color(0.8, 0.78, 0.95, 0.8), maxf(1.5, u * 0.04), u * 0.09)
+			for k in 4:
+				var t: float = 0.22 + k * 0.17
+				var saut: Vector2 = avant.lerp(derniere.get_center(), t) + Vector2(0.0, -sin(t * PI) * u * 0.5)
+				c.draw_circle(saut, u * (0.04 + k * 0.012), ACCENT)
 		"puce":
 			# 💾 Le soleil de silicium quadrillé, et devant lui la puce flottante et ses trois plateformes
 			var soleil := centre + Vector2(0.0, -u * 0.1)
