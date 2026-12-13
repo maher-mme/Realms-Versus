@@ -8,6 +8,7 @@ var SCRIPT: GDScript = null ## (chargé une fois le jeu prêt : le script parle 
 var rates := 0
 var panneau: PanelContainer
 var fichier_curl := ""
+var entier_sha := ""
 var attente := 0.0
 
 
@@ -16,6 +17,7 @@ func _initialize() -> void:
 
 
 func _lancer() -> void:
+	root.get_node("Partie").sauvegarde_active = false # 💾 (jamais la vraie sauvegarde du joueur)
 	SCRIPT = load("res://scripts/mise_a_jour.gd")
 	_verifier("1.01 est plus récente que 1.00", SCRIPT.plus_recente("1.01", "1.00"))
 	_verifier("1.10 est plus récente que 1.9", SCRIPT.plus_recente("1.10", "1.9"))
@@ -73,6 +75,18 @@ func _lancer() -> void:
 	_verifier("même exe : le zip du pck seul est choisi (%s)" % panneau.url_zip, panneau.url_zip.ends_with("RealmsVersus-pck.zip") and panneau.taille_zip == 42)
 	panneau._traiter_version('{"version": "99.0", "windows": "t/RealmsVersus-Windows.zip", "pck": "t/RealmsVersus-pck.zip", "exe_sha256": "autre", "taille_windows": 77}')
 	_verifier("exe différent : le zip complet est choisi (%s)" % panneau.url_zip, panneau.url_zip.ends_with("RealmsVersus-Windows.zip") and panneau.taille_zip == 77)
+	# ⏯️ Un morceau par version et par sorte de zip ; ceux des autres versions sont effacés
+	_verifier("le morceau porte la version et la sorte (%s)" % panneau.chemin_zip(), panneau.chemin_zip() == "user://mise_a_jour_99.0_complet.zip")
+	for nom: String in ["mise_a_jour_98.0_pck.zip", "mise_a_jour_99.0_complet.zip"]:
+		var f := FileAccess.open("user://" + nom, FileAccess.WRITE)
+		f.store_string("x")
+		f.close()
+	SCRIPT.nettoyer_morceaux("mise_a_jour_99.0_complet.zip")
+	_verifier("le vieux morceau est effacé, le bon gardé", not FileAccess.file_exists("user://mise_a_jour_98.0_pck.zip") and FileAccess.file_exists("user://mise_a_jour_99.0_complet.zip"))
+	# 🔎 Un zip qui n'a pas la bonne empreinte n'est jamais installé
+	panneau.sha_zip = "0000"
+	panneau._preparer()
+	_verifier("un zip abîmé est refusé et effacé", not FileAccess.file_exists("user://mise_a_jour_99.0_complet.zip") and root.get_node("Partie").maj_prete == "")
 	# 🛡️ Repli curl.exe : va chercher le vrai version.json du site (marche même derrière Avast)
 	fichier_curl = ProjectSettings.globalize_path("user://test_version_curl.json")
 	panneau._curl(SCRIPT.URL_DERNIERE, fichier_curl, _sur_curl)
@@ -96,6 +110,20 @@ func _sur_curl(ok: bool) -> void:
 	_verifier("version.json reçu par curl est du json avec « version »", json is Dictionary and json.has("version"))
 	if json is Dictionary:
 		print("     (version en ligne : %s)" % json.get("version", "?"))
+	DirAccess.remove_absolute(fichier_curl)
+	# ⏯️ Reprise : le début du fichier est déjà là, curl ne va chercher que la suite
+	var entier := FileAccess.get_file_as_bytes("res://docs/images/icone.svg")
+	entier_sha = FileAccess.get_sha256("res://docs/images/icone.svg")
+	fichier_curl = ProjectSettings.globalize_path("user://test_reprise.bin")
+	var f := FileAccess.open(fichier_curl, FileAccess.WRITE)
+	f.store_buffer(entier.slice(0, entier.size() / 2))
+	f.close()
+	attente = 0.0
+	panneau._curl(SCRIPT.SITE + "/images/icone.svg", fichier_curl, _sur_reprise, 25, true)
+
+
+func _sur_reprise(ok: bool) -> void:
+	_verifier("la reprise à la moitié redonne le fichier entier (curl %d)" % panneau.code_curl, ok and FileAccess.get_sha256(fichier_curl) == entier_sha)
 	DirAccess.remove_absolute(fichier_curl)
 	_terminer()
 

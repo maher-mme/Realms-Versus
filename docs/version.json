@@ -1,9 +1,11 @@
 {
-  "version": "1.33",
+  "version": "1.34",
   "windows": "https://maher-mme.github.io/Realms-Versus/telechargements/RealmsVersus-Windows.zip",
   "android": "https://maher-mme.github.io/Realms-Versus/telechargements/RealmsVersus.apk",
   "pck": "https://maher-mme.github.io/Realms-Versus/telechargements/RealmsVersus-pck.zip",
   "exe_sha256": "1d905e2f040daecfd0f3dff4f7b4f18ed38691821afaf93e8d9478c2ea1b77f2",
-  "taille_windows": 80904516,
-  "taille_pck": 40522882
+  "taille_windows": 81478297,
+  "taille_pck": 41096663,
+  "sha256_windows": "105f0d70cfc867e5c3999f5731abffbb0fe177f8fe35e425c406c93befb4d696",
+  "sha256_pck": "df9e507aeb654689ff9939a648848370bb570d7c985893c87ed288ddfab967da"
 }

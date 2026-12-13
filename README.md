@@ -55,10 +55,10 @@ Sur un écran tactile (téléphone, tablette), un joystick est en bas à gauche 
 
 ## Lancer depuis le code source
 
-Le projet s'ouvre avec [Godot 4.7.2](https://godotengine.org/download). Ouvre le dossier dans l'éditeur et lance la scène principale, ou en ligne de commande :
+Le projet s'ouvre avec [Godot 4.8](https://godotengine.org/download). Ouvre le dossier dans l'éditeur et lance la scène principale, ou en ligne de commande :
 
 ```
-Godot_v4.7.2-stable_win64_console.exe --path .
+Godot_v4.8-stable_win64_console.exe --path .
 ```
 
 **Sauvegarde en ligne** : la progression (pièces, combattants achetés, stats, défis, pseudo) est copiée dans la base Firebase du jeu sous un code de 16 signes, créé tout seul (Paramètres → Sauvegarde en ligne). Tape ce code sur un autre appareil (navigateur, PC, tablette) pour jouer partout sur la même sauvegarde. **Signaler un problème** (Paramètres) envoie un message au créateur, lisible seulement dans la console Firebase (`signalements/`).

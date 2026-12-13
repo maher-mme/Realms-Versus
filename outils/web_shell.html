@@ -162,6 +162,47 @@ const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
 
+// 🔊 iPad et iPhone : (1) sans cette ligne, le bouton « silencieux » coupe le son du jeu (Safari le
+// range avec les sonneries, pas avec la musique) ; (2) Safari n'allume le son qu'au moment exact où
+// le doigt se lève, et l'éteint quand on quitte la page : on le rallume à chaque fois.
+(function () {
+	try {
+		if (navigator.audioSession) {
+			navigator.audioSession.type = 'playback';
+		}
+	} catch (e) { /* vieux Safari : tant pis */ }
+	const Contexte = window.AudioContext || window.webkitAudioContext;
+	if (!Contexte) {
+		return;
+	}
+	const contextes = [];
+	const Suivi = class extends Contexte {
+		constructor(...options) {
+			super(...options);
+			contextes.push(this);
+		}
+	};
+	window.AudioContext = Suivi;
+	if (window.webkitAudioContext) {
+		window.webkitAudioContext = Suivi;
+	}
+	function reveiller() {
+		contextes.forEach((c) => {
+			if (c.state !== 'running' && c.state !== 'closed') {
+				c.resume().catch(() => {});
+			}
+		});
+	}
+	['touchend', 'pointerup', 'click', 'keydown'].forEach((nom) => {
+		window.addEventListener(nom, reveiller, { capture: true, passive: true });
+	});
+	document.addEventListener('visibilitychange', () => {
+		if (!document.hidden) {
+			reveiller();
+		}
+	});
+}());
+
 // 📱 Sur un écran tactile, le jeu se joue en paysage : au premier toucher, on passe en plein
 // écran et on verrouille l'orientation (Android ; iPhone et iPad ne le permettent pas).
 (function () {

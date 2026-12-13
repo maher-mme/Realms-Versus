@@ -7,6 +7,8 @@ extends PanelContainer
 ## installer_a_la_fermeture : un petit script .bat attend que le jeu soit fermé et copie les
 ## nouveaux fichiers par-dessus les anciens (« Installer maintenant » relance le jeu en plus).
 ## Rien ne se passe dans l'éditeur ni dans le navigateur.
+## ⏯️ Jeu fermé avant la fin : le morceau déjà reçu est gardé, et le téléchargement reprend là au
+## lancement suivant (avant, il repartait de zéro et n'aboutissait jamais sur une partie courte).
 ## 🛡️ Certains antivirus (Avast…) filtrent le https avec leur propre certificat, que Godot ne
 ## connaît pas : la connexion directe échoue. On refait alors la demande avec curl.exe (livré
 ## avec Windows), qui se fie aux certificats du système, exactement comme le navigateur.
@@ -16,13 +18,15 @@ const URL_DERNIERE := SITE + "/version.json"
 const ACCENT := Color("f2c14e")
 const VERT := Color(0.5, 1.0, 0.6)
 const ROUGE := Color("ff6b5e")
-const FICHIER_ZIP := "user://mise_a_jour.zip"
+const DEBUT_ZIP := "mise_a_jour_" ## ⏯️ user://mise_a_jour_<version>_<complet|pck>.zip : un morceau par version
 const FICHIER_VERSION := "user://version_distante.json"
 const DOSSIER_MAJ := "user://mise_a_jour"
 const FICHIER_VERSION_PRETE := "version_prete.txt" ## 🔄 dans DOSSIER_MAJ : la version déjà décompressée
 const NOM_PCK := "RealmsVersus.pck" ## 📦 le fichier du jeu seul (l'exe ne change presque jamais)
 
 var taille_zip := 0 ## 📦 octets annoncés par version.json pour le zip choisi (0 : inconnu), pour le pourcentage avec curl
+var sha_zip := "" ## 🔎 empreinte du zip annoncée par version.json ("" : inconnue)
+var code_curl := 0 ## 🛡️ code de sortie du dernier curl
 var sha_exe := "" ## 📦 empreinte de notre exe, calculée dans un fil à part
 var tache_sha := -1
 var version_en_attente := "" ## 📦 version.json lu avant la fin du calcul de l'empreinte
@@ -169,12 +173,14 @@ func _traiter_version(texte: String) -> void:
 	version_distante = String(json.get("version", "")).trim_prefix("v").trim_prefix("V")
 	url_zip = _url(String(json.get("windows", "")))
 	taille_zip = int(json.get("taille_windows", 0))
+	sha_zip = String(json.get("sha256_windows", ""))
 	# 📦 Même exe que sur le site : seul le fichier du jeu (deux fois plus léger) est téléchargé
 	var url_pck := _url(String(json.get("pck", "")))
 	var sha_site := String(json.get("exe_sha256", ""))
 	if url_pck != "" and sha_site != "" and sha_exe != "" and sha_site == sha_exe:
 		url_zip = url_pck
 		taille_zip = int(json.get("taille_pck", 0))
+		sha_zip = String(json.get("sha256_pck", ""))
 	if url_zip == "" or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
 	_telecharger()
@@ -185,6 +191,30 @@ func _url(brute: String) -> String:
 	if brute == "":
 		return ""
 	return brute if brute.begins_with("http") else SITE + "/" + brute.trim_prefix("/")
+
+
+## ⏯️ Où va le zip de la version en cours de téléchargement (à moitié reçu ou entier)
+func chemin_zip() -> String:
+	return "user://%s%s_%s.zip" % [DEBUT_ZIP, version_distante.validate_filename(), "pck" if url_zip.ends_with("-pck.zip") else "complet"]
+
+
+## ⏯️ Efface les morceaux des versions précédentes (et l'ancien « mise_a_jour.zip »)
+static func nettoyer_morceaux(garder: String) -> void:
+	for nom in DirAccess.get_files_at("user://"):
+		if nom != garder and nom.ends_with(".zip") and (nom.begins_with(DEBUT_ZIP) or nom == "mise_a_jour.zip"):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + nom))
+
+
+static func taille_fichier(chemin: String) -> int:
+	var fichier := FileAccess.open(chemin, FileAccess.READ)
+	return fichier.get_length() if fichier != null else 0
+
+
+func _montrer_avancement(recu: int) -> void:
+	if taille_zip > 0:
+		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, mini(100, int(100.0 * recu / taille_zip))]
+	else:
+		etiquette.text = "Téléchargement de la version %s… %d Mo" % [version_distante, int(recu / 1048576.0)]
 
 
 ## 📦 Empreinte SHA-256 de notre exe (dans un fil du WorkerThreadPool)
@@ -222,14 +252,25 @@ func _telecharger() -> void:
 	if FileAccess.file_exists(deja) and FileAccess.get_file_as_string(deja).strip_edges() == version_distante and dossier_jeu(dossier) != "":
 		_prete(dossier_jeu(dossier))
 		return
+	nettoyer_morceaux(chemin_zip().get_file())
+	var recu := taille_fichier(chemin_zip())
+	if taille_zip > 0 and recu == taille_zip:
+		_preparer() # ⏯️ (tout était arrivé, le jeu s'est fermé juste avant la décompression)
+		return
+	if taille_zip > 0 and recu > taille_zip:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin_zip()))
 	en_telechargement = true
+	_montrer_avancement(recu)
+	bouton.visible = false
+	bouton_plus_tard.visible = false
+	souhaite_visible = true
 	if via_curl:
-		_curl(url_zip, FICHIER_ZIP, _sur_zip_curl)
+		_curl(url_zip, chemin_zip(), _sur_zip_curl, 900, true)
 		return
 	http.request_completed.disconnect(_sur_derniere_version)
 	http.request_completed.connect(_sur_zip_recu)
 	http.timeout = 0.0
-	http.download_file = ProjectSettings.globalize_path(FICHIER_ZIP)
+	http.download_file = ProjectSettings.globalize_path(chemin_zip())
 	var erreur := http.request(url_zip, ["User-Agent: RealmsVersus"])
 	if erreur != OK:
 		_echec("Impossible de lancer le téléchargement (%d)" % erreur)
@@ -245,16 +286,12 @@ func _process(delta: float) -> void:
 	if pid_curl > 0:
 		tic += delta
 		if not OS.is_process_running(pid_curl):
-			var code := OS.get_process_exit_code(pid_curl)
+			code_curl = OS.get_process_exit_code(pid_curl)
 			pid_curl = -1
-			suite_curl.call(code == 0)
+			suite_curl.call(code_curl == 0)
 		elif en_telechargement and tic > 0.5:
 			tic = 0.0
-			var fichier := FileAccess.open(fichier_curl, FileAccess.READ)
-			if fichier != null and taille_zip > 0:
-				etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, mini(100, int(100.0 * fichier.get_length() / taille_zip))]
-			elif fichier != null:
-				etiquette.text = "Téléchargement de la version %s… %d Mo" % [version_distante, fichier.get_length() / 1048576]
+			_montrer_avancement(taille_fichier(fichier_curl))
 	elif en_telechargement and http != null and http.get_body_size() > 0:
 		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * http.get_downloaded_bytes() / http.get_body_size())]
 
@@ -262,7 +299,7 @@ func _process(delta: float) -> void:
 func _sur_zip_recu(resultat: int, code: int, _entetes: PackedStringArray, _corps: PackedByteArray) -> void:
 	if resultat != HTTPRequest.RESULT_SUCCESS and not via_curl:
 		via_curl = true # 🛡️ même repli que pour version.json
-		_curl(url_zip, FICHIER_ZIP, _sur_zip_curl)
+		_curl(url_zip, chemin_zip(), _sur_zip_curl)
 		return
 	en_telechargement = false
 	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
@@ -274,25 +311,32 @@ func _sur_zip_recu(resultat: int, code: int, _entetes: PackedStringArray, _corps
 func _sur_zip_curl(ok: bool) -> void:
 	en_telechargement = false
 	if not ok:
-		_echec("Téléchargement raté.")
+		if code_curl == 33:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin_zip())) # (reprise refusée : on repartira de zéro)
+		_echec("Téléchargement interrompu : il reprendra au prochain lancement.")
 		return
 	_preparer()
 
 
 ## 🛡️ Lance curl.exe (celui de Windows) pour écrire l'adresse dans le fichier ; « suite » est
 ## appelée à la fin avec true si tout s'est bien passé. Rien ne bloque : on surveille dans _process.
-func _curl(url: String, fichier: String, suite: Callable, max_temps := 900) -> void:
+## ⏯️ « reprendre » : garde le morceau déjà présent et ne demande que la suite.
+func _curl(url: String, fichier: String, suite: Callable, max_temps := 900, reprendre := false) -> void:
 	if pid_curl > 0:
 		return
 	fichier_curl = ProjectSettings.globalize_path(fichier)
-	if FileAccess.file_exists(fichier_curl):
+	if not reprendre and FileAccess.file_exists(fichier_curl):
 		DirAccess.remove_absolute(fichier_curl) # (un vieux reste ne doit pas passer pour la réponse)
 	suite_curl = suite
 	tic = 0.0
 	var exe := OS.get_environment("SystemRoot").path_join("System32/curl.exe")
 	if not FileAccess.file_exists(exe):
 		exe = "curl.exe"
-	pid_curl = OS.create_process(exe, ["-sSL", "--fail", "--max-time", str(max_temps), "-A", "RealmsVersus", "-H", "Cache-Control: no-cache", "-o", fichier_curl, url])
+	var options := PackedStringArray(["-sSL", "--fail", "--max-time", str(max_temps), "-A", "RealmsVersus", "-H", "Cache-Control: no-cache"])
+	if reprendre:
+		options.append_array(["-C", "-"])
+	options.append_array(["-o", fichier_curl, url])
+	pid_curl = OS.create_process(exe, options)
 	if pid_curl <= 0:
 		pid_curl = -1
 		suite.call(false)
@@ -301,14 +345,21 @@ func _curl(url: String, fichier: String, suite: Callable, max_temps := 900) -> v
 ## 🔄 Décompresse le zip reçu ; la version est alors prête à être installée à la fermeture
 func _preparer() -> void:
 	var dossier := ProjectSettings.globalize_path(DOSSIER_MAJ)
-	if not extraire(ProjectSettings.globalize_path(FICHIER_ZIP), dossier):
+	var zip := ProjectSettings.globalize_path(chemin_zip())
+	# 🔎 Un zip repris en plusieurs fois (ou coupé) ne s'installe que s'il est exactement celui du site
+	if sha_zip != "" and FileAccess.get_sha256(zip) != sha_zip:
+		DirAccess.remove_absolute(zip)
+		_echec("Téléchargement abîmé : il recommencera au prochain lancement.")
+		return
+	if not extraire(zip, dossier):
+		DirAccess.remove_absolute(zip)
 		_echec("Le zip de la mise à jour est illisible")
 		return
 	var source := dossier_jeu(dossier)
 	if source == "":
 		_echec("Pas de jeu dans ce zip")
 		return
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(FICHIER_ZIP)) # (le zip ne sert plus)
+	DirAccess.remove_absolute(zip) # (le zip ne sert plus)
 	var marque := FileAccess.open(dossier.path_join(FICHIER_VERSION_PRETE), FileAccess.WRITE)
 	if marque != null:
 		marque.store_string(version_distante)
@@ -325,6 +376,8 @@ func _prete(source: String) -> void:
 	etiquette.add_theme_color_override("font_color", VERT)
 	bouton.disabled = false
 	bouton_plus_tard.disabled = false
+	bouton.visible = true
+	bouton_plus_tard.visible = true
 	souhaite_visible = true
 	visible = _au_menu()
 
@@ -426,6 +479,8 @@ func _echec(texte: String) -> void:
 	print("🔄 Mise à jour : " + texte)
 	etiquette.text = texte
 	etiquette.add_theme_color_override("font_color", ROUGE)
+	bouton.visible = false # (rien à installer)
+	bouton_plus_tard.visible = true
 	bouton.disabled = false
 	bouton_plus_tard.disabled = false
 	souhaite_visible = true
