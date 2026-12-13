@@ -24,13 +24,15 @@ var chrono_actif := false
 var prolongation := false ## ⚡ mort subite en cours (mode temps, égalité à la fin du chrono)
 var gain_pieces := 0 ## 🪙 pièces gagnées par le joueur 1 à ce match (boutique)
 var defis_reussis: Array[String] = [] ## 🗓️ défis du jour réussis à ce match (textes)
-var gain_xp := 0 ## 🏅 XP gagnée à ce match
-var nouveau_niveau := 0 ## 🏅 niveau passé à ce match (0 sinon)
+var gain_xp := 0 ## 🏆 points de ligue gagnés à ce match
+var nouveau_palier := 0 ## 🏆 division ou ligue atteinte à ce match (0 sinon)
+var pieces_ligue := 0 ## 🪙 pièces données par une nouvelle ligue
 var nouveau_rang := {} ## 🏅 rang gagné avec ce combattant à ce match ({} sinon)
 var texte_rang := "" ## 🏅 progression de rang du joueur 1 après ce match ("" si non compté)
 var defi_semaine := {} ## 📅 {reussi, texte, niveau} si le défi de la semaine vient d'être réussi
 var arcade_bilan := {} ## 🕹️ voir Partie.arcade_resultat ({} hors Arcade)
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd") # 🪙 pour la pièce dessinée
+const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
 ## 🤝 Couleur des équipes en 2 contre 2 (voir aussi effets_personnage.gd)
 const COULEURS_EQUIPES := {1: Color("e0362e"), 2: Color("3f8cff")}
 
@@ -420,27 +422,31 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 		var scene_actuelle := get_tree().current_scene
 		var tutoriel: bool = scene_actuelle != null and scene_actuelle.scene_file_path.ends_with("tutoriel.tscn")
 		if not tutoriel and not Partie.en_entrainement():
+			var palier_avant: int = Partie.palier()
 			if Partie.arcade_actif:
-				# 🕹️ Arcade : les pièces et l'XP de l'étape (voir Partie.arcade_resultat)
+				# 🕹️ Arcade : les pièces et les points de l'étape (voir Partie.arcade_resultat)
 				arcade_bilan = Partie.arcade_resultat(victoire)
 				gain_pieces = int(arcade_bilan["pieces"])
 				gain_xp = int(arcade_bilan["xp"])
-				nouveau_niveau = int(arcade_bilan["niveau"])
+				nouveau_palier = int(arcade_bilan["niveau"])
 			else:
 				gain_pieces = Partie.calculer_gain(victoire)
 				Partie.gagner_pieces(gain_pieces)
 				gain_xp = Partie.calculer_xp(victoire)
-				nouveau_niveau = Partie.gagner_xp(gain_xp) # 🏅 (0 si on reste au même niveau)
+				nouveau_palier = Partie.gagner_xp(gain_xp) # 🏅 (0 si on reste dans la même division)
 			# 🗓️ Les défis du jour (5 pièces chacun), vérifiés sur ce match
 			defis_reussis = Partie.verifier_defis(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
 			gain_pieces += defis_reussis.size() * Partie.PIECES_DEFI
-			# 📅 Le défi de la semaine (80 pièces, 300 XP et une étoile quand il est réussi)
+			# 📅 Le défi de la semaine (80 pièces, 300 points et une étoile quand il est réussi)
 			defi_semaine = Partie.verifier_defi_semaine(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, bool(arcade_bilan.get("fini", false)))
 			if bool(defi_semaine.get("reussi", false)):
 				gain_pieces += Partie.PIECES_DEFI_SEMAINE
 				gain_xp += Partie.XP_DEFI_SEMAINE
 				if int(defi_semaine["niveau"]) > 0:
-					nouveau_niveau = int(defi_semaine["niveau"])
+					nouveau_palier = int(defi_semaine["niveau"])
+			# 🪙 Une nouvelle ligue rapporte des pièces (déjà données par Partie.gagner_xp)
+			pieces_ligue = Partie.Ligues.pieces_promotion(palier_avant, Partie.palier())
+			gain_pieces += pieces_ligue
 	get_tree().paused = true
 	_splash_fin()
 	await get_tree().create_timer(1.6).timeout
@@ -507,9 +513,9 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	var couleur: Color = gagnant.couleur if gagnant != null else ACCENT
 	if gagnant != null and gagnant.equipe != 0:
 		couleur = COULEURS_EQUIPES.get(gagnant.equipe, couleur)
-	# 📊 Lignes en plus sous le nom (pièces, défis, XP, niveau, rang, semaine, Arcade) : le
+	# 📊 Lignes en plus sous le nom (pièces, défis, points, ligue, rang, semaine, Arcade) : le
 	# bandeau s'épaissit pour qu'elles restent dessus au lieu de déborder sur le décor
-	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_niveau > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false)))
+	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false)))
 	if not arcade_bilan.is_empty():
 		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
 	var hauteur_bandeau := 220.0 + float(lignes_en_plus) * 30.0
@@ -615,18 +621,17 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		_ombrer(ligne_defi.get_meta("etiquette"), 1)
 		colonne.add_child(ligne_defi)
 	if gain_xp > 0:
-		# 🏅 L'XP du match, et où on en est dans le niveau
-		var progres: Array[int] = Partie.progres_niveau()
-		_ligne_resultat(colonne, "+%d XP  ·  niveau %d %s  (%d / %d)" % [gain_xp, Partie.niveau(), Partie.titre(), progres[0], progres[1]], 19, Color("9fd0ff"))
-	if nouveau_niveau > 0:
-		_ligne_resultat(colonne, "Niveau %d atteint : %s !" % [nouveau_niveau, Partie.titre_du_niveau(nouveau_niveau)], 24, ACCENT)
+		# 🏆 Les points du match, et où on en est dans la division
+		_ligne_resultat(colonne, "+%d points  ·  Ligue %s  (%s)" % [gain_xp, Partie.nom_ligue(), Partie.texte_points()], 19, Color("9fd0ff"))
+	if nouveau_palier > 0:
+		_ligne_promotion(colonne)
 	if not nouveau_rang.is_empty():
 		var couleur_rang: Color = nouveau_rang["couleur"]
 		_ligne_resultat(colonne, "Rang %s avec %s !" % [String(nouveau_rang["nom"]), premier.nom_affiche()], 22, couleur_rang)
 	if texte_rang != "":
 		_ligne_resultat(colonne, texte_rang, 19, Color(0.85, 0.85, 0.9))
 	if bool(defi_semaine.get("reussi", false)):
-		_ligne_resultat(colonne, "Défi de la semaine réussi : %s  (+%d pièces, +%d XP, 1 étoile)" % [String(defi_semaine["texte"]), Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE], 19, Color("ffd36b"))
+		_ligne_resultat(colonne, "Défi de la semaine réussi : %s  (+%d pièces, +%d points, 1 étoile)" % [String(defi_semaine["texte"]), Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE], 19, Color("ffd36b"))
 	if not arcade_bilan.is_empty():
 		# 🕹️ Où en est l'Arcade : étape réussie et la suivante, Arcade finie (record ?) ou perdue
 		var texte_arcade := ""
@@ -735,7 +740,24 @@ func _plaque_fin(texte: String, action: Callable) -> PanelContainer:
 	return plaque
 
 
-## 📊 Une ligne de texte de plus dans la colonne des résultats (XP, niveau, rang, Arcade…)
+## 🏆 « Promotion : Ligue Marée III ! (+20 pièces) », avec l'écusson gagné devant
+func _ligne_promotion(colonne: VBoxContainer) -> void:
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 10)
+	var place := Control.new()
+	place.custom_minimum_size = Vector2(40.0, 34.0)
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var palier := nouveau_palier
+	place.draw.connect(func() -> void: ECUSSON.dessiner(place, Vector2(19.0, 17.0), 18.0, palier))
+	rangee.add_child(place)
+	colonne.add_child(rangee)
+	var texte: String = "Promotion : Ligue %s !" % Partie.Ligues.nom(palier)
+	if pieces_ligue > 0:
+		texte += "  (+%d pièces)" % pieces_ligue
+	_ligne_resultat(rangee, texte, 24, ACCENT)
+
+
+## 📊 Une ligne de texte de plus dans la colonne des résultats (points, ligue, rang, Arcade…)
 func _ligne_resultat(parent: Node, texte: String, taille: int, couleur: Color) -> void:
 	var ligne := Label.new()
 	ligne.text = texte

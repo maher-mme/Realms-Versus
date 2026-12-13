@@ -229,7 +229,7 @@ func _rafraichir() -> void:
 	var semaine: Dictionary = Partie.defi_de_la_semaine()
 	var fait_semaine := bool(semaine["fait"])
 	var etat := "•  réussi" if fait_semaine else "(%d / %d)" % [int(semaine["progres"]), int(semaine["param"])]
-	ligne_semaine.text = "Défi de la semaine (+%d pièces, +%d XP, 1 étoile) :  %s  %s" % [Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE, String(semaine["texte"]), etat]
+	ligne_semaine.text = "Défi de la semaine (+%d pièces, +%d points, 1 étoile) :  %s  %s" % [Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE, String(semaine["texte"]), etat]
 	ligne_semaine.add_theme_color_override("font_color", VERT if fait_semaine else Color("ffd36b"))
 	for k in cartes.size():
 		var c: Dictionary = cartes[k]

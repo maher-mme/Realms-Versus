@@ -53,7 +53,7 @@ func _ready() -> void:
 	etapes.add_theme_color_override("font_color", ORANGE)
 	colonne.add_child(etapes)
 	var gains := Label.new()
-	gains.text = "+%d pièces et +%d XP par combat gagné, +%d pièces et +%d XP pour le boss. Perdre termine l'Arcade." % [Partie.PIECES_ETAPE_ARCADE, Partie.XP_ETAPE_ARCADE, Partie.PIECES_ARCADE_FINIE, Partie.XP_ARCADE_FINIE]
+	gains.text = "+%d pièces et +%d points de ligue par combat gagné, +%d pièces et +%d points pour le boss. Perdre termine l'Arcade." % [Partie.PIECES_ETAPE_ARCADE, Partie.XP_ETAPE_ARCADE, Partie.PIECES_ARCADE_FINIE, Partie.XP_ARCADE_FINIE]
 	gains.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gains.add_theme_font_size_override("font_size", 14)
 	gains.add_theme_color_override("font_color", GRIS)

@@ -126,7 +126,10 @@ var plein_ecran := false
 var tactile := 0 ## 📱 commandes tactiles : 0 auto (si écran tactile), 1 oui, 2 non
 var code_sauvegarde := "" ## ☁️ code de la sauvegarde partagée (voir scripts/sauvegarde_en_ligne.gd)
 var sauvegarde_en_ligne: Node = null
+var classement: Node = null ## 🏆 classement de la semaine (en_ligne/classement.gd)
 const SCRIPT_SAUVEGARDE := preload("res://scripts/sauvegarde_en_ligne.gd")
+const SCRIPT_CLASSEMENT := preload("res://en_ligne/classement.gd")
+const Ligues := preload("res://scripts/ligues.gd")
 var commandes_tactiles: CanvasLayer = null ## 📱 voir scripts/commandes_tactiles.gd
 const SCRIPT_TACTILE := preload("res://scripts/commandes_tactiles.gd")
 const SCRIPT_MISE_A_JOUR := preload("res://scripts/mise_a_jour.gd")
@@ -222,6 +225,9 @@ func _ready() -> void:
 	sauvegarde_en_ligne = SCRIPT_SAUVEGARDE.new()
 	sauvegarde_en_ligne.name = "SauvegardeEnLigne"
 	add_child(sauvegarde_en_ligne)
+	classement = SCRIPT_CLASSEMENT.new()
+	classement.name = "Classement"
+	add_child(classement)
 	# 🔄 Mise à jour (Windows) : ici et pas dans le menu, pour qu'un téléchargement survive aux
 	# changements de scène (il était tué dès qu'on lançait un combat)
 	var calque_maj := CanvasLayer.new()
@@ -380,6 +386,8 @@ func _prendre_reglages(reglages: ConfigFile) -> void:
 	arcade_records = json_records if json_records is Array else []
 	var json_semaine: Variant = JSON.parse_string(String(reglages.get_value("defis", "semaine", "{}")))
 	defi_semaine = json_semaine if json_semaine is Dictionary else {}
+	var json_ligue: Variant = JSON.parse_string(String(reglages.get_value("progression", "ligue_semaine", "{}")))
+	ligue_semaine = json_ligue if json_ligue is Dictionary else {}
 	defis_date = String(reglages.get_value("defis", "date", ""))
 	matchs_du_jour = int(reglages.get_value("defis", "matchs", 0))
 	var json_defis: Variant = JSON.parse_string(String(reglages.get_value("defis", "json", "[]")))
@@ -575,6 +583,7 @@ func _sauver_reglages() -> void:
 	reglages.set_value("progression", "pieces", pieces)
 	reglages.set_value("progression", "xp", xp)
 	reglages.set_value("progression", "etoiles", etoiles)
+	reglages.set_value("progression", "ligue_semaine", JSON.stringify(ligue_semaine))
 	reglages.set_value("arcade", "finies", arcade_finies)
 	reglages.set_value("arcade", "records", JSON.stringify(arcade_records))
 	reglages.set_value("defis", "semaine", JSON.stringify(defi_semaine))
@@ -801,60 +810,64 @@ func bot_expert_present() -> bool:
 	return false
 
 
-# 🏅 --- Progression : XP, niveaux, titres, rangs par combattant ---------------------------
+# 🏅 --- Progression : points, ligues, rangs par combattant --------------------------------
+# 🏆 Les ligues (scripts/ligues.gd) ont remplacé les niveaux et leurs titres : « xp » garde tous les
+# points gagnés depuis le début, un palier (1 à 24) = une division d'une ligue.
 
 const XP_VICTOIRE := 40
 const XP_DEFAITE := 15
 const XP_ETAPE_ARCADE := 30
 const XP_ARCADE_FINIE := 150
 const XP_DEFI_SEMAINE := 300
-## 🏅 Titre porté à partir d'un niveau : [niveau, titre] (le dernier atteint s'affiche)
-const TITRES := [[1, "Novice"], [2, "Apprenti"], [4, "Bagarreur"], [6, "Combattant"], [8, "Vétéran"], [10, "Champion"], [13, "Maître"], [16, "Légende"], [20, "Mythe"]]
 ## 🏅 Rang d'un combattant d'après tes victoires avec lui : [victoires, nom, couleur]
 const RANGS := [[3, "Bronze", Color("d08a4a")], [10, "Argent", Color("cfd3e0")], [25, "Or", Color("f2c14e")], [60, "Diamant", Color("8ef0ff")]]
-var xp := 0 ## 🏅 points d'expérience (enregistrés)
+var xp := 0 ## 🏅 points gagnés depuis le début (enregistrés) ; ils ne baissent jamais
 var etoiles := 0 ## ⭐ défis de la semaine réussis (enregistrés)
+var ligue_semaine := {} ## 🏆 {semaine, points, jeton, finie} : voir en_ligne/classement.gd (enregistré)
 
 
-## 🏅 XP qu'il faut pour passer du niveau n au suivant : 120 au niveau 1, puis 40 de plus par niveau
-static func xp_du_niveau(n: int) -> int:
+## 🏆 Points qu'il faut pour passer du palier n au suivant : 120 au premier, puis 40 de plus à chaque fois
+static func points_du_palier(n: int) -> int:
 	return 80 + 40 * maxi(n, 1)
 
 
-## 🏅 Niveau atteint avec un total de points (1 au départ)
-static func niveau_pour(points: int) -> int:
+## 🏆 Palier atteint avec un total de points (1 au départ, 24 au plus)
+static func palier_pour(points: int) -> int:
 	var n := 1
 	var reste := maxi(points, 0)
-	while reste >= xp_du_niveau(n):
-		reste -= xp_du_niveau(n)
+	while n < Ligues.palier_max() and reste >= points_du_palier(n):
+		reste -= points_du_palier(n)
 		n += 1
 	return n
 
 
-func niveau() -> int:
-	return niveau_pour(xp)
+func palier() -> int:
+	return palier_pour(xp)
 
 
-## 🏅 [points déjà faits dans le niveau en cours, points que demande ce niveau]
-func progres_niveau() -> Array[int]:
+## 🏆 [points déjà faits dans le palier en cours, points qu'il demande] ; [1, 1] tout en haut
+func progres_palier() -> Array[int]:
 	var n := 1
 	var reste := maxi(xp, 0)
-	while reste >= xp_du_niveau(n):
-		reste -= xp_du_niveau(n)
+	while n < Ligues.palier_max() and reste >= points_du_palier(n):
+		reste -= points_du_palier(n)
 		n += 1
-	return [reste, xp_du_niveau(n)]
+	if n >= Ligues.palier_max():
+		return [1, 1]
+	return [reste, points_du_palier(n)]
 
 
-static func titre_du_niveau(n: int) -> String:
-	var t := String(TITRES[0][1])
-	for paire in TITRES:
-		if n >= int(paire[0]):
-			t = String(paire[1])
-	return t
+## 🏆 « Marée II »
+func nom_ligue() -> String:
+	return Ligues.nom(palier())
 
 
-func titre() -> String:
-	return titre_du_niveau(niveau())
+## 🏆 « 120 / 200 points », ou le total tout en haut du chemin
+func texte_points() -> String:
+	if palier() >= Ligues.palier_max():
+		return "%d points" % xp
+	var progres := progres_palier()
+	return "%d / %d points" % [progres[0], progres[1]]
 
 
 ## 🏅 Ce que rapporte un match normal (en ligne : moitié en plus)
@@ -863,12 +876,15 @@ func calculer_xp(victoire: bool) -> int:
 	return int(n * 1.5) if en_ligne else n
 
 
-## 🏅 Ajoute des points ; renvoie le nouveau niveau si on vient d'en passer un, sinon 0
+## 🏆 Ajoute des points (au total et au classement de la semaine), donne les pièces d'une nouvelle
+## ligue ; renvoie le nouveau palier si on vient d'en passer un, sinon 0
 func gagner_xp(n: int) -> int:
-	var avant := niveau()
+	var avant := palier()
 	xp += maxi(n, 0)
+	pieces += Ligues.pieces_promotion(avant, palier())
+	classement.ajouter(n)
 	_sauver_reglages()
-	return niveau() if niveau() > avant else 0
+	return palier() if palier() > avant else 0
 
 
 ## 🏅 Rang d'un combattant : {nom ("" si aucun encore), couleur, victoires, suivant (victoires
@@ -975,7 +991,7 @@ func tirer_defi_semaine(cle: String) -> Dictionary:
 
 
 ## 📅 Après un vrai match (ou une Arcade terminée) : avance le défi de la semaine ; s'il vient
-## d'être réussi, donne ses pièces, son XP et une étoile, et renvoie {reussi, texte, niveau}
+## d'être réussi, donne ses pièces, ses points et une étoile, et renvoie {reussi, texte, niveau}
 func verifier_defi_semaine(id_perso: String, victoire: bool, ko_donnes: int, ko_recus: int, arcade_finie: bool) -> Dictionary:
 	var d := defi_de_la_semaine()
 	if bool(d["fait"]):
@@ -1127,8 +1143,8 @@ func arcade_etape_suivante() -> void:
 	arcade_lancer_etape()
 
 
-## 🕹️ Fin d'un combat d'Arcade : pièces et XP de l'étape (plus la prime si c'était le boss),
-## record noté ; renvoie {pieces, xp, niveau (nouveau niveau ou 0), fini, perdu, record (place 1 à 5 ou 0)}
+## 🕹️ Fin d'un combat d'Arcade : pièces et points de l'étape (plus la prime si c'était le boss),
+## record noté ; renvoie {pieces, xp, niveau (nouveau palier de ligue ou 0), fini, perdu, record (place 1 à 5 ou 0)}
 func arcade_resultat(victoire: bool) -> Dictionary:
 	var r := {"pieces": 0, "xp": 0, "niveau": 0, "fini": false, "perdu": not victoire, "record": 0}
 	if not arcade_actif or not victoire:

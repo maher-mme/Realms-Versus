@@ -1,7 +1,7 @@
 extends SceneTree
-## 🧪 Progression : XP / niveaux / titres, rangs par combattant, défi de la semaine (numéro de
+## 🧪 Progression : points et ligues, rangs par combattant, défi de la semaine (numéro de
 ## semaine, tirage stable, avancement, récompense une seule fois), Arcade (tirage des étapes,
-## réglages de l'étape, pièces et XP, records, réglages rendus). Rien n'est enregistré.
+## réglages de l'étape, pièces et points, records, réglages rendus). Rien n'est enregistré.
 ##   Godot_console.exe --headless --path . --script res://outils/tests/verif_progression.gd
 
 var rates := 0
@@ -23,15 +23,14 @@ func _lancer() -> void:
 	partie.arcade_finies = 0
 	partie.en_ligne = false
 
-	# 🏅 Niveaux et titres
-	_verifier("niveau 1 Novice au départ", partie.niveau() == 1 and partie.titre() == "Novice")
-	_verifier("120 XP = niveau 2 (119 : niveau 1)", partie.niveau_pour(120) == 2 and partie.niveau_pour(119) == 1)
-	_verifier("niveau 4 et 5 : Bagarreur, 20 : Mythe", partie.titre_du_niveau(4) == "Bagarreur" and partie.titre_du_niveau(5) == "Bagarreur" and partie.titre_du_niveau(20) == "Mythe")
+	# 🏆 Paliers de ligue (les noms et le classement : verif_ligues.gd)
+	_verifier("palier 1, Brindille III au départ", partie.palier() == 1 and partie.nom_ligue() == "Brindille III")
+	_verifier("120 points = palier 2 (119 : palier 1)", partie.palier_pour(120) == 2 and partie.palier_pour(119) == 1)
 	var passe: int = partie.gagner_xp(130)
-	_verifier("passer un niveau est signalé (%d), rester non" % passe, passe == 2 and partie.gagner_xp(10) == 0)
-	var progres: Array = partie.progres_niveau()
-	_verifier("progrès dans le niveau 2 : 20 / 160 (%s)" % [progres], progres[0] == 20 and progres[1] == 160)
-	_verifier("XP d'un match : 40 gagné, 15 perdu", partie.calculer_xp(true) == 40 and partie.calculer_xp(false) == 15)
+	_verifier("passer un palier est signalé (%d), rester non" % passe, passe == 2 and partie.gagner_xp(10) == 0)
+	var progres: Array = partie.progres_palier()
+	_verifier("progrès dans le palier 2 : 20 / 160 (%s)" % [progres], progres[0] == 20 and progres[1] == 160)
+	_verifier("points d'un match : 40 gagné, 15 perdu", partie.calculer_xp(true) == 40 and partie.calculer_xp(false) == 15)
 	partie.en_ligne = true
 	_verifier("en ligne : 60 / 22", partie.calculer_xp(true) == 60 and partie.calculer_xp(false) == 22)
 	partie.en_ligne = false
@@ -70,7 +69,7 @@ func _lancer() -> void:
 	var v0: Dictionary = partie.verifier_defi_semaine("zahir", false, 2, 0, false)
 	_verifier("une défaite ne compte pas", not bool(v0["reussi"]) and int(partie.defi_semaine["progres"]) == 6)
 	var v2: Dictionary = partie.verifier_defi_semaine("zahir", true, 2, 0, false)
-	_verifier("7e victoire : réussi, +%d pièces, +%d XP, 1 étoile" % [partie.PIECES_DEFI_SEMAINE, partie.XP_DEFI_SEMAINE], bool(v2["reussi"]) and partie.pieces == partie.PIECES_DEFI_SEMAINE and partie.xp == xp_avant + partie.XP_DEFI_SEMAINE and partie.etoiles == 1)
+	_verifier("7e victoire : réussi, +%d pièces, +%d points, 1 étoile" % [partie.PIECES_DEFI_SEMAINE, partie.XP_DEFI_SEMAINE], bool(v2["reussi"]) and partie.pieces == partie.PIECES_DEFI_SEMAINE and partie.xp == xp_avant + partie.XP_DEFI_SEMAINE and partie.etoiles == 1)
 	var v3: Dictionary = partie.verifier_defi_semaine("zahir", true, 2, 0, false)
 	_verifier("réussi une seule fois", not bool(v3["reussi"]) and partie.pieces == partie.PIECES_DEFI_SEMAINE and partie.etoiles == 1)
 	partie.defi_semaine = {"semaine": partie.semaine_actuelle(), "type": "persos", "param": 2, "texte": "Gagne avec 2 combattants différents", "progres": 0, "liste": [], "fait": false}
@@ -117,7 +116,7 @@ func _lancer() -> void:
 	partie.arcade_etape = 0
 	partie.pieces = 0
 	var b1: Dictionary = partie.arcade_resultat(true)
-	_verifier("étape gagnée : +%d pièces, +%d XP, pas finie" % [partie.PIECES_ETAPE_ARCADE, partie.XP_ETAPE_ARCADE], int(b1["pieces"]) == partie.PIECES_ETAPE_ARCADE and int(b1["xp"]) == partie.XP_ETAPE_ARCADE and not bool(b1["fini"]) and partie.pieces == partie.PIECES_ETAPE_ARCADE)
+	_verifier("étape gagnée : +%d pièces, +%d points, pas finie" % [partie.PIECES_ETAPE_ARCADE, partie.XP_ETAPE_ARCADE], int(b1["pieces"]) == partie.PIECES_ETAPE_ARCADE and int(b1["xp"]) == partie.XP_ETAPE_ARCADE and not bool(b1["fini"]) and partie.pieces == partie.PIECES_ETAPE_ARCADE)
 	var b0: Dictionary = partie.arcade_resultat(false)
 	_verifier("étape perdue : rien, perdu", int(b0["pieces"]) == 0 and bool(b0["perdu"]) and partie.pieces == partie.PIECES_ETAPE_ARCADE)
 	partie.arcade_etape = etapes - 1
@@ -132,7 +131,7 @@ func _lancer() -> void:
 		partie.arcade_resultat(true)
 	_verifier("jamais plus de %d records, le pire sort (%d)" % [partie.ARCADE_RECORDS_MAX, partie.arcade_records.size()], partie.arcade_records.size() == partie.ARCADE_RECORDS_MAX and float(partie.arcade_records[partie.ARCADE_RECORDS_MAX - 1]["temps"]) == 402.0)
 	_verifier("temps en texte", partie.temps_texte(48.0) == "48 s" and partie.temps_texte(272.0) == "4 min 32 s" and partie.temps_texte(605.0) == "10 min 05 s")
-	_verifier("description d'étape (%s)" % partie.arcade_description_etape(etapes - 1), partie.arcade_description_etape(etapes - 1).begins_with("Roi Demon (Expert) sur "))
+	_verifier("description d'étape (%s)" % partie.arcade_description_etape(etapes - 1), partie.arcade_description_etape(etapes - 1).begins_with("Roi démon (Expert) sur "))
 	partie.arcade_terminer()
 	_verifier("réglages rendus : 4 joueurs, entraînement, 5 vies, équipes, bots Expert, Ghost", not partie.arcade_actif and partie.nombre_joueurs == 4 and partie.mode_jeu == 2 and partie.vies == 5 and partie.equipes and partie.niveaux_bots[0] == 4 and partie.choix_bots[0] == "ghost" and partie.joueur1 == "zahir")
 

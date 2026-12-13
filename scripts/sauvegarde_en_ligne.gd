@@ -16,9 +16,10 @@ const ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const LONGUEUR_CODE := 16
 const DELAI_ENVOI := 3.0 ## s après le dernier enregistrement local
 const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos", "tutoriel_fait", "defis_date", "matchs_du_jour", "defis", "pseudo", "pseudo_reserve",
-	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine"] # 🏅 progression et Arcade (depuis la 1.13)
+	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine", # 🏅 progression et Arcade (depuis la 1.13)
+	"ligue_semaine"] # 🏆 classement de la semaine (depuis la 1.37)
 ## 🗓️ Ces champs changent tout seuls chaque jour : ils sont envoyés, mais ne rendent pas notre partie « plus récente »
-const CHAMPS_DU_JOUR := ["defis_date", "matchs_du_jour", "defis", "defi_semaine"]
+const CHAMPS_DU_JOUR := ["defis_date", "matchs_du_jour", "defis", "defi_semaine", "ligue_semaine"]
 const DELAI_REESSAI := 30.0 ## s avant un nouvel essai quand la base ne répond pas
 const ECART_DATES := 0.01 ## s : deux dates plus proches sont la même (le JSON arrondit les décimales)
 
@@ -301,6 +302,13 @@ func _depaqueter(p: Dictionary) -> void:
 			"defi_semaine":
 				if valeur is Dictionary:
 					Partie.defi_semaine = valeur
+			"ligue_semaine":
+				if valeur is Dictionary:
+					# 🔐 Un jeton déjà tiré ici n'est jamais perdu : sans lui, la base refuse mon score
+					var jeton := String(Partie.ligue_semaine.get("jeton", ""))
+					Partie.ligue_semaine = valeur
+					if jeton != "" and String(Partie.ligue_semaine.get("jeton", "")) == "":
+						Partie.ligue_semaine["jeton"] = jeton
 			"tutoriel_fait", "pseudo_reserve":
 				Partie.set(champ, bool(valeur) or bool(Partie.get(champ)))
 			"stats_persos":

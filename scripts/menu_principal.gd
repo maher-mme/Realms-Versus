@@ -23,6 +23,7 @@ const ENTREES := [
 	["Paramètres", "parametres", "liste"],
 	["Tutoriel", "tutoriel", "bas"],
 	["Nouveautés", "nouveautes", "carte"],
+	["Ligues", "ligues", "carte"],
 	["Jouer en local", "local", "sous"],
 	["Arcade", "arcade", "sous"],
 	["Jouer en ligne", "en_ligne", "sous"],
@@ -30,8 +31,11 @@ const ENTREES := [
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/arcade.gd")
+const SCRIPT_LIGUES := preload("res://scripts/panneau_ligues.gd")
+const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
 const SCRIPT_NOUVEAUTES := preload("res://scripts/nouveautes.gd")
 ## 🏠 Taille de police et largeur des boutons selon l'emplacement
+const LARGEUR_CARTE_LIGUE := 250.0
 const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "sous": [30, 380.0]}
 
 @onready var titre: Label = $UI/Titre
@@ -61,9 +65,13 @@ var version: Label = null ## 🎨 petite ligne en bas à gauche
 var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/boutique.gd
 var panneau_en_ligne: PanelContainer = null ## 🌐 voir en_ligne/en_ligne.gd
 var panneau_arcade: PanelContainer = null ## 🕹️ voir scripts/arcade.gd
-var cadre_niveau: VBoxContainer = null ## 🏅 niveau, titre et barre d'XP sous les pièces
-var texte_niveau: Label = null
-var barre_xp: ColorRect = null
+var panneau_ligues: PanelContainer = null ## 🏆 voir scripts/panneau_ligues.gd
+var carte_ligue: PanelContainer = null ## 🏆 la carte en haut à droite : écusson, ligue, points
+var texte_ligue: Label = null
+var sous_texte_ligue: Label = null
+var dessin_ligue: Control = null
+var barre_ligue: ColorRect = null
+var message_podium: PanelContainer = null ## 🏆 « 2e de la semaine passée : +40 pièces »
 var compteur_pieces: Label = null ## 🪙 solde affiché en haut à droite
 var cadre_pieces: HBoxContainer = null ## 🪙 la pièce dessinée + le solde
 
@@ -78,7 +86,7 @@ func _ready() -> void:
 	var parents := {"liste": liste, "bas": bas, "sous": sous_menu}
 	for i in ENTREES.size():
 		if ENTREES[i][2] == "carte":
-			boutons.append(_carte_nouveautes(i))
+			boutons.append(_carte_nouveautes(i) if ENTREES[i][1] == "nouveautes" else _carte_ligue(i))
 		else:
 			boutons.append(_bouton(ENTREES[i][0], i, parents[ENTREES[i][2]], ENTREES[i][2]))
 	# 🏠 L'aide du sous-menu, après ses boutons
@@ -103,6 +111,7 @@ func _ready() -> void:
 	_construire_boutique()
 	_construire_en_ligne()
 	_construire_arcade()
+	_construire_ligues()
 	_construire_nouveautes()
 	_styliser_titre()
 	_disposer()
@@ -282,6 +291,11 @@ func _disposer() -> void:
 		var gauche_titre := (vue.x - largeur_titre) * 0.5
 		var facteur_carte := clampf((gauche_titre - 60.0) / 270.0, 0.5, 1.0)
 		carte_nouveautes.scale = Vector2(facteur_carte, facteur_carte)
+		if carte_ligue != null:
+			# 🏆 Pareil à droite : la carte de la ligue rétrécit vers le coin
+			var facteur_ligue := clampf((gauche_titre - 44.0) / LARGEUR_CARTE_LIGUE, 0.5, 1.0)
+			carte_ligue.pivot_offset = Vector2(LARGEUR_CARTE_LIGUE, 0.0)
+			carte_ligue.scale = Vector2(facteur_ligue, facteur_ligue)
 	for colonne: VBoxContainer in [liste, sous_menu]:
 		colonne.offset_top = bas_titre + 42.0
 		colonne.offset_bottom = colonne.offset_top
@@ -415,8 +429,10 @@ func _montrer_menu(visible_menu: bool) -> void:
 		socle.visible = visible_menu
 	if cadre_pieces != null:
 		cadre_pieces.visible = visible_menu
-	if cadre_niveau != null:
-		cadre_niveau.visible = visible_menu
+	if carte_ligue != null:
+		carte_ligue.visible = visible_menu and not sous_menu_ouvert
+	if message_podium != null:
+		message_podium.visible = visible_menu
 	if ornement != null:
 		ornement.visible = visible_menu
 		version.visible = visible_menu
@@ -489,52 +505,20 @@ func _construire_boutique() -> void:
 	compteur_pieces.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
 	compteur_pieces.add_theme_constant_override("outline_size", 8)
 	$UI.add_child(cadre_pieces)
-	# 🏅 Niveau et titre sous les pièces, avec une petite barre d'XP
-	cadre_niveau = VBoxContainer.new()
-	cadre_niveau.name = "Niveau"
-	cadre_niveau.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	cadre_niveau.offset_left = -360.0
-	cadre_niveau.offset_right = -24.0
-	cadre_niveau.offset_top = 54.0
-	cadre_niveau.offset_bottom = 90.0
-	cadre_niveau.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	cadre_niveau.add_theme_constant_override("separation", 3)
-	texte_niveau = Label.new()
-	texte_niveau.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	texte_niveau.add_theme_font_size_override("font_size", 17)
-	texte_niveau.add_theme_color_override("font_color", Color(0.93, 0.91, 0.97))
-	texte_niveau.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
-	texte_niveau.add_theme_constant_override("outline_size", 6)
-	cadre_niveau.add_child(texte_niveau)
-	var porte := HBoxContainer.new()
-	porte.alignment = BoxContainer.ALIGNMENT_END
-	var zone := Control.new()
-	zone.custom_minimum_size = Vector2(160.0, 6.0)
-	var fond_xp := ColorRect.new()
-	fond_xp.color = Color(1.0, 1.0, 1.0, 0.18)
-	fond_xp.size = Vector2(160.0, 6.0)
-	zone.add_child(fond_xp)
-	barre_xp = ColorRect.new()
-	barre_xp.color = ACCENT
-	barre_xp.size = Vector2(0.0, 6.0)
-	zone.add_child(barre_xp)
-	porte.add_child(zone)
-	cadre_niveau.add_child(porte)
-	$UI.add_child(cadre_niveau)
 	_rafraichir_pieces()
 
 
 func _rafraichir_pieces() -> void:
 	var n: int = Partie.pieces
 	compteur_pieces.text = "%d pièce%s" % [n, "" if n == 1 else "s"]
-	if texte_niveau != null:
-		# 🏅 « Niveau 3  ·  Bagarreur  ·  2 étoiles » et la barre d'XP du niveau en cours
-		var progres: Array[int] = Partie.progres_niveau()
-		var etoiles := ""
-		if Partie.etoiles > 0:
-			etoiles = "  ·  %d étoile%s" % [Partie.etoiles, "" if Partie.etoiles == 1 else "s"]
-		texte_niveau.text = "Niveau %d  ·  %s%s" % [Partie.niveau(), Partie.titre(), etoiles]
-		barre_xp.size.x = 160.0 * float(progres[0]) / float(maxi(progres[1], 1))
+	if carte_ligue != null:
+		# 🏆 « Marée II », « 120 / 200 points » et la barre de la division en cours
+		var progres: Array[int] = Partie.progres_palier()
+		texte_ligue.text = "Ligue %s" % Partie.nom_ligue()
+		sous_texte_ligue.text = Partie.texte_points()
+		barre_ligue.color = Partie.Ligues.couleur(Partie.palier())
+		barre_ligue.size.x = 150.0 * float(progres[0]) / float(maxi(progres[1], 1))
+		dessin_ligue.queue_redraw()
 
 
 func _ouvrir_boutique() -> void:
@@ -570,6 +554,138 @@ func _fermer_arcade() -> void:
 	panneau_arcade.visible = false
 	_montrer_menu(true)
 	_rafraichir_pieces()
+
+
+## 🏆 La carte de ta ligue, sous les pièces : elle se choisit et se valide comme un bouton du menu
+func _carte_ligue(index: int) -> PanelContainer:
+	carte_ligue = PanelContainer.new()
+	carte_ligue.name = "CarteLigue"
+	carte_ligue.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	carte_ligue.custom_minimum_size = Vector2(LARGEUR_CARTE_LIGUE, 0.0)
+	carte_ligue.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	carte_ligue.offset_left = -20.0 - LARGEUR_CARTE_LIGUE
+	carte_ligue.offset_right = -20.0
+	carte_ligue.offset_top = 60.0
+	carte_ligue.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 12)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte_ligue.add_child(rangee)
+	dessin_ligue = Control.new()
+	dessin_ligue.custom_minimum_size = Vector2(56.0, 60.0)
+	dessin_ligue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dessin_ligue.draw.connect(func() -> void: ECUSSON.dessiner(dessin_ligue, Vector2(28.0, 30.0), 26.0, Partie.palier()))
+	rangee.add_child(dessin_ligue)
+	var colonne := VBoxContainer.new()
+	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+	colonne.add_theme_constant_override("separation", 2)
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(colonne)
+	texte_ligue = Label.new()
+	texte_ligue.add_theme_font_size_override("font_size", 18)
+	colonne.add_child(texte_ligue)
+	var zone := Control.new()
+	zone.custom_minimum_size = Vector2(150.0, 7.0)
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(zone)
+	var fond := ColorRect.new()
+	fond.color = Color(1.0, 1.0, 1.0, 0.18)
+	fond.size = Vector2(150.0, 7.0)
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.add_child(fond)
+	barre_ligue = ColorRect.new()
+	barre_ligue.size = Vector2(0.0, 7.0)
+	barre_ligue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.add_child(barre_ligue)
+	sous_texte_ligue = Label.new()
+	sous_texte_ligue.add_theme_font_size_override("font_size", 14)
+	sous_texte_ligue.add_theme_color_override("font_color", Color(0.8, 0.8, 0.86))
+	colonne.add_child(sous_texte_ligue)
+	carte_ligue.set_meta("etiquette", texte_ligue)
+	carte_ligue.set_meta("icone", dessin_ligue)
+	carte_ligue.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_selectionner(index)
+			_valider()
+	)
+	carte_ligue.mouse_entered.connect(func() -> void: _selectionner(index))
+	$UI.add_child(carte_ligue)
+	return carte_ligue
+
+
+## 🏆 Panneau des ligues (scripts/panneau_ligues.gd), nourri par le classement (en_ligne/classement.gd)
+func _construire_ligues() -> void:
+	panneau_ligues = SCRIPT_LIGUES.new()
+	panneau_ligues.name = "Ligues"
+	panneau_ligues.visible = false
+	panneau_ligues.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	panneau_ligues.set_anchors_preset(Control.PRESET_CENTER)
+	panneau_ligues.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panneau_ligues.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(panneau_ligues)
+	panneau_ligues.ferme.connect(_fermer_ligues)
+	panneau_ligues.demande_donnees.connect(func() -> void: Partie.classement.demander())
+	Partie.classement.change.connect(_classement_recu)
+	Partie.classement.podium.connect(_annoncer_podium)
+	Partie.classement.verifier_podium()
+	_annoncer_podium()
+
+
+func _classement_recu() -> void:
+	if panneau_ligues.visible:
+		panneau_ligues.afficher(Partie.classement.donnees())
+
+
+func _ouvrir_ligues() -> void:
+	_montrer_menu(false)
+	panneau_ligues.ouvrir()
+
+
+func _fermer_ligues() -> void:
+	panneau_ligues.visible = false
+	_montrer_menu(true)
+	_rafraichir_pieces()
+
+
+## 🏆 Sur le podium de la semaine passée : une plaque tout en haut, au-dessus du titre, quelques secondes
+func _annoncer_podium() -> void:
+	var annonce: Dictionary = Partie.classement.annonce
+	if annonce.is_empty():
+		return
+	Partie.classement.annonce = {}
+	_rafraichir_pieces()
+	message_podium = PanelContainer.new()
+	message_podium.name = "Podium"
+	message_podium.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.04, 0.12, 0.95)
+	style.border_color = ACCENT
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 5.0
+	style.content_margin_bottom = 5.0
+	message_podium.add_theme_stylebox_override("panel", style)
+	message_podium.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	message_podium.offset_top = 8.0
+	message_podium.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	var texte := Label.new()
+	var place := int(annonce["place"])
+	texte.text = "Bravo ! %s du classement de la semaine passée : +%d pièces" % ["1re place" if place == 1 else "%de place" % place, int(annonce["pieces"])]
+	texte.add_theme_font_size_override("font_size", 18)
+	texte.add_theme_color_override("font_color", ACCENT)
+	message_podium.add_child(texte)
+	$UI.add_child(message_podium)
+	message_podium.visible = titre.visible
+	Sons.jouer("valider")
+	var anim := message_podium.create_tween()
+	anim.tween_interval(7.0)
+	anim.tween_property(message_podium, "modulate:a", 0.0, 0.6)
+	anim.tween_callback(func() -> void:
+		message_podium.queue_free()
+		message_podium = null
+	)
 
 
 ## 🌐 Panneau « Jouer en ligne » (en_ligne/en_ligne.gd)
@@ -749,11 +865,11 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or autre_jeu_ouvert or stats_ouvertes or sous_menu_ouvert or nouveautes_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or autre_jeu_ouvert or stats_ouvertes or sous_menu_ouvert or nouveautes_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible):
+	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible):
 		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne, arcade) qui écoute
 	if autre_jeu_ouvert:
 		if Partie.action_pressee(event, "ui_cancel"):
@@ -797,9 +913,8 @@ func _valider() -> void:
 		"stats":
 			var parties := Partie.victoires + Partie.defaites
 			var taux := int(round(100.0 * Partie.victoires / parties)) if parties > 0 else 0
-			# 🏅 D'abord la progression : niveau, titre, XP, étoiles de la semaine, Arcade
-			var progres: Array[int] = Partie.progres_niveau()
-			texte_stats.text = "Niveau %d  ·  %s        (%d / %d XP vers le niveau %d)" % [Partie.niveau(), Partie.titre(), progres[0], progres[1], Partie.niveau() + 1]
+			# 🏆 D'abord la progression : ligue, points, étoiles de la semaine, Arcade
+			texte_stats.text = "Ligue %s  ·  %s" % [Partie.nom_ligue(), Partie.texte_points()]
 			texte_stats.text += "\nÉtoiles de la semaine : %d        Arcades terminées : %d" % [Partie.etoiles, Partie.arcade_finies]
 			if not Partie.arcade_records.is_empty():
 				texte_stats.text += "        Meilleur temps : %s" % Partie.temps_texte(float(Partie.arcade_records[0]["temps"]))
@@ -821,6 +936,8 @@ func _valider() -> void:
 			_ouvrir_parametres()
 		"nouveautes":
 			_ouvrir_nouveautes()
+		"ligues":
+			_ouvrir_ligues()
 		"boutique":
 			_ouvrir_boutique()
 		"en_ligne":
