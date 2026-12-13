@@ -41,6 +41,10 @@ const TERRAINS_2D := ["foret_lanternes", "toits_cite", "plage_coraux", "volcan",
 ## 💾 Réglages et statistiques conservés d'une partie à l'autre, dans le dossier
 ## utilisateur de Godot (user://), donc jamais remis à zéro par une mise à jour du jeu
 const FICHIER_REGLAGES := "user://reglages.cfg"
+const FICHIER_SECOURS := "user://reglages_secours.cfg" ## 🛟 double de la sauvegarde, repris si l'autre est illisible, vide ou tronqué
+const FICHIER_ABIME := "user://reglages_abime.cfg" ## 🛟 une sauvegarde illisible pour de bon est mise de côté ici, jamais jetée
+const ESSAIS_LECTURE := 15 ## 🛟 un antivirus ou une autre copie du jeu peut bloquer le fichier un instant
+const PAUSE_LECTURE := 100 ## 🛟 ms entre deux essais
 const CLE_STOCKAGE_WEB := "realms_versus_reglages" ## 🌐 copie des réglages dans le stockage du navigateur
 ## 🌐 Le réseau (jeu en ligne), créé au lancement comme enfant de Partie : voir en_ligne/reseau.gd
 const SCRIPT_RESEAU := preload("res://en_ligne/reseau.gd")
@@ -85,6 +89,13 @@ var nombre_joueurs := 2
 var equipes := false
 ## 🧪 false = rien n'est écrit dans user://reglages.cfg (utilisé par les scripts de vérification)
 var sauvegarde_active := true
+## 🛟 true = la sauvegarde existe mais reste bloquée : rien n'est écrit tant qu'elle n'a pas été relue
+## (sinon la progression d'un joueur tout neuf l'écraserait, avec un nouveau code en ligne)
+var lecture_ratee := false
+var numero_sauvegarde := 0 ## 🛟 compte les enregistrements : entre le fichier et son double, le plus grand est le plus récent
+var fichier_reglages := FICHIER_REGLAGES ## 🧪 (les tests utilisent d'autres fichiers)
+var fichier_secours := FICHIER_SECOURS
+var fichier_abime := FICHIER_ABIME
 ## 💾 Niveau de chaque bot (jusqu'à trois) : indice dans NIVEAUX (2 = Normal)
 var niveaux_bots: Array[int] = [2, 2, 2]
 ## 💾 Combattants des bots, tirés au hasard par choisir_pnjs()
@@ -222,75 +233,13 @@ func _ready() -> void:
 	calque_maj.add_child(mise_a_jour)
 	_autopilote()
 	var reglages := ConfigFile.new()
-	var charge := reglages.load(FICHIER_REGLAGES) == OK
-	if not charge and OS.has_feature("web"):
-		# 🌐 Le fichier a disparu (le navigateur n'a pas gardé son disque virtuel) : la copie de secours
-		var texte := String(JavaScriptBridge.eval("window.localStorage.getItem('%s') || ''" % CLE_STOCKAGE_WEB, true))
-		charge = texte != "" and reglages.parse(texte) == OK
-	if charge:
-		tutoriel_fait = reglages.get_value("tutoriel", "fait", false)
-		version_vue = str(reglages.get_value("nouveautes", "version_vue", ""))
-		victoires = reglages.get_value("stats", "victoires", 0)
-		defaites = reglages.get_value("stats", "defaites", 0)
-		var json_stats: Variant = JSON.parse_string(String(reglages.get_value("stats", "personnages", "{}")))
-		stats_persos = json_stats if json_stats is Dictionary else {}
-		var json_niveaux: Variant = JSON.parse_string(String(reglages.get_value("stats", "niveaux_joues", "{}")))
-		niveaux_joues = json_niveaux if json_niveaux is Dictionary else {}
-		volume_general = reglages.get_value("audio", "volume_general", 100)
-		volume_musique = reglages.get_value("audio", "volume_musique", 80)
-		volume_effets = reglages.get_value("audio", "volume_effets", 80)
-		plein_ecran = reglages.get_value("affichage", "plein_ecran", false)
-		tactile = clampi(int(reglages.get_value("affichage", "tactile", 0)), 0, 2)
-		code_sauvegarde = String(reglages.get_value("progression", "code_sauvegarde", ""))
-		sauvegarde_en_ligne.horodatage = float(reglages.get_value("progression", "horodatage", 0.0))
-		frequence_objets = reglages.get_value("jeu", "frequence_objets", 2)
-		vies = reglages.get_value("jeu", "vies", 3)
-		mode_jeu = reglages.get_value("jeu", "mode_jeu", 0)
-		duree_match = reglages.get_value("jeu", "duree_match", 1)
-		effets_coups = reglages.get_value("jeu", "effets_coups", true)
-		mort_subite = reglages.get_value("jeu", "mort_subite", true)
-		joueur2_actif = reglages.get_value("partie", "joueur2_actif", false)
-		var json: Variant = JSON.parse_string(String(reglages.get_value("commandes", "json", "{}")))
-		commandes = json if json is Dictionary else {}
-		nombre_joueurs = reglages.get_value("partie", "nombre_joueurs", 2)
-		joueur1 = String(reglages.get_value("partie", "joueur1", joueur1)) # 🏠 ton dernier combattant
-		joueur2 = String(reglages.get_value("partie", "joueur2", joueur2))
-		couleur_joueur1 = int(reglages.get_value("partie", "couleur_joueur1", 0))
-		couleur_joueur2 = int(reglages.get_value("partie", "couleur_joueur2", 0))
-		pieces = int(reglages.get_value("progression", "pieces", 0))
-		xp = maxi(int(reglages.get_value("progression", "xp", 0)), 0)
-		etoiles = maxi(int(reglages.get_value("progression", "etoiles", 0)), 0)
-		arcade_finies = maxi(int(reglages.get_value("arcade", "finies", 0)), 0)
-		var json_records: Variant = JSON.parse_string(String(reglages.get_value("arcade", "records", "[]")))
-		arcade_records = json_records if json_records is Array else []
-		var json_semaine: Variant = JSON.parse_string(String(reglages.get_value("defis", "semaine", "{}")))
-		defi_semaine = json_semaine if json_semaine is Dictionary else {}
-		defis_date = String(reglages.get_value("defis", "date", ""))
-		matchs_du_jour = int(reglages.get_value("defis", "matchs", 0))
-		var json_defis: Variant = JSON.parse_string(String(reglages.get_value("defis", "json", "[]")))
-		defis = json_defis if json_defis is Array else []
-		adresse_en_ligne = String(reglages.get_value("reseau", "adresse", ""))
-		pseudo = String(reglages.get_value("reseau", "pseudo", "")).substr(0, 12)
-		pseudo_reserve = bool(reglages.get_value("reseau", "pseudo_reserve", false))
-		aide_en_ligne_vue = bool(reglages.get_value("reseau", "aide_vue", false))
-		var json_debloques: Variant = JSON.parse_string(String(reglages.get_value("progression", "debloques", "[]")))
-		if json_debloques is Array:
-			debloques.assign(json_debloques)
-		equipes = reglages.get_value("partie", "equipes", false)
-		for b in niveaux_bots.size():
-			niveaux_bots[b] = clampi(int(reglages.get_value("partie", "niveau_bot_%d" % (b + 1), 2)), 0, NIVEAUX.size() - 1)
-			choix_bots[b] = String(reglages.get_value("partie", "choix_bot_%d" % (b + 1), "?"))
-			couleurs_bots[b] = int(reglages.get_value("partie", "couleur_bot_%d" % (b + 1), 0))
-		# 💾 Bornes, au cas où le fichier aurait été modifié à la main
-		vies = clampi(int(vies), 1, 5)
-		mode_jeu = clampi(int(mode_jeu), 0, 2)
-		volume_general = clampi(int(volume_general), 0, 100)
-		volume_musique = clampi(int(volume_musique), 0, 100)
-		volume_effets = clampi(int(volume_effets), 0, 100)
-		nombre_joueurs = clampi(int(nombre_joueurs), 2, 4)
-		frequence_objets = clampi(int(frequence_objets), 0, 3)
-		duree_match = clampi(int(duree_match), 0, DUREES.size() - 1)
-		pieces = maxi(pieces, 0)
+	if _lire_reglages(reglages):
+		_prendre_reglages(reglages)
+		if not FileAccess.file_exists(fichier_secours):
+			reglages.save(fichier_secours) # 🛟 (première fois avec cette version : le double existe tout de suite)
+	elif lecture_ratee:
+		tutoriel_fait = true # 🛟 (ce joueur a déjà une sauvegarde : pas de tutoriel en attendant qu'elle se débloque)
+		_reessayer_lecture()
 	# 🛒 Un humain ne joue qu'un combattant débloqué (les bots, eux, peuvent tout jouer)
 	if not est_debloque(joueur1):
 		joueur1 = GRATUITS[0]
@@ -303,6 +252,160 @@ func _ready() -> void:
 	# ☁️ Sauvegarde partagée : un code existe toujours ; la copie en ligne est lue une seconde plus
 	# tard (les scripts de test ont alors coupé l'enregistrement, et ne touchent pas à la base)
 	get_tree().create_timer(1.0).timeout.connect(_demarrer_sauvegarde_en_ligne)
+
+
+## 🛟 Lit la sauvegarde dans « reglages ». Renvoie false s'il n'y en a pas (nouveau joueur) ou si elle
+## est bloquée par un autre programme (lecture_ratee passe alors à true : surtout ne rien écrire).
+func _lire_reglages(reglages: ConfigFile, essais := ESSAIS_LECTURE) -> bool:
+	lecture_ratee = false
+	var principal := ConfigFile.new()
+	var double := ConfigFile.new()
+	var bloque := false
+	for essai in essais:
+		var etat_principal := _lire_fichier(fichier_reglages, principal)
+		var etat_double := _lire_fichier(fichier_secours, double)
+		if etat_principal == OK:
+			# 🛟 Les deux se lisent : le plus récent (l'écriture de l'autre a pu être coupée en route)
+			var mieux := etat_double == OK and _numero(double) > _numero(principal)
+			reglages.parse((double if mieux else principal).encode_to_text())
+			return true
+		bloque = etat_principal == ERR_FILE_CANT_OPEN or etat_double == ERR_FILE_CANT_OPEN
+		if etat_principal == ERR_FILE_NOT_FOUND and not bloque:
+			break # (rien à attendre : le double, s'il existe, est déjà lu)
+		if essai < essais - 1:
+			OS.delay_msec(PAUSE_LECTURE)
+	if _lire_fichier(fichier_secours, double) == OK:
+		reglages.parse(double.encode_to_text())
+		return true
+	if OS.has_feature("web"):
+		# 🌐 Le fichier a disparu (le navigateur n'a pas gardé son disque virtuel) : la copie de secours
+		var texte := String(JavaScriptBridge.eval("window.localStorage.getItem('%s') || ''" % CLE_STOCKAGE_WEB, true))
+		if texte != "" and reglages.parse(texte) == OK:
+			return true
+	if bloque:
+		lecture_ratee = true
+		push_warning("🛟 Sauvegarde bloquée par un autre programme : rien ne sera écrit tant qu'elle n'est pas relue")
+		return false
+	if FileAccess.file_exists(fichier_reglages):
+		return _sauver_les_restes(reglages)
+	return false
+
+
+## 🛟 OK, ERR_FILE_NOT_FOUND (pas de fichier), ERR_FILE_CANT_OPEN (bloqué) ou ERR_FILE_CORRUPT (vide, illisible)
+func _lire_fichier(chemin: String, dans: ConfigFile) -> int:
+	if not FileAccess.file_exists(chemin):
+		return ERR_FILE_NOT_FOUND
+	var fichier := FileAccess.open(chemin, FileAccess.READ)
+	if fichier == null:
+		return ERR_FILE_CANT_OPEN
+	var texte := fichier.get_as_text()
+	fichier.close()
+	dans.clear()
+	if dans.parse(texte) != OK or dans.get_sections().is_empty():
+		return ERR_FILE_CORRUPT
+	return OK
+
+
+func _numero(reglages: ConfigFile) -> int:
+	return int(reglages.get_value("fichier", "numero", 0))
+
+
+## 🛟 Fichier abîmé et pas de double : on le met de côté et on en tire au moins le code de
+## sauvegarde, pour que la copie en ligne rende la progression
+func _sauver_les_restes(reglages: ConfigFile) -> bool:
+	var texte := FileAccess.get_file_as_string(fichier_reglages)
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(fichier_reglages), ProjectSettings.globalize_path(fichier_abime))
+	var motif := RegEx.create_from_string("code_sauvegarde=\"([A-Z2-9]{16})\"")
+	var trouve := motif.search(texte)
+	if trouve == null:
+		return false
+	reglages.set_value("progression", "code_sauvegarde", trouve.get_string(1))
+	reglages.set_value("tutoriel", "fait", true)
+	return true
+
+
+## 🛟 La sauvegarde était bloquée au lancement : un essai par seconde jusqu'à ce qu'elle se lise
+func _reessayer_lecture() -> void:
+	while lecture_ratee:
+		await get_tree().create_timer(1.0, true, false, true).timeout
+		var reglages := ConfigFile.new()
+		if not _lire_reglages(reglages, 1):
+			continue
+		_prendre_reglages(reglages)
+		appliquer_reglages()
+		_appliquer_commandes()
+		_demarrer_sauvegarde_en_ligne()
+		var scene := get_tree().current_scene
+		if scene != null and scene.scene_file_path == "res://scenes/menu_principal.tscn":
+			get_tree().reload_current_scene() # 🏠 le menu affiche la vraie progression
+
+
+## 💾 Reprend tout ce que la sauvegarde contient
+func _prendre_reglages(reglages: ConfigFile) -> void:
+	numero_sauvegarde = _numero(reglages)
+	tutoriel_fait = reglages.get_value("tutoriel", "fait", false)
+	version_vue = str(reglages.get_value("nouveautes", "version_vue", ""))
+	victoires = reglages.get_value("stats", "victoires", 0)
+	defaites = reglages.get_value("stats", "defaites", 0)
+	var json_stats: Variant = JSON.parse_string(String(reglages.get_value("stats", "personnages", "{}")))
+	stats_persos = json_stats if json_stats is Dictionary else {}
+	var json_niveaux: Variant = JSON.parse_string(String(reglages.get_value("stats", "niveaux_joues", "{}")))
+	niveaux_joues = json_niveaux if json_niveaux is Dictionary else {}
+	volume_general = reglages.get_value("audio", "volume_general", 100)
+	volume_musique = reglages.get_value("audio", "volume_musique", 80)
+	volume_effets = reglages.get_value("audio", "volume_effets", 80)
+	plein_ecran = reglages.get_value("affichage", "plein_ecran", false)
+	tactile = clampi(int(reglages.get_value("affichage", "tactile", 0)), 0, 2)
+	code_sauvegarde = String(reglages.get_value("progression", "code_sauvegarde", ""))
+	sauvegarde_en_ligne.horodatage = float(reglages.get_value("progression", "horodatage", 0.0))
+	frequence_objets = reglages.get_value("jeu", "frequence_objets", 2)
+	vies = reglages.get_value("jeu", "vies", 3)
+	mode_jeu = reglages.get_value("jeu", "mode_jeu", 0)
+	duree_match = reglages.get_value("jeu", "duree_match", 1)
+	effets_coups = reglages.get_value("jeu", "effets_coups", true)
+	mort_subite = reglages.get_value("jeu", "mort_subite", true)
+	joueur2_actif = reglages.get_value("partie", "joueur2_actif", false)
+	var json: Variant = JSON.parse_string(String(reglages.get_value("commandes", "json", "{}")))
+	commandes = json if json is Dictionary else {}
+	nombre_joueurs = reglages.get_value("partie", "nombre_joueurs", 2)
+	joueur1 = String(reglages.get_value("partie", "joueur1", joueur1)) # 🏠 ton dernier combattant
+	joueur2 = String(reglages.get_value("partie", "joueur2", joueur2))
+	couleur_joueur1 = int(reglages.get_value("partie", "couleur_joueur1", 0))
+	couleur_joueur2 = int(reglages.get_value("partie", "couleur_joueur2", 0))
+	pieces = int(reglages.get_value("progression", "pieces", 0))
+	xp = maxi(int(reglages.get_value("progression", "xp", 0)), 0)
+	etoiles = maxi(int(reglages.get_value("progression", "etoiles", 0)), 0)
+	arcade_finies = maxi(int(reglages.get_value("arcade", "finies", 0)), 0)
+	var json_records: Variant = JSON.parse_string(String(reglages.get_value("arcade", "records", "[]")))
+	arcade_records = json_records if json_records is Array else []
+	var json_semaine: Variant = JSON.parse_string(String(reglages.get_value("defis", "semaine", "{}")))
+	defi_semaine = json_semaine if json_semaine is Dictionary else {}
+	defis_date = String(reglages.get_value("defis", "date", ""))
+	matchs_du_jour = int(reglages.get_value("defis", "matchs", 0))
+	var json_defis: Variant = JSON.parse_string(String(reglages.get_value("defis", "json", "[]")))
+	defis = json_defis if json_defis is Array else []
+	adresse_en_ligne = String(reglages.get_value("reseau", "adresse", ""))
+	pseudo = String(reglages.get_value("reseau", "pseudo", "")).substr(0, 12)
+	pseudo_reserve = bool(reglages.get_value("reseau", "pseudo_reserve", false))
+	aide_en_ligne_vue = bool(reglages.get_value("reseau", "aide_vue", false))
+	var json_debloques: Variant = JSON.parse_string(String(reglages.get_value("progression", "debloques", "[]")))
+	if json_debloques is Array:
+		debloques.assign(json_debloques)
+	equipes = reglages.get_value("partie", "equipes", false)
+	for b in niveaux_bots.size():
+		niveaux_bots[b] = clampi(int(reglages.get_value("partie", "niveau_bot_%d" % (b + 1), 2)), 0, NIVEAUX.size() - 1)
+		choix_bots[b] = String(reglages.get_value("partie", "choix_bot_%d" % (b + 1), "?"))
+		couleurs_bots[b] = int(reglages.get_value("partie", "couleur_bot_%d" % (b + 1), 0))
+	# 💾 Bornes, au cas où le fichier aurait été modifié à la main
+	vies = clampi(int(vies), 1, 5)
+	mode_jeu = clampi(int(mode_jeu), 0, 2)
+	volume_general = clampi(int(volume_general), 0, 100)
+	volume_musique = clampi(int(volume_musique), 0, 100)
+	volume_effets = clampi(int(volume_effets), 0, 100)
+	nombre_joueurs = clampi(int(nombre_joueurs), 2, 4)
+	frequence_objets = clampi(int(frequence_objets), 0, 3)
+	duree_match = clampi(int(duree_match), 0, DUREES.size() - 1)
+	pieces = maxi(pieces, 0)
 
 
 ## 🖥️ F11 (ou Alt + Entrée) bascule le plein écran depuis n'importe quel écran, et le réglage est gardé
@@ -339,7 +442,7 @@ func enregistrer_choix() -> void:
 
 
 func _demarrer_sauvegarde_en_ligne() -> void:
-	if not sauvegarde_active or OS.has_feature("editor") and OS.has_environment("ROLE"):
+	if not sauvegarde_active or lecture_ratee or OS.has_feature("editor") and OS.has_environment("ROLE"):
 		return
 	if code_sauvegarde == "":
 		code_sauvegarde = SCRIPT_SAUVEGARDE.tirer_code()
@@ -432,8 +535,11 @@ func _creer_bus(nom: String) -> void:
 func _sauver_reglages() -> void:
 	if not sauvegarde_active:
 		return # 🧪 les scripts de test coupent l'enregistrement pour ne pas toucher aux vrais réglages
+	if lecture_ratee:
+		return # 🛟 la vraie sauvegarde n'a pas encore pu être lue : on ne l'écrase pas
 	var reglages := ConfigFile.new()
-	reglages.load(FICHIER_REGLAGES)
+	_lire_fichier(fichier_reglages, reglages)
+	numero_sauvegarde += 1
 	reglages.set_value("tutoriel", "fait", tutoriel_fait)
 	reglages.set_value("nouveautes", "version_vue", version_vue)
 	reglages.set_value("stats", "victoires", victoires)
@@ -496,7 +602,13 @@ func _sauver_reglages() -> void:
 		for b in 3:
 			reglages.set_value("partie", "niveau_bot_%d" % (b + 1), arcade_reglages["niveaux_bots"][b])
 			reglages.set_value("partie", "choix_bot_%d" % (b + 1), arcade_reglages["choix_bots"][b])
-	reglages.save(FICHIER_REGLAGES)
+	# 🛟 Le numéro en dernier : un fichier coupé en route ne l'a pas, et c'est son double qui est repris
+	if reglages.has_section("fichier"):
+		reglages.erase_section("fichier")
+	reglages.set_value("fichier", "numero", numero_sauvegarde)
+	if reglages.save(fichier_reglages) != OK:
+		push_warning("🛟 Sauvegarde bloquée : l'enregistrement est gardé dans son double")
+	reglages.save(fichier_secours)
 	if OS.has_feature("web"):
 		# 🌐 Copie de secours dans le navigateur (le disque virtuel de Godot peut être perdu)
 		JavaScriptBridge.eval("window.localStorage.setItem('%s', %s)" % [CLE_STOCKAGE_WEB, JSON.stringify(reglages.encode_to_text())], true)
