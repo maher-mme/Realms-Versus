@@ -699,10 +699,9 @@ const PERSONNAGES := {
 		"dossier": "Gaiko",
 		"nom_scene": "Gaiko",
 		"ruee": true,
-		"bandes": {"Gaiko_planche.png": [[9, 142], [153, 270], [271, 388], [389, 518], [519, 647], [648, 770], [773, 890], [894, 1015], [1018, 1144], [1149, 1240], [1241, 1362], [1363, 1520]]},
-		"rallonges": {"Gaiko_planche.png": {3: [[870, 1003, 399]]}}, # 🦶 le pied du 3e dessin de chute descend sous la bande
-		"seuil_colonne": {"Gaiko_planche.png": 2},
-		"largeur_min": {"Gaiko_planche.png": 12},
+		# ⚔️ Planche v2 (quatre sabres : bouche, queue, deux mains ; visage de dragon), rangée sur une grille
+		# régulière : des colonnes égales suffisent.
+		"bandes": {"Gaiko_planche_v2.png": [[0, 156], [165, 298], [307, 453], [462, 606], [615, 828], [837, 1043], [1052, 1253], [1262, 1467], [1476, 1618], [1627, 1794], [1803, 2006], [2015, 2204]]},
 		"alpha_min": 40, # brume résiduelle du fond
 		"couleur_corps": "121212", # le noir du pantalon et des chaussures (il donne les pieds)
 		"marge_douce": 24, # garde les bords estompés des lueurs vertes
@@ -727,31 +726,31 @@ const PERSONNAGES := {
 		"ultime": {"type": "autour", "rayon": 340, "degats": 36, "angle": 60, "force": 2.0, "frame": 4, "couleur": "3ddc5a",
 			"description": "il déchaîne une tempête de lames : un tourbillon vert géant frappe tout autour de lui, très fort"},
 		"planches": {
-			"Gaiko_planche.png": [
-				{"nom": "repos", "fps": 5, "boucle": true, "ecart": 6},
-				{"nom": "course", "fps": 12, "boucle": true, "ecart": 6, "coupes": [887]},
-				{"ecart": 6, "parties": [
+			"Gaiko_planche_v2.png": [
+				{"nom": "repos", "fps": 5, "boucle": true, "colonnes": 7},
+				{"nom": "course", "fps": 12, "boucle": true, "colonnes": 7},
+				{"colonnes": 7, "parties": [
 					{"nom": "saut", "fps": 10, "boucle": false, "frames": [0, 3]},
 					{"nom": "chute", "fps": 8, "boucle": false, "frames": [4, 6]},
 				]},
-				{"ecart": 6, "parties": [ # 🤕 touché, puis il se relève (sert d'atterrissage)
+				{"colonnes": 7, "parties": [ # 🤕 touché, puis il se relève (sert d'atterrissage)
 					{"nom": "ejection", "fps": 10, "boucle": false, "frames": [0, 3]},
 					{"nom": "atterrissage", "fps": 10, "boucle": false, "frames": [4, 6]},
 				]},
-				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 6, "coupes": [310, 458, 594]},
-				{"nom": "attaque_haut", "fps": 12, "boucle": false, "ecart": 6, "coupes": [314, 441, 731]},
-				{"ecart": 6, "coupes": [153, 301, 588, 719], "parties": [ # 🗡️ grande taille circulaire : côté ; les premières poses basses : bas
+				{"nom": "attaque", "fps": 14, "boucle": false, "colonnes": 7},
+				{"nom": "attaque_haut", "fps": 12, "boucle": false, "colonnes": 7},
+				{"colonnes": 7, "parties": [ # 🗡️ grande taille circulaire : côté ; les premières poses basses : bas
 					{"nom": "attaque_cote", "fps": 12, "boucle": false, "frames": [0, 6]},
 					{"nom": "attaque_bas", "fps": 12, "boucle": false, "frames": [0, 3]},
 				]},
-				{"nom": "special_cote", "fps": 12, "boucle": false, "ecart": 6, "coupes": [156, 295, 430, 891]},
-				{"ecart": 6, "coupes": [163, 325, 485, 766, 893], "parties": [{"nom": "special_haut", "fps": 10, "boucle": false, "indices": [0, 1, 2, 3, 5]}]}, # (sans les deux ailes ratées)
-				{"ecart": 6, "parties": [ # 3 poses du lancer, puis 3 rayons (projectile)
+				{"nom": "special_cote", "fps": 12, "boucle": false, "colonnes": 7},
+				{"colonnes": 7, "parties": [{"nom": "special_haut", "fps": 10, "boucle": false, "indices": [0, 1, 2, 3, 5]}]}, # (sans les deux ailes ratées)
+				{"colonnes": 6, "parties": [ # 3 poses du lancer, puis 3 rayons (projectile)
 					{"nom": "special_neutre", "fps": 12, "boucle": false, "frames": [0, 2], "zoom": 1.35},
 					{"nom": "projectile_neutre", "fps": 10, "boucle": true, "frames": [3, 5]},
 				]},
-				{"nom": "special_bas", "fps": 12, "boucle": false, "ecart": 6, "coupes": [682, 853]},
-				{"nom": "ultime", "fps": 8, "boucle": false, "ecart": 6, "coupes": [133, 245, 347, 647, 828]},
+				{"nom": "special_bas", "fps": 12, "boucle": false, "colonnes": 6},
+				{"nom": "ultime", "fps": 8, "boucle": false, "colonnes": 7},
 			],
 		},
 	},

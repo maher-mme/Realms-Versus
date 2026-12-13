@@ -15,6 +15,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.35", "titre": "Quatre sabres, zéro pitié", "texte": "Gaiko est redessiné : un sabre dans chaque main, un entre les crocs, un au bout de la queue, et un vrai visage de dragon.", "dessin": "sabres"},
 	{"version": "1.34", "titre": "Combat sur processeur", "texte": "Nouveau terrain 2D : le Cœur de silicium, une puce géante qui flotte devant un soleil de silicium, avec trois plateformes.", "dessin": "puce"},
 	{"version": "1.33", "titre": "Gaiko entre en scène", "texte": "Un épéiste à la queue de dragon rejoint les combattants : lames vertes, rayon d'énergie, tourbillon, et une tempête de lames en ultime.", "dessin": "lame"},
 	{"version": "1.32", "titre": "Moteur tout neuf", "texte": "Le jeu tourne maintenant sur Godot 4.8 : même jeu, moteur plus récent, prêt pour la suite.", "dessin": "moteur"},
@@ -255,6 +256,47 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 				c.draw_polyline(croissant, Color(0.3, 1.0, 0.5, 0.35), u * 0.26, true)
 				c.draw_polyline(croissant, Color(0.85, 1.0, 0.9), u * 0.07, true)
 			c.draw_circle(centre + Vector2(u * 0.1, -u * 0.25), u * 0.12, Color(1.0, 1.0, 1.0, 0.9))
+		"sabres":
+			# ⚔️ Quatre sabres croisés et, devant, l'œil fendu du dragon entouré d'écailles
+			for paire: Array in [[Vector2(1.62, 0.5), Vector2(-1.5, -0.62)], [Vector2(0.98, 0.84), Vector2(-0.72, -0.9)]]:
+				for s: float in [-1.0, 1.0]:
+					var pommeau := centre + Vector2(paire[0].x * s, paire[0].y) * u
+					var pointe_lame := centre + Vector2(paire[1].x * s, paire[1].y) * u
+					var dir := (pointe_lame - pommeau).normalized()
+					var cote := dir.orthogonal() * s
+					var garde := pommeau + dir * u * 0.42
+					var longueur := garde.distance_to(pointe_lame)
+					var lame := PackedVector2Array() # 🗡️ courbée, effilée vers la pointe
+					var dos := PackedVector2Array()
+					for k in 13:
+						var t := k / 12.0
+						var axe := garde + dir * longueur * t + cote * u * 0.16 * sin(t * PI)
+						var demi := u * 0.05 * (1.0 - pow(t, 5.0)) + 0.3
+						lame.append(axe + cote * demi)
+						dos.append(axe - cote * demi)
+					var contour := lame.duplicate()
+					var envers := dos.duplicate()
+					envers.reverse()
+					contour.append_array(envers)
+					c.draw_colored_polygon(contour, Color("dfe8ee"))
+					c.draw_polyline(dos, Color("7d8b99"), maxf(1.0, u * 0.025), true)
+					c.draw_line(pommeau, garde, Color("6a4fb0"), u * 0.11, true)
+					c.draw_line(garde - cote * u * 0.13, garde + cote * u * 0.13, ACCENT, u * 0.07, true)
+			var oeil := centre + Vector2(0.0, u * 0.02)
+			for k in 9: # 🐉 les écailles autour de l'œil
+				var a := PI + PI * k / 8.0
+				c.draw_circle(oeil + Vector2(cos(a) * u * 0.56, sin(a) * u * 0.27), u * 0.12, Color("2e9e46") if k % 2 == 0 else Color("1f6b31"))
+			var amande := PackedVector2Array()
+			for k in 24:
+				var a := TAU * k / 24.0
+				amande.append(oeil + Vector2(cos(a) * u * 0.6, sin(a) * u * 0.34 * (1.0 - 0.35 * absf(cos(a)))))
+			c.draw_colored_polygon(amande, Color("1f6b31"))
+			var iris := PackedVector2Array()
+			for p in amande:
+				iris.append(oeil + (p - oeil) * 0.78)
+			c.draw_colored_polygon(iris, Color("5be07a"))
+			c.draw_colored_polygon(PackedVector2Array([oeil + Vector2(0.0, -u * 0.25), oeil + Vector2(u * 0.07, 0.0), oeil + Vector2(0.0, u * 0.25), oeil + Vector2(-u * 0.07, 0.0)]), ENCRE)
+			c.draw_circle(oeil + Vector2(-u * 0.16, -u * 0.1), u * 0.05, Color.WHITE)
 		"puce":
 			# 💾 Le soleil de silicium quadrillé, et devant lui la puce flottante et ses trois plateformes
 			var soleil := centre + Vector2(0.0, -u * 0.1)
