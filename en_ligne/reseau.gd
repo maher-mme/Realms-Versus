@@ -62,7 +62,12 @@ const ALPHABET_SALON := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" ## pas de 0, O, 1, I
 const VERSION_JEU := "1.34" ## les deux joueurs doivent avoir la même (affichée aussi dans le menu et sur le site)
 const DELAI_SONDAGE := 2.0 ## s entre deux regards sur la réponse
 const DELAI_RAFRAICHIR := 240.0 ## s avant de renouveler l'invitation (les adresses vieillissent)
-const DELAI_RESCAN := 15.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)
+const DELAI_RESCAN := 8.0 ## s entre deux regards sur la liste d'attente (hôte au hasard)
+const DELAI_PRESENCE := 20.0 ## s entre deux « je suis toujours là » dans la liste d'attente
+const AGE_MAX_PRESENCE := 75.0 ## s sans ce signe : l'hôte est parti (jeu fermé, onglet fermé), on ne l'essaie plus
+const DUREE_ECART := 90.0 ## s pendant lesquelles un hôte qui n'a pas marché n'est plus essayé
+const DUREE_ECART_VERSION := 600.0 ## s : pareil pour un hôte qui n'a pas la même version du jeu
+const AGE_RENOUVEAU_SALON := 3000.0 ## s : au hasard, nouveau salon avant que le mien soit « périmé » (AGE_MAX_SALON)
 const AGE_MAX_ATTENTE := 600.0 ## s : un hôte en attente plus vieux est un fantôme (il renouvelle toutes les 4 min)
 const DELAI_HTTP := 15.0
 const AGE_MAX_SALON := 3600.0 ## s : un salon plus vieux est périmé (l'hôte a planté) : effacé par qui le trouve
@@ -90,6 +95,13 @@ var mon_horodatage := 0.0 ## hôte au hasard : ma date dans /attente (le plus an
 var chrono_sondage := 0.0
 var chrono_rafraichir := 0.0
 var chrono_rescan := 0.0
+var chrono_presence := 0.0
+var age_salon := 0.0 ## hôte : s depuis la création de mon salon
+var codes_ecartes := {} ## 🎲 code -> instant (ms) jusqu'auquel on ne l'essaie plus (hôte parti, pris, autre version)
+var version_croisee := "" ## 🎲 version d'un hôte écarté parce qu'il n'a pas la même que moi
+var decalage_horloge := 0.0 ## 🕐 ms à ajouter à l'horloge de cette machine pour avoir celle de la base
+var horloge_sure := false ## 🕐 le décalage a été mesuré
+var pris_vu := false ## 🏷️ hôte : au dernier signe de présence, ma place était prise sans réponse
 var candidats_hasard: Array = [] ## invité au hasard : codes encore à essayer
 var suite_echec_liaison := Callable() ## invité au hasard : quoi faire si la liaison WebRTC échoue
 var en_attente_bot := false ## 🤖 hôte : en plein combat contre un bot pendant l'attente
@@ -357,6 +369,8 @@ func _process(delta: float) -> void:
 			elif par_code and suite_echec_liaison.is_valid():
 				# 🎲 Au hasard : cet hôte ne répond pas (parti ?), on essaie le suivant
 				var suite := suite_echec_liaison
+				_ecarter(code_salon, DUREE_ECART)
+				place_prise = false
 				_fermer_liaison()
 				salon_etat.emit("Cet hôte ne répond pas, j'en cherche un autre…")
 				suite.call()
@@ -965,7 +979,13 @@ func heberger_par_code(au_hasard: bool) -> String:
 	chrono_sondage = 0.0
 	chrono_rafraichir = 0.0
 	chrono_rescan = 0.0
-	salon_etat.emit("Préparation de ton code…" if not au_hasard else "Personne ne cherche pour l'instant : tu es dans la liste, le prochain joueur te rejoindra.")
+	if not au_hasard:
+		salon_etat.emit("Préparation de ton code…")
+	elif version_croisee != "":
+		salon_etat.emit("Un joueur attend avec une autre version du jeu (%s, toi %s) : mettez-la à jour tous les deux. En attendant, tu es dans la liste." % [version_croisee, VERSION_JEU])
+		version_croisee = ""
+	else:
+		salon_etat.emit("Personne ne cherche pour l'instant : tu es dans la liste, le prochain joueur te rejoindra.")
 	return ""
 
 
@@ -997,6 +1017,9 @@ func rejoindre_par_code(code: String, suite_echec := Callable()) -> String:
 		elif d.get("pris", false) == true:
 			probleme = "Quelqu'un a déjà rejoint cette partie"
 		elif String(d.get("version", "")) != VERSION_JEU:
+			if suite_echec.is_valid():
+				version_croisee = String(d.get("version", "?"))
+				_ecarter(propre, DUREE_ECART_VERSION)
 			probleme = "Vous n'avez pas la même version du jeu (%s chez l'hôte, %s chez toi) : mettez-la à jour tous les deux" % [String(d.get("version", "?")), VERSION_JEU]
 		if probleme != "":
 			_echec_salon(probleme, suite_echec)
@@ -1048,13 +1071,15 @@ func _lire_attente(suite: Callable, fatal := true) -> void:
 			return # 🎲 (un simple rescan raté : on réessaiera au prochain)
 		var codes: Array = []
 		var dates := {}
-		var maintenant := Time.get_unix_time_from_system() * 1000.0
+		var maintenant := _heure_base()
 		if d is Dictionary:
 			for c in d:
 				var date := float(d[c])
-				if maintenant - date > AGE_MAX_ATTENTE * 1000.0:
-					_requete(HTTPClient.METHOD_DELETE, "/attente/%s.json" % c, null, Callable()) # 🧹 fantôme
-				elif String(c) != code_salon:
+				if maintenant - date > AGE_MAX_PRESENCE * 1000.0:
+					# 👻 Parti sans prévenir. On ne l'efface que si notre horloge est sûre et qu'il est vraiment vieux
+					if horloge_sure and maintenant - date > AGE_MAX_ATTENTE * 1000.0:
+						_requete(HTTPClient.METHOD_DELETE, "/attente/%s.json" % c, null, Callable())
+				elif String(c) != code_salon and not _est_ecarte(String(c)):
 					codes.append(String(c))
 					dates[String(c)] = date
 			codes.sort_custom(func(a: String, b: String) -> bool: return dates[a] < dates[b])
@@ -1075,8 +1100,24 @@ func _essayer_hasard_suivant() -> void:
 		quitter(erreur)
 
 
+## 🎲 Ne plus essayer cet hôte pendant un moment
+func _ecarter(code: String, duree: float) -> void:
+	if code != "":
+		codes_ecartes[code] = maxi(int(codes_ecartes.get(code, 0)), Time.get_ticks_msec() + int(duree * 1000.0))
+
+
+func _est_ecarte(code: String) -> bool:
+	return int(codes_ecartes.get(code, 0)) > Time.get_ticks_msec()
+
+
+## 🕐 L'heure de la base (ms Unix) : celle de cette machine, corrigée dès qu'on connaît l'écart
+func _heure_base() -> float:
+	return Time.get_unix_time_from_system() * 1000.0 + decalage_horloge
+
+
 func _echec_salon(raison: String, suite: Callable) -> void:
 	if suite.is_valid():
+		_ecarter(code_salon, DUREE_ECART) # 🎲 (sinon on le réessaierait sans fin au lieu de voir les autres)
 		code_salon = ""
 		suite.call()
 	else:
@@ -1110,6 +1151,9 @@ func _creer_salon(invitation: String, essai: int) -> void:
 			code_salon = code
 			chrono_sondage = 0.0
 			chrono_rafraichir = 0.0
+			chrono_presence = 0.0
+			age_salon = 0.0
+			pris_vu = false
 			code_pret.emit(code)
 			if hasard:
 				_inscrire_attente()
@@ -1130,8 +1174,11 @@ func _inscrire_attente() -> void:
 	_requete(HTTPClient.METHOD_PUT, "/attente/%s.json" % code, {".sv": "timestamp"}, func(ok: bool, _c: int, _d: Variant) -> void:
 		if ok and code == code_salon:
 			_requete(HTTPClient.METHOD_GET, "/attente/%s.json" % code, null, func(ok2: bool, _c2: int, d2: Variant) -> void:
-				if ok2 and d2 is float:
+				if ok2 and (d2 is float or d2 is int):
 					mon_horodatage = float(d2)
+					# 🕐 La base vient d'écrire son heure : voilà l'écart avec l'horloge de cette machine
+					decalage_horloge = mon_horodatage - Time.get_unix_time_from_system() * 1000.0
+					horloge_sure = true
 			)
 	)
 
@@ -1149,12 +1196,22 @@ func _tic_salon(delta: float) -> void:
 	if chrono_sondage >= DELAI_SONDAGE and libre:
 		chrono_sondage = 0.0
 		_requete(HTTPClient.METHOD_GET, "/salons/%s/reponse.json" % code_salon, null, _sur_reponse_salon)
+	age_salon += delta
+	if hasard and age_salon >= AGE_RENOUVEAU_SALON:
+		# 🔄 Au bout d'une heure, un salon est effacé par qui le trouve : on en refait un avant
+		_nettoyer_firebase()
+		_rafraichir_invitation()
+		return
+	chrono_presence += delta
+	if chrono_presence >= DELAI_PRESENCE:
+		chrono_presence = 0.0
+		if hasard:
+			_inscrire_attente() # 🎲 « je suis toujours là »
+		_requete(HTTPClient.METHOD_GET, "/salons/%s/pris.json" % code_salon, null, _sur_place_prise)
 	chrono_rafraichir += delta
 	if chrono_rafraichir >= DELAI_RAFRAICHIR:
 		chrono_rafraichir = 0.0
 		_rafraichir_invitation()
-		if hasard:
-			_inscrire_attente()
 	if hasard and mon_horodatage > 0.0:
 		chrono_rescan += delta
 		if chrono_rescan >= DELAI_RESCAN and libre:
@@ -1162,13 +1219,27 @@ func _tic_salon(delta: float) -> void:
 			_lire_attente(_sur_rescan, false)
 
 
-## 🎲 Hôte au hasard : s'il y a un hôte inscrit avant moi, c'est moi qui vais chez lui
-func _sur_rescan(codes: Array, dates: Dictionary) -> void:
+## 🏷️ Hôte : ma place est prise depuis deux signes de présence, mais aucune réponse n'est venue
+## (le joueur a planté ou fermé son jeu entre-temps) : je la libère, sinon plus personne n'entrerait
+func _sur_place_prise(ok: bool, _code: int, d: Variant) -> void:
+	if not ok or not est_hote or chrono_connexion >= 0.0 or not multiplayer.get_peers().is_empty():
+		pris_vu = false
+		return
+	if d == true and pris_vu:
+		_requete(HTTPClient.METHOD_PATCH, "/salons/%s.json" % code_salon, {"pris": false}, Callable())
+		pris_vu = false
+	else:
+		pris_vu = d == true
+
+
+## 🎲 Hôte au hasard : de deux hôtes qui se voient, celui dont le code vient en premier dans
+## l'alphabet reste, l'autre va chez lui (les dates, elles, changent à chaque signe de présence)
+func _sur_rescan(codes: Array, _dates: Dictionary) -> void:
 	if not (par_code and est_hote and hasard) or code_salon == "" or not multiplayer.get_peers().is_empty():
 		return
 	var avant_moi: Array = []
 	for c in codes:
-		if float(dates[c]) < mon_horodatage:
+		if String(c) < code_salon:
 			avant_moi.append(c)
 	if avant_moi.is_empty():
 		return
