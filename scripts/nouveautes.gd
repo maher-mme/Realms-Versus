@@ -16,6 +16,8 @@ const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix
 
 const LISTE := [
 	{"version": "1.35", "titre": "Quatre sabres, zéro pitié", "texte": "Gaiko est redessiné : un sabre dans chaque main, un entre les crocs, un au bout de la queue, et un vrai visage de dragon.", "dessin": "sabres"},
+	{"version": "1.35", "titre": "Enfin réunis !", "texte": "Partie au hasard : deux joueurs qui se cherchent se trouvent, même si un ancien joueur parti sans prévenir traîne dans la file.", "dessin": "rencontre"},
+	{"version": "1.35", "titre": "Progression protégée", "texte": "Une sauvegarde illisible au démarrage n'est plus remplacée par une partie vide, et une copie de secours est gardée.", "dessin": "coffre"},
 	{"version": "1.34", "titre": "Combat sur processeur", "texte": "Nouveau terrain 2D : le Cœur de silicium, une puce géante qui flotte devant un soleil de silicium, avec trois plateformes.", "dessin": "puce"},
 	{"version": "1.33", "titre": "Gaiko entre en scène", "texte": "Un épéiste à la queue de dragon rejoint les combattants : lames vertes, rayon d'énergie, tourbillon, et une tempête de lames en ultime.", "dessin": "lame"},
 	{"version": "1.32", "titre": "Moteur tout neuf", "texte": "Le jeu tourne maintenant sur Godot 4.8 : même jeu, moteur plus récent, prêt pour la suite.", "dessin": "moteur"},
@@ -297,6 +299,41 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 			c.draw_colored_polygon(iris, Color("5be07a"))
 			c.draw_colored_polygon(PackedVector2Array([oeil + Vector2(0.0, -u * 0.25), oeil + Vector2(u * 0.07, 0.0), oeil + Vector2(0.0, u * 0.25), oeil + Vector2(-u * 0.07, 0.0)]), ENCRE)
 			c.draw_circle(oeil + Vector2(-u * 0.16, -u * 0.1), u * 0.05, Color.WHITE)
+		"rencontre":
+			# 🤝 Deux cubes combattants, chacun sur son île, reliés par un arc d'étincelles
+			for s: float in [-1.0, 1.0]:
+				var ile := centre + Vector2(s * u * 1.15, u * 0.42)
+				c.draw_colored_polygon(PackedVector2Array([ile + Vector2(-u * 0.55, 0.0), ile + Vector2(u * 0.55, 0.0), ile + Vector2(u * 0.12, u * 0.42), ile + Vector2(-u * 0.16, u * 0.36)]), Color("6b4a3a"))
+				c.draw_rect(Rect2(ile + Vector2(-u * 0.55, -u * 0.06), Vector2(u * 1.1, u * 0.12)), Color("5fae4a"))
+				var cube := Rect2(ile + Vector2(-u * 0.27, -u * 0.6), Vector2(u * 0.54, u * 0.54))
+				c.draw_rect(cube, Color("5b8cff") if s < 0.0 else Color("ff6a3d"))
+				c.draw_rect(cube, ENCRE, false, 2.0)
+				for o: float in [0.0, 0.2]: # 👀 ils se regardent
+					c.draw_rect(Rect2(cube.get_center() + Vector2(-s * u * (0.02 + o) - u * 0.04, -u * 0.12), Vector2(u * 0.08, u * 0.16)), Color.WHITE)
+			for k in 13:
+				var t := k / 12.0
+				var perle := centre + Vector2(lerpf(-u * 1.1, u * 1.1, t), -u * 0.3 - sin(t * PI) * u * 0.42)
+				c.draw_circle(perle, u * (0.03 + 0.035 * sin(t * PI)), ACCENT)
+			var etoile := PackedVector2Array()
+			for k in 8:
+				etoile.append(centre + Vector2(0.0, -u * 0.72) + Vector2.from_angle(TAU * k / 8.0) * u * (0.26 if k % 2 == 0 else 0.09))
+			c.draw_colored_polygon(etoile, Color(1.0, 0.96, 0.8))
+		"coffre":
+			# 🧰 Un coffre ouvert qui garde la progression (une coupe), et sa copie de secours derrière
+			for copie: Array in [[Vector2(0.62, -0.16), 0.8, 0.45], [Vector2(-0.12, 0.0), 1.0, 1.0]]:
+				var o: Vector2 = centre + copie[0] * u
+				var e: float = u * copie[1]
+				var voile := Color(1.0, 1.0, 1.0, copie[2])
+				c.draw_rect(Rect2(o + Vector2(-e * 0.72, -e * 0.42), Vector2(e * 1.44, e * 0.5)), Color("5e3a26") * voile)
+				c.draw_rect(Rect2(o + Vector2(-e * 0.72, -e * 0.46), Vector2(e * 1.44, e * 0.1)), ACCENT * voile)
+				c.draw_circle(o + Vector2(0.0, -e * 0.3), e * 0.24, Color("ffe9a8") * voile)
+				c.draw_rect(Rect2(o + Vector2(-e * 0.05, -e * 0.15), Vector2(e * 0.1, e * 0.25)), Color("ffe9a8") * voile)
+				c.draw_rect(Rect2(o + Vector2(-e * 0.8, e * 0.06), Vector2(e * 1.6, e * 0.68)), Color("8a5634") * voile)
+				for x: float in [-0.8, 0.68]:
+					c.draw_rect(Rect2(o + Vector2(e * x, e * 0.06), Vector2(e * 0.12, e * 0.68)), ACCENT * voile)
+				c.draw_rect(Rect2(o + Vector2(-e * 0.8, e * 0.06), Vector2(e * 1.6, e * 0.09)), ACCENT * voile)
+				c.draw_rect(Rect2(o + Vector2(-e * 0.15, e * 0.1), Vector2(e * 0.3, e * 0.3)), ACCENT * voile)
+				c.draw_circle(o + Vector2(0.0, e * 0.22), e * 0.06, ENCRE * voile)
 		"puce":
 			# 💾 Le soleil de silicium quadrillé, et devant lui la puce flottante et ses trois plateformes
 			var soleil := centre + Vector2(0.0, -u * 0.1)
