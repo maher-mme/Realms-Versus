@@ -25,7 +25,7 @@ func _physics_process(_delta: float) -> bool:
 			partie.joueur1 = "petit_cube"
 			partie.pnjs.assign(["sylvain"])
 			partie.terrain = "grotte"
-			_verifier("touche du saut au clavier = Space (%s)" % partie.nom_touche("p1_saut", "clavier"), partie.nom_touche("p1_saut", "clavier") == "Space")
+			_verifier("touche du saut au clavier = Espace (%s)" % partie.nom_touche("p1_saut", "clavier"), partie.nom_touche("p1_saut", "clavier") == "Espace")
 			_verifier("bouton du saut à la manette = A (%s)" % partie.nom_touche("p1_saut", "manette"), partie.nom_touche("p1_saut", "manette") == "A")
 			_verifier("Start fait pause / retour", InputMap.action_get_events("ui_cancel").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton and e.button_index == JOY_BUTTON_START))
 			scene = load("res://scenes/combat.tscn").instantiate()

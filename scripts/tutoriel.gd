@@ -8,21 +8,21 @@ const SCENE_MENU_PRINCIPAL := "res://scenes/menu_principal.tscn"
 const ACCENT := Color("f2c14e")
 ## 🎓 Chaque étape : son texte au clavier, et le même au doigt ("tactile" : joystick et boutons de l'écran)
 const ETAPES := [
-	{"titre": "Se déplacer", "texte": "Flèches Gauche et Droite pour marcher.",
+	{"titre": "Se déplacer", "texte": "{p1_gauche} et {p1_droite} pour marcher.",
 		"tactile": "Pousse le joystick (en bas à gauche) vers la gauche ou la droite pour marcher."},
-	{"titre": "Sauter", "texte": "Espace pour sauter. Appuie encore en l'air pour un second saut.",
+	{"titre": "Sauter", "texte": "{p1_saut} pour sauter. Appuie encore en l'air pour un second saut.",
 		"tactile": "Pousse le joystick vers le haut pour sauter. Ramène le pouce et repousse vers le haut en l'air pour un second saut."},
-	{"titre": "Les plateformes", "texte": "Monte sur une plateforme, puis appuie sur Bas pour redescendre à travers.",
+	{"titre": "Les plateformes", "texte": "Monte sur une plateforme, puis appuie sur {p1_bas} pour redescendre à travers.",
 		"tactile": "Monte sur une plateforme, puis pousse le joystick vers le bas pour redescendre à travers."},
-	{"titre": "Attaquer", "texte": "J pour attaquer. Haut + J et Bas + J pour frapper vers le haut ou le bas. Essaie-en deux.",
+	{"titre": "Attaquer", "texte": "{p1_attaque} pour attaquer. {p1_haut} + {p1_attaque} et {p1_bas} + {p1_attaque} pour frapper vers le haut ou le bas. Essaie-en deux.",
 		"tactile": "Le bouton impact (rouge) attaque. Joystick vers le haut ou le bas + impact pour frapper vers le haut ou le bas. Essaie-en deux."},
-	{"titre": "Les spéciaux", "texte": "K pour un spécial. Avec Haut, Bas ou une direction, c'est un autre spécial. Essaie-en deux.",
+	{"titre": "Les spéciaux", "texte": "{p1_special} pour un spécial. Avec {p1_haut}, {p1_bas} ou une direction, c'est un autre spécial. Essaie-en deux.",
 		"tactile": "Le bouton étoile (bleu) lance un spécial. Avec le joystick vers le haut, le bas ou de côté, c'est un autre spécial. Essaie-en deux."},
-	{"titre": "La garde", "texte": "M pour te mettre en garde : tant que tu tiens la touche, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-la une seconde.",
+	{"titre": "La garde", "texte": "{p1_garde} pour te mettre en garde : tant que tu tiens la touche, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-la une seconde.",
 		"tactile": "Le bouton bouclier te met en garde : tant que tu le tiens, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-le une seconde."},
-	{"titre": "Les objets", "texte": "Une potion descend du ciel. J à côté pour la ramasser, J encore pour la boire.",
+	{"titre": "Les objets", "texte": "Une potion descend du ciel. {p1_attaque} à côté pour la ramasser, {p1_attaque} encore pour la boire.",
 		"tactile": "Une potion descend du ciel. Le bouton impact à côté pour la ramasser, impact encore pour la boire."},
-	{"titre": "L'ultime", "texte": "Tes coups remplissent la jauge d'énergie sous tes vies. Pendant un match, des cristaux d'ultime tombent du ciel : garde-en un en main pour y verser ton énergie, et celui qui finit de le remplir a son ultime. Ici il est déjà prêt : L pour le déclencher !",
+	{"titre": "L'ultime", "texte": "Tes coups remplissent la jauge d'énergie sous tes vies. Pendant un match, des cristaux d'ultime tombent du ciel : garde-en un en main pour y verser ton énergie, et celui qui finit de le remplir a son ultime. Ici il est déjà prêt : {p1_ultime} pour le déclencher !",
 		"tactile": "Tes coups remplissent la jauge d'énergie sous tes vies. Pendant un match, des cristaux d'ultime tombent du ciel : garde-en un en main pour y verser ton énergie, et celui qui finit de le remplir a son ultime. Ici il est déjà prêt : le bouton cristal (violet) pour le déclencher !"},
 	{"titre": "Éjecter l'adversaire", "texte": "Frappe ton adversaire pour faire monter ses dégâts, puis éjecte-le hors de l'île.",
 		"tactile": "Frappe ton adversaire pour faire monter ses dégâts, puis éjecte-le hors de l'île."},
@@ -62,7 +62,7 @@ func _ready() -> void:
 	_charger_terrain()
 	joueur = _creer(Partie.joueur1, 1, Vector2(-0.45 * bord, -40.0), false)
 	joueur.point_reapparition = Vector2(-0.45 * bord, -350.0 * echelle)
-	var id_mannequin := "sylvain" if Partie.joueur1 != "sylvain" else "petit_cube"
+	var id_mannequin: String = Partie.mannequin_du_tutoriel()
 	mannequin = _creer(id_mannequin, 2, Vector2(0.45 * bord, -40.0), false, 2, true) # 🎯 ni clavier ni IA
 	mannequin.regard = -1
 	mannequin.point_reapparition = Vector2(0.45 * bord, -350.0 * echelle)
@@ -126,7 +126,7 @@ func _lancer_etape(numero: int) -> void:
 	progression.text = "Étape %d sur %d" % [etape + 1, ETAPES.size()]
 	titre.text = info["titre"]
 	titre.add_theme_color_override("font_color", Color.WHITE)
-	consigne.text = String(info["tactile"]) if Partie.tactile_actif() else String(info["texte"]) # 📱 consignes au doigt
+	consigne.text = String(info["tactile"]) if Partie.tactile_actif() else _avec_touches(String(info["texte"])) # 📱 consignes au doigt
 	match etape:
 		0:
 			x_depart = joueur.position.x
@@ -150,11 +150,19 @@ func _lancer_etape(numero: int) -> void:
 			mannequin.position = Vector2(0.3 * bord, -40.0)
 
 
+## 🎮 Les touches du joueur à la place des {actions} (il a pu les changer dans Paramètres → Commandes)
+func _avec_touches(texte: String) -> String:
+	var noms := {}
+	for a in Partie.ACTIONS_JOUEUR:
+		noms[String(a[0])] = Partie.nom_touche(String(a[0]), "clavier")
+	return texte.format(noms)
+
+
 func _valider() -> void:
 	en_transition = true
 	titre.text = "Bravo !"
 	titre.add_theme_color_override("font_color", Color(0.5, 1.0, 0.6))
-	await get_tree().create_timer(0.9).timeout
+	await get_tree().create_timer(0.9, false).timeout
 	if not is_inside_tree():
 		return # (Échap pendant le « Bravo ! »)
 	if etape + 1 < ETAPES.size():

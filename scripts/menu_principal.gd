@@ -270,6 +270,10 @@ func _disposer() -> void:
 		ornement_y = bas_titre
 	var vue := get_viewport().get_visible_rect().size
 	var hauteur := vue.y
+	if socle != null:
+		socle.position = Vector2(vue.x * 0.18, vue.y * 0.72) # 🏠 la mascotte suit la fenêtre
+		if mascotte != null:
+			mascotte.position = socle.position
 	# 📰 La carte des nouveautés ne doit pas mordre sur le titre : si la fenêtre est étroite,
 	# elle rétrécit pour s'arrêter avant la première lettre
 	if carte_nouveautes != null:
@@ -348,6 +352,15 @@ func _styliser_titre() -> void:
 	titre.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
 	titre.add_theme_constant_override("shadow_offset_x", 0)
 	titre.add_theme_constant_override("shadow_offset_y", 8)
+
+
+## 🔤 « 1 partie », « 3 parties »
+func _compte(n: int, mot: String) -> String:
+	return "%d %s%s" % [n, mot, _pluriel(n)]
+
+
+func _pluriel(n: int) -> String:
+	return "s" if n > 1 else ""
 
 
 ## 🏠 Mascotte : le combattant de ton dernier match, au repos sur un petit socle dessiné,
@@ -799,7 +812,7 @@ func _valider() -> void:
 				var s: Dictionary = Partie.stats_persos[id]
 				# 🏅 Le rang gagné avec lui, ou ce qu'il manque pour le premier
 				var mention := "  ·  rang : " + Partie.rang_texte(String(id))
-				texte_stats.text += "\n%s : %d parties, %d victoires, %d KO donnés, %d reçus%s" % [Partie.nom_affiche(String(id)), int(s.get("parties", 0)), int(s.get("victoires", 0)), int(s.get("ko_donnes", 0)), int(s.get("ko_recus", 0)), mention]
+				texte_stats.text += "\n%s : %s, %s, %d KO donné%s, %d reçu%s%s" % [Partie.nom_affiche(String(id)), _compte(int(s.get("parties", 0)), "partie"), _compte(int(s.get("victoires", 0)), "victoire"), int(s.get("ko_donnes", 0)), _pluriel(int(s.get("ko_donnes", 0))), int(s.get("ko_recus", 0)), _pluriel(int(s.get("ko_recus", 0))), mention]
 			_ajuster_police_stats()
 			_montrer_menu(false)
 			panneau_stats.visible = true

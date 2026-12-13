@@ -278,6 +278,8 @@ func appliquer_etat_reseau(t: Array) -> void:
 	if bool(t[3]) and not a_eclos and sprite_anime != null and cadres != null and cadres.get_frame_count(animation) > 1:
 		sprite_anime.frame = 1 # 🌿 la racine s'ouvre
 	a_eclos = t[3]
+	if bool(t[4]) and not eclate and porteur and sprite_anime != null and cadres != null and cadres.get_frame_count(animation) > 1:
+		sprite_anime.frame = 1 # 🫧 la bulle éclate
 	eclate = t[4]
 	visible = t[5]
 

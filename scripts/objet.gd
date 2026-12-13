@@ -518,7 +518,7 @@ func _allie_du_lanceur(p: Node) -> bool:
 
 ## 🌐 Hôte : ce que l'invité doit savoir pour afficher cet objet (voir appliquer_etat_reseau)
 func etat_reseau() -> Array:
-	return [global_position, etat, charge, ecrasement, visible]
+	return [global_position, etat, charge, ecrasement, visible, duree_vie, eclair_vers]
 
 
 func appliquer_etat_reseau(t: Array) -> void:
@@ -529,6 +529,9 @@ func appliquer_etat_reseau(t: Array) -> void:
 	charge = t[2]
 	ecrasement = t[3]
 	visible = t[4]
+	if t.size() > 6:
+		duree_vie = t[5] # 🧪 (les restes d'un impact s'effacent)
+		eclair_vers = t[6] # 🏮 (l'éclair de la lanterne)
 
 
 func _particules(couleur: Color, nombre: int, vitesse: float) -> void:

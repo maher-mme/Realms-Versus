@@ -7,6 +7,7 @@ extends Node
 ## la page quelques secondes : l'arène est donc dessinée une fois ici, cachée derrière cet écran,
 ## pour que ce temps passe pendant « Chargement… » et non au « Prêt ? » du combat.
 
+const COULEURS_EQUIPES: Dictionary = preload("res://scripts/hud_combat.gd").COULEURS_EQUIPES ## 🤝 les mêmes que dans le combat
 const ACCENT := Color("f2c14e")
 const FOND := Color("0a0812")
 const BLEU_JAUGE := Color("4fc3ff") ## 📊 couleur de la jauge de chargement (demande : en bleu)
@@ -25,6 +26,7 @@ var terrain_chemin := "" ## 🔥 scène du terrain à chauffer ("" : aucune)
 var chauffe: Node3D = null ## 🔥 l'arène cachée et sa caméra, le temps de quelques images
 var chauffe_images := 0
 var chauffe_faite := false
+var tutoriel := false ## 🎓 on charge le tutoriel : son terrain et son mannequin, pas ceux du dernier match
 var demarrage := false ## 🚀 premier écran du jeu : on charge le menu principal (jauge au lancement, comme sur le web)
 var fiches: Array[Dictionary] = [] ## 🪪 par combattant du match : {id, chemin, carte, scene (Control du dessin), lignes (Label), remplie}
 
@@ -36,20 +38,23 @@ func _ready() -> void:
 		# 🚀 Première scène du jeu (run/main_scene) : on charge le menu principal et on attend les
 		# bruitages, jauge visible, au lieu de rester figé sur l'affiche de démarrage
 		cible = "res://scenes/menu_principal.tscn"
+	tutoriel = cible.ends_with("tutoriel.tscn")
 	chemins.append(cible)
 	chauffe_faite = demarrage or not _chauffe_voulue()
 	if not demarrage:
-		var terrain: String = Partie.DOSSIER_TERRAINS + Partie.terrain + ".tscn"
+		var terrain: String = Partie.DOSSIER_TERRAINS + _terrain() + ".tscn"
 		if ResourceLoader.exists(terrain):
 			chemins.append(terrain)
 			terrain_chemin = terrain
 		var ids: Array[String] = [Partie.joueur1]
-		if Partie.nombre_humains() >= 2 and not ids.has(Partie.joueur2):
+		if tutoriel:
+			ids.append(Partie.mannequin_du_tutoriel())
+		elif Partie.nombre_humains() >= 2 and not ids.has(Partie.joueur2):
 			# 🌐 Le 2e humain (en ligne ou au même clavier) : sans ça, son combattant se chargeait
 			# d'un coup au démarrage du combat, pendant que cet écran restait affiché (long sur le web)
 			ids.append(Partie.joueur2)
 		for id in Partie.pnjs:
-			if not ids.has(id):
+			if not tutoriel and not ids.has(id):
 				ids.append(id)
 		for id in ids:
 			var chemin: String = Partie.DOSSIER_PERSONNAGES + id + ".tscn"
@@ -62,6 +67,10 @@ func _ready() -> void:
 			# ressource en parallèle et l'une des lectures échouait en « Parse Error »)
 			ResourceLoader.load_threaded_request(c, "", false)
 	_construire()
+
+
+func _terrain() -> String:
+	return Partie.terrain_jouable("terrain_de_base") if tutoriel else Partie.terrain
 
 
 func _process(delta: float) -> void:
@@ -133,15 +142,19 @@ func _construire_fiches(calque: CanvasLayer) -> void:
 	var ids: Array[String] = [Partie.joueur1]
 	var sous_titres: Array[String] = ["Joueur 1"]
 	var couleurs: Array[int] = [Partie.couleur_joueur1]
-	if Partie.nombre_humains() >= 2:
+	if tutoriel:
+		ids.append(Partie.mannequin_du_tutoriel())
+		sous_titres.append("Mannequin")
+		couleurs.append(0)
+	elif Partie.nombre_humains() >= 2:
 		ids.append(Partie.joueur2)
 		sous_titres.append("Joueur 2")
 		couleurs.append(Partie.couleur_joueur2)
 	for b in Partie.nombre_bots():
-		if b >= Partie.pnjs.size():
+		if tutoriel or b >= Partie.pnjs.size():
 			break
 		ids.append(Partie.pnjs[b])
-		sous_titres.append("Bot  ·  " + Partie.nom_du_niveau(Partie.niveaux_bots[b] if b < Partie.niveaux_bots.size() else 2))
+		sous_titres.append("Mannequin" if Partie.en_entrainement() else "Bot  ·  " + Partie.nom_du_niveau(Partie.niveaux_bots[b] if b < Partie.niveaux_bots.size() else 2))
 		couleurs.append(Partie.couleurs_bots[b] if b < Partie.couleurs_bots.size() else 0)
 	if Partie.en_ligne:
 		# 🌐 En ligne : « toi » est le joueur 1 chez l'hôte, le joueur 2 chez l'invité
@@ -162,7 +175,7 @@ func _construire_fiches(calque: CanvasLayer) -> void:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.07, 0.05, 0.13, 0.9)
 		# 🤝 En équipes : le cadre prend la couleur de l'équipe (les deux premiers contre les deux autres)
-		style.border_color = (Color("5b8cff") if k < 2 else Color("ff6b5e")) if Partie.en_equipes() else ACCENT
+		style.border_color = COULEURS_EQUIPES[1 if k < 2 else 2] if Partie.en_equipes() and not tutoriel else ACCENT
 		style.set_border_width_all(2)
 		style.set_corner_radius_all(14)
 		style.set_content_margin_all(10.0)
@@ -356,9 +369,14 @@ func _construire() -> void:
 	var resume := Label.new()
 	resume.name = "Resume"
 	var noms: Array[String] = []
-	for id in [Partie.joueur1] + Array(Partie.pnjs.slice(0, Partie.nombre_bots())):
+	var combattants: Array = [Partie.joueur1]
+	if not tutoriel:
+		if Partie.nombre_humains() >= 2:
+			combattants.append(Partie.joueur2)
+		combattants.append_array(Partie.pnjs.slice(0, Partie.nombre_bots()))
+	for id in combattants:
 		noms.append(Partie.nom_affiche(String(id)))
-	resume.text = "Version " + Partie.reseau.VERSION_JEU if demarrage else " contre ".join(noms) + "  ·  " + String(Partie.NOMS_TERRAINS.get(Partie.terrain, Partie.terrain.capitalize()))
+	resume.text = "Version " + Partie.reseau.VERSION_JEU if demarrage else ("Tutoriel" if tutoriel else " contre ".join(noms)) + "  ·  " + Partie.nom_terrain(_terrain())
 	resume.add_theme_font_size_override("font_size", 18)
 	resume.add_theme_color_override("font_color", Color(0.8, 0.8, 0.86))
 	resume.position = Vector2(-300.0, 62.0)

@@ -92,6 +92,18 @@ func _ready() -> void:
 			_valider_confirmation()
 		))
 	_montrer("menu")
+	# 📐 Un panneau plus haut que la fenêtre (la liste des attaques) est réduit pour tenir dedans
+	get_viewport().size_changed.connect(_ajuster_panneaux)
+	for panneau: PanelContainer in [panneau_menu, panneau_attaques, panneau_confirmation]:
+		panneau.resized.connect(_ajuster_panneaux)
+
+
+func _ajuster_panneaux() -> void:
+	var vue := get_viewport().get_visible_rect().size
+	for panneau: PanelContainer in [panneau_menu, panneau_attaques, panneau_confirmation]:
+		var facteur := minf(1.0, minf((vue.x - 24.0) / maxf(panneau.size.x, 1.0), (vue.y - 24.0) / maxf(panneau.size.y, 1.0)))
+		panneau.pivot_offset = panneau.size * 0.5
+		panneau.scale = Vector2(facteur, facteur)
 
 
 func ouvrir() -> void:
@@ -202,7 +214,8 @@ func _remplir_attaques() -> void:
 	if combattant == null or combattant.sprite.sprite_frames == null:
 		return
 	attaques_remplies = true
-	titre_attaques.text = "Attaques de " + combattant.nom_affiche()
+	var qui: String = combattant.nom_affiche()
+	titre_attaques.text = ("Attaques d'" if "AEIOUÉÈ".contains(qui.left(1)) else "Attaques de ") + qui
 	for cle in NOMS_COUPS:
 		var etat: String = cle
 		if not combattant.sprite.sprite_frames.has_animation(etat):
@@ -237,9 +250,13 @@ func _remplir_attaques() -> void:
 	if combattant.sprite.sprite_frames.has_animation(animation_ultime):
 		var cfg: Dictionary = combattant.ultime_config
 		var effets := {"autour": "frappe puissante tout autour de toi", "devant": "frappe puissante devant toi", "projectiles": "lance une attaque dévastatrice devant toi", "bulle": "une grosse bulle part devant toi : elle capture le premier adversaire touché, l'emporte vers le haut puis éclate", "racines": "des racines jaillissent sous chaque adversaire, le retiennent, puis le projettent en l'air", "orbite": "des pièces spectrales tournent autour de toi et frappent tout ce qui approche, pendant que tu continues à te battre", "essaim": "lâche une nuée qui poursuit les adversaires et les pique un par un pendant que tu continues à te battre"}
-		var texte: String = "Quand tu as fini de remplir un cristal d'ultime avec ta jauge : " + String(cfg.get("description", effets.get(String(cfg.get("type", "autour")), effets["autour"]))) + ", éjection très forte"
-		if float(cfg.get("duree", 0.0)) > 0.0:
-			texte = "Quand tu as fini de remplir un cristal d'ultime avec ta jauge : un rayon qui frappe sans arrêt devant toi pendant %d s, puis éjection très forte" % int(round(float(cfg["duree"])))
+		var texte := "Quand tu as fini de remplir un cristal d'ultime avec ta jauge : "
+		if cfg.has("description"):
+			texte += String(cfg["description"]) # 📝 (le texte du personnage passe avant tout)
+		elif float(cfg.get("duree", 0.0)) > 0.0:
+			texte += "un rayon qui frappe sans arrêt devant toi pendant %s s, puis éjection très forte" % String.num(float(cfg["duree"]), 1).trim_suffix(".0").replace(".", ",")
+		else:
+			texte += String(effets.get(String(cfg.get("type", "autour")), effets["autour"])) + ", éjection très forte"
 		liste_attaques.add_child(_ligne_attaque(animation_ultime, "Ultime", float(cfg.get("degats", combattant.ULTIME_DEGATS)), texte))
 	# 🛡️ La garde : son animation si elle est dessinée, sinon le repos
 	var animation_garde := "repos"

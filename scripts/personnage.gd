@@ -244,7 +244,7 @@ func _ready() -> void:
 func nom_affiche() -> String:
 	if nom_propre != "":
 		return nom_propre
-	return id_personnage.capitalize() if id_personnage != "" else String(name)
+	return Partie.nom_affiche(id_personnage) if id_personnage != "" else String(name)
 
 
 ## 🏷️ En ligne : le pseudo du joueur au-dessus de sa tête (il suit le combattant sans se retourner)
@@ -259,7 +259,7 @@ func poser_pseudo(texte: String) -> void:
 	l.text = texte
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.custom_minimum_size = Vector2(180.0, 0.0)
-	l.position = Vector2(-90.0, -hauteur_corps * 0.5 - 46.0)
+	l.position = Vector2(-90.0, -hauteur_corps - 80.0) # 🏷️ (au-dessus de la flèche ; l'origine du combattant est à ses pieds)
 	l.add_theme_font_size_override("font_size", 17)
 	l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
 	l.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1))
@@ -573,6 +573,8 @@ func appliquer_etat_reseau(t: Array) -> void:
 	coup_final = t[35]
 	if fumee != null:
 		fumee.emitting = etat == "ejecte" and velocity.length() > 450.0
+		if fumee.emitting:
+			fumee.direction = -velocity.normalized() # 💨 (derrière lui, comme chez l'hôte)
 
 
 ## 🌐 Invité : le miroir d'un projectile créé chez l'hôte (même fabrication, sans physique ni contact)
@@ -751,6 +753,7 @@ func _pendant_garde(delta: float) -> void:
 func _encaisser_en_garde(valeur: float, direction: int, attaquant: Node) -> void:
 	var amorti := valeur * GARDE_REDUCTION
 	degats += amorti
+	degats_encaisses += amorti # 📊 (compté pour le tableau de fin, comme chez l'attaquant)
 	endurance_garde -= valeur / 40.0
 	if attaquant is Personnage:
 		attaquant.degats_infliges += amorti
@@ -980,7 +983,7 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 			if attente <= 0.0:
 				_creer_projectile(p, "projectile_ultime")
 			else:
-				get_tree().create_timer(attente).timeout.connect(_creer_projectile.bind(p, "projectile_ultime"))
+				get_tree().create_timer(attente, false).timeout.connect(_creer_projectile.bind(p, "projectile_ultime"))
 		var hud_e: Node = _hud()
 		if hud_e != null and hud_e.has_method("eclair"):
 			hud_e.eclair(Color(Color(String(ultime_config.get("couleur", "ffd94d"))).lightened(0.4), 0.45))
@@ -991,7 +994,7 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 			if delai <= 0.0:
 				_creer_projectile(p, "projectile_ultime")
 			else:
-				get_tree().create_timer(delai).timeout.connect(_creer_projectile.bind(p, "projectile_ultime"))
+				get_tree().create_timer(delai, false).timeout.connect(_creer_projectile.bind(p, "projectile_ultime"))
 		var hud_p: Node = _hud()
 		if hud_p != null and hud_p.has_method("eclair"):
 			hud_p.eclair(Color(Color(String(ultime_config.get("couleur", "ffd94d"))).lightened(0.4), 0.5))

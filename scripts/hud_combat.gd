@@ -211,7 +211,7 @@ func compte_a_rebours() -> void:
 	etiquette.scale = Vector2(0.4, 0.4)
 	var apparition := create_tween()
 	apparition.tween_property(etiquette, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(1.1, false).timeout # ⏸️ (attend la fin d'une pause)
 	if not is_inside_tree():
 		return # (on a quitté pendant le compte à rebours)
 	etiquette.text = "Partez !"
@@ -223,7 +223,7 @@ func compte_a_rebours() -> void:
 	Sons.jouer("partez")
 	chrono_actif = true # ⏱️ le chrono du mode temps démarre ici
 	depart.emit()
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	if not is_inside_tree():
 		return
 	var fin := create_tween()
@@ -254,6 +254,11 @@ func _process(delta: float) -> void:
 		if temps_restant <= 0.0 and not Partie.reseau.invite_en_match(): # 🌐 (en ligne, l'hôte décide)
 			_fin_du_temps()
 			return
+	_rafraichir_cartes()
+
+
+## 📊 Dégâts, vies, score et jauge de chaque pancarte
+func _rafraichir_cartes() -> void:
 	for carte in cartes:
 		var p: Personnage = carte["perso"]
 		var pourcent: Label = carte["pourcent"]
@@ -395,6 +400,7 @@ func _annoncer(texte: String, couleur: Color) -> void:
 
 func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 	fini = true
+	_rafraichir_cartes() # 📊 la dernière vie perdue s'éteint avant le « FIN ! »
 	if Partie.reseau.hote_en_match():
 		Partie.reseau.effet("fin", [persos.find(gagnant), persos.find(perdant)]) # 🌐 l'invité termine aussi
 	# 📊 Les stats comptent une victoire quand c'est ton combattant (ou son équipe) qui gagne
@@ -684,9 +690,14 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	invite.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	invite.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	invite.position.y -= 70.0
-	invite.position.x -= ecran.x * 0.24 # 📐 à gauche, sous le vainqueur : le tableau des stats est à droite
 	invite.modulate.a = 0.0
 	add_child(invite)
+	# 📐 À gauche, sous le vainqueur, sans jamais mordre sur le tableau des stats (à droite de 45 %)
+	var place := colonne.position.x - 40.0
+	var largeur := invite.get_combined_minimum_size().x
+	var reduction := minf(1.0, place / maxf(largeur, 1.0))
+	invite.scale = Vector2(reduction, reduction)
+	invite.position.x = clampf(ecran.x * 0.26 - largeur * reduction * 0.5, 20.0, maxf(20.0, 20.0 + place - largeur * reduction))
 
 	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(voile, "color:a", 0.6, 0.4)

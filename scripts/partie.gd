@@ -486,11 +486,15 @@ func enregistrer_stats_perso(id: String, gagne: bool, ko_donnes: int, ko_recus: 
 	_sauver_reglages()
 
 
+signal reglage_change(cle: String) ## ⚙️ la page Paramètres ouverte se met à jour (F11, par exemple)
+
+
 ## ⚙️ Change un réglage depuis le menu Paramètres, l'applique et l'enregistre
 func regler(cle: String, valeur: Variant) -> void:
 	set(cle, valeur)
 	appliquer_reglages()
 	_sauver_reglages()
+	reglage_change.emit(cle)
 
 
 ## ⚙️ Par combien multiplier le délai entre deux objets selon la fréquence choisie
@@ -1243,8 +1247,12 @@ func _scenes_du_dossier(dossier_chemin: String) -> Array[String]:
 	return ids
 
 
+## 🏷️ Les noms qui ont un accent ou une minuscule au milieu (l'identifiant ne peut pas les porter)
+const NOMS_PERSONNAGES := {"demon_du_feu": "Démon du feu", "mere_gertrude": "Mère Gertrude", "roi_demon": "Roi démon", "selene": "Sélène", "neree": "Nérée"}
+
+
 func nom_affiche(id: String) -> String:
-	return id.capitalize()
+	return String(NOMS_PERSONNAGES.get(id, id.capitalize()))
 
 
 func nom_terrain(id: String) -> String:
@@ -1391,6 +1399,11 @@ func _autopilote() -> void:
 	pilote.name = "Autopilote"
 	pilote.set_script(script)
 	add_child(pilote)
+
+
+## 🎓 Le combattant immobile du tutoriel (jamais le même que le tien)
+func mannequin_du_tutoriel() -> String:
+	return "sylvain" if joueur1 != "sylvain" else "petit_cube"
 
 
 ## ⏳ Passe par l'écran de chargement avant d'ouvrir la scène donnée (combat, tutoriel)
@@ -1662,6 +1675,9 @@ func remettre_touches() -> void:
 	_sauver_reglages()
 
 
+const NOMS_TOUCHES := {"Space": "Espace", "Left": "Gauche", "Right": "Droite", "Up": "Haut", "Down": "Bas", "Enter": "Entrée", "Shift": "Maj", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Tab": "Tab", "CapsLock": "Verr. maj"}
+
+
 ## 🎮 Nom lisible de la touche (ou du bouton) d'une action, pour le menu
 func nom_touche(action: String, type: String) -> String:
 	if type == "manette":
@@ -1675,9 +1691,14 @@ func nom_touche(action: String, type: String) -> String:
 			if e.physical_keycode != 0:
 				# 🎮 Touche repérée par sa position : on affiche ce qui est écrit dessus sur ce clavier
 				var local: int = DisplayServer.keyboard_get_keycode_from_physical(e.physical_keycode)
-				return OS.get_keycode_string(local as Key)
-			return OS.get_keycode_string(e.keycode) # 🎮 touche repérée par sa lettre (la garde : M, en AZERTY comme en QWERTY)
+				return _nom_de_touche(OS.get_keycode_string((local if local != 0 else int(e.physical_keycode)) as Key)) # (0 : le système ne sait pas)
+			return _nom_de_touche(OS.get_keycode_string(e.keycode)) # 🎮 touche repérée par sa lettre (la garde : M, en AZERTY comme en QWERTY)
 	return "—"
+
+
+## 🎮 Godot nomme les touches en anglais
+func _nom_de_touche(anglais: String) -> String:
+	return String(NOMS_TOUCHES.get(anglais, anglais))
 
 
 func _nom_evenement_manette(e: InputEvent) -> String:

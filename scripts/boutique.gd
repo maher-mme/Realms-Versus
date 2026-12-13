@@ -122,6 +122,7 @@ func _carte(id: String) -> Dictionary:
 	cadre.add_child(colonne)
 	var apercu := Control.new()
 	apercu.custom_minimum_size = Vector2(118.0, 96.0)
+	apercu.mouse_filter = Control.MOUSE_FILTER_IGNORE # 🛒 (le clic sur le portrait va à la carte)
 	colonne.add_child(apercu)
 	var sprite := _sprite_de(id)
 	sprite.position = Vector2(59.0, 92.0)

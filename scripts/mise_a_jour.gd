@@ -9,6 +9,8 @@ extends PanelContainer
 ## Rien ne se passe dans l'éditeur ni dans le navigateur.
 ## ⏯️ Jeu fermé avant la fin : le morceau déjà reçu est gardé, et le téléchargement reprend là au
 ## lancement suivant (avant, il repartait de zéro et n'aboutissait jamais sur une partie courte).
+## 🔁 Le site est relu toutes les 10 minutes tant que le jeu est ouvert (une version publiée pendant
+## qu'on joue arrive sans relancer), et un téléchargement coupé reprend tout seul peu après.
 ## 🛡️ Certains antivirus (Avast…) filtrent le https avec leur propre certificat, que Godot ne
 ## connaît pas : la connexion directe échoue. On refait alors la demande avec curl.exe (livré
 ## avec Windows), qui se fie aux certificats du système, exactement comme le navigateur.
@@ -22,8 +24,12 @@ const DEBUT_ZIP := "mise_a_jour_" ## ⏯️ user://mise_a_jour_<version>_<comple
 const FICHIER_VERSION := "user://version_distante.json"
 const DOSSIER_MAJ := "user://mise_a_jour"
 const FICHIER_VERSION_PRETE := "version_prete.txt" ## 🔄 dans DOSSIER_MAJ : la version déjà décompressée
+const DELAI_VERIFICATION := 600.0 ## 🔁 s entre deux regards sur le site, jeu ouvert
+const DELAI_REESSAI := 30.0 ## 🔁 s avant de reprendre un téléchargement coupé (doublé à chaque échec, 10 min au plus)
 const NOM_PCK := "RealmsVersus.pck" ## 📦 le fichier du jeu seul (l'exe ne change presque jamais)
 
+var attente := DELAI_VERIFICATION ## 🔁 s avant le prochain regard sur le site
+var echecs := 0 ## 🔁 téléchargements ratés d'affilée
 var taille_zip := 0 ## 📦 octets annoncés par version.json pour le zip choisi (0 : inconnu), pour le pourcentage avec curl
 var sha_zip := "" ## 🔎 empreinte du zip annoncée par version.json ("" : inconnue)
 var code_curl := 0 ## 🛡️ code de sortie du dernier curl
@@ -63,7 +69,29 @@ func _ready() -> void:
 	tache_sha = WorkerThreadPool.add_task(_calculer_sha_exe) # 📦 (sans bloquer le menu)
 	# 🛡️ curl.exe (celui de Windows) d'abord : sur certains PC la connexion directe à GitHub est
 	# refusée et mettait 20 s à échouer ; si curl manque, la connexion directe prend le relais
-	_curl(URL_DERNIERE, FICHIER_VERSION, _sur_version_curl, 20)
+	_curl(_url_fraiche(), FICHIER_VERSION, _sur_version_curl, 20)
+
+
+## 🔁 L'heure dans l'adresse : sinon le site peut resservir pendant 10 min l'ancien version.json
+static func _url_fraiche() -> String:
+	return URL_DERNIERE + "?t=%d" % int(Time.get_unix_time_from_system())
+
+
+## 🔁 Nouveau regard sur le site pendant que le jeu tourne
+func _reverifier() -> void:
+	attente = DELAI_VERIFICATION
+	if http == null or pid_curl > 0 or en_telechargement or Partie.maj_prete != "":
+		return
+	if http.request_completed.is_connected(_sur_zip_recu):
+		# 🛡️ (le dernier téléchargement direct a été coupé : la connexion sert de nouveau à version.json)
+		http.request_completed.disconnect(_sur_zip_recu)
+		http.request_completed.connect(_sur_derniere_version)
+		http.download_file = ""
+		http.timeout = 20.0
+	http.cancel_request()
+	http_essaye = false
+	via_curl = false
+	_curl(_url_fraiche(), FICHIER_VERSION, _sur_version_curl, 20)
 
 
 ## 🔄 Une version téléchargée et décompressée lors d'une session précédente mais jamais installée
@@ -154,7 +182,7 @@ func _sur_version_curl(ok: bool) -> void:
 	if not ok or not FileAccess.file_exists(fichier_curl):
 		if not http_essaye and http != null:
 			http_essaye = true
-			http.request(URL_DERNIERE, ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
+			http.request(_url_fraiche(), ["User-Agent: RealmsVersus", "Cache-Control: no-cache"])
 		return
 	via_curl = true
 	_traiter_version(FileAccess.get_file_as_string(fichier_curl))
@@ -261,6 +289,7 @@ func _telecharger() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin_zip()))
 	en_telechargement = true
 	_montrer_avancement(recu)
+	etiquette.add_theme_color_override("font_color", ACCENT) # (rouge après un échec)
 	bouton.visible = false
 	bouton_plus_tard.visible = false
 	souhaite_visible = true
@@ -283,6 +312,10 @@ func _process(delta: float) -> void:
 		WorkerThreadPool.wait_for_task_completion(tache_sha)
 		tache_sha = -1
 		_traiter_version(version_en_attente)
+	if http != null and pid_curl <= 0 and not en_telechargement and Partie.maj_prete == "":
+		attente -= delta
+		if attente <= 0.0:
+			_reverifier()
 	if pid_curl > 0:
 		tic += delta
 		if not OS.is_process_running(pid_curl):
@@ -313,7 +346,7 @@ func _sur_zip_curl(ok: bool) -> void:
 	if not ok:
 		if code_curl == 33:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin_zip())) # (reprise refusée : on repartira de zéro)
-		_echec("Téléchargement interrompu : il reprendra au prochain lancement.")
+		_echec("Téléchargement interrompu : il reprendra tout seul dans un instant.")
 		return
 	_preparer()
 
@@ -349,7 +382,7 @@ func _preparer() -> void:
 	# 🔎 Un zip repris en plusieurs fois (ou coupé) ne s'installe que s'il est exactement celui du site
 	if sha_zip != "" and FileAccess.get_sha256(zip) != sha_zip:
 		DirAccess.remove_absolute(zip)
-		_echec("Téléchargement abîmé : il recommencera au prochain lancement.")
+		_echec("Téléchargement abîmé : il recommencera tout seul dans un instant.")
 		return
 	if not extraire(zip, dossier):
 		DirAccess.remove_absolute(zip)
@@ -369,6 +402,7 @@ func _preparer() -> void:
 
 ## 🔄 La nouvelle version est prête : Partie l'installera à la fermeture ; le petit panneau le dit
 func _prete(source: String) -> void:
+	echecs = 0
 	Partie.maj_prete = source
 	Partie.maj_version = version_distante
 	etiquette.text = "Version %s téléchargée : elle s'installera toute seule quand tu fermeras le jeu." % version_distante
@@ -476,6 +510,8 @@ static func lancer_script(source: String, relancer: bool) -> int:
 ## 🔄 Un raté reste discret : une ligne dans la console, et le panneau (s'il est visible) le dit
 func _echec(texte: String) -> void:
 	en_telechargement = false
+	attente = minf(DELAI_REESSAI * pow(2.0, echecs), DELAI_VERIFICATION) # 🔁
+	echecs = mini(echecs + 1, 10)
 	print("🔄 Mise à jour : " + texte)
 	etiquette.text = texte
 	etiquette.add_theme_color_override("font_color", ROUGE)

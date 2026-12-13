@@ -74,6 +74,7 @@ var envoi_signalement_en_cours := false
 
 
 func _ready() -> void:
+	Partie.reglage_change.connect(func(_cle: String) -> void: _rafraichir()) # 🖥️ (F11 pendant que la page est ouverte)
 	colonne = VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 6)
 	add_child(colonne)

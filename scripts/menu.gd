@@ -142,9 +142,9 @@ func _ready() -> void:
 	cadre_combattants.offset_top = 86.0
 	cadre_combattants.offset_bottom = 86.0
 	cadre_combattants.grow_vertical = Control.GROW_DIRECTION_END
-	facteur_tuile = 1.0 if ids.size() + 1 <= 12 else 0.78
+	facteur_tuile = 1.0 if ids.size() + 1 <= 12 else (0.78 if ids.size() + 1 <= 16 else 0.7)
 	# 🗂️ Jusqu'à huit tuiles : une seule rangée ; au-delà, deux rangées
-	grille.columns = ids.size() + 1 if ids.size() + 1 <= 8 else clampi(ceili((ids.size() + 1) / 2.0), 4, 8)
+	grille.columns = ids.size() + 1 if ids.size() + 1 <= 8 else clampi(ceili((ids.size() + 1) / 2.0), 4, 10)
 	grille.add_theme_constant_override("h_separation", 10 if facteur_tuile >= 1.0 else 6)
 	grille.add_theme_constant_override("v_separation", 8 if facteur_tuile >= 1.0 else 5)
 	rangee_cartes.add_theme_constant_override("separation", 10)
