@@ -46,6 +46,29 @@
         "$autre": { ".validate": false }
       }
     },
+    "classement_cles": {
+      "$cle": {
+        ".write": "newData.exists() && (!data.exists() || newData.child('jeton').val() === data.child('jeton').val())",
+        ".validate": "newData.hasChildren(['jeton', 'maj']) && root.child('pseudos').child($cle).exists()",
+        "jeton": { ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)" },
+        "maj": { ".validate": "newData.val() === now" },
+        "$autre": { ".validate": false }
+      }
+    },
+    "classement": {
+      "$semaine": {
+        ".read": true,
+        ".indexOn": ["points"],
+        "$cle": {
+          ".write": "$semaine.matches(/^S[0-9]{4}$/) && newData.exists() && newData.parent().parent().parent().child('classement_cles').child($cle).child('maj').val() === now && (!data.exists() || newData.child('points').val() >= data.child('points').val())",
+          ".validate": "newData.hasChildren(['pseudo', 'points', 'palier'])",
+          "pseudo": { ".validate": "newData.val() === root.child('pseudos').child($cle).val()" },
+          "points": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 30000" },
+          "palier": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 24" },
+          "$autre": { ".validate": false }
+        }
+      }
+    },
     "pseudos": {
       "$cle": {
         ".read": true,
