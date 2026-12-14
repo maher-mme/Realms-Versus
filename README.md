@@ -1,6 +1,6 @@
 # Realms Versus
 
-Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversaires hors du terrain, plus ils encaissent de dégâts, plus ils volent loin. Seul contre des bots, à deux sur le même PC, ou en ligne avec un simple code.
+Un jeu de combat à éjections, gratuit, fait avec Godot 4 : envoie tes adversaires hors du terrain, plus ils encaissent de dégâts, plus ils volent loin. Seul contre des bots, à deux sur le même PC, ou en ligne avec un simple code.
 
 ![Match à quatre sur le Terrain de base](docs/images/match_terrain_de_base.jpg)
 
@@ -27,7 +27,7 @@ Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversair
 
 ## Jouer en ligne
 
-Pas de compte, pas de serveur à louer : un code de cinq signes suffit, comme dans Among Us.
+Pas de compte, pas de serveur à louer : un code de cinq signes suffit.
 
 1. **Héberge** une partie : le jeu te donne un code, par exemple `KR7PX`.
 2. **Dis le code** à ton ami, qui le tape dans « Rejoindre ».
@@ -68,10 +68,11 @@ Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.
 
 ## Crédits
 
-- Code, dessins des terrains, découpe des personnages : Obstinate.
+- Création, code, dessins des terrains, découpe des personnages : Obstinate, avec l'aide de Claude (Anthropic).
+- Combattants en dessin animé : images générées avec ChatGPT, puis découpées et animées pour le jeu. Combattants carrés : Cuberra Isles, l'autre jeu d'Obstinate.
 - Fond du terrain « Le Cœur de silicium » : image générée avec Recraft.
 - Musique du menu : roalteck.
-- Musique du terrain Neige : MarloweMusic (Pixabay, libre d'utilisation).
+- Musiques des terrains ([Pixabay](https://pixabay.com/service/license-summary/)) : Osynthw (Terrain de base), Lux-aeterna (Arbre Monde), GeoffHarvey (L'île inondée), hitslab (Désert), TheMountain (L'île rougeante), marlowemusic (Neige) ; Grotte et Château noir : Pixabay.
 - Bruitages : [Pixabay](https://pixabay.com/) (libres d'utilisation) et sons fabriqués par le code du jeu.
 - Mode en ligne : extension webrtc-native (licence MIT), point de rendez-vous Firebase.
 - Police des symboles (flèches, ◀ ▶) : [DejaVu Sans](https://dejavu-fonts.github.io/) (licence libre Bitstream Vera, voir polices/LICENCE_DejaVu.txt).
