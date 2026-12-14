@@ -1,9 +1,9 @@
 extends PanelContainer
 ## ⚙️ Panneau Paramètres du menu principal : volumes, plein écran, objets, sensations de coup,
-## vies du mode normal, durée et mort subite du mode temps, et trois pages : « Commandes » pour
+## vies du mode normal, durée et mort subite du mode temps, et des pages : « Commandes » pour
 ## changer les touches du clavier et les boutons de la manette du joueur 1, « Sauvegarde en
 ## ligne » (le code qui partage la progression entre appareils) et « Signaler un problème »
-## (un message envoyé au créateur du jeu, dans la base Firebase).
+## (un message envoyé au créateur du jeu, dans la base Firebase) ; et « Crédits » (scripts/credits.gd).
 ## (Le mode de jeu lui-même se choisit avant chaque match, voir scripts/menu.gd.)
 ## Haut / Bas choisit une ligne, Gauche / Droite change la valeur (ou clic sur les
 ## flèches), Entrée bascule un Oui / Non ou ouvre une page, Échap referme. Chaque
@@ -15,6 +15,7 @@ signal autre_jeu ## 🏠 la ligne « Du même créateur » : le menu principal m
 const ACCENT := Color("f2c14e")
 const VERT := Color(0.5, 1.0, 0.6)
 const SCRIPT_SAUVEGARDE := preload("res://scripts/sauvegarde_en_ligne.gd")
+const SCRIPT_CREDITS := preload("res://scripts/credits.gd")
 ## ⚙️ Lignes dans l'ordre : clé dans Partie, texte, type (pourcent, oui_non, choix, entier, page)
 const TOUTES_LIGNES := [
 	{"cle": "volume_general", "nom": "Volume général", "type": "pourcent", "pas": 10},
@@ -31,6 +32,7 @@ const TOUTES_LIGNES := [
 	{"cle": "commandes", "nom": "Commandes (clavier et manette)", "type": "page"},
 	{"cle": "sauvegarde", "nom": "Sauvegarde en ligne (même progression partout)", "type": "page"},
 	{"cle": "signaler", "nom": "Signaler un problème", "type": "page"},
+	{"cle": "credits", "nom": "Crédits et licences", "type": "page"},
 	# 🏠 Pas une page du panneau : le menu principal ouvre son cadre « Du même créateur »
 	{"cle": "autre_jeu", "nom": "Du même créateur : Cuberra Isles", "type": "page"},
 ]
@@ -49,7 +51,7 @@ var contenu: VBoxContainer
 var titre: Label
 var retour: Label
 # 🎮 Page des commandes
-var page := "reglages" ## reglages, commandes, sauvegarde ou signaler
+var page := "reglages" ## reglages, commandes, sauvegarde, signaler ou credits
 var bloc_commandes: VBoxContainer
 var lignes_commandes: Array = [] ## {cadre, nom, clavier, manette}
 var selection_commande := 0
@@ -71,6 +73,7 @@ var lignes_signalement: Array = [] ## le champ, Envoyer
 var selection_signalement := 0
 var http_signalement: HTTPRequest
 var envoi_signalement_en_cours := false
+var bloc_credits: VBoxContainer ## 🎬 page « Crédits » (scripts/credits.gd)
 
 
 func _ready() -> void:
@@ -99,6 +102,11 @@ func _ready() -> void:
 	_construire_commandes()
 	_construire_sauvegarde()
 	_construire_signalement()
+	bloc_credits = SCRIPT_CREDITS.new()
+	bloc_credits.visible = false
+	bloc_credits.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bloc_credits.defilement = defilement
+	contenu.add_child(bloc_credits)
 	retour = Label.new()
 	retour.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
 	retour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -342,6 +350,7 @@ func _montrer_page(nom: String) -> void:
 	bloc_commandes.visible = page == "commandes"
 	bloc_sauvegarde.visible = page == "sauvegarde"
 	bloc_signalement.visible = page == "signaler"
+	bloc_credits.visible = page == "credits"
 	retour.remove_theme_color_override("font_color")
 	retour.text = _texte_retour()
 	match page:
@@ -355,6 +364,9 @@ func _montrer_page(nom: String) -> void:
 		"signaler":
 			titre.text = "Signaler un problème"
 			_selectionner_signalement(0)
+		"credits":
+			titre.text = "Crédits"
+			bloc_credits.ouvrir()
 		_:
 			titre.text = "Paramètres"
 
@@ -366,6 +378,8 @@ func _texte_retour() -> String:
 			return Partie.aide("Entrée : changer la touche choisie  ·  Échap : retour", "Touche une case pour changer sa touche  ·  " + Partie.AIDE_RETOUR_TACTILE)
 		"sauvegarde", "signaler":
 			return Partie.aide("Entrée : choisir  ·  Échap : retour", "Touche une ligne pour choisir  ·  " + Partie.AIDE_RETOUR_TACTILE)
+		"credits":
+			return SCRIPT_CREDITS.texte_aide()
 	return Partie.aide("Échap : retour", "Touche une ligne ou ses flèches  ·  " + Partie.AIDE_RETOUR_TACTILE)
 
 
@@ -480,6 +494,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if page == "sauvegarde" or page == "signaler":
 		_clavier_page_texte(event)
+		return
+	if page == "credits":
+		if Partie.action_pressee(event, "ui_cancel"):
+			Sons.jouer("retour")
+			_montrer_page("reglages")
+			_selectionner(selection)
+		elif not bloc_credits.touche(event):
+			return
+		Partie.evenement_traite()
 		return
 	if Partie.action_pressee(event, "ui_cancel"):
 		visible = false
