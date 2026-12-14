@@ -1,6 +1,6 @@
 extends SceneTree
 ## 🖼️ L'affiche du jeu, composée par code avec le vrai fond du menu et les vrais combattants :
-## titre doré, les 17 combattants en arc, accroche et date de sortie. Avec fenêtre uniquement :
+## titre doré, les 18 combattants en trois rangs de six, accroche et date de sortie. Avec fenêtre uniquement :
 ##   Godot_console.exe --path . --resolution 1920x1080 --script res://outils/affiche.gd
 ## Titre, combattants, accroche (sans date : l'utilisateur a déjà une affiche de sortie).
 ## Écrit « affiche.png » dans le scratchpad de Claude (puis convertie en docs/images/affiche.jpg pour le site).
@@ -8,7 +8,7 @@ extends SceneTree
 const SORTIES := ["C:/Users/Essaf/AppData/Local/Temp/claude/7de21704ece82087/482e65c0-1f1b-4d79-bd98-b9d7a0dd98ed/scratchpad/affiche.png"] # 🖼️ (plus sur le Bureau : l'utilisateur y garde sa propre affiche)
 const ACCENT := Color("f2c14e")
 ## 🖼️ Ordre sur l'affiche : la mascotte au centre, les plus grands vers l'extérieur
-const ORDRE := ["vaillance", "grondar", "roi_demon", "zahir", "cernal", "nadir", "selene", "ghost", "griffe", "gaiko", "neree", "demon_du_feu", "sylvain", "astra", "obstinate", "petit_cube", "mere_gertrude"]
+const ORDRE := ["vaillance", "grondar", "roi_demon", "zahir", "cernal", "nadir", "selene", "ghost", "griffe", "gaiko", "neree", "demon_du_feu", "sylvain", "astra", "obstinate", "nitro", "petit_cube", "mere_gertrude"]
 
 var tick := 0
 var calque: CanvasLayer
@@ -64,13 +64,13 @@ func _composer() -> void:
 	var scene_persos := Node2D.new()
 	calque.add_child(scene_persos)
 	var partie: Node = root.get_node("Partie")
-	# 📸 Photo de classe : trois rangs serrés au centre (5 derrière, 5 au milieu, 5 devant), les
+	# 📸 Photo de classe : trois rangs serrés au centre (6 derrière, 6 au milieu, 6 devant), les
 	# rangs du fond un peu plus hauts et plus petits ; la mascotte Obstinate au milieu du premier rang
 	var presents: Array = []
 	for id in ORDRE:
 		if partie.personnages_disponibles().has(id):
 			presents.append(id)
-	var rangs := [presents.slice(0, 5), presents.slice(5, 10), presents.slice(10, 15)]
+	var rangs := [presents.slice(0, 6), presents.slice(6, 12), presents.slice(12, 18)]
 	var ordre_dessin := []
 	for r in rangs.size():
 		var rang: Array = rangs[r]

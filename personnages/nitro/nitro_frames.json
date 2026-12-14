@@ -1,0 +1,963 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 212,
+			"cellule_largeur": 216,
+			"fichier": "res://personnages/nitro/frames/attaque.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 95,
+					"ancre_y": 154,
+					"hauteur": 154,
+					"largeur": 161,
+					"planche_x": 87,
+					"planche_y": 1240
+				},
+				{
+					"ancre_x": 48,
+					"ancre_y": 204,
+					"hauteur": 204,
+					"largeur": 123,
+					"planche_x": 498,
+					"planche_y": 1190
+				},
+				{
+					"ancre_x": 49,
+					"ancre_y": 200,
+					"hauteur": 200,
+					"largeur": 195,
+					"planche_x": 861,
+					"planche_y": 1194
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 208,
+					"hauteur": 208,
+					"largeur": 212,
+					"planche_x": 1228,
+					"planche_y": 1186
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 144,
+					"hauteur": 152,
+					"largeur": 185,
+					"planche_x": 1603,
+					"planche_y": 1250
+				},
+				{
+					"ancre_x": 40,
+					"ancre_y": 157,
+					"hauteur": 157,
+					"largeur": 155,
+					"planche_x": 1962,
+					"planche_y": 1237
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 163,
+			"cellule_largeur": 212,
+			"fichier": "res://personnages/nitro/frames/attaque_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 40,
+					"ancre_y": 158,
+					"hauteur": 159,
+					"largeur": 130,
+					"planche_x": 178,
+					"planche_y": 1688
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 93,
+					"hauteur": 99,
+					"largeur": 186,
+					"planche_x": 611,
+					"planche_y": 1753
+				},
+				{
+					"ancre_x": 63,
+					"ancre_y": 129,
+					"hauteur": 136,
+					"largeur": 208,
+					"planche_x": 1029,
+					"planche_y": 1717
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 97,
+					"hauteur": 109,
+					"largeur": 207,
+					"planche_x": 1465,
+					"planche_y": 1749
+				},
+				{
+					"ancre_x": 47,
+					"ancre_y": 93,
+					"hauteur": 100,
+					"largeur": 197,
+					"planche_x": 1919,
+					"planche_y": 1753
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_cote": {
+			"boucle": false,
+			"cellule_hauteur": 226,
+			"cellule_largeur": 224,
+			"fichier": "res://personnages/nitro/frames/attaque_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 104,
+					"ancre_y": 139,
+					"hauteur": 139,
+					"largeur": 171,
+					"planche_x": 78,
+					"planche_y": 1962
+				},
+				{
+					"ancre_x": 55,
+					"ancre_y": 197,
+					"hauteur": 198,
+					"largeur": 124,
+					"planche_x": 491,
+					"planche_y": 1904
+				},
+				{
+					"ancre_x": 50,
+					"ancre_y": 217,
+					"hauteur": 218,
+					"largeur": 193,
+					"planche_x": 860,
+					"planche_y": 1884
+				},
+				{
+					"ancre_x": 48,
+					"ancre_y": 221,
+					"hauteur": 222,
+					"largeur": 220,
+					"planche_x": 1226,
+					"planche_y": 1880
+				},
+				{
+					"ancre_x": 48,
+					"ancre_y": 138,
+					"hauteur": 144,
+					"largeur": 212,
+					"planche_x": 1590,
+					"planche_y": 1963
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 150,
+					"hauteur": 151,
+					"largeur": 162,
+					"planche_x": 1963,
+					"planche_y": 1951
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 247,
+			"cellule_largeur": 206,
+			"fichier": "res://personnages/nitro/frames/attaque_haut.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 45,
+					"ancre_y": 140,
+					"hauteur": 140,
+					"largeur": 174,
+					"planche_x": 173,
+					"planche_y": 1527
+				},
+				{
+					"ancre_x": 49,
+					"ancre_y": 178,
+					"hauteur": 178,
+					"largeur": 202,
+					"planche_x": 606,
+					"planche_y": 1489
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 243,
+					"hauteur": 243,
+					"largeur": 174,
+					"planche_x": 1050,
+					"planche_y": 1424
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 237,
+					"hauteur": 237,
+					"largeur": 149,
+					"planche_x": 1475,
+					"planche_y": 1430
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 175,
+					"hauteur": 175,
+					"largeur": 127,
+					"planche_x": 1922,
+					"planche_y": 1492
+				}
+			],
+			"planche": "planche.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 126,
+			"cellule_largeur": 94,
+			"fichier": "res://personnages/nitro/frames/atterrissage.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 33,
+					"ancre_y": 111,
+					"hauteur": 122,
+					"largeur": 90,
+					"planche_x": 513,
+					"planche_y": 707
+				},
+				{
+					"ancre_x": 32,
+					"ancre_y": 117,
+					"hauteur": 122,
+					"largeur": 89,
+					"planche_x": 1606,
+					"planche_y": 701
+				}
+			],
+			"planche": "planche.png"
+		},
+		"bord": {
+			"boucle": false,
+			"cellule_hauteur": 141,
+			"cellule_largeur": 93,
+			"fichier": "res://personnages/nitro/frames/bord.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 56,
+					"ancre_y": 131,
+					"hauteur": 131,
+					"largeur": 89,
+					"planche_x": 308,
+					"planche_y": 856
+				},
+				{
+					"ancre_x": 57,
+					"ancre_y": 133,
+					"hauteur": 133,
+					"largeur": 89,
+					"planche_x": 1035,
+					"planche_y": 854
+				},
+				{
+					"ancre_x": 49,
+					"ancre_y": 137,
+					"hauteur": 137,
+					"largeur": 88,
+					"planche_x": 1771,
+					"planche_y": 850
+				}
+			],
+			"planche": "planche.png"
+		},
+		"chute": {
+			"boucle": false,
+			"cellule_hauteur": 153,
+			"cellule_largeur": 138,
+			"fichier": "res://personnages/nitro/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 38,
+					"ancre_y": 148,
+					"hauteur": 149,
+					"largeur": 111,
+					"planche_x": 326,
+					"planche_y": 532
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 135,
+					"hauteur": 136,
+					"largeur": 110,
+					"planche_x": 1054,
+					"planche_y": 545
+				},
+				{
+					"ancre_x": 89,
+					"ancre_y": 129,
+					"hauteur": 130,
+					"largeur": 134,
+					"planche_x": 1731,
+					"planche_y": 551
+				}
+			],
+			"planche": "planche.png"
+		},
+		"course": {
+			"boucle": true,
+			"cellule_hauteur": 158,
+			"cellule_largeur": 129,
+			"fichier": "res://personnages/nitro/frames/course.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 53,
+					"ancre_y": 129,
+					"hauteur": 129,
+					"largeur": 108,
+					"planche_x": 84,
+					"planche_y": 203
+				},
+				{
+					"ancre_x": 41,
+					"ancre_y": 142,
+					"hauteur": 142,
+					"largeur": 108,
+					"planche_x": 369,
+					"planche_y": 190
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 139,
+					"hauteur": 139,
+					"largeur": 125,
+					"planche_x": 632,
+					"planche_y": 193
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 142,
+					"hauteur": 142,
+					"largeur": 121,
+					"planche_x": 912,
+					"planche_y": 190
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 144,
+					"hauteur": 144,
+					"largeur": 114,
+					"planche_x": 1165,
+					"planche_y": 188
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 144,
+					"hauteur": 144,
+					"largeur": 105,
+					"planche_x": 1451,
+					"planche_y": 188
+				},
+				{
+					"ancre_x": 61,
+					"ancre_y": 132,
+					"hauteur": 132,
+					"largeur": 106,
+					"planche_x": 1714,
+					"planche_y": 200
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 154,
+					"hauteur": 154,
+					"largeur": 83,
+					"planche_x": 2014,
+					"planche_y": 178
+				}
+			],
+			"planche": "planche.png"
+		},
+		"ejection": {
+			"boucle": false,
+			"cellule_hauteur": 160,
+			"cellule_largeur": 171,
+			"fichier": "res://personnages/nitro/frames/ejection.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 60,
+					"ancre_y": 151,
+					"hauteur": 156,
+					"largeur": 120,
+					"planche_x": 213,
+					"planche_y": 1008
+				},
+				{
+					"ancre_x": 98,
+					"ancre_y": 126,
+					"hauteur": 113,
+					"largeur": 165,
+					"planche_x": 721,
+					"planche_y": 1033
+				},
+				{
+					"ancre_x": 88,
+					"ancre_y": 117,
+					"hauteur": 100,
+					"largeur": 167,
+					"planche_x": 1277,
+					"planche_y": 1042
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 113,
+					"hauteur": 117,
+					"largeur": 143,
+					"planche_x": 1845,
+					"planche_y": 1046
+				}
+			],
+			"planche": "planche.png"
+		},
+		"garde": {
+			"boucle": true,
+			"cellule_hauteur": 184,
+			"cellule_largeur": 120,
+			"fichier": "res://personnages/nitro/frames/garde.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 40,
+					"ancre_y": 179,
+					"hauteur": 179,
+					"largeur": 116,
+					"planche_x": 506,
+					"planche_y": 3722
+				},
+				{
+					"ancre_x": 40,
+					"ancre_y": 180,
+					"hauteur": 180,
+					"largeur": 107,
+					"planche_x": 1598,
+					"planche_y": 3721
+				}
+			],
+			"planche": "planche.png"
+		},
+		"projectile_neutre": {
+			"boucle": true,
+			"cellule_hauteur": 164,
+			"cellule_largeur": 143,
+			"fichier": "res://personnages/nitro/frames/projectile_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 75,
+					"ancre_y": 158,
+					"hauteur": 159,
+					"largeur": 139,
+					"planche_x": 198,
+					"planche_y": 2290
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 158,
+					"hauteur": 160,
+					"largeur": 139,
+					"planche_x": 755,
+					"planche_y": 2290
+				},
+				{
+					"ancre_x": 69,
+					"ancre_y": 158,
+					"hauteur": 159,
+					"largeur": 139,
+					"planche_x": 1296,
+					"planche_y": 2290
+				},
+				{
+					"ancre_x": 74,
+					"ancre_y": 158,
+					"hauteur": 160,
+					"largeur": 139,
+					"planche_x": 1837,
+					"planche_y": 2290
+				}
+			],
+			"planche": "planche.png"
+		},
+		"projectile_ultime": {
+			"boucle": false,
+			"cellule_hauteur": 247,
+			"cellule_largeur": 97,
+			"fichier": "res://personnages/nitro/frames/projectile_ultime.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 39,
+					"ancre_y": 240,
+					"hauteur": 243,
+					"largeur": 67,
+					"planche_x": 234,
+					"planche_y": 3456
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 240,
+					"hauteur": 241,
+					"largeur": 92,
+					"planche_x": 773,
+					"planche_y": 3456
+				},
+				{
+					"ancre_x": 46,
+					"ancre_y": 240,
+					"hauteur": 243,
+					"largeur": 93,
+					"planche_x": 1319,
+					"planche_y": 3456
+				},
+				{
+					"ancre_x": 29,
+					"ancre_y": 240,
+					"hauteur": 243,
+					"largeur": 72,
+					"planche_x": 1882,
+					"planche_y": 3456
+				}
+			],
+			"planche": "planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 154,
+			"cellule_largeur": 93,
+			"fichier": "res://personnages/nitro/frames/repos.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 45,
+					"ancre_y": 150,
+					"hauteur": 150,
+					"largeur": 89,
+					"planche_x": 137,
+					"planche_y": 7
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 150,
+					"hauteur": 150,
+					"largeur": 89,
+					"planche_x": 501,
+					"planche_y": 7
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 148,
+					"hauteur": 148,
+					"largeur": 89,
+					"planche_x": 865,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 148,
+					"hauteur": 148,
+					"largeur": 89,
+					"planche_x": 1229,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 148,
+					"hauteur": 148,
+					"largeur": 89,
+					"planche_x": 1593,
+					"planche_y": 9
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 150,
+					"hauteur": 150,
+					"largeur": 89,
+					"planche_x": 1957,
+					"planche_y": 7
+				}
+			],
+			"planche": "planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 164,
+			"cellule_largeur": 125,
+			"fichier": "res://personnages/nitro/frames/saut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 37,
+					"ancre_y": 141,
+					"hauteur": 142,
+					"largeur": 100,
+					"planche_x": 236,
+					"planche_y": 370
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 158,
+					"hauteur": 159,
+					"largeur": 121,
+					"planche_x": 777,
+					"planche_y": 353
+				},
+				{
+					"ancre_x": 47,
+					"ancre_y": 146,
+					"hauteur": 147,
+					"largeur": 106,
+					"planche_x": 1318,
+					"planche_y": 365
+				},
+				{
+					"ancre_x": 56,
+					"ancre_y": 159,
+					"hauteur": 160,
+					"largeur": 107,
+					"planche_x": 1855,
+					"planche_y": 352
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 157,
+			"cellule_largeur": 193,
+			"fichier": "res://personnages/nitro/frames/special_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 52,
+					"ancre_y": 140,
+					"hauteur": 145,
+					"largeur": 109,
+					"planche_x": 130,
+					"planche_y": 2484
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 146,
+					"hauteur": 147,
+					"largeur": 146,
+					"planche_x": 469,
+					"planche_y": 2478
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 148,
+					"hauteur": 149,
+					"largeur": 173,
+					"planche_x": 826,
+					"planche_y": 2476
+				},
+				{
+					"ancre_x": 96,
+					"ancre_y": 152,
+					"hauteur": 153,
+					"largeur": 189,
+					"planche_x": 1178,
+					"planche_y": 2472
+				},
+				{
+					"ancre_x": 88,
+					"ancre_y": 146,
+					"hauteur": 147,
+					"largeur": 176,
+					"planche_x": 1550,
+					"planche_y": 2478
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 144,
+					"hauteur": 145,
+					"largeur": 133,
+					"planche_x": 1936,
+					"planche_y": 2480
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 153,
+			"cellule_largeur": 263,
+			"fichier": "res://personnages/nitro/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 52,
+					"ancre_y": 129,
+					"hauteur": 130,
+					"largeur": 109,
+					"planche_x": 166,
+					"planche_y": 2670
+				},
+				{
+					"ancre_x": 135,
+					"ancre_y": 142,
+					"hauteur": 143,
+					"largeur": 259,
+					"planche_x": 520,
+					"planche_y": 2657
+				},
+				{
+					"ancre_x": 136,
+					"ancre_y": 136,
+					"hauteur": 137,
+					"largeur": 259,
+					"planche_x": 956,
+					"planche_y": 2663
+				},
+				{
+					"ancre_x": 136,
+					"ancre_y": 148,
+					"hauteur": 149,
+					"largeur": 258,
+					"planche_x": 1393,
+					"planche_y": 2651
+				},
+				{
+					"ancre_x": 138,
+					"ancre_y": 136,
+					"hauteur": 137,
+					"largeur": 259,
+					"planche_x": 1828,
+					"planche_y": 2663
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 259,
+			"cellule_largeur": 123,
+			"fichier": "res://personnages/nitro/frames/special_haut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 38,
+					"ancre_y": 185,
+					"hauteur": 227,
+					"largeur": 102,
+					"planche_x": 180,
+					"planche_y": 2835
+				},
+				{
+					"ancre_x": 47,
+					"ancre_y": 199,
+					"hauteur": 253,
+					"largeur": 116,
+					"planche_x": 608,
+					"planche_y": 2821
+				},
+				{
+					"ancre_x": 47,
+					"ancre_y": 199,
+					"hauteur": 251,
+					"largeur": 115,
+					"planche_x": 1045,
+					"planche_y": 2821
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 199,
+					"hauteur": 255,
+					"largeur": 118,
+					"planche_x": 1478,
+					"planche_y": 2821
+				},
+				{
+					"ancre_x": 53,
+					"ancre_y": 185,
+					"hauteur": 227,
+					"largeur": 119,
+					"planche_x": 1913,
+					"planche_y": 2835
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 144,
+			"cellule_largeur": 115,
+			"fichier": "res://personnages/nitro/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 54,
+					"ancre_y": 130,
+					"hauteur": 131,
+					"largeur": 85,
+					"planche_x": 219,
+					"planche_y": 2138
+				},
+				{
+					"ancre_x": 45,
+					"ancre_y": 139,
+					"hauteur": 140,
+					"largeur": 109,
+					"planche_x": 774,
+					"planche_y": 2129
+				},
+				{
+					"ancre_x": 54,
+					"ancre_y": 130,
+					"hauteur": 131,
+					"largeur": 105,
+					"planche_x": 1311,
+					"planche_y": 2138
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 130,
+					"hauteur": 131,
+					"largeur": 111,
+					"planche_x": 1860,
+					"planche_y": 2138
+				}
+			],
+			"planche": "planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 342,
+			"cellule_largeur": 227,
+			"fichier": "res://personnages/nitro/frames/ultime.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 46,
+					"ancre_y": 139,
+					"hauteur": 140,
+					"largeur": 185,
+					"planche_x": 136,
+					"planche_y": 3295
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 224,
+					"hauteur": 225,
+					"largeur": 94,
+					"planche_x": 511,
+					"planche_y": 3210
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 227,
+					"hauteur": 228,
+					"largeur": 106,
+					"planche_x": 875,
+					"planche_y": 3207
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 337,
+					"hauteur": 338,
+					"largeur": 113,
+					"planche_x": 1239,
+					"planche_y": 3097
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 337,
+					"hauteur": 338,
+					"largeur": 116,
+					"planche_x": 1603,
+					"planche_y": 3097
+				},
+				{
+					"ancre_x": 49,
+					"ancre_y": 138,
+					"hauteur": 139,
+					"largeur": 223,
+					"planche_x": 1953,
+					"planche_y": 3296
+				}
+			],
+			"planche": "planche.png"
+		},
+		"victoire": {
+			"boucle": true,
+			"cellule_hauteur": 230,
+			"cellule_largeur": 164,
+			"fichier": "res://personnages/nitro/frames/victoire.png",
+			"fps": 7,
+			"frames": [
+				{
+					"ancre_x": 48,
+					"ancre_y": 190,
+					"hauteur": 190,
+					"largeur": 160,
+					"planche_x": 134,
+					"planche_y": 3958
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 226,
+					"hauteur": 226,
+					"largeur": 86,
+					"planche_x": 511,
+					"planche_y": 3922
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 174,
+					"hauteur": 174,
+					"largeur": 160,
+					"planche_x": 875,
+					"planche_y": 3974
+				},
+				{
+					"ancre_x": 35,
+					"ancre_y": 138,
+					"hauteur": 138,
+					"largeur": 150,
+					"planche_x": 1239,
+					"planche_y": 4010
+				},
+				{
+					"ancre_x": 38,
+					"ancre_y": 128,
+					"hauteur": 128,
+					"largeur": 85,
+					"planche_x": 1600,
+					"planche_y": 4020
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 131,
+					"hauteur": 131,
+					"largeur": 88,
+					"planche_x": 1958,
+					"planche_y": 4017
+				}
+			],
+			"planche": "planche.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 138,
+		"ancre_y": 337,
+		"hauteur": 393,
+		"largeur": 312
+	},
+	"marge_cellule": 2
+}

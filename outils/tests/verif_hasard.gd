@@ -1,5 +1,5 @@
 extends SceneTree
-## 🧪 Le hasard (tuile « ? » et sac des bots) propose bien les dix-sept combattants
+## 🧪 Le hasard (tuile « ? » et sac des bots) propose bien les dix-huit combattants
 
 var tick := 0
 
@@ -24,5 +24,5 @@ func _physics_process(_delta: float) -> bool:
 	for id in ids:
 		if id != "petit_cube" and not vus.has(id):
 			manquants.append(id)
-	print(("OK   " if manquants.is_empty() and ids.size() == 17 else "RATE ") + "le sac des bots a sorti tout le monde en 40 tirages (manquants : %s)" % [manquants])
+	print(("OK   " if manquants.is_empty() and ids.size() == 18 else "RATE ") + "le sac des bots a sorti tout le monde en 40 tirages (manquants : %s)" % [manquants])
 	return true

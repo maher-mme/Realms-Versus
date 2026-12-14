@@ -187,18 +187,10 @@
 		"atterrissage": {
 			"boucle": false,
 			"cellule_hauteur": 99,
-			"cellule_largeur": 72,
+			"cellule_largeur": 63,
 			"fichier": "res://personnages/obstinate/frames/atterrissage.png",
 			"fps": 10,
 			"frames": [
-				{
-					"ancre_x": 26,
-					"ancre_y": 86,
-					"hauteur": 88,
-					"largeur": 68,
-					"planche_x": 81,
-					"planche_y": 410
-				},
 				{
 					"ancre_x": 21,
 					"ancre_y": 93,

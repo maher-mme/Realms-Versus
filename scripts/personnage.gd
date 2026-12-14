@@ -938,9 +938,12 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 				# 🌿 En l'air : la racine pousse du sol juste en dessous (s'il y en a un à moins de 600 px)
 				var requete := PhysicsRayQueryParameters2D.create(autre.global_position + Vector2(0.0, -10.0), autre.global_position + Vector2(0.0, 600.0), 3)
 				var sol := get_world_2d().direct_space_state.intersect_ray(requete)
-				if sol.is_empty():
+				if bool(racines.get("partout", false)):
+					pass # ⚡ la foudre de Nitro tombe sur lui en plein vol, même au-dessus du vide
+				elif sol.is_empty():
 					continue
-				pied = sol["position"]
+				else:
+					pied = sol["position"]
 			var p: Dictionary = racines.duplicate()
 			p["image"] = 0
 			p["muet"] = n > 0
@@ -1345,6 +1348,7 @@ func _creer_projectile(p: Dictionary, animation_defaut: String) -> Area2D:
 		projectile.capture_duree = float(p.get("capture", 2.4))
 	if projectile.fixe:
 		projectile.cible = p.get("cible", null)
+		projectile.suit = bool(p.get("suit", false)) # ⚡ ne lâche pas sa cible
 		projectile.eclosion = float(p.get("eclosion", 1.0))
 		projectile.duree = projectile.eclosion + 0.8
 		if p.has("position"):

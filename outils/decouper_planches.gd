@@ -97,7 +97,7 @@ const PERSONNAGES := {
 		"echelle": 1.45, # les dessins sont plus petits que sur l'ancienne planche (100 px au lieu de 137)
 		"proprietes": {"fiche": "Équilibré · ruée, tir d'énergie · Ultime : rayon tenu qui frappe sans arrêt devant soi", "hauteur_special_haut": 13.0},
 		"coups": {"special_cote": {"actif": [0, 5], "zone": [10, -80, 110, 70]}},
-		"projectiles": {"neutre": {"frame": 3, "vitesse": [900, 0], "gravite": 0, "degats": 7, "angle": 25, "force": 0.9, "duree": 1.4, "decalage": [60, -50]}},
+		"projectiles": {"neutre": {"frame": 3, "vitesse": [900, 0], "gravite": 0, "degats": 7, "angle": 25, "force": 0.9, "duree": 1.4, "decalage": [60, -34]}},
 		"ultime": {"type": "devant", "zone": [20, -170, 700, 220], "degats": 16, "angle": 30, "force": 1.9, "frame": 2, "couleur": "7fe3ff", "duree": 2.0, "cadence": 0.25, "degats_tic": 2.5},
 		"planches": {
 			"planche.png": [
@@ -108,7 +108,7 @@ const PERSONNAGES := {
 					{"nom": "chute", "fps": 8, "boucle": false, "frames": [4, 6]},
 				]},
 				{"ecart": 8, "parties": [
-					{"nom": "atterrissage", "fps": 10, "boucle": false, "frames": [0, 1]},
+					{"nom": "atterrissage", "fps": 10, "boucle": false, "frames": [1, 1]}, # (le 1er dessin a un bras bizarre : retiré)
 					{"nom": "bord", "fps": 6, "boucle": false, "frames": [2, 6]},
 				]},
 				{"nom": "attaque", "fps": 12, "boucle": false, "ecart": 8},
@@ -754,6 +754,59 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# ⚡ Nitro : le manieur de foudre, épée rouge dans le dos. Planche en grille (20 rangées, colonnes
+	# égales, pieds au milieu de chaque colonne) : les pieds sont donnés par "pieds", pas par la couleur.
+	"nitro": {
+		"dossier": "nitro",
+		"nom_scene": "Nitro",
+		"ruee": true,
+		"bandes": {"planche.png": [[0, 163], [170, 338], [345, 517], [524, 687], [694, 836], [843, 993], [1000, 1171], [1178, 1409], [1416, 1673], [1680, 1865], [1872, 2115], [2122, 2275], [2282, 2457], [2464, 2636], [2643, 2806], [2813, 3083], [3090, 3441], [3448, 3706], [3713, 3907], [3914, 4154]]},
+		"pieds": {"planche.png": [157, 332, 511, 680, 818, 987, 1159, 1394, 1667, 1846, 2101, 2268, 2448, 2624, 2799, 3020, 3434, 3696, 3901, 4148]},
+		"couleur_corps": "d9c9a3", # le beige du pantalon
+		"couleur_menu": "ffd92e", # ⚡ le jaune de sa foudre (plus clair que la veste)
+		"echelle": 0.97,
+		# ⚖️ Vif et un peu léger ; l'épée porte loin
+		"proprietes": {"fiche": "Foudre et vent, rapide · épée rouge, tornade, éclairs · Ultime : la foudre frappe tous les rivaux", "vitesse_course": 440.0, "poids": 0.95, "hauteur_special_haut": 13.0},
+		"coups": {
+			"attaque": {"degats": 8, "zone": [10, -110, 140, 90], "actif": [2, 4]},
+			"attaque_haut": {"degats": 9, "zone": [-60, -200, 140, 180], "actif": [1, 3]},
+			"attaque_bas": {"degats": 7, "zone": [0, -60, 150, 60], "actif": [2, 3]},
+			"attaque_cote": {"degats": 11, "force": 1.2, "zone": [10, -115, 155, 110], "actif": [2, 4]},
+			"special_bas": {"degats": 12, "force": 1.35, "zone": [-115, -140, 230, 145], "actif": [1, 4]},
+			"special_cote": {"degats": 12, "force": 1.3, "zone": [0, -105, 130, 95], "actif": [1, 4]},
+			"special_haut": {"degats": 10, "force": 1.1, "zone": [-55, -190, 110, 180], "actif": [1, 4]},
+		},
+		# 🌪️ Tornade de sa taille, lancée droit devant
+		"projectiles": {"neutre": {"frame": 2, "vitesse": [620, 0], "gravite": 0, "degats": 9, "angle": 65, "force": 1.0, "duree": 1.3, "decalage": [80, 0], "decor": false}},
+		# ⚡ La foudre s'abat sur tous les adversaires à la fois, où qu'ils soient : 20 dégâts chacun
+		"ultime": {"type": "racines", "frame": 3, "couleur": "ffe14a", "degats": 20,
+			"racines": {"partout": true, "suit": true, "colle": 0.0, "secousse": 14.0, "degats": 20, "angle": 70, "force": 1.5, "eclosion": 0.45, "vitesse": [0, 0], "decor": false},
+			"description": "la foudre s'abat sur tous les adversaires en même temps, où qu'ils soient : 20 dégâts chacun"},
+		"planches": {
+			"planche.png": [
+				{"nom": "repos", "fps": 5, "boucle": true, "colonnes": 6},
+				{"nom": "course", "fps": 12, "boucle": true, "colonnes": 8},
+				{"nom": "saut", "fps": 10, "boucle": false, "colonnes": 4},
+				{"nom": "chute", "fps": 8, "boucle": false, "colonnes": 3},
+				{"nom": "atterrissage", "fps": 12, "boucle": false, "colonnes": 2},
+				{"nom": "bord", "fps": 6, "boucle": false, "colonnes": 3},
+				{"nom": "ejection", "fps": 10, "boucle": false, "colonnes": 4},
+				{"nom": "attaque", "fps": 14, "boucle": false, "colonnes": 6},
+				{"nom": "attaque_haut", "fps": 12, "boucle": false, "colonnes": 5},
+				{"nom": "attaque_bas", "fps": 12, "boucle": false, "colonnes": 5},
+				{"nom": "attaque_cote", "fps": 12, "boucle": false, "colonnes": 6},
+				{"nom": "special_neutre", "fps": 12, "boucle": false, "colonnes": 4},
+				{"nom": "projectile_neutre", "fps": 12, "boucle": true, "colonnes": 4},
+				{"nom": "special_bas", "fps": 12, "boucle": false, "colonnes": 6},
+				{"nom": "special_cote", "fps": 12, "boucle": false, "colonnes": 5},
+				{"nom": "special_haut", "fps": 10, "boucle": false, "colonnes": 5},
+				{"nom": "ultime", "fps": 8, "boucle": false, "colonnes": 6},
+				{"nom": "projectile_ultime", "fps": 10, "boucle": false, "colonnes": 4},
+				{"nom": "garde", "fps": 5, "boucle": true, "colonnes": 2},
+				{"nom": "victoire", "fps": 7, "boucle": true, "colonnes": 6},
+			],
+		},
+	},
 }
 
 ## 💥 Attaque ultime de chaque personnage du modèle commun (voir Personnage.ultime_config) :
@@ -764,7 +817,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7,
 }
 
 const ULTIMES := {
@@ -982,6 +1035,9 @@ func _traiter_personnage(id: String, config: Dictionary, dossier_apercu: String)
 		for r in range(rangees.size()):
 			var spec: Dictionary = attendu[r] if r < attendu.size() else {"nom": "%s_rangee_%d" % [fichier.get_basename().validate_filename(), r + 1], "fps": 10, "boucle": false}
 			var ecart: int = spec.get("ecart", ECART_FRAMES)
+			# 🦶 "pieds": {planche: [y par rangée]} : planche en grille dont les pieds sont au milieu de chaque
+			# colonne, à cette hauteur (aucune couleur à reconnaître ; les projectiles suivent la même règle)
+			var pieds: Array = config.get("pieds", {}).get(fichier, [])
 			var zones := _decouper_colonnes(img, rangees[r], int(spec["colonnes"])) if spec.has("colonnes") else _decouper_frames(img, rangees[r], ecart, seuil_colonne, largeur_min, int(config.get("marge_douce", 0)))
 			var rallonges: Array = config.get("rallonges", {}).get(fichier, {}).get(r + 1, [])
 			if not rallonges.is_empty():
@@ -1104,6 +1160,11 @@ func _traiter_personnage(id: String, config: Dictionary, dossier_apercu: String)
 					# ✂️ "ancres_x": {animation: {indice: x}} impose l'ancre d'un dessin trompeur (rayon aux reflets rosés)
 					if nom_i != "" and config.get("ancres_x", {}).get(nom_i, {}).has(i):
 						ancre.x = int(config["ancres_x"][nom_i][i])
+				if r < pieds.size() and spec.has("colonnes"):
+					var boite_i: Rect2i = z["bbox"]
+					var largeur_colonne := float(img.get_width()) / float(spec["colonnes"])
+					var colonne := floorf((boite_i.position.x + boite_i.size.x * 0.5) / largeur_colonne)
+					ancre = Vector2i(roundi((colonne + 0.5) * largeur_colonne) - boite_i.position.x, int(pieds[r]) - boite_i.position.y)
 				z["ax"] = ancre.x
 				z["ay"] = ancre.y
 				frames.append(z)

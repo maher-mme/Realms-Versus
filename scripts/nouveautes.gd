@@ -16,6 +16,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.38", "titre": "Avis de foudre générale", "texte": "Nitro rejoint les combattants : grande épée rouge, tornade, charge dans l'éclair, et un ultime qui foudroie tous les adversaires d'un coup.", "dessin": "foudre"},
 	{"version": "1.37", "titre": "De la Brindille à la Couronne", "texte": "Les ligues remplacent les niveaux : huit écussons à gagner, et un classement chaque semaine avec des pièces pour le podium.", "dessin": "ligues"},
 	{"version": "1.36", "titre": "Nuage de confiance", "texte": "Ta progression en ligne ne peut plus être écrasée par une partie vide : le jeu garde toujours la plus avancée.", "dessin": "nuage"},
 	{"version": "1.36", "titre": "Tout à sa place", "texte": "Une douzaine de défauts d'affichage corrigés : panneaux qui débordaient, grille des combattants, noms avec leurs accents.", "dessin": "cadrage"},
@@ -243,6 +244,45 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"foudre":
+			# ⚡ L'épée rouge levée vers un gros nuage, et trois éclairs qui tombent en même temps sur trois îlots
+			for k in 3: # 🏝️ les îlots, et la lueur de l'impact
+				var pied := centre + Vector2([-1.25, 0.62, 1.3][k], [0.42, 0.62, 0.3][k]) * u
+				c.draw_circle(pied, u * 0.3, Color(1.0, 0.88, 0.3, 0.16))
+				c.draw_circle(pied, u * 0.17, Color(1.0, 0.92, 0.5, 0.3))
+				c.draw_colored_polygon(PackedVector2Array([pied + Vector2(-0.3, 0.04) * u, pied + Vector2(0.3, 0.04) * u, pied + Vector2(0.1, 0.24) * u, pied + Vector2(-0.08, 0.28) * u]), Color("6b4a33"))
+				c.draw_rect(Rect2(pied + Vector2(-0.3, 0.0) * u, Vector2(0.6, 0.09) * u), Color("5fb33f"))
+				var haut := Vector2(pied.x + [0.16, -0.1, -0.14][k] * u, centre.y - u * 0.42)
+				var zigzag := PackedVector2Array() # ⚡ large en haut, en pointe sur l'îlot
+				var retour_z := PackedVector2Array()
+				for j in 7:
+					var t := j / 6.0
+					var axe := haut.lerp(pied, t) + Vector2((0.13 if j % 2 == 0 else -0.13) * u * (1.0 - t), 0.0)
+					var demi := u * 0.075 * (1.0 - t) + 0.4
+					zigzag.append(axe + Vector2(demi, 0.0))
+					retour_z.append(axe - Vector2(demi, 0.0))
+				retour_z.reverse()
+				zigzag.append_array(retour_z)
+				var bord := zigzag.duplicate()
+				bord.append(zigzag[0])
+				c.draw_polyline(bord, Color("e08a12"), maxf(2.0, u * 0.06), true)
+				c.draw_colored_polygon(zigzag, Color("ffe14a"))
+			for b: Array in [[-1.45, -0.72, 0.24], [-1.0, -0.82, 0.32], [-0.45, -0.74, 0.28], [0.1, -0.84, 0.34], [0.65, -0.76, 0.3], [1.15, -0.82, 0.3], [1.5, -0.72, 0.22]]: # ☁️
+				c.draw_circle(centre + Vector2(b[0], b[1] + 0.3) * u, b[2] * u, Color("2c2848"))
+			for b: Array in [[-1.0, -0.9, 0.24], [-0.45, -0.84, 0.2], [0.1, -0.92, 0.26], [0.65, -0.86, 0.22], [1.15, -0.9, 0.22]]:
+				c.draw_circle(centre + Vector2(b[0], b[1] + 0.22) * u, b[2] * u * 0.9, Color("4a4570"))
+			# 🗡️ l'épée, plantée au premier plan, pointe vers le nuage
+			var base_e := centre + Vector2(-0.48, 0.88) * u
+			var axe_e := Vector2(0.14, -1.0).normalized()
+			var cote_e := axe_e.orthogonal()
+			var g := base_e + axe_e * u * 0.3
+			c.draw_line(base_e, g, Color("2a2030"), u * 0.1, true)
+			c.draw_circle(base_e, u * 0.075, ACCENT)
+			var lame_e := PackedVector2Array([g + cote_e * u * 0.11, g + cote_e * u * 0.11 + axe_e * u * 0.8, g + axe_e * u * 1.0, g - cote_e * u * 0.11 + axe_e * u * 0.8, g - cote_e * u * 0.11])
+			c.draw_colored_polygon(lame_e, Color("c8202c"))
+			c.draw_colored_polygon(PackedVector2Array([g, g + axe_e * u * 1.0, lame_e[3], lame_e[4]]), Color("ee4a4a"))
+			c.draw_polyline(lame_e, ENCRE, maxf(1.0, u * 0.03), true)
+			c.draw_line(g - cote_e * u * 0.25, g + cote_e * u * 0.25, ACCENT, u * 0.1, true)
 		"ligues":
 			# 🏆 Trois îlots qui montent : la pousse tout en bas, la flamme au milieu, la couronne rayonnante au sommet
 			var sommet := centre + Vector2(u * 0.82, u * 0.02)

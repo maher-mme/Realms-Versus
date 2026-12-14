@@ -39,6 +39,7 @@ var image_fixe := -1
 ## encore là
 var fixe := false
 var cible: Node = null
+var suit := false ## ⚡ il reste sur sa cible jusqu'à l'éclosion (la foudre de Nitro : impossible de l'éviter)
 var eclosion := 1.0
 var a_eclos := false
 var sprite_anime: AnimatedSprite2D = null
@@ -129,6 +130,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if fixe:
 		# 🌿 Planté : rien ne bouge ; à l'éclosion, l'image s'ouvre et la cible est projetée
+		if suit and not a_eclos and is_instance_valid(cible) and not cible.get("est_elimine"):
+			global_position = cible.global_position
 		if not a_eclos and age >= eclosion:
 			a_eclos = true
 			if sprite_anime != null and cadres != null and cadres.get_frame_count(animation) > 1:

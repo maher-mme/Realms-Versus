@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=86 format=3]
+[gd_resource type="SpriteFrames" load_steps=85 format=3]
 
 [ext_resource type="Texture2D" path="res://personnages/obstinate/frames/repos.png" id="1_repos"]
 [ext_resource type="Texture2D" path="res://personnages/obstinate/frames/course.png" id="2_course"]
@@ -134,13 +134,7 @@ filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_atterrissage_0"]
 atlas = ExtResource("5_atterrissage")
-region = Rect2(2, 2, 68, 88)
-margin = Rect2(51, 23, 527, 47)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_atterrissage_1"]
-atlas = ExtResource("5_atterrissage")
-region = Rect2(74, 2, 59, 95)
+region = Rect2(2, 2, 59, 95)
 margin = Rect2(56, 16, 536, 40)
 filter_clip = true
 
@@ -508,9 +502,6 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_atterrissage_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_atterrissage_1")
 }],
 "loop": false,
 "name": &"atterrissage",
