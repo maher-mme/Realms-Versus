@@ -17,6 +17,7 @@ const DELAI_ENVOI := 4.0 ## s après le dernier gain
 const DELAI_RETENTER := 60.0 ## s après un envoi sans réseau
 const LIGNES_LUES := 100
 const LONGUEUR_JETON := 24
+const DELAI_SEMAINE := 10.0 ## s entre deux regards sur le calendrier (une semaine peut finir panneau ouvert)
 
 var etat := "chargement" ## chargement, pret ou hors_ligne
 var lignes: Array = [] ## 🏆 {pseudo, points, palier, cle}, du premier au dernier
@@ -24,6 +25,9 @@ var reseau_permis := true ## 🧪 les tests le coupent
 var annonce := {} ## 🏆 {place, pieces} à montrer au menu, une fois
 var dernier_envoye := -1 ## 🏆 points acceptés par la base (-1 : rien envoyé depuis le lancement)
 var attente_envoi := -1.0
+var attente_semaine := DELAI_SEMAINE
+var deja_demande := false ## 🏆 l'écran des ligues a été ouvert depuis le lancement
+var a_relire := false ## 🏆 la semaine vient de changer : le classement affiché n'est plus le bon
 var http: HTTPRequest
 var file: Array = [] ## 🌐 requêtes en attente : {methode, chemin, corps, rappel}
 var en_cours := {}
@@ -42,6 +46,13 @@ func _process(delta: float) -> void:
 		attente_envoi -= delta
 		if attente_envoi < 0.0:
 			_envoyer()
+	# 📅 Lundi 0 h, écran des ligues ouvert : sans ça il restait sur « Chargement »
+	attente_semaine -= delta
+	if attente_semaine < 0.0:
+		attente_semaine = DELAI_SEMAINE
+		mettre_a_jour_semaine()
+	if a_relire:
+		demander()
 
 
 # 🏆 --- Mes points de la semaine ------------------------------------------------------------
@@ -58,6 +69,7 @@ func mettre_a_jour_semaine() -> void:
 	d["points"] = 0
 	lignes.clear()
 	etat = "chargement"
+	a_relire = deja_demande
 
 
 func points_semaine() -> int:
@@ -100,7 +112,8 @@ func _jeton() -> String:
 	return jeton
 
 
-func _envoyer() -> void:
+## 🔐 « autre_essai » : on vient de présenter le deuxième jeton, il n'y en a pas de troisième
+func _envoyer(autre_essai := false) -> void:
 	if not _peut_envoyer():
 		return
 	var cle := _ma_cle()
@@ -114,21 +127,72 @@ func _envoyer() -> void:
 	_requete(HTTPClient.METHOD_PATCH, "/.json", corps, func(code: int, _d: Variant) -> void:
 		if code == 200:
 			dernier_envoye = envoyes
+			_jeton_accepte()
+		elif (code == 401 or code == 403) and not autre_essai and String(Partie.ligue_semaine.get("autre_jeton", "")) != "":
+			# 🔐 Refusé : deux appareils avaient chacun leur jeton, le bon est peut-être l'autre
+			var refuse := _jeton()
+			Partie.ligue_semaine["jeton"] = String(Partie.ligue_semaine["autre_jeton"])
+			Partie.ligue_semaine["autre_jeton"] = refuse
+			_envoyer(true)
 		elif code <= 0 or code >= 500:
 			attente_envoi = DELAI_RETENTER
 	)
 
 
+## 🔐 La base a pris le score : ce jeton est le bon, l'autre ne sert plus
+func _jeton_accepte() -> void:
+	var d: Dictionary = Partie.ligue_semaine
+	if bool(d.get("jeton_ok", false)) and not d.has("autre_jeton"):
+		return
+	d["jeton_ok"] = true
+	d.erase("autre_jeton")
+	Partie.enregistrer_choix()
+
+
+## 🔐 Réunit les points de la semaine de deux appareils du même joueur : la semaine la plus récente,
+## le plus grand nombre de points, et jamais un jeton perdu (l'autre attend dans « autre_jeton »)
+static func reunir(ici: Dictionary, recu: Dictionary) -> Dictionary:
+	var semaine_ici := String(ici.get("semaine", ""))
+	var semaine_recue := String(recu.get("semaine", ""))
+	var r: Dictionary = (recu if semaine_recue >= semaine_ici else ici).duplicate()
+	if semaine_ici == semaine_recue:
+		r["points"] = maxi(int(ici.get("points", 0)), int(recu.get("points", 0)))
+	var bon := recu
+	var autre := ici
+	if String(recu.get("jeton", "")) == "" or (bool(ici.get("jeton_ok", false)) and not bool(recu.get("jeton_ok", false))):
+		bon = ici
+		autre = recu
+	for cle: String in ["jeton", "jeton_ok", "autre_jeton"]:
+		r.erase(cle)
+	var jeton := String(bon.get("jeton", ""))
+	if jeton == "":
+		return r
+	r["jeton"] = jeton
+	if bool(bon.get("jeton_ok", false)):
+		r["jeton_ok"] = true
+		return r
+	for candidat: String in [String(autre.get("jeton", "")), String(bon.get("autre_jeton", "")), String(autre.get("autre_jeton", ""))]:
+		if candidat != "" and candidat != jeton:
+			r["autre_jeton"] = candidat
+			break
+	return r
+
+
 ## 🏆 L'écran des ligues s'ouvre : mes points partent d'abord, puis la liste est relue
 func demander() -> void:
 	mettre_a_jour_semaine()
+	deja_demande = true
+	a_relire = false
+	var semaine := String(Partie.ligue_semaine["semaine"])
 	if lignes.is_empty():
 		etat = "chargement"
 	change.emit()
 	if attente_envoi >= 0.0 or not _suis_a_jour():
 		attente_envoi = -1.0
 		_envoyer()
-	_requete(HTTPClient.METHOD_GET, _chemin(String(Partie.ligue_semaine["semaine"]), LIGNES_LUES), null, func(code: int, d: Variant) -> void:
+	_requete(HTTPClient.METHOD_GET, _chemin(semaine, LIGNES_LUES), null, func(code: int, d: Variant) -> void:
+		if String(Partie.ligue_semaine.get("semaine", "")) != semaine:
+			return # 📅 (la semaine a changé pendant la demande : une autre est déjà partie)
 		if code != 200:
 			etat = "hors_ligne"
 		else:
@@ -231,6 +295,9 @@ func donnees() -> Dictionary:
 func _requete(methode: int, chemin: String, corps: Variant, rappel: Callable) -> void:
 	if not reseau_permis or not Partie.sauvegarde_active:
 		rappel.call(0, null) # 🧪 (un script de test ne touche pas à la base)
+		return
+	if Partie.essai_godot and methode != HTTPClient.METHOD_GET:
+		rappel.call(0, null) # 🧪 (les combats d'essai dans Godot ne comptent pas dans le classement)
 		return
 	file.append({"methode": methode, "chemin": chemin, "corps": corps, "rappel": rappel})
 	_suivante()

@@ -14,6 +14,7 @@ signal etat_change(texte: String) ## ☁️ pour le panneau Paramètres
 
 const ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const LONGUEUR_CODE := 16
+const SCRIPT_CLASSEMENT := preload("res://en_ligne/classement.gd")
 const DELAI_ENVOI := 3.0 ## s après le dernier enregistrement local
 const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos", "tutoriel_fait", "defis_date", "matchs_du_jour", "defis", "pseudo", "pseudo_reserve",
 	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine", # 🏅 progression et Arcade (depuis la 1.13)
@@ -209,7 +210,11 @@ func _decider(en_ligne: Dictionary, date: float) -> void:
 		if a_envoyer:
 			compte_a_rebours = DELAI_ENVOI
 		return
-	if not a_nous and _reunir_achats(en_ligne):
+	var du_neuf := false
+	if not a_nous:
+		du_neuf = _reunir_achats(en_ligne)
+		du_neuf = _reunir_ligue(en_ligne) or du_neuf
+	if du_neuf:
 		_noter_empreintes()
 		a_envoyer = true
 		Partie.enregistrer_choix()
@@ -229,6 +234,27 @@ func _reunir_achats(p: Dictionary) -> bool:
 				Partie.debloques.append(String(id))
 				ajout = true
 	return ajout
+
+
+## 🏆 Notre partie reste, mais les points de la semaine et le jeton de l'autre appareil ne sont pas
+## écrasés ; vrai si ça change quelque chose ici
+func _reunir_ligue(p: Dictionary) -> bool:
+	var recue: Variant = p.get("ligue_semaine", {})
+	if not (recue is Dictionary) or (recue as Dictionary).is_empty() or not _meme_joueur(Partie.pseudo, String(p.get("pseudo", ""))):
+		return false
+	var avant: Dictionary = Partie.ligue_semaine
+	var apres: Dictionary = SCRIPT_CLASSEMENT.reunir(avant, recue)
+	var change := int(avant.get("points", 0)) != int(apres.get("points", 0))
+	for cle: String in ["semaine", "jeton", "autre_jeton"]:
+		change = change or String(avant.get(cle, "")) != String(apres.get(cle, ""))
+	if change:
+		Partie.ligue_semaine = apres
+	return change
+
+
+## 🏆 Deux pseudos différents : deux joueurs, on ne mélange ni leurs points ni leurs jetons
+static func _meme_joueur(a: String, b: String) -> bool:
+	return a == "" or b == "" or a.to_lower() == b.to_lower()
 
 
 ## 🛟 Ce qui ne peut que monter en jouant, du plus important au moins important
@@ -280,6 +306,7 @@ static func _maintenant() -> float:
 func _depaqueter(p: Dictionary) -> void:
 	var achetes: Array[String] = []
 	achetes.assign(Partie.debloques)
+	var meme_joueur := _meme_joueur(Partie.pseudo, String(p.get("pseudo", "")))
 	for champ in CHAMPS:
 		if not p.has(champ):
 			continue
@@ -304,11 +331,8 @@ func _depaqueter(p: Dictionary) -> void:
 					Partie.defi_semaine = valeur
 			"ligue_semaine":
 				if valeur is Dictionary:
-					# 🔐 Un jeton déjà tiré ici n'est jamais perdu : sans lui, la base refuse mon score
-					var jeton := String(Partie.ligue_semaine.get("jeton", ""))
-					Partie.ligue_semaine = valeur
-					if jeton != "" and String(Partie.ligue_semaine.get("jeton", "")) == "":
-						Partie.ligue_semaine["jeton"] = jeton
+					# 🔐 Points et jeton d'ici ne sont pas perdus : sans le bon jeton, la base refuse mon score
+					Partie.ligue_semaine = SCRIPT_CLASSEMENT.reunir(Partie.ligue_semaine, valeur) if meme_joueur else valeur
 			"tutoriel_fait", "pseudo_reserve":
 				Partie.set(champ, bool(valeur) or bool(Partie.get(champ)))
 			"stats_persos":

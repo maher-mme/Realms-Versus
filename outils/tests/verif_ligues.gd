@@ -51,6 +51,45 @@ func _physics_process(_delta: float) -> bool:
 	_verifier("liste vide ou réponse bizarre : vide", classement.trier(null).is_empty() and classement.trier("x").is_empty())
 	# ☁️ La sauvegarde en ligne emporte la semaine et le jeton
 	_verifier("ligue_semaine voyage avec la sauvegarde", partie.sauvegarde_en_ligne.CHAMPS.has("ligue_semaine"))
+	# 🔐 Deux appareils, deux jetons : rien ne se perd, et les points ne baissent pas
+	var s: Node = partie.sauvegarde_en_ligne
+	var semaine: String = partie.semaine_actuelle()
+	partie.pseudo = "Zoe"
+	partie.ligue_semaine = {"semaine": semaine, "points": 200, "jeton": "aaa"}
+	s._depaqueter({"pseudo": "Zoe", "ligue_semaine": {"semaine": semaine, "points": 50.0, "jeton": "bbb"}})
+	_verifier("copie reçue : les points restent à 200", int(partie.ligue_semaine["points"]) == 200)
+	_verifier("copie reçue : les deux jetons sont gardés", partie.ligue_semaine["jeton"] == "bbb" and partie.ligue_semaine["autre_jeton"] == "aaa")
+	partie.ligue_semaine = {"semaine": semaine, "points": 200, "jeton": "aaa", "jeton_ok": true}
+	s._depaqueter({"pseudo": "Zoe", "ligue_semaine": {"semaine": semaine, "points": 350.0, "jeton": "bbb"}})
+	_verifier("le jeton déjà accepté par la base gagne, et le plus grand score aussi", partie.ligue_semaine["jeton"] == "aaa" and not partie.ligue_semaine.has("autre_jeton") and int(partie.ligue_semaine["points"]) == 350)
+	partie.ligue_semaine = {"semaine": semaine, "points": 10, "jeton": "aaa"}
+	_verifier("notre partie gardée : le jeton et les points de l'autre appareil sont repris", s._reunir_ligue({"pseudo": "Zoe", "ligue_semaine": {"semaine": semaine, "points": 90.0, "jeton": "bbb", "jeton_ok": true}}) and partie.ligue_semaine["jeton"] == "bbb" and int(partie.ligue_semaine["points"]) == 90)
+	_verifier("une deuxième fois : plus rien à changer", not s._reunir_ligue({"pseudo": "Zoe", "ligue_semaine": {"semaine": semaine, "points": 90.0, "jeton": "bbb", "jeton_ok": true}}))
+	s._depaqueter({"pseudo": "Leo", "ligue_semaine": {"semaine": semaine, "points": 5.0, "jeton": "ccc"}})
+	_verifier("un autre joueur (code d'un ami) : rien n'est mélangé", partie.ligue_semaine["jeton"] == "ccc" and int(partie.ligue_semaine["points"]) == 5 and not partie.ligue_semaine.has("autre_jeton"))
+	_verifier("semaine plus ancienne reçue : la nôtre reste", classement.reunir({"semaine": "S2000", "points": 3}, {"semaine": "S1999", "points": 900})["points"] == 3)
+	# 🔐 La base refuse le premier jeton : le deuxième est présenté, une seule fois
+	partie.pseudo_reserve = true
+	partie.sauvegarde_active = true
+	classement.reseau_permis = true
+	classement.en_cours = {"occupe": true} # 🧪 (la file est retenue : rien ne part vers la base)
+	partie.ligue_semaine = {"semaine": semaine, "points": 40, "jeton": "aaa", "autre_jeton": "bbb"}
+	if partie.get("essai_godot") != null:
+		partie.essai_godot = false
+	classement._envoyer()
+	classement.file.pop_back()["rappel"].call(401, null)
+	_verifier("refus : deuxième essai avec l'autre jeton", partie.ligue_semaine["jeton"] == "bbb" and classement.file.size() == 1)
+	classement.file.pop_back()["rappel"].call(401, null)
+	_verifier("deuxième refus : on n'insiste pas, les deux jetons restent", classement.file.is_empty() and partie.ligue_semaine["autre_jeton"] == "aaa")
+	partie.sauvegarde_active = false
+	# 📅 La semaine change pendant que l'écran est ouvert : il redemande tout seul
+	classement.demander()
+	classement.etat = "pret"
+	partie.ligue_semaine["semaine"] = "S1000"
+	classement.donnees()
+	_verifier("nouvelle semaine : « Chargement », relecture prévue", classement.etat == "chargement" and classement.a_relire)
+	classement._process(0.1)
+	_verifier("la relecture est partie (ici sans réseau : « hors ligne »)", classement.etat == "hors_ligne" and not classement.a_relire)
 	print("Ligues : %d test(s) raté(s)" % rates)
 	quit(1 if rates > 0 else 0)
 	return true
