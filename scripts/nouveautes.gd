@@ -9,12 +9,14 @@ signal ferme
 
 const ACCENT := Color("f2c14e")
 const ENCRE := Color(0.1, 0.06, 0.16)
+const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
 const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveauté suivante
 ## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
 ## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.37", "titre": "De la Brindille à la Couronne", "texte": "Les ligues remplacent les niveaux : huit écussons à gagner, et un classement chaque semaine avec des pièces pour le podium.", "dessin": "ligues"},
 	{"version": "1.36", "titre": "Nuage de confiance", "texte": "Ta progression en ligne ne peut plus être écrasée par une partie vide : le jeu garde toujours la plus avancée.", "dessin": "nuage"},
 	{"version": "1.36", "titre": "Tout à sa place", "texte": "Une douzaine de défauts d'affichage corrigés : panneaux qui débordaient, grille des combattants, noms avec leurs accents.", "dessin": "cadrage"},
 	{"version": "1.35", "titre": "Quatre sabres, zéro pitié", "texte": "Gaiko est redessiné : un sabre dans chaque main, un entre les crocs, un au bout de la queue, et un vrai visage de dragon.", "dessin": "sabres"},
@@ -241,6 +243,27 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"ligues":
+			# 🏆 Trois îlots qui montent : la pousse tout en bas, la flamme au milieu, la couronne rayonnante au sommet
+			var sommet := centre + Vector2(u * 0.82, u * 0.02)
+			for k in 12: # ✨ les rayons derrière la couronne
+				var a := TAU * k / 12.0
+				var rayon := PackedVector2Array([sommet, sommet + Vector2.from_angle(a - 0.1) * u * 0.8, sommet + Vector2.from_angle(a + 0.1) * u * 0.8])
+				c.draw_colored_polygon(rayon, Color(1.0, 0.83, 0.35, 0.16))
+			var places: Array[Vector2] = [centre + Vector2(-u * 1.1, u * 0.4), centre + Vector2(-u * 0.2, u * 0.26), sommet]
+			var rayons: Array[float] = [0.28, 0.35, 0.46]
+			var paliers: Array[int] = [1, 14, 24]
+			for k in 3:
+				var p: Vector2 = places[k]
+				var l: float = u * (rayons[k] + 0.1)
+				var y: float = p.y + u * (rayons[k] + 0.1)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(p.x - l, y), Vector2(p.x + l, y), Vector2(p.x + l * 0.35, y + u * 0.17), Vector2(p.x - l * 0.2, y + u * 0.21)]), Color("6b4a33"))
+				c.draw_rect(Rect2(p.x - l, y - u * 0.07, l * 2.0, u * 0.13), Color("5fb33f"))
+				if k < 2: # 👣 les points dorés qu'on ramasse d'un îlot à l'autre
+					for j in 3:
+						var t := 0.36 + j * 0.14
+						c.draw_circle(p.lerp(places[k + 1], t) + Vector2(0.0, -u * (0.42 + 0.1 * sin(PI * (j + 1) / 4.0))), u * 0.05, ACCENT)
+				ECUSSON.dessiner(c, p, u * rayons[k], paliers[k])
 		"lame":
 			# 🗡️ Une queue de dragon verte qui ondule et deux croissants de lame qui tranchent
 			var points := PackedVector2Array()

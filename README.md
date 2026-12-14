@@ -17,8 +17,9 @@ Un jeu de combat façon Smash, gratuit, fait avec Godot 4 : envoie tes adversair
 - **Jusqu'à 4 joueurs** : chacun pour soi ou 2 contre 2, contre des bots de cinq niveaux (du débutant à l'expert), ou avec un deuxième joueur à la manette.
 - **Quatre modes** : Vies (le dernier debout gagne), Temps (le plus de KO avant la fin, mort subite à égalité), Entraînement face à un mannequin, et l'**Arcade** : sept combats d'affilée de plus en plus durs, le Roi démon pour finir, le chrono tourne et les cinq meilleurs temps restent affichés.
 - **Des objets** qui tombent du ciel : bouclier de cristal, plume de vent, ancre, bombe de colle, bloc de glace, sablier, aimant… réglables ou désactivables.
-- **Une boutique, des défis du jour et un défi de la semaine** : chaque match rapporte des pièces, trois défis renouvelés chaque jour en rapportent davantage, et un défi plus dur chaque semaine rapporte 80 pièces, de l'XP et une étoile.
-- **Une progression** : de l'XP à chaque match, des niveaux et des titres (Novice, Apprenti, Bagarreur… Mythe), et un rang par combattant selon tes victoires avec lui (Bronze, Argent, Or, Diamant), affiché sur sa tuile.
+- **Une boutique, des défis du jour et un défi de la semaine** : chaque match rapporte des pièces, trois défis renouvelés chaque jour en rapportent davantage, et un défi plus dur chaque semaine rapporte 80 pièces, des points de ligue et une étoile.
+- **Des ligues** : chaque match rapporte des points pour grimper huit ligues (Brindille, Marée, Dunes, Givre, Braise, Néon, Éclipse, Couronne), avec un classement en ligne chaque semaine et des pièces pour le podium.
+- **Un rang par combattant** selon tes victoires avec lui (Bronze, Argent, Or, Diamant), affiché sur sa tuile.
 
 | | | |
 |---|---|---|
