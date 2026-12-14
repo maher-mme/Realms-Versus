@@ -30,9 +30,24 @@ func _lancer() -> void:
 	_verifier("passer un palier est signalé (%d), rester non" % passe, passe == 2 and partie.gagner_xp(10) == 0)
 	var progres: Array = partie.progres_palier()
 	_verifier("progrès dans le palier 2 : 20 / 160 (%s)" % [progres], progres[0] == 20 and progres[1] == 160)
-	_verifier("points d'un match : 40 gagné, 15 perdu", partie.calculer_xp(true) == 40 and partie.calculer_xp(false) == 15)
+	# 🏆 Les points d'une victoire dépendent du plus fort des bots
+	partie.nombre_joueurs = 3
+	partie.joueur2_actif = false
+	partie.equipes = false
+	var gains: Array = []
+	for niveau in 5:
+		partie.niveaux_bots[0] = 0
+		partie.niveaux_bots[1] = niveau
+		gains.append(partie.calculer_xp(true))
+	_verifier("victoire selon le bot le plus fort : %s" % [gains], gains == [10, 18, 25, 35, 50])
+	_verifier("défaite : 5", partie.calculer_xp(false) == 5)
+	partie.nombre_joueurs = 2
+	partie.joueur2_actif = true
+	_verifier("à deux sans bot : 25", partie.calculer_xp(true) == 25)
+	partie.joueur2_actif = false
+	_verifier("le départ ne change pas, la suite est bien plus longue", partie.palier_pour(1241) == 6 and partie.palier_pour(31240) == 24 and partie.palier_pour(31239) == 23)
 	partie.en_ligne = true
-	_verifier("en ligne : 60 / 22", partie.calculer_xp(true) == 60 and partie.calculer_xp(false) == 22)
+	_verifier("en ligne : 60 / 10", partie.calculer_xp(true) == 60 and partie.calculer_xp(false) == 10)
 	partie.en_ligne = false
 
 	# 🏅 Rangs

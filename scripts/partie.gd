@@ -96,6 +96,9 @@ var numero_sauvegarde := 0 ## 🛟 compte les enregistrements : entre le fichier
 var fichier_reglages := FICHIER_REGLAGES ## 🧪 (les tests utilisent d'autres fichiers)
 var fichier_secours := FICHIER_SECOURS
 var fichier_abime := FICHIER_ABIME
+## 🧪 Jeu lancé depuis Godot (bouton Lecture) : il a sa propre progression, à part de l'application,
+## et tous les combattants y sont ouverts. Faux dans les tests (--script), l'exe, l'apk et le site.
+var essai_godot := false
 ## 💾 Niveau de chaque bot (jusqu'à trois) : indice dans NIVEAUX (2 = Normal)
 var niveaux_bots: Array[int] = [2, 2, 2]
 ## 💾 Combattants des bots, tirés au hasard par choisir_pnjs()
@@ -158,11 +161,11 @@ var mode_mannequin := 0
 var duree_match := 1 ## ⏱️ indice dans DUREES
 const DUREES := [120, 180, 300]
 ## 🛒 Boutique : les combattants offerts au départ (un de chaque style), le prix des autres en
-## pièces par paliers (60, 100, 150, 220, 300 : 1 650 pièces en tout, soit ~150 victoires, pour
+## pièces par paliers (60, 100, 150, 220, 300 : 2 200 pièces en tout, soit ~220 victoires, pour
 ## ne pas tout avoir trop vite), et ce que rapporte un match (10 pièces une partie gagnée en
 ## local, 5 une partie perdue ; en ligne 20 et 10)
 const GRATUITS := ["petit_cube", "sylvain", "neree", "grondar"]
-const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "griffe": 150, "gaiko": 220, "roi_demon": 300}
+const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "griffe": 150, "gaiko": 220, "nitro": 220, "roi_demon": 300}
 const PRIX_DEFAUT := 150 ## 🛒 un combattant ajouté plus tard sans prix dans PRIX
 const PIECES_VICTOIRE := 10
 const PIECES_DEFAITE := 5
@@ -238,6 +241,9 @@ func _ready() -> void:
 	mise_a_jour.name = "MiseAJour"
 	calque_maj.add_child(mise_a_jour)
 	_autopilote()
+	essai_godot = OS.has_feature("editor") and get_tree().get_script() == null
+	if essai_godot:
+		_separer_progression()
 	var reglages := ConfigFile.new()
 	if _lire_reglages(reglages):
 		_prendre_reglages(reglages)
@@ -258,6 +264,16 @@ func _ready() -> void:
 	# ☁️ Sauvegarde partagée : un code existe toujours ; la copie en ligne est lue une seconde plus
 	# tard (les scripts de test ont alors coupé l'enregistrement, et ne touchent pas à la base)
 	get_tree().create_timer(1.0).timeout.connect(_demarrer_sauvegarde_en_ligne)
+
+
+## 🧪 Les essais dans Godot écrivent dans leurs propres fichiers. La première fois, ils partent d'une
+## copie de la progression de l'application ; ensuite les deux vivent chacune de leur côté.
+func _separer_progression() -> void:
+	fichier_reglages = "user://godot_reglages.cfg"
+	fichier_secours = "user://godot_reglages_secours.cfg"
+	fichier_abime = "user://godot_reglages_abime.cfg"
+	if not FileAccess.file_exists(fichier_reglages) and FileAccess.file_exists(FICHIER_REGLAGES):
+		DirAccess.copy_absolute(FICHIER_REGLAGES, fichier_reglages)
 
 
 ## 🛟 Lit la sauvegarde dans « reglages ». Renvoie false s'il n'y en a pas (nouveau joueur) ou si elle
@@ -452,6 +468,8 @@ func enregistrer_choix() -> void:
 func _demarrer_sauvegarde_en_ligne() -> void:
 	if not sauvegarde_active or lecture_ratee or OS.has_feature("editor") and OS.has_environment("ROLE"):
 		return
+	if essai_godot:
+		return # 🧪 (les essais dans Godot n'écrasent pas la copie en ligne de l'application)
 	if code_sauvegarde == "":
 		code_sauvegarde = SCRIPT_SAUVEGARDE.tirer_code()
 		_sauver_reglages()
@@ -638,6 +656,10 @@ var tout_debloque := false ## 🧪 tests et captures seulement (jamais enregistr
 
 ## 🛒 Offert au départ ou acheté (ou le créateur qui teste)
 func est_debloque(id: String) -> bool:
+	# 🧪 Lancé depuis Godot : tout est ouvert pour tester les combattants. Rien n'est enregistré, donc
+	# l'application garde ses vrais achats
+	if essai_godot:
+		return true
 	return tout_debloque or GRATUITS.has(id) or debloques.has(id) # 🛒 seul l'achat débloque (plus de pseudo magique)
 
 
@@ -814,8 +836,13 @@ func bot_expert_present() -> bool:
 # 🏆 Les ligues (scripts/ligues.gd) ont remplacé les niveaux et leurs titres : « xp » garde tous les
 # points gagnés depuis le début, un palier (1 à 24) = une division d'une ligue.
 
-const XP_VICTOIRE := 40
-const XP_DEFAITE := 15
+## 🏆 Une victoire rapporte selon le plus fort des bots battus (même ordre que NIVEAUX) : gagner
+## contre des bots faciles ne suffit plus à monter de ligue
+const XP_VICTOIRE_BOT := [10, 18, 25, 35, 50]
+const XP_VICTOIRE_HUMAIN := 25 ## 🏆 à deux sur le même écran, sans bot
+const XP_VICTOIRE_EN_LIGNE := 60
+const XP_DEFAITE := 5
+const XP_DEFAITE_EN_LIGNE := 10
 const XP_ETAPE_ARCADE := 30
 const XP_ARCADE_FINIE := 150
 const XP_DEFI_SEMAINE := 300
@@ -826,9 +853,10 @@ var etoiles := 0 ## ⭐ défis de la semaine réussis (enregistrés)
 var ligue_semaine := {} ## 🏆 {semaine, points, jeton, finie} : voir en_ligne/classement.gd (enregistré)
 
 
-## 🏆 Points qu'il faut pour passer du palier n au suivant : 120 au premier, puis 40 de plus à chaque fois
+## 🏆 Points qu'il faut pour passer du palier n au suivant : 120 au premier, 40 de plus à chaque fois
+## dans les deux premières ligues, puis 160 de plus à partir de Dunes (Couronne I : 31 240 points)
 static func points_du_palier(n: int) -> int:
-	return 80 + 40 * maxi(n, 1)
+	return 80 + 40 * maxi(n, 1) if n <= 6 else 320 + 160 * (n - 6)
 
 
 ## 🏆 Palier atteint avec un total de points (1 au départ, 24 au plus)
@@ -870,10 +898,20 @@ func texte_points() -> String:
 	return "%d / %d points" % [progres[0], progres[1]]
 
 
-## 🏅 Ce que rapporte un match normal (en ligne : moitié en plus)
+## 🏅 Ce que rapporte un match normal, selon les adversaires
 func calculer_xp(victoire: bool) -> int:
-	var n := XP_VICTOIRE if victoire else XP_DEFAITE
-	return int(n * 1.5) if en_ligne else n
+	if en_ligne:
+		return XP_VICTOIRE_EN_LIGNE if victoire else XP_DEFAITE_EN_LIGNE
+	if not victoire:
+		return XP_DEFAITE
+	var plus_fort := -1
+	for b in mini(nombre_bots(), niveaux_bots.size()):
+		if en_equipes() and b == 0:
+			continue # 🤝 (le bot 1 est mon allié en 2 contre 2)
+		plus_fort = maxi(plus_fort, niveaux_bots[b])
+	if plus_fort < 0:
+		return XP_VICTOIRE_HUMAIN
+	return int(XP_VICTOIRE_BOT[mini(plus_fort, XP_VICTOIRE_BOT.size() - 1)])
 
 
 ## 🏆 Ajoute des points (au total et au classement de la semaine), donne les pièces d'une nouvelle

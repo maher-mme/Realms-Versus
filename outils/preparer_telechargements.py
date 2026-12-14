@@ -52,6 +52,12 @@ d["sha256_windows"] = empreinte(complet)  # 🔎 un téléchargement repris en p
 d["sha256_pck"] = empreinte(leger)
 d["taille_windows"] = os.path.getsize(complet)
 d["taille_pck"] = os.path.getsize(leger)
+# 📱 L'apk aussi : l'appli Android le télécharge elle-même et le vérifie avant d'ouvrir l'installation
+apk = os.path.join(DOSSIER, "RealmsVersus.apk")
+if not os.path.exists(apk):
+    raise SystemExit("apk introuvable : bash outils/exporter_android.sh d'abord")
+d["taille_android"] = os.path.getsize(apk)
+d["sha256_android"] = empreinte(apk)
 with io.open(chemin, "w", encoding="utf8", newline="\n") as f:
     json.dump(d, f, indent=2, ensure_ascii=False)
     f.write("\n")

@@ -8,7 +8,8 @@ extends PanelContainer
 ## nouveaux fichiers par-dessus les anciens (« Installer maintenant » relance le jeu en plus).
 ## Rien ne se passe dans l'éditeur ni dans le navigateur.
 ## 📱 Sur Android, une appli ne peut pas se remplacer toute seule : le panneau prévient qu'une
-## version est sortie et son bouton ouvre la page de téléchargement du site.
+## version est sortie, son bouton télécharge l'apk dans le jeu puis ouvre la fenêtre d'installation
+## d'Android (mise_a_jour_android.gd). Si ça échoue, il propose la page du site.
 ## ⏯️ Jeu fermé avant la fin : le morceau déjà reçu est gardé, et le téléchargement reprend là au
 ## lancement suivant (avant, il repartait de zéro et n'aboutissait jamais sur une partie courte).
 ## 🔁 Le site est relu toutes les 10 minutes tant que le jeu est ouvert (une version publiée pendant
@@ -28,9 +29,16 @@ const DOSSIER_MAJ := "user://mise_a_jour"
 const FICHIER_VERSION_PRETE := "version_prete.txt" ## 🔄 dans DOSSIER_MAJ : la version déjà décompressée
 const DELAI_VERIFICATION := 600.0 ## 🔁 s entre deux regards sur le site, jeu ouvert
 const DELAI_REESSAI := 30.0 ## 🔁 s avant de reprendre un téléchargement coupé (doublé à chaque échec, 10 min au plus)
+const APK := preload("res://scripts/mise_a_jour_android.gd")
 const NOM_PCK := "RealmsVersus.pck" ## 📦 le fichier du jeu seul (l'exe ne change presque jamais)
 
-var android := OS.has_feature("android") ## 📱 on prévient seulement, le joueur installe l'apk lui-même
+var android := OS.has_feature("android") ## 📱 le joueur confirme l'installation dans la fenêtre d'Android
+var apk: APK = null ## 📱 le téléchargement de l'apk
+var apk_pret := false ## 📱 l'apk est là et vérifié : le bouton l'ouvre
+var apk_rate := false ## 📱 le dernier essai a échoué : « Plus tard » devient « Ouvrir le site »
+var url_apk := ""
+var taille_apk := 0
+var sha_apk := ""
 var version_ecartee := "" ## 📱 « Plus tard » : on ne redemande pas pour cette version avant le prochain lancement
 var attente := DELAI_VERIFICATION ## 🔁 s avant le prochain regard sur le site
 var echecs := 0 ## 🔁 téléchargements ratés d'affilée
@@ -62,6 +70,7 @@ var http_essaye := false ## 🛡️ la connexion directe a été tentée (après
 func _ready() -> void:
 	visible = false
 	if android and not OS.has_feature("editor"):
+		_ranger_vieux_apk()
 		_construire()
 		http = HTTPRequest.new()
 		http.timeout = 20.0
@@ -95,6 +104,8 @@ func _reverifier() -> void:
 	if http == null or pid_curl > 0 or en_telechargement or Partie.maj_prete != "":
 		return
 	if android:
+		if apk_pret or apk_rate:
+			return # 📱 (le panneau attend déjà une réponse du joueur)
 		http.cancel_request()
 		http.request(_url_fraiche(), ["Cache-Control: no-cache"])
 		return
@@ -180,6 +191,9 @@ func _construire() -> void:
 	bouton_plus_tard.text = "D'accord"
 	bouton_plus_tard.focus_mode = Control.FOCUS_NONE
 	bouton_plus_tard.pressed.connect(func() -> void:
+		if apk_rate:
+			OS.shell_open(url_page_android()) # 📱 (« Ouvrir le site »)
+			return
 		version_ecartee = version_distante
 		souhaite_visible = false
 		hide()
@@ -217,6 +231,9 @@ func _traiter_version(texte: String) -> void:
 		return
 	version_distante = String(json.get("version", "")).trim_prefix("v").trim_prefix("V")
 	if android:
+		url_apk = _url(String(json.get("android", "")))
+		taille_apk = int(json.get("taille_android", 0))
+		sha_apk = String(json.get("sha256_android", ""))
 		_prevenir_android()
 		return
 	url_zip = _url(String(json.get("windows", "")))
@@ -234,17 +251,81 @@ func _traiter_version(texte: String) -> void:
 	_telecharger()
 
 
-## 📱 Une version plus récente est sur le site : on le dit, et le bouton ouvre la page de téléchargement
+## 📱 Une version plus récente est sur le site : on le dit, et le bouton la télécharge
 func _prevenir_android() -> void:
 	if version_distante == version_ecartee or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
-	etiquette.text = "La version %s est sortie (tu as la %s). Télécharge-la et installe-la par-dessus : ta progression reste." % [version_distante, Partie.reseau.VERSION_JEU]
-	bouton.text = "Télécharger"
-	bouton_plus_tard.text = "Plus tard"
+	var poids := " (%d Mo)" % roundi(taille_apk / 1048576.0) if taille_apk > 0 else ""
+	_panneau_android("La version %s est sortie%s, tu as la %s. Ta progression reste." % [version_distante, poids, Partie.reseau.VERSION_JEU], "Mettre à jour", "Plus tard")
+
+
+## 📱 Le panneau avec ses deux boutons, assez grands pour un doigt
+func _panneau_android(texte: String, oui: String, non: String, couleur := ACCENT) -> void:
+	etiquette.text = texte
+	etiquette.add_theme_color_override("font_color", couleur)
+	bouton.text = oui
+	bouton_plus_tard.text = non
 	for b: Button in [bouton, bouton_plus_tard]:
-		b.custom_minimum_size = Vector2(150.0, 52.0) # 👆 (assez grand pour un doigt)
+		b.custom_minimum_size = Vector2(150.0, 52.0)
+		b.visible = true
 	souhaite_visible = true
 	visible = _au_menu()
+
+
+## 📱 Télécharge l'apk (ou la suite d'un apk commencé)
+func _telecharger_apk() -> void:
+	if en_telechargement:
+		return
+	if url_apk == "" or taille_apk <= 0 or sha_apk == "":
+		OS.shell_open(url_page_android()) # (site sans les informations de l'apk : comme avant)
+		return
+	if apk == null:
+		apk = APK.new()
+		add_child(apk)
+		apk.avance.connect(_sur_avance_apk)
+		apk.fini.connect(_sur_apk_fini)
+		apk.rate.connect(_sur_apk_rate)
+	apk_rate = false
+	en_telechargement = true
+	bouton.visible = false
+	bouton_plus_tard.visible = false
+	etiquette.add_theme_color_override("font_color", ACCENT)
+	# 🌍 (le numéro dans l'adresse : sinon un relais peut resservir l'apk d'avant)
+	apk.demarrer(url_apk + "?v=" + version_distante.uri_encode(), version_distante, taille_apk, sha_apk)
+
+
+func _sur_avance_apk(recu: int, total: int) -> void:
+	etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * recu / total)]
+
+
+## 📱 L'apk est complet. Au menu, la fenêtre d'Android s'ouvre tout de suite ; en plein combat, on attend
+func _sur_apk_fini(_chemin: String) -> void:
+	en_telechargement = false
+	apk_pret = true
+	_panneau_android("La version %s est prête à installer." % version_distante, "Installer", "Plus tard", VERT)
+	if _au_menu():
+		_installer_apk()
+
+
+func _sur_apk_rate(texte: String) -> void:
+	en_telechargement = false
+	apk_rate = true
+	_panneau_android(texte + ".", "Réessayer", "Ouvrir le site", ROUGE)
+
+
+func _installer_apk() -> void:
+	Partie.enregistrer_choix() # 💾 (Android ferme le jeu pendant l'installation)
+	if not apk.ouvrir():
+		apk_pret = false
+		_sur_apk_rate("Android n'a pas ouvert l'installation")
+
+
+## 🧹 La version téléchargée est installée : son apk ne sert plus
+func _ranger_vieux_apk() -> void:
+	for nom in DirAccess.get_files_at("user://"):
+		if nom.begins_with(APK.DEBUT_APK) and nom.ends_with(".apk"):
+			if not plus_recente(nom.trim_prefix(APK.DEBUT_APK).trim_suffix(".apk"), Partie.reseau.VERSION_JEU):
+				DirAccess.remove_absolute("user://" + nom)
 
 
 ## 📱 La page du site et pas l'apk directement : le fichier y porte le numéro de sa version, on ne
@@ -364,7 +445,7 @@ func _process(delta: float) -> void:
 		elif en_telechargement and tic > 0.5:
 			tic = 0.0
 			_montrer_avancement(taille_fichier(fichier_curl))
-	elif en_telechargement and http != null and http.get_body_size() > 0:
+	elif en_telechargement and not android and http != null and http.get_body_size() > 0:
 		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * http.get_downloaded_bytes() / http.get_body_size())]
 
 
@@ -464,7 +545,10 @@ func _au_menu() -> bool:
 ## 🔄 « Installer maintenant » : on ferme le jeu, le script copie les fichiers et le relance
 func _installer_maintenant() -> void:
 	if android:
-		OS.shell_open(url_page_android())
+		if apk_pret:
+			_installer_apk()
+		else:
+			_telecharger_apk()
 		return
 	if Partie.maj_prete == "":
 		return

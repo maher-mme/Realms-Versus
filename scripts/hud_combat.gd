@@ -448,7 +448,12 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 			pieces_ligue = Partie.Ligues.pieces_promotion(palier_avant, Partie.palier())
 			gain_pieces += pieces_ligue
 	get_tree().paused = true
-	_splash_fin()
+	# 🏆 La caméra s'avance sur le gagnant (sauf match nul, ou secousses coupées dans les paramètres)
+	var camera := get_viewport().get_camera_2d()
+	var zoom_gagnant: bool = gagnant != null and Partie.effets_coups and camera != null and camera.has_method("montrer_vainqueur")
+	if zoom_gagnant:
+		camera.montrer_vainqueur(gagnant)
+	_splash_fin(zoom_gagnant)
 	await get_tree().create_timer(1.6).timeout
 	if not is_inside_tree():
 		return # (la scène a changé pendant l'attente : déconnexion, par exemple)
@@ -461,7 +466,8 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 
 
 ## 📊 « FIN ! » qui surgit en grand avec un éclair blanc, comme le « GAME » de Smash.
-func _splash_fin() -> void:
+## 🏆 « plus_haut » : le texte laisse la place au gagnant, cadré juste en dessous
+func _splash_fin(plus_haut := false) -> void:
 	Sons.jouer("fin")
 	var voile_blanc := ColorRect.new()
 	voile_blanc.color = Color(1.0, 1.0, 1.0, 0.85)
@@ -481,6 +487,8 @@ func _splash_fin() -> void:
 	add_child(texte)
 	# 📊 Pivot au centre pour que l'échelle parte du milieu
 	await get_tree().process_frame
+	if plus_haut:
+		texte.position.y -= get_viewport().get_visible_rect().size.y * 0.29
 	texte.pivot_offset = texte.size * 0.5
 	texte.scale = Vector2(5.0, 5.0)
 	texte.rotation = -0.15

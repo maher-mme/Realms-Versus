@@ -19,12 +19,21 @@ var secousse := 0.0
 ## 🎬 Gros plan du coup de grâce : secondes restantes (en temps réel) et les deux à cadrer
 var gros_plan := 0.0
 var cibles_gros_plan: Array = []
+## 🏆 Fin du match : le gagnant, cadré de près pendant « FIN ! » et jusqu'à l'écran des résultats
+var vainqueur: Node2D = null
+const ZOOM_VAINQUEUR := 1.9
 
 
 ## 🎬 Cadre serré sur deux combattants pendant un moment (le coup de grâce)
 func gros_plan_sur(a: Node, b: Node, duree: float) -> void:
 	gros_plan = duree
 	cibles_gros_plan = [a, b]
+
+
+## 🏆 Avance doucement sur le gagnant. Le combat est en pause à ce moment : la caméra, elle, continue
+func montrer_vainqueur(gagnant: Node2D) -> void:
+	vainqueur = gagnant
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 ## 📳 Secoue l'écran : un petit coup fait 4 px, un gros coup ou un KO jusqu'à 26 px
@@ -42,7 +51,10 @@ func _process(delta: float) -> void:
 	var marge_actuelle := marge
 	var zoom_haut := zoom_max
 	var dt := delta
-	if gros_plan > 0.0:
+	if is_instance_valid(vainqueur):
+		dt = delta / maxf(Engine.time_scale, 0.01)
+		joueurs = [vainqueur]
+	elif gros_plan > 0.0:
 		dt = delta / maxf(Engine.time_scale, 0.01)
 		gros_plan -= dt
 		var proches: Array = cibles_gros_plan.filter(func(n: Variant) -> bool: return is_instance_valid(n))
@@ -61,6 +73,12 @@ func _process(delta: float) -> void:
 	z = clampf(z, zoom_min, zoom_haut)
 
 	var cible := cadre.get_center()
+	var vitesse_camera := lissage if gros_plan <= 0.0 else 14.0
+	if is_instance_valid(vainqueur):
+		# 🏆 (ses pieds sont à global_position : il se tient dans la moitié basse, « FIN ! » au-dessus)
+		z = ZOOM_VAINQUEUR
+		cible = vainqueur.global_position + Vector2(0.0, -85.0)
+		vitesse_camera = 4.0
 	var demi := ecran / (2.0 * z)
 	if limites.size.x > 2.0 * demi.x:
 		cible.x = clampf(cible.x, limites.position.x + demi.x, limites.end.x - demi.x)
@@ -71,7 +89,7 @@ func _process(delta: float) -> void:
 	else:
 		cible.y = limites.get_center().y
 
-	var t := 1.0 - exp(-(lissage if gros_plan <= 0.0 else 14.0) * dt)
+	var t := 1.0 - exp(-vitesse_camera * dt)
 	position = position.lerp(cible, t)
 	zoom = zoom.lerp(Vector2(z, z), t)
 	# 📳 Secousse : un décalage aléatoire qui s'éteint vite (en pixels d'écran, donc divisé par le zoom)

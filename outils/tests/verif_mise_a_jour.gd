@@ -103,11 +103,111 @@ func _lancer() -> void:
 	_verifier("Android : « Plus tard » ne redemande pas pour la même version", not tel.souhaite_visible)
 	tel._traiter_version('{"version": "99.1", "android": "t/RealmsVersus.apk"}')
 	_verifier("Android : la version suivante est annoncée", tel.souhaite_visible)
+	_verifier("Android : le bouton propose la mise à jour", tel.bouton.text == "Mettre à jour" and tel.bouton.visible)
+	# 📱 Téléchargement abandonné, puis réussi : les deux boutons disent quoi faire
+	tel._sur_apk_rate("Connexion perdue")
+	_verifier("Android : après un échec, réessayer ou ouvrir le site", tel.bouton.text == "Réessayer" and tel.bouton_plus_tard.text == "Ouvrir le site")
+	tel._sur_apk_fini("user://x.apk")
+	_verifier("Android : l'apk prêt se propose à l'installation", tel.apk_pret and tel.bouton.text == "Installer" and not tel.en_telechargement)
 	tel.free()
+	await _tester_apk()
 	# 🛡️ Repli curl.exe : va chercher le vrai version.json du site (marche même derrière Avast)
 	fichier_curl = ProjectSettings.globalize_path("user://test_version_curl.json")
 	panneau._curl(SCRIPT.URL_DERNIERE, fichier_curl, _sur_curl)
 	_verifier("curl.exe est lancé (pid > 0)", panneau.pid_curl > 0)
+
+
+## 📱 Un vrai téléchargement par morceaux, sur un petit serveur local qui coupe la deuxième demande
+var serveur: TCPServer
+var faux_apk := PackedByteArray()
+var demandes: Array[String] = []
+var couper := -1 ## (numéro de la demande coupée, -2 : toutes)
+
+
+func _tester_apk() -> void:
+	var script_apk: GDScript = load("res://scripts/mise_a_jour_android.gd")
+	serveur = TCPServer.new()
+	serveur.listen(8197, "127.0.0.1")
+	faux_apk = Crypto.new().generate_random_bytes(5000000)
+	var source := FileAccess.open("user://source_apk.bin", FileAccess.WRITE)
+	source.store_buffer(faux_apk)
+	source.close()
+	var sha := FileAccess.get_sha256("user://source_apk.bin")
+	DirAccess.remove_absolute("user://source_apk.bin")
+	var vieux := FileAccess.open("user://mise_a_jour_97.0.apk", FileAccess.WRITE)
+	vieux.store_string("x")
+	vieux.close()
+	var apk: Node = script_apk.new()
+	apk.delai_reessai = 0.05
+	root.add_child(apk)
+	var recus: Array[String] = []
+	apk.fini.connect(func(chemin: String) -> void: recus.append("fini " + chemin))
+	apk.rate.connect(func(texte: String) -> void: recus.append("rate " + texte))
+	couper = 1
+	apk.demarrer("http://127.0.0.1:8197/a.apk", "99.0", faux_apk.size(), sha)
+	await _attendre_apk(recus)
+	_verifier("apk : reçu en morceaux malgré une coupure (%d demandes)" % demandes.size(), recus == ["fini user://mise_a_jour_99.0.apk"] and demandes.size() == 4)
+	_verifier("apk : identique à celui du site", FileAccess.get_sha256("user://mise_a_jour_99.0.apk") == sha)
+	_verifier("apk : celui d'une autre version est effacé", not FileAccess.file_exists("user://mise_a_jour_97.0.apk"))
+	# ⏯️ Réseau perdu pour de bon : on garde le début, et l'essai suivant ne demande que la suite
+	var debut := FileAccess.open("user://mise_a_jour_99.0.apk", FileAccess.WRITE)
+	debut.store_buffer(faux_apk.slice(0, 3000000))
+	debut.close()
+	recus.clear()
+	couper = -2
+	apk.demarrer("http://127.0.0.1:8197/a.apk", "99.0", faux_apk.size(), sha)
+	await _attendre_apk(recus)
+	_verifier("apk : abandon annoncé (%s)" % str(recus), recus.size() == 1 and recus[0].begins_with("rate") and not apk.en_cours)
+	recus.clear()
+	demandes.clear()
+	couper = -1
+	apk.demarrer("http://127.0.0.1:8197/a.apk", "99.0", faux_apk.size(), sha)
+	await _attendre_apk(recus)
+	_verifier("apk : la reprise part de 3000000 (%s)" % str(demandes), demandes == ["3000000-4999999"] and FileAccess.get_sha256("user://mise_a_jour_99.0.apk") == sha)
+	# 🔎 Mauvaise empreinte : refusé et effacé
+	recus.clear()
+	apk.demarrer("http://127.0.0.1:8197/a.apk", "99.0", faux_apk.size(), "0000")
+	await _attendre_apk(recus)
+	_verifier("apk : un fichier abîmé est refusé et effacé", recus.size() == 1 and recus[0].begins_with("rate") and not FileAccess.file_exists("user://mise_a_jour_99.0.apk"))
+	apk.free()
+	serveur.stop()
+
+
+func _attendre_apk(recus: Array[String]) -> void:
+	var fin := Time.get_ticks_msec() + 20000
+	while recus.is_empty() and Time.get_ticks_msec() < fin:
+		if serveur.is_connection_available():
+			await _servir(serveur.take_connection())
+		await process_frame
+
+
+func _servir(client: StreamPeerTCP) -> void:
+	var demande := ""
+	var fin := Time.get_ticks_msec() + 3000
+	while not demande.contains("\r\n\r\n") and Time.get_ticks_msec() < fin:
+		client.poll()
+		if client.get_available_bytes() > 0:
+			demande += client.get_utf8_string(client.get_available_bytes())
+		await process_frame
+	var bornes := demande.get_slice("Range: bytes=", 1).get_slice("\r\n", 0)
+	demandes.append(bornes)
+	if couper == -2 or demandes.size() - 1 == couper:
+		client.disconnect_from_host()
+		return
+	var a := int(bornes.get_slice("-", 0))
+	var b := int(bornes.get_slice("-", 1))
+	var corps := faux_apk.slice(a, b + 1)
+	client.put_data(("HTTP/1.1 206 Partial Content\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % corps.size()).to_utf8_buffer())
+	var envoye := 0
+	while envoye < corps.size() and client.get_status() == StreamPeerTCP.STATUS_CONNECTED:
+		var res: Array = client.put_partial_data(corps.slice(envoye, envoye + 65536))
+		if int(res[0]) != OK:
+			break
+		envoye += int(res[1])
+		client.poll()
+		await process_frame
+	for i in 20:
+		await process_frame # (laisse partir les derniers octets avant de fermer)
 
 
 func _process(delta: float) -> bool:

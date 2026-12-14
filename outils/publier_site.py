@@ -5,7 +5,7 @@
 # Usage, depuis le dossier du jeu, après les exports :  python outils/publier_site.py
 # Les gros fichiers (docs/jeu/, docs/telechargements/) restent sur le disque mais ne sont plus
 # suivis par la branche main (voir .gitignore).
-import io, os, subprocess, sys
+import io, os, socket, subprocess, sys, time
 sys.stdout.reconfigure(encoding="utf8")
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -35,7 +35,52 @@ arbre = subprocess.run(["git", "write-tree", "--prefix=docs/"], capture_output=T
 os.remove(env_index)
 # 📝 Un commit sans parent (la branche ne garde jamais que ce commit)
 commit = git("commit-tree", arbre, entree="Site Realms Versus, version %s\n" % version)
-git("push", "--force", "origin", commit + ":refs/heads/gh-pages")
+
+
+# 📡 Attend (30 min au plus) que GitHub réponde : inutile d'user les essais sans connexion
+def attendre_reseau():
+    fin = time.time() + 1800
+    while time.time() < fin:
+        try:
+            socket.create_connection(("github.com", 443), timeout=10).close()
+            return
+        except OSError:
+            time.sleep(5)
+
+
+# 🔁 Une coupure du réseau ne doit pas tout arrêter : on réessaie, de plus en plus tard
+def envoyer(*refs):
+    for essai in range(1, 9):
+        attendre_reseau()
+        try:
+            return git("-c", "http.postBuffer=524288000", "push", "--force", "origin", *refs)
+        except SystemExit as e:
+            print("   coupure (essai %d sur 8) : %s" % (essai, str(e)[-160:].replace("\n", " ")), flush=True)
+            if essai == 8:
+                raise
+            time.sleep(5 * essai)
+
+
+# 📮 240 Mo en un seul bloc ne passaient pas sur une connexion lente (14 déc. 2026, erreur 408).
+# Chaque gros fichier part donc seul sur une branche d'attente ; le site (gh-pages) ne change
+# qu'au dernier envoi, minuscule puisque GitHub a déjà tout. Relancer le script après une panne
+# ne renvoie pas ce qui est déjà arrivé.
+ATTENTE = "refs/heads/site-en-attente"
+gros = []
+for ligne in git("ls-tree", "-r", "-l", arbre).splitlines():
+    infos, nom = ligne.split("\t", 1)
+    _mode, _genre, sha, taille = infos.split()
+    if int(taille) > 5000000:
+        gros.append((int(taille), sha, nom))
+entrees = ""
+for n, (taille, sha, nom) in enumerate(sorted(gros)):
+    entrees += "100644 blob %s\t%d\n" % (sha, n)
+    morceau = git("commit-tree", git("mktree", entree=entrees), entree="Envoi du site %s en cours\n" % version)
+    debut = time.time()
+    envoyer(morceau + ":" + ATTENTE)
+    print("📮 %s : %d Mo en %d s" % (nom, taille >> 20, time.time() - debut), flush=True)
+envoyer(commit + ":refs/heads/gh-pages")
+envoyer(":" + ATTENTE)  # 🧹 la branche d'attente ne sert plus
 # 🧹 Le commit n'est référencé par rien en local : le nettoyage l'efface tout de suite
 # (sinon chaque publication laisserait 170 Mo de fichiers morts dans .git)
 subprocess.run(["git", "gc", "--prune=now", "--quiet"])
