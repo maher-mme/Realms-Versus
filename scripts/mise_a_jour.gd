@@ -295,7 +295,7 @@ func _telecharger_apk() -> void:
 
 
 func _sur_avance_apk(recu: int, total: int) -> void:
-	etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * recu / total)]
+	_montrer_avancement(recu, total)
 
 
 ## 📱 L'apk est complet. Au menu, la fenêtre d'Android s'ouvre tout de suite ; en plein combat, on attend
@@ -358,11 +358,13 @@ static func taille_fichier(chemin: String) -> int:
 	return fichier.get_length() if fichier != null else 0
 
 
-func _montrer_avancement(recu: int) -> void:
-	if taille_zip > 0:
-		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, mini(100, int(100.0 * recu / taille_zip))]
+## 📊 Les Mo reçus avec le pourcentage : sur une connexion lente, « 0 % » semblait bloqué
+func _montrer_avancement(recu: int, total := taille_zip) -> void:
+	var mo := recu / 1048576.0
+	if total > 0:
+		etiquette.text = "Téléchargement de la version %s… %d %%  (%.1f sur %d Mo)" % [version_distante, mini(100, int(100.0 * recu / total)), mo, ceili(total / 1048576.0)]
 	else:
-		etiquette.text = "Téléchargement de la version %s… %d Mo" % [version_distante, int(recu / 1048576.0)]
+		etiquette.text = "Téléchargement de la version %s… %.1f Mo" % [version_distante, mo]
 
 
 ## 📦 Empreinte SHA-256 de notre exe (dans un fil du WorkerThreadPool)
@@ -446,7 +448,7 @@ func _process(delta: float) -> void:
 			tic = 0.0
 			_montrer_avancement(taille_fichier(fichier_curl))
 	elif en_telechargement and not android and http != null and http.get_body_size() > 0:
-		etiquette.text = "Téléchargement de la version %s… %d %%" % [version_distante, int(100.0 * http.get_downloaded_bytes() / http.get_body_size())]
+		_montrer_avancement(http.get_downloaded_bytes(), http.get_body_size())
 
 
 func _sur_zip_recu(resultat: int, code: int, _entetes: PackedStringArray, _corps: PackedByteArray) -> void:
