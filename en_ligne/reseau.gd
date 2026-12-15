@@ -735,7 +735,10 @@ func entrees_distantes() -> Dictionary:
 func _entrees_vides() -> Array:
 	var tab := []
 	for cle in CLES_ENTREES:
-		tab.append(0.0 if cle == "axe" else false)
+		if cle == "axe":
+			tab.append(0.0)
+		else:
+			tab.append(false)
 	return tab
 
 

@@ -931,12 +931,12 @@ func rang_de(id: String) -> Dictionary:
 	var s: Dictionary = stats_persos.get(id, {})
 	var v := int(s.get("victoires", 0))
 	var r := {"nom": "", "couleur": Color(0.8, 0.8, 0.86), "victoires": v, "suivant": 0}
-	for palier in RANGS:
-		if v >= int(palier[0]):
-			r["nom"] = String(palier[1])
-			r["couleur"] = palier[2]
+	for rang in RANGS:
+		if v >= int(rang[0]):
+			r["nom"] = String(rang[1])
+			r["couleur"] = rang[2]
 		elif int(r["suivant"]) == 0:
-			r["suivant"] = int(palier[0])
+			r["suivant"] = int(rang[0])
 	return r
 
 
@@ -949,9 +949,9 @@ func rang_texte(id: String) -> String:
 	if suivant == 0:
 		return "%s · %d victoires" % [String(r["nom"]), v]
 	var nom_suivant := ""
-	for palier in RANGS:
-		if int(palier[0]) == suivant:
-			nom_suivant = String(palier[1])
+	for rang in RANGS:
+		if int(rang[0]) == suivant:
+			nom_suivant = String(rang[1])
 	if String(r["nom"]) == "":
 		return "%d / %d victoires vers %s" % [v, suivant, nom_suivant]
 	return "%s · %d / %d victoires vers %s" % [String(r["nom"]), v, suivant, nom_suivant]
@@ -964,9 +964,9 @@ func rang_fraction(id: String) -> float:
 	if suivant == 0:
 		return 1.0
 	var plancher := 0
-	for palier in RANGS:
-		if int(palier[0]) < suivant:
-			plancher = int(palier[0])
+	for rang in RANGS:
+		if int(rang[0]) < suivant:
+			plancher = int(rang[0])
 	return clampf(float(int(r["victoires"]) - plancher) / float(suivant - plancher), 0.0, 1.0)
 
 
@@ -1247,7 +1247,7 @@ func temps_texte(secondes: float) -> String:
 	var total := int(round(secondes))
 	if total < 60:
 		return "%d s" % total
-	return "%d min %02d s" % [total / 60, total % 60]
+	return "%d min %02d s" % [floori(total / 60.0), total % 60]
 
 
 ## 💾 Terrains dans l'ordre du menu : celui de NOMS_TERRAINS (les terrains d'origine

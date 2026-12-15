@@ -708,7 +708,9 @@ func _sur_signalement_envoye(resultat: int, code: int, _entetes: PackedStringArr
 # ⌨️ --- Clavier des pages sauvegarde et signalement -------------------------------------------
 
 func _clavier_page_texte(event: InputEvent) -> void:
-	var champ: Control = champ_code_sauvegarde if page == "sauvegarde" else champ_signalement
+	var champ: Control = champ_signalement
+	if page == "sauvegarde":
+		champ = champ_code_sauvegarde
 	var liste: Array = lignes_sauvegarde if page == "sauvegarde" else lignes_signalement
 	var selectionner: Callable = _selectionner_sauvegarde if page == "sauvegarde" else _selectionner_signalement
 	var index_champ := 1 if page == "sauvegarde" else 0

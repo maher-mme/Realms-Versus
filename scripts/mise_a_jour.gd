@@ -561,9 +561,9 @@ func _installer_maintenant() -> void:
 
 
 ## 🔄 Décompresse le zip dans le dossier donné (vidé avant). Renvoie false si le zip est illisible.
-static func extraire(chemin_zip: String, dossier: String) -> bool:
+static func extraire(zip: String, dossier: String) -> bool:
 	var lecteur := ZIPReader.new()
-	if lecteur.open(chemin_zip) != OK:
+	if lecteur.open(zip) != OK:
 		return false
 	if DirAccess.dir_exists_absolute(dossier):
 		OS.move_to_trash(dossier)

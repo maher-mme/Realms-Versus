@@ -512,10 +512,10 @@ func _texte_licence(source: String) -> String:
 			var info := Engine.get_license_info()
 			var noms := info.keys()
 			noms.sort()
-			var blocs := PackedStringArray()
+			var morceaux := PackedStringArray()
 			for nom: String in noms:
-				blocs.append("===== %s =====\n\n%s" % [nom, String(info[nom]).strip_edges()])
-			return "\n\n".join(blocs)
+				morceaux.append("===== %s =====\n\n%s" % [nom, String(info[nom]).strip_edges()])
+			return "\n\n".join(morceaux)
 		"webrtc":
 			return String(TEXTES.WEBRTC)
 		"dejavu":
@@ -526,7 +526,7 @@ func _texte_licence(source: String) -> String:
 ## 📄 Les composants tiers de Godot : nom, auteurs et nom de la licence (les textes de ces
 ## licences sont dans la ligne suivante)
 func _texte_composants() -> String:
-	var blocs := PackedStringArray(["Godot Engine contient les composants suivants. Le texte de chaque licence citée se lit dans la ligne « Composants inclus dans Godot, licences »."])
+	var morceaux := PackedStringArray(["Godot Engine contient les composants suivants. Le texte de chaque licence citée se lit dans la ligne « Composants inclus dans Godot, licences »."])
 	for composant: Dictionary in Engine.get_copyright_info():
 		var bloc := String(composant.get("name", ""))
 		var parties: Array = composant.get("parts", [])
@@ -534,8 +534,8 @@ func _texte_composants() -> String:
 			for auteur: String in partie.get("copyright", []):
 				bloc += "\n© " + auteur
 			bloc += "\nLicence : " + String(partie.get("license", ""))
-		blocs.append(bloc)
-	return "\n\n".join(blocs)
+		morceaux.append(bloc)
+	return "\n\n".join(morceaux)
 
 
 # ⌨️ --- Défilement -----------------------------------------------------------------------

@@ -645,11 +645,11 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		var texte_arcade := ""
 		if bool(arcade_bilan["fini"]):
 			texte_arcade = "ARCADE TERMINÉE en %s" % Partie.temps_texte(Partie.arcade_temps)
-			var place := int(arcade_bilan["record"])
-			if place == 1:
+			var place_record := int(arcade_bilan["record"])
+			if place_record == 1:
 				texte_arcade += "  ·  Nouveau record !"
-			elif place > 0:
-				texte_arcade += "  ·  %de meilleur temps" % place
+			elif place_record > 0:
+				texte_arcade += "  ·  %de meilleur temps" % place_record
 		elif bool(arcade_bilan["perdu"]):
 			texte_arcade = "Arcade terminée au %s  (%s de combat)" % [Partie.arcade_nom_etape().to_lower(), Partie.temps_texte(Partie.arcade_temps)]
 		else:

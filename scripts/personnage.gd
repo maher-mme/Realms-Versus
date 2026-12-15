@@ -319,7 +319,7 @@ static func retourner_sprite(s: AnimatedSprite2D, vers_la_gauche: bool) -> void:
 	s.flip_h = vers_la_gauche
 	if vers_la_gauche and s.sprite_frames != null and s.sprite_frames.has_animation(s.animation):
 		var texture := s.sprite_frames.get_frame_texture(s.animation, 0)
-		var largeur: float = texture.get_width() if texture != null else 0.0
+		var largeur: float = float(texture.get_width()) if texture != null else 0.0
 		s.offset = Vector2(-(largeur + offset_droite.x), offset_droite.y)
 	else:
 		s.offset = offset_droite
