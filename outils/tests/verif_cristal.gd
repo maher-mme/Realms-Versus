@@ -52,6 +52,7 @@ func _physics_process(_delta: float) -> bool:
 					c.cerveau.queue_free()
 					c.cerveau = null
 					c.ia = false
+					c.mannequin = true # 🎯 ni IA ni clavier (sinon il lit des touches p3_* qui n’existent pas)
 					c.position = Vector2(900.0, -40.0)
 			var tirages := 0
 			for i in 200:
