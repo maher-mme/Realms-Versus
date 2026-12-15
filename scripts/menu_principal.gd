@@ -31,6 +31,7 @@ const ENTREES := [
 const SCRIPT_BOUTIQUE := preload("res://scripts/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/arcade.gd")
+const SCRIPT_STATS := preload("res://scripts/panneau_stats.gd")
 const SCRIPT_LIGUES := preload("res://scripts/panneau_ligues.gd")
 const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
 const SCRIPT_NOUVEAUTES := preload("res://scripts/nouveautes.gd")
@@ -41,13 +42,12 @@ const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "sous": [30, 380.0]}
 @onready var titre: Label = $UI/Titre
 @onready var liste: VBoxContainer = $UI/Liste
 @onready var bas: Control = $UI/Bas
-@onready var panneau_stats: PanelContainer = $UI/Stats
-@onready var texte_stats: Label = $UI/Stats/Colonne/Texte
+@onready var panneau_stats: PanelContainer = $UI/Stats ## 📊 (l'ancien panneau : il ne donne plus que le cadre des autres)
 @onready var panneau_parametres: PanelContainer = $UI/Parametres
 
 var boutons: Array = []
 var selection := 0
-var stats_ouvertes := false
+var ecran_stats: PanelContainer = null ## 📊 voir scripts/panneau_stats.gd
 var panneau_autre_jeu: PanelContainer = null
 var autre_jeu_ouvert := false
 var temps := 0.0
@@ -112,6 +112,7 @@ func _ready() -> void:
 	_construire_en_ligne()
 	_construire_arcade()
 	_construire_ligues()
+	_construire_stats()
 	_construire_nouveautes()
 	_styliser_titre()
 	_disposer()
@@ -303,24 +304,6 @@ func _disposer() -> void:
 		var facteur := clampf(place / maxf(colonne.size.y, 1.0), 0.6, 1.0)
 		colonne.pivot_offset = Vector2(colonne.size.x * 0.5, 0.0)
 		colonne.scale = Vector2(facteur, facteur)
-
-
-## 📐 Le texte des stats grandit avec le nombre de combattants joués : la police descend
-## jusqu'à ce que la ligne la plus longue et toutes les lignes tiennent dans la fenêtre
-func _ajuster_police_stats() -> void:
-	var lignes := texte_stats.text.split("\n")
-	var police := texte_stats.get_theme_font("font")
-	var vue := get_viewport().get_visible_rect().size
-	var taille := 24
-	while taille > 13:
-		var largeur := 0.0
-		for l in lignes:
-			largeur = maxf(largeur, police.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1.0, taille).x)
-		var hauteur := float(lignes.size()) * police.get_height(taille) * 1.15 + 140.0
-		if largeur <= vue.x - 120.0 and hauteur <= vue.y - 40.0:
-			break
-		taille -= 1
-	texte_stats.add_theme_font_size_override("font_size", taille)
 
 
 ## 🏠 Gros titre doré avec contour sombre et ombre portée, trait orné dessous, version en bas
@@ -613,6 +596,22 @@ func _carte_ligue(index: int) -> PanelContainer:
 	return carte_ligue
 
 
+## 📊 Écran des stats (scripts/panneau_stats.gd) : il lit lui-même la progression à l'ouverture
+func _construire_stats() -> void:
+	ecran_stats = SCRIPT_STATS.new()
+	ecran_stats.name = "EcranStats"
+	ecran_stats.visible = false
+	ecran_stats.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	ecran_stats.set_anchors_preset(Control.PRESET_CENTER)
+	ecran_stats.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	ecran_stats.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(ecran_stats)
+	ecran_stats.ferme.connect(func() -> void:
+		ecran_stats.visible = false
+		_montrer_menu(true)
+	)
+
+
 ## 🏆 Panneau des ligues (scripts/panneau_ligues.gd), nourri par le classement (en_ligne/classement.gd)
 func _construire_ligues() -> void:
 	panneau_ligues = SCRIPT_LIGUES.new()
@@ -865,11 +864,11 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or autre_jeu_ouvert or stats_ouvertes or sous_menu_ouvert or nouveautes_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible):
+	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (ecran_stats != null and ecran_stats.visible):
 		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne, arcade) qui écoute
 	if autre_jeu_ouvert:
 		if Partie.action_pressee(event, "ui_cancel"):
@@ -882,13 +881,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Partie.action_pressee(event, "ui_cancel") or Partie.action_pressee(event, "ui_accept"):
 			Sons.jouer("retour")
 			_fermer_nouveautes()
-		return
-	if stats_ouvertes:
-		if Partie.action_pressee(event, "ui_cancel") or Partie.action_pressee(event, "ui_accept"):
-			Sons.jouer("retour")
-			stats_ouvertes = false
-			panneau_stats.visible = false
-			_montrer_menu(true)
 		return
 	if Partie.action_pressee(event, "ui_down"):
 		_deplacer(1)
@@ -911,27 +903,8 @@ func _valider() -> void:
 		"arcade":
 			_ouvrir_arcade()
 		"stats":
-			var parties := Partie.victoires + Partie.defaites
-			var taux := int(round(100.0 * Partie.victoires / parties)) if parties > 0 else 0
-			# 🏆 D'abord la progression : ligue, points, étoiles de la semaine, Arcade
-			texte_stats.text = "Ligue %s  ·  %s" % [Partie.nom_ligue(), Partie.texte_points()]
-			texte_stats.text += "\nÉtoiles de la semaine : %d        Arcades terminées : %d" % [Partie.etoiles, Partie.arcade_finies]
-			if not Partie.arcade_records.is_empty():
-				texte_stats.text += "        Meilleur temps : %s" % Partie.temps_texte(float(Partie.arcade_records[0]["temps"]))
-			texte_stats.text += "\n\nVictoires : %d\nDéfaites : %d\nParties jouées : %d\nTaux de victoire : %d %%" % [Partie.victoires, Partie.defaites, parties, taux]
-			# 📊 Le bilan de chaque combattant que tu as joué, les plus joués d'abord
-			var ids: Array = Partie.stats_persos.keys()
-			ids.sort_custom(func(a: String, b: String) -> bool: return int(Partie.stats_persos[a]["parties"]) > int(Partie.stats_persos[b]["parties"]))
-			texte_stats.text += "\n\nPar combattant :" if not ids.is_empty() else "\n\nPar combattant : joue un match !"
-			for id in ids:
-				var s: Dictionary = Partie.stats_persos[id]
-				# 🏅 Le rang gagné avec lui, ou ce qu'il manque pour le premier
-				var mention := "  ·  rang : " + Partie.rang_texte(String(id))
-				texte_stats.text += "\n%s : %s, %s, %d KO donné%s, %d reçu%s%s" % [Partie.nom_affiche(String(id)), _compte(int(s.get("parties", 0)), "partie"), _compte(int(s.get("victoires", 0)), "victoire"), int(s.get("ko_donnes", 0)), _pluriel(int(s.get("ko_donnes", 0))), int(s.get("ko_recus", 0)), _pluriel(int(s.get("ko_recus", 0))), mention]
-			_ajuster_police_stats()
 			_montrer_menu(false)
-			panneau_stats.visible = true
-			stats_ouvertes = true
+			ecran_stats.ouvrir()
 		"parametres":
 			_ouvrir_parametres()
 		"nouveautes":
