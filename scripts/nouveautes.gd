@@ -16,6 +16,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.39", "titre": "Sous les cerisiers en fleurs", "texte": "Nouveau terrain 2D : le Jardin des cerisiers, avec son torii rouge, ses bambous qui ploient au vent et ses pétales qui tombent.", "dessin": "cerisiers"},
 	{"version": "1.38", "titre": "Avis de foudre générale", "texte": "Nitro rejoint les combattants : grande épée rouge, tornade, charge dans l'éclair, et un ultime qui foudroie tous les adversaires d'un coup.", "dessin": "foudre"},
 	{"version": "1.38", "titre": "Ton champion s'affiche", "texte": "L'écran des stats est refait : ton combattant favori en scène, tes médailles, ta ligue et le bilan de chaque combattant.", "dessin": "champion"},
 	{"version": "1.38", "titre": "La montée se mérite", "texte": "Les ligues sont plus longues à grimper : battre un bot Expert rapporte cinq fois plus que battre un bot très facile.", "dessin": "montee"},
@@ -248,6 +249,38 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"cerisiers":
+			# 🌸 Un torii rouge devant un grand soleil corail, des bambous à gauche, une branche de cerisier en fleurs et des pétales qui tombent
+			c.draw_circle(centre + Vector2(u * 0.15, -u * 0.12), u * 0.72, Color("f29a80"))
+			for k in 3: # ⛰️ les pitons dans la brume
+				var x0: float = centre.x + [-1.3, -0.35, 0.75][k] * u
+				var haut_p: float = centre.y + [-0.25, 0.05, -0.1][k] * u
+				c.draw_colored_polygon(PackedVector2Array([Vector2(x0 - u * 0.62, r.end.y), Vector2(x0 - u * 0.22, haut_p + u * 0.1), Vector2(x0, haut_p), Vector2(x0 + u * 0.24, haut_p + u * 0.12), Vector2(x0 + u * 0.66, r.end.y)]), Color("6f9fa0") if k != 1 else Color("93b9b8"))
+			c.draw_rect(Rect2(r.position.x, centre.y + u * 0.62, r.size.x, r.end.y - centre.y - u * 0.62), Color("cbc2ad"))
+			c.draw_line(Vector2(r.position.x, centre.y + u * 0.62), Vector2(r.end.x, centre.y + u * 0.62), Color("efe8d6"), maxf(1.5, u * 0.04))
+			var laque := Color("cf3a2e")
+			for s: float in [-1.0, 1.0]: # ⛩️ le torii
+				c.draw_rect(Rect2(centre.x + s * u * 0.42 - u * 0.06, centre.y - u * 0.42, u * 0.12, u * 1.04), laque)
+			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(-u * 0.78, -u * 0.6), centre + Vector2(u * 0.78, -u * 0.6), centre + Vector2(u * 0.66, -u * 0.47), centre + Vector2(-u * 0.66, -u * 0.47)]), Color("2c2629"))
+			c.draw_rect(Rect2(centre + Vector2(-u * 0.6, -u * 0.32), Vector2(u * 1.2, u * 0.09)), laque)
+			for k in 4: # 🎋 les bambous
+				var x := r.position.x + u * (0.18 + k * 0.17)
+				var vert: Color = [Color("2f6b3c"), Color("58a651"), Color("3f8a47"), Color("58a651")][k]
+				c.draw_line(Vector2(x, centre.y + u * 0.64), Vector2(x + u * 0.05, r.position.y + u * 0.06), vert, u * 0.075)
+				for j in 4:
+					var y := centre.y + u * (0.4 - j * 0.38)
+					c.draw_line(Vector2(x - u * 0.045, y), Vector2(x + u * 0.05, y), Color("cfe08a"), maxf(1.0, u * 0.025))
+					c.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + u * (0.32 if j % 2 == 0 else -0.28), y - u * 0.1), Vector2(x + u * 0.04, y - u * 0.05)]), vert.lightened(0.15))
+			var branche := PackedVector2Array([Vector2(r.end.x, centre.y - u * 0.45), centre + Vector2(u * 1.2, -u * 0.52), centre + Vector2(u * 0.95, -u * 0.7)])
+			c.draw_polyline(branche, Color("3b2630"), u * 0.09, true)
+			for k in 11: # 🌸 les fleurs de la branche
+				var p := centre + Vector2(u * (0.9 + fposmod(k * 0.37, 0.95)), -u * (0.5 + fposmod(k * 0.23, 0.32)))
+				c.draw_circle(p, u * (0.13 if k % 3 else 0.17), [Color("f4a3c4"), Color("fcd3e2"), Color("d9719d")][k % 3])
+			for k in 9: # 🌸 les pétales qui tombent
+				var p := centre + Vector2(u * (-0.9 + k * 0.27), u * (-0.15 + fposmod(k * 0.41, 0.7)))
+				c.draw_set_transform(p, 0.6 + k * 0.7, Vector2(1.0, 0.55))
+				c.draw_circle(Vector2.ZERO, u * 0.055, Color("fcd3e2"))
+			c.draw_set_transform(Vector2.ZERO)
 		"foudre":
 			# ⚡ L'épée rouge levée vers un gros nuage, et trois éclairs qui tombent en même temps sur trois îlots
 			for k in 3: # 🏝️ les îlots, et la lueur de l'impact
