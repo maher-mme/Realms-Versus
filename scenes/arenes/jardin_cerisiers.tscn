@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/arenes_2d/jardin_cerisiers.gd" id="1_jardin_cerisiers"]
+
+[node name="JardinCerisiers" type="Node2D"]
+script = ExtResource("1_jardin_cerisiers")
+metadata/echelle = 1.5
+metadata/profil = PackedVector2Array(-11, 0, 11, 0, 11, -0.9, 9.2, -2.2, 6.4, -3.6, 3.4, -5.2, 1.2, -6.2, 0, -6.6, -1.2, -6.2, -3.4, -5.2, -6.4, -3.6, -9.2, -2.2, -11, -0.9)
+metadata/plateformes = [[-7.0, 4.5, 5.0], [7.0, 4.5, 5.0], [0.0, 8.0, 4.0]]
+metadata/bord = 11.0
+metadata/deux_d = true
+metadata/graine = 88
