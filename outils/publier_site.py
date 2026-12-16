@@ -81,8 +81,9 @@ for n, (taille, sha, nom) in enumerate(sorted(gros)):
     print("📮 %s : %d Mo en %d s" % (nom, taille >> 20, time.time() - debut), flush=True)
 envoyer(commit + ":refs/heads/gh-pages")
 envoyer(":" + ATTENTE)  # 🧹 la branche d'attente ne sert plus
-# 🧹 Le commit n'est référencé par rien en local : le nettoyage l'efface tout de suite
-# (sinon chaque publication laisserait 170 Mo de fichiers morts dans .git)
-subprocess.run(["git", "gc", "--prune=now", "--quiet"])
+# 🧹 Le commit n'est référencé par rien en local : le nettoyage efface ceux des publications
+# précédentes (sinon chacune laisserait 170 Mo de fichiers morts dans .git). Jamais « --prune=now » :
+# le 16 déc. 2026, il a effacé un commit qu'une autre session venait d'écrire pendant la publication.
+subprocess.run(["git", "gc", "--prune=2.hours.ago", "--quiet"])
 print("site publié sur gh-pages (version %s, arbre %s) ✅" % (version, arbre[:10]))
 print("GitHub Pages met une à deux minutes à le servir.")
