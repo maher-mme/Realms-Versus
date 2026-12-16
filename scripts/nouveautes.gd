@@ -10,12 +10,15 @@ signal ferme
 const ACCENT := Color("f2c14e")
 const ENCRE := Color(0.1, 0.06, 0.16)
 const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
+const BULLE := preload("res://scripts/bulle_emote.gd") ## 💬 pour dessiner les émojis du jeu en ligne
 const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveauté suivante
 ## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
 ## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.39", "titre": "Un émoji vaut mille mots", "texte": "En ligne, envoie « Bien joué », « Rire », « Grr » ou « Oups » : la bulle s'affiche au-dessus de ton combattant, chez toi et chez ton adversaire.", "dessin": "emotes"},
+	{"version": "1.39", "titre": "Le silicium a son tempo", "texte": "Le Cœur de silicium a enfin sa propre musique : « Éclat Électrique », composée par roalteck.", "dessin": "eclat"},
 	{"version": "1.39", "titre": "Sous les cerisiers en fleurs", "texte": "Nouveau terrain 2D : le Jardin des cerisiers, avec son torii rouge, ses bambous qui ploient au vent et ses pétales qui tombent.", "dessin": "cerisiers"},
 	{"version": "1.38", "titre": "Avis de foudre générale", "texte": "Nitro rejoint les combattants : grande épée rouge, tornade, charge dans l'éclair, et un ultime qui foudroie tous les adversaires d'un coup.", "dessin": "foudre"},
 	{"version": "1.38", "titre": "Ton champion s'affiche", "texte": "L'écran des stats est refait : ton combattant favori en scène, tes médailles, ta ligue et le bilan de chaque combattant.", "dessin": "champion"},
@@ -281,6 +284,118 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 				c.draw_set_transform(p, 0.6 + k * 0.7, Vector2(1.0, 0.55))
 				c.draw_circle(Vector2.ZERO, u * 0.055, Color("fcd3e2"))
 			c.draw_set_transform(Vector2.ZERO)
+		"emotes":
+			# 💬 Deux cubes face à face sur leurs îlots, chacun sa bulle d'émoji (liseré rouge du joueur 1, bleu du joueur 2), le pavé des touches 1 à 4 et les ondes du jeu en ligne
+			var trait_e: float = maxf(1.5, u * 0.04)
+			var places_e: Array[float] = [-1.15, 0.05]
+			var corps_e: Array[Color] = [Color("5b8cff"), Color("5be07a")]
+			var liseres_e: Array[Color] = [Color("e0362e"), Color("3f8cff")]
+			var numeros_e: Array[int] = [1, 3]
+			for k in 2:
+				var pied := centre + Vector2(places_e[k], 0.74) * u
+				var regard: float = 1.0 if k == 0 else -1.0
+				# 🏝️ l'îlot et le cube, qui regarde l'autre
+				c.draw_colored_polygon(PackedVector2Array([pied + Vector2(-0.4, 0.04) * u, pied + Vector2(0.4, 0.04) * u, pied + Vector2(0.14, 0.26) * u, pied + Vector2(-0.16, 0.22) * u]), Color("33235a"))
+				c.draw_rect(Rect2(pied + Vector2(-0.45, 0.0) * u, Vector2(0.9, 0.09) * u), Color("a9c8ff"))
+				var cube := Rect2(pied + Vector2(-0.26, -0.52) * u, Vector2(0.52, 0.52) * u)
+				c.draw_rect(cube, corps_e[k])
+				c.draw_rect(cube, ENCRE, false, trait_e)
+				for x: float in [-0.13, 0.05]:
+					c.draw_rect(Rect2(cube.get_center() + Vector2(u * (x + 0.05 * regard), -u * 0.13), Vector2(u * 0.08, u * 0.16)), Color.WHITE)
+				# 💬 la bulle : la pointe d'abord, puis le papier cerclé d'encre et de la couleur du joueur
+				var pointe_b := PackedVector2Array([pied + Vector2(-0.14, -0.92) * u, pied + Vector2(0.16, -0.92) * u, pied + Vector2(0.03 * regard, -0.6) * u, pied + Vector2(-0.14, -0.92) * u])
+				c.draw_colored_polygon(pointe_b, liseres_e[k])
+				c.draw_polyline(pointe_b, ENCRE, trait_e, true)
+				var boite := Rect2(pied + Vector2(-0.46, -1.66) * u, Vector2(0.92, 0.8) * u)
+				var encre_b := StyleBoxFlat.new()
+				encre_b.bg_color = ENCRE
+				encre_b.set_corner_radius_all(int(u * 0.26))
+				encre_b.draw(c.get_canvas_item(), boite.grow(trait_e * 0.7))
+				var papier_b := StyleBoxFlat.new()
+				papier_b.bg_color = Color("fff8e6")
+				papier_b.border_color = liseres_e[k]
+				papier_b.set_border_width_all(maxi(2, int(u * 0.07)))
+				papier_b.set_corner_radius_all(int(u * 0.24))
+				papier_b.draw(c.get_canvas_item(), boite)
+				BULLE.dessiner_icone(c, boite.get_center(), u * 0.6, numeros_e[k])
+			# ⌨️ le pavé des touches 1 à 4 : la 1 et la 3 enfoncées, aux couleurs des deux bulles
+			var police_e := ThemeDB.fallback_font
+			for k in 4:
+				var touche := Rect2(centre + Vector2(0.84 + (k % 2) * 0.43, 0.04 + (k >> 1) * 0.45) * u, Vector2(0.37, 0.34) * u)
+				var teinte_t := Color(0.24, 0.19, 0.42)
+				if k == 0:
+					teinte_t = liseres_e[0]
+				elif k == 2:
+					teinte_t = liseres_e[1]
+				var enfoncee: bool = k == 0 or k == 2
+				c.draw_rect(Rect2(touche.position + Vector2(0.0, u * 0.07), touche.size), ENCRE)
+				if enfoncee:
+					touche.position.y += u * 0.04
+				c.draw_rect(touche, teinte_t)
+				c.draw_rect(touche, Color.WHITE if enfoncee else ACCENT, false, 1.0)
+				c.draw_string(police_e, touche.position + Vector2(0.0, u * 0.27), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, touche.size.x, int(u * 0.25), Color.WHITE if enfoncee else Color(1.0, 0.96, 0.8))
+			# 📶 les ondes : c'est en ligne que ça se passe
+			var antenne := centre + Vector2(1.25, -0.22) * u
+			c.draw_circle(antenne, u * 0.06, ACCENT)
+			for k in 3:
+				c.draw_arc(antenne, u * (0.2 + k * 0.17), -PI * 0.78, -PI * 0.22, 10, Color(ACCENT, 0.95 - k * 0.25), maxf(1.5, u * 0.055), true)
+		"eclat":
+			# 🎶 La puce sert de clé à une portée de cinq pistes dorées qui file devant le soleil de silicium ; les notes sont des pastilles de soudure aux hampes en éclair
+			var astre := centre + Vector2(0.75, -0.18) * u
+			c.draw_circle(astre, u * 0.8, Color("f3dfa6"))
+			c.draw_circle(astre, u * 0.74, Color("e6bf6c"))
+			for k in 3: # 🔊 le soleil pulse comme un haut-parleur
+				c.draw_arc(astre, u * (0.2 + k * 0.18), 0.0, TAU, 28, Color("f3dfa6"), maxf(1.0, u * 0.03), true)
+			var vert_s := Color("123b33")
+			# 🎼 la portée : un ruban de circuit vert sombre, puis ses cinq pistes dorées qui font le même coude
+			for passe in 2:
+				for k in 5:
+					var y_piste: float = centre.y + u * (0.7 - k * 0.2)
+					var piste := PackedVector2Array([Vector2(centre.x - u * 0.75, y_piste), Vector2(centre.x - u * 0.5, y_piste), Vector2(centre.x - u * 0.3, y_piste - u * 0.2), Vector2(r.end.x, y_piste - u * 0.2)])
+					if passe == 0:
+						c.draw_polyline(piste, vert_s, u * 0.3)
+					else:
+						c.draw_polyline(piste, ACCENT, maxf(1.2, u * 0.035), true)
+			# 💾 la puce, vue de dessus : pattes dorées, liseré cuivre, cœur doré frappé d'un éclair
+			var puce_c := centre + Vector2(-1.15, 0.3) * u
+			for b in 4:
+				var decal: float = (b - 1.5) * 0.22 * u
+				for s: float in [-1.0, 1.0]:
+					c.draw_rect(Rect2(puce_c.x + decal - u * 0.04, puce_c.y + s * u * 0.5 - u * 0.07, u * 0.08, u * 0.14), ACCENT)
+				c.draw_rect(Rect2(puce_c.x - u * 0.57, puce_c.y + decal - u * 0.04, u * 0.14, u * 0.08), ACCENT)
+			var boitier := Rect2(puce_c - Vector2(0.45, 0.45) * u, Vector2(0.9, 0.9) * u)
+			c.draw_rect(boitier, vert_s)
+			c.draw_rect(boitier, Color("c9833f"), false, maxf(1.5, u * 0.05))
+			c.draw_rect(Rect2(puce_c - Vector2(0.25, 0.25) * u, Vector2(0.5, 0.5) * u), ACCENT)
+			var eclair_c := PackedVector2Array()
+			for p: Vector2 in [Vector2(0.06, -0.2), Vector2(-0.13, 0.03), Vector2(-0.02, 0.03), Vector2(-0.07, 0.2), Vector2(0.13, -0.04), Vector2(0.02, -0.04)]:
+				eclair_c.append(puce_c + p * u)
+			c.draw_colored_polygon(eclair_c, vert_s)
+			# 🎵 les trois notes, qui montent : la première a son crochet, les deux autres partagent une barre
+			var orange_n := Color("e08a12")
+			var jaune_n := Color("ffe14a")
+			var tetes: Array[Vector2] = [Vector2(-0.05, 0.5), Vector2(0.6, 0.3), Vector2(1.25, 0.1)]
+			var hampes: Array[PackedVector2Array] = []
+			for t: Vector2 in tetes:
+				var o_n := centre + t * u
+				hampes.append(PackedVector2Array([o_n + Vector2(0.12, 0.0) * u, o_n + Vector2(0.12, -0.4) * u, o_n + Vector2(0.0, -0.33) * u, o_n + Vector2(0.12, -0.8) * u]))
+			var crochet_n := PackedVector2Array([hampes[0][3], hampes[0][3] + Vector2(0.2, 0.1) * u, hampes[0][3] + Vector2(0.24, 0.3) * u])
+			var barre_n := PackedVector2Array([hampes[1][3], hampes[2][3]])
+			for passe in 2:
+				var teinte_n: Color = orange_n if passe == 0 else jaune_n
+				var large_n: float = u * (0.12 if passe == 0 else 0.055)
+				for h in hampes:
+					c.draw_polyline(h, teinte_n, large_n, true)
+				c.draw_polyline(crochet_n, teinte_n, large_n, true)
+				c.draw_polyline(barre_n, teinte_n, large_n + u * 0.05, true)
+			for t: Vector2 in tetes:
+				var o_n := centre + t * u
+				c.draw_circle(o_n, u * 0.17, ENCRE)
+				c.draw_circle(o_n, u * 0.135, jaune_n)
+				c.draw_circle(o_n, u * 0.05, vert_s)
+			for e: Vector2 in [Vector2(0.45, -0.72), Vector2(-0.35, -0.55), Vector2(1.05, -0.2)]: # ✨ les étincelles
+				var o_e := centre + e * u
+				c.draw_colored_polygon(PackedVector2Array([o_e + Vector2(0.0, -0.11) * u, o_e + Vector2(0.035, -0.035) * u, o_e + Vector2(0.11, 0.0) * u, o_e + Vector2(0.035, 0.035) * u, o_e + Vector2(0.0, 0.11) * u, o_e + Vector2(-0.035, 0.035) * u, o_e + Vector2(-0.11, 0.0) * u, o_e + Vector2(-0.035, -0.035) * u]), Color.WHITE)
 		"foudre":
 			# ⚡ L'épée rouge levée vers un gros nuage, et trois éclairs qui tombent en même temps sur trois îlots
 			for k in 3: # 🏝️ les îlots, et la lueur de l'impact
