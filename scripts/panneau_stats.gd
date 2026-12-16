@@ -58,6 +58,7 @@ var fin_entete: Control ## 📐 la place de la barre de défilement, quand elle 
 var defilement: ScrollContainer
 var marge_liste: MarginContainer ## 📐 garde les lignes à côté de la barre de défilement, pas dessous
 var liste: VBoxContainer
+var aide: Label ## ⌨️ la ligne d'aide du bas (sans « faire défiler » quand la liste est vide)
 
 
 func _ready() -> void:
@@ -170,8 +171,7 @@ func _ready() -> void:
 	liste = VBoxContainer.new()
 	liste.add_theme_constant_override("separation", ECART_LIGNES)
 	marge_liste.add_child(liste)
-	var aide := _etiquette(15, GRIS)
-	aide.text = Partie.aide("Haut / Bas : faire défiler les combattants        Échap : retour", "Glisse le doigt sur les combattants pour les faire défiler        " + Partie.AIDE_RETOUR_TACTILE)
+	aide = _etiquette(15, GRIS)
 	colonne.add_child(aide)
 	_rafraichir()
 
@@ -399,6 +399,10 @@ func _rafraichir_tableau() -> void:
 		enfant.queue_free()
 	var combattants := _combattants()
 	entete.modulate.a = 0.0 if combattants.is_empty() else 1.0
+	if combattants.is_empty():
+		aide.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
+	else:
+		aide.text = Partie.aide("Haut / Bas : faire défiler les combattants        Échap : retour", "Glisse le doigt sur les combattants pour les faire défiler        " + Partie.AIDE_RETOUR_TACTILE)
 	_caler_barre.call_deferred()
 	if combattants.is_empty():
 		_message("Aucun match joué pour l'instant", "Lance un combat : tes combattants, leurs victoires,\nleurs KO et leurs rangs s'afficheront ici.")
