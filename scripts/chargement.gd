@@ -15,6 +15,7 @@ const DUREE_MIN := 0.6 ## ⏳ secondes d'affichage au minimum, pour ne pas clign
 const CHAUFFE_IMAGES := 3 ## 🔥 images dessinées avec l'arène cachée (la première compile les shaders)
 
 var chemins: Array[String] = []
+var demandes := 0 ## ⏳ nombre de chemins déjà demandés au chargement en arrière-plan (un à la fois)
 var temps := 0.0
 var lance := false
 var fraction_affichee := 0.0 ## 📊 la jauge rattrape l'avancement réel en douceur, pour qu'on la voie se remplir
@@ -61,12 +62,18 @@ func _ready() -> void:
 			if ResourceLoader.exists(chemin):
 				chemins.append(chemin)
 	Partie.prechargees.clear()
-	for c in chemins:
-		if not OS.has_feature("web"): # 🌐 (dans le navigateur, _process charge une scène par image)
-			# ⏳ (un seul fil de chargement : avec les sous-fils, Godot 4.8 lisait parfois deux fois la même
-			# ressource en parallèle et l'une des lectures échouait en « Parse Error »)
-			ResourceLoader.load_threaded_request(c, "", false)
+	if not OS.has_feature("web"): # 🌐 (dans le navigateur, _process charge une scène par image)
+		_demander_suivant()
 	_construire()
+
+
+## ⏳ Demande le chemin suivant au chargement en arrière-plan. Un seul à la fois : deux
+## demandes en parallèle (ou des sous-fils) faisaient parfois lire la même ressource deux fois
+## en même temps par Godot 4.8, et l'une des lectures échouait en « Parse Error » (carte vide)
+func _demander_suivant() -> void:
+	if demandes < chemins.size():
+		ResourceLoader.load_threaded_request(chemins[demandes], "", false)
+		demandes += 1
 
 
 func _terrain() -> String:
@@ -97,11 +104,15 @@ func _process(delta: float) -> void:
 				total += 1.0
 			fini = false
 			continue
+		if chemins.find(c) >= demandes:
+			fini = false # ⏳ pas encore demandé : il attend son tour
+			continue
 		var avancement: Array = []
 		match ResourceLoader.load_threaded_get_status(c, avancement):
 			ResourceLoader.THREAD_LOAD_LOADED:
 				Partie.prechargees[c] = ResourceLoader.load_threaded_get(c)
 				total += 1.0
+				_demander_suivant()
 			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 				total += float(avancement[0]) if not avancement.is_empty() else 0.0
 				fini = false
@@ -110,6 +121,7 @@ func _process(delta: float) -> void:
 				push_warning("Chargement impossible en arrière-plan : " + c)
 				Partie.prechargees[c] = null
 				total += 1.0
+				_demander_suivant()
 	if not chauffe_faite:
 		fini = false
 		_chauffer()
@@ -233,14 +245,10 @@ func _remplir_fiches() -> void:
 			sprite.flip_h = false
 			sprite.rotation = 0.0
 			sprite.material = Personnage.materiau_variante(int(f["couleur"]))
-			# 📐 Les pieds en bas de la zone, l'image ramenée à 118 px de haut (d'après la hauteur de
-			# la première image au repos, ce qui met tous les combattants à la même échelle de carte)
-			var hauteur_image := 200.0
-			if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("repos"):
-				var texture := sprite.sprite_frames.get_frame_texture("repos", 0)
-				if texture != null and texture.get_height() > 0:
-					hauteur_image = float(texture.get_height())
-			sprite.scale = Vector2.ONE * (118.0 / hauteur_image)
+			# 📐 Les pieds en bas de la zone, à la même échelle qu'en combat (le plus grand, environ
+			# 155 px en jeu, fait 118 px sur la carte) : la hauteur de l'image, vide compris, rendait
+			# minuscules ceux dont le dessin a beaucoup de marge (Nitro)
+			sprite.scale = original.scale * (118.0 / 155.0)
 			sprite.position = Vector2(zone.custom_minimum_size.x * 0.5, zone.custom_minimum_size.y - 6.0)
 			if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("repos"):
 				sprite.play("repos")
