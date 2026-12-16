@@ -17,6 +17,10 @@ const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix
 
 const LISTE := [
 	{"version": "1.38", "titre": "Avis de foudre générale", "texte": "Nitro rejoint les combattants : grande épée rouge, tornade, charge dans l'éclair, et un ultime qui foudroie tous les adversaires d'un coup.", "dessin": "foudre"},
+	{"version": "1.38", "titre": "Ton champion s'affiche", "texte": "L'écran des stats est refait : ton combattant favori en scène, tes médailles, ta ligue et le bilan de chaque combattant.", "dessin": "champion"},
+	{"version": "1.38", "titre": "La montée se mérite", "texte": "Les ligues sont plus longues à grimper : battre un bot Expert rapporte cinq fois plus que battre un bot très facile.", "dessin": "montee"},
+	{"version": "1.38", "titre": "Gros plan sur le vainqueur", "texte": "À la fin du match, la caméra s'avance sur le gagnant pendant que « FIN ! » s'affiche.", "dessin": "vainqueur"},
+	{"version": "1.38", "titre": "Mise à jour sans détour", "texte": "Sur Android, les prochaines versions se téléchargent dans le jeu : il reste juste à confirmer l'installation.", "dessin": "telephone"},
 	{"version": "1.37", "titre": "De la Brindille à la Couronne", "texte": "Les ligues remplacent les niveaux : huit écussons à gagner, et un classement chaque semaine avec des pièces pour le podium.", "dessin": "ligues"},
 	{"version": "1.36", "titre": "Nuage de confiance", "texte": "Ta progression en ligne ne peut plus être écrasée par une partie vide : le jeu garde toujours la plus avancée.", "dessin": "nuage"},
 	{"version": "1.36", "titre": "Tout à sa place", "texte": "Une douzaine de défauts d'affichage corrigés : panneaux qui débordaient, grille des combattants, noms avec leurs accents.", "dessin": "cadrage"},
@@ -283,6 +287,181 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 			c.draw_colored_polygon(PackedVector2Array([g, g + axe_e * u * 1.0, lame_e[3], lame_e[4]]), Color("ee4a4a"))
 			c.draw_polyline(lame_e, ENCRE, maxf(1.0, u * 0.03), true)
 			c.draw_line(g - cote_e * u * 0.25, g + cote_e * u * 0.25, ACCENT, u * 0.1, true)
+		"champion":
+			# 🏆 Le favori couronné sur son île, devant son bandeau oblique, sa médaille à côté, et à droite le bilan de trois combattants
+			var sc: Vector2 = centre + Vector2(-u * 0.62, 0.0)
+			var bandeau := PackedVector2Array([sc + Vector2(-0.95, -0.4) * u, sc + Vector2(0.95, -0.86) * u, sc + Vector2(0.95, 0.44) * u, sc + Vector2(-0.95, 0.86) * u])
+			c.draw_colored_polygon(bandeau, Color("2456b8"))
+			c.draw_colored_polygon(PackedVector2Array([bandeau[0], bandeau[1], bandeau[1] + Vector2(0.0, u * 0.13), bandeau[0] + Vector2(0.0, u * 0.13)]), Color("5b8cff"))
+			# 🏝️ l'île, le cube et sa couronne
+			c.draw_colored_polygon(PackedVector2Array([sc + Vector2(-0.5, 0.5) * u, sc + Vector2(0.5, 0.5) * u, sc + Vector2(0.18, 0.8) * u, sc + Vector2(-0.2, 0.75) * u]), Color("33235a"))
+			c.draw_rect(Rect2(sc + Vector2(-0.56, 0.42) * u, Vector2(1.12, 0.11) * u), Color("a9c8ff"))
+			var heros := Rect2(sc + Vector2(-0.3, -0.18) * u, Vector2(0.6, 0.6) * u)
+			c.draw_rect(heros, Color("ff6a3d"))
+			c.draw_rect(heros, ENCRE, false, maxf(1.5, u * 0.04))
+			for x: float in [-0.14, 0.06]:
+				c.draw_rect(Rect2(heros.get_center() + Vector2(u * x, -u * 0.12), Vector2(u * 0.08, u * 0.16)), Color.WHITE)
+			var couronne := PackedVector2Array()
+			for p: Vector2 in [Vector2(-0.24, -0.22), Vector2(-0.26, -0.5), Vector2(-0.12, -0.36), Vector2(0.0, -0.56), Vector2(0.12, -0.36), Vector2(0.26, -0.5), Vector2(0.24, -0.22)]:
+				couronne.append(sc + p * u)
+			c.draw_colored_polygon(couronne, ACCENT)
+			couronne.append(couronne[0])
+			c.draw_polyline(couronne, ENCRE, maxf(1.0, u * 0.03), true)
+			# 🏅 la médaille : deux pans de ruban, le disque doré et son étoile
+			var med: Vector2 = sc + Vector2(0.62, -0.34) * u
+			for s: float in [-1.0, 1.0]:
+				c.draw_colored_polygon(PackedVector2Array([med + Vector2(s * 0.02, 0.0) * u, med + Vector2(s * 0.19, 0.0) * u, med + Vector2(s * 0.21, 0.42) * u, med + Vector2(s * 0.11, 0.34) * u, med + Vector2(s * 0.02, 0.42) * u]), Color("e5484d"))
+			c.draw_circle(med, u * 0.22, ENCRE)
+			c.draw_circle(med, u * 0.19, ACCENT)
+			var etoile_m := PackedVector2Array()
+			for k in 10:
+				etoile_m.append(med + Vector2.from_angle(-PI * 0.5 + TAU * k / 10.0) * u * (0.13 if k % 2 == 0 else 0.055))
+			c.draw_colored_polygon(etoile_m, Color("9a6412"))
+			# 📊 le bilan : trois lignes (portrait, barre, médaille), le favori en tête
+			var portraits: Array[Color] = [Color("ff6a3d"), Color("5be07a"), Color("c78bff")]
+			var parts: Array[float] = [0.9, 0.55, 0.3]
+			var rangs: Array[Color] = [ACCENT, Color("c9cdf2"), Color("c98a4a")]
+			for k in 3:
+				var ligne := Rect2(centre + Vector2(0.5, -0.32 + k * 0.42) * u, Vector2(1.14, 0.34) * u)
+				c.draw_rect(ligne, Color(0.3, 0.22, 0.5) if k == 0 else Color(0.2, 0.16, 0.34))
+				if k == 0:
+					c.draw_rect(Rect2(ligne.position, Vector2(maxf(1.5, u * 0.05), ligne.size.y)), ACCENT)
+				var portrait := Rect2(ligne.position + Vector2(0.09, 0.04) * u, Vector2(0.26, 0.26) * u)
+				c.draw_rect(portrait, portraits[k])
+				for x: float in [-0.07, 0.03]:
+					c.draw_rect(Rect2(portrait.get_center() + Vector2(u * x, -u * 0.06), Vector2(u * 0.04, u * 0.09)), Color.WHITE)
+				var piste := Rect2(ligne.position + Vector2(0.43, 0.13) * u, Vector2(0.4, 0.08) * u)
+				c.draw_rect(piste, Color(1.0, 1.0, 1.0, 0.18))
+				c.draw_rect(Rect2(piste.position, Vector2(piste.size.x * parts[k], piste.size.y)), Color("eef0ff"))
+				c.draw_circle(ligne.position + Vector2(0.99, 0.17) * u, u * 0.09, rangs[k])
+		"montee":
+			# 🧗 Deux piles de points : une seule marche sous le bot très facile, cinq sous le bot Expert, et l'écusson à gagner sur son îlot
+			var sol_m: float = centre.y + u * 0.88
+			var colonnes: Array[float] = [-1.22, -0.3]
+			var hauteurs: Array[int] = [1, 5]
+			for k in 2:
+				var x: float = centre.x + colonnes[k] * u
+				for j in hauteurs[k]:
+					var bloc := Rect2(x - u * 0.27, sol_m - u * 0.19 * (j + 1), u * 0.54, u * 0.16)
+					c.draw_rect(bloc.grow(maxf(1.0, u * 0.03)), ENCRE)
+					c.draw_rect(bloc, ACCENT)
+					c.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, u * 0.05)), Color("ffe9a8"))
+				var expert: bool = k == 1
+				var l: float = u * (0.62 if expert else 0.46)
+				var h: float = u * (0.48 if expert else 0.36)
+				var tete := Rect2(x - l * 0.5, sol_m - u * 0.19 * hauteurs[k] - u * 0.03 - h, l, h)
+				# 🤖 la tête du bot : grise et endormie, ou rouge et sourcils froncés
+				c.draw_line(Vector2(x, tete.position.y), Vector2(x, tete.position.y - u * 0.13), Color("8d90b8"), maxf(1.5, u * 0.05))
+				c.draw_circle(Vector2(x, tete.position.y - u * 0.15), u * 0.065, Color("ffe14a") if expert else Color(0.75, 0.77, 0.85))
+				c.draw_rect(tete, Color("d2414a") if expert else Color(0.6, 0.63, 0.72))
+				c.draw_rect(tete, ENCRE, false, maxf(1.5, u * 0.04))
+				for s: float in [-1.0, 1.0]:
+					var oeil_b: Vector2 = tete.get_center() + Vector2(s * l * 0.23, -h * 0.08)
+					c.draw_circle(oeil_b, l * 0.15, ENCRE)
+					if expert:
+						c.draw_circle(oeil_b, l * 0.09, Color("ffe14a"))
+						c.draw_line(oeil_b + Vector2(s * l * 0.2, -l * 0.27), oeil_b + Vector2(-s * l * 0.16, -l * 0.1), ENCRE, maxf(1.5, u * 0.06))
+					else:
+						c.draw_rect(Rect2(oeil_b + Vector2(-l * 0.1, 0.0), Vector2(l * 0.2, l * 0.05)), Color("5bffb0"))
+				c.draw_rect(Rect2(x - l * 0.2, tete.end.y - h * 0.24, l * 0.4, h * 0.1), ENCRE)
+			# 🏅 l'écusson sur son îlot, et les points dorés qui y mènent
+			var but: Vector2 = centre + Vector2(1.15, 0.08) * u
+			var demi_ile: float = u * 0.46
+			var y_ile: float = but.y + u * 0.46
+			c.draw_colored_polygon(PackedVector2Array([Vector2(but.x - demi_ile, y_ile), Vector2(but.x + demi_ile, y_ile), Vector2(but.x + demi_ile * 0.35, y_ile + u * 0.17), Vector2(but.x - demi_ile * 0.2, y_ile + u * 0.21)]), Color("6b4a33"))
+			c.draw_rect(Rect2(but.x - demi_ile, y_ile - u * 0.07, demi_ile * 2.0, u * 0.13), Color("5fb33f"))
+			for j in 4:
+				var t: float = j / 3.0
+				c.draw_circle(centre + Vector2(lerpf(0.16, 0.7, t), -0.22 - 0.12 * sin(t * PI)) * u, u * 0.05, ACCENT)
+			ECUSSON.dessiner(c, but, u * 0.36, 12)
+		"vainqueur":
+			# 🎥 Le gagnant bras levés sous les confettis, serré dans le viseur, et la caméra qui s'avance vers lui
+			var cadre := Rect2(centre + Vector2(-1.32, -0.6) * u, Vector2(1.5, 1.42) * u)
+			var objectif: Vector2 = centre + Vector2(0.78, 0.14) * u
+			c.draw_colored_polygon(PackedVector2Array([objectif, Vector2(cadre.end.x, cadre.position.y), cadre.end]), Color(1.0, 1.0, 1.0, 0.1))
+			# 🏝️ la plateforme et le vainqueur
+			var sol_v: float = centre.y + u * 0.56
+			c.draw_rect(Rect2(centre.x - u * 1.7, sol_v, u * 2.3, u * 0.24), Color("6b4a33"))
+			c.draw_rect(Rect2(centre.x - u * 1.7, sol_v, u * 2.3, u * 0.1), Color("5fb33f"))
+			var gagnant := Rect2(centre.x - u * 0.88, sol_v - u * 0.62, u * 0.62, u * 0.62)
+			for s: float in [-1.0, 1.0]: # 🙌 les bras levés
+				var epaule: Vector2 = gagnant.get_center() + Vector2(s * 0.31, -0.08) * u
+				var poing: Vector2 = epaule + Vector2(s * 0.17, -0.36) * u
+				c.draw_line(epaule, poing, Color("3f6ad8"), maxf(2.0, u * 0.09))
+				c.draw_rect(Rect2(poing - Vector2(0.09, 0.09) * u, Vector2(0.18, 0.18) * u), ENCRE)
+				c.draw_rect(Rect2(poing - Vector2(0.06, 0.06) * u, Vector2(0.12, 0.12) * u), Color("5b8cff"))
+			c.draw_rect(gagnant, Color("5b8cff"))
+			c.draw_rect(gagnant, ENCRE, false, maxf(1.5, u * 0.04))
+			for x: float in [-0.15, 0.07]:
+				c.draw_rect(Rect2(gagnant.get_center() + Vector2(u * x, -u * 0.17), Vector2(u * 0.08, u * 0.16)), Color.WHITE)
+			c.draw_arc(gagnant.get_center() + Vector2(0.0, u * 0.06), u * 0.12, 0.25, PI - 0.25, 8, ENCRE, maxf(1.5, u * 0.05), true)
+			var confettis: Array[Color] = [ACCENT, Color("ff6a3d"), Color("5be07a"), Color("ff8ad0"), Color("eef0ff")]
+			for k in 9: # 🎉
+				var grain: Vector2 = centre + Vector2(-1.14 + k * 0.145, -0.34 + 0.13 * sin(k * 2.4)) * u
+				if absf(grain.x - gagnant.get_center().x) < u * 0.12:
+					grain.y -= u * 0.12
+				c.draw_set_transform(grain, k * 0.9, Vector2.ONE)
+				c.draw_rect(Rect2(-u * 0.045, -u * 0.03, u * 0.09, u * 0.06), confettis[k % 5])
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# 🔲 le viseur : quatre coins blancs
+			var epais_v: float = maxf(2.0, u * 0.06)
+			for sx: float in [-1.0, 1.0]:
+				for sy: float in [-1.0, 1.0]:
+					var coin_v: Vector2 = cadre.get_center() + Vector2(sx * cadre.size.x, sy * cadre.size.y) * 0.5
+					c.draw_line(coin_v + Vector2(sx * epais_v * 0.5, 0.0), coin_v + Vector2(-sx * u * 0.3, 0.0), Color.WHITE, epais_v)
+					c.draw_line(coin_v, coin_v + Vector2(0.0, -sy * u * 0.3), Color.WHITE, epais_v)
+			# 🎥 la caméra : trépied, deux bobines, le boîtier, l'objectif, et ses traits de vitesse
+			var boitier := Rect2(centre + Vector2(0.98, -0.08) * u, Vector2(0.56, 0.46) * u)
+			for s: float in [-1.0, 1.0]:
+				c.draw_line(Vector2(boitier.get_center().x, boitier.end.y), Vector2(boitier.get_center().x + s * u * 0.24, centre.y + u * 0.9), Color("8d90b8"), maxf(1.5, u * 0.05))
+			for b: Vector3 in [Vector3(0.14, -0.15, 0.17), Vector3(0.42, -0.12, 0.14)]:
+				var bobine: Vector2 = boitier.position + Vector2(b.x, b.y) * u
+				c.draw_circle(bobine, b.z * u + maxf(1.0, u * 0.03), ENCRE)
+				c.draw_circle(bobine, b.z * u, Color("8d90b8"))
+				c.draw_circle(bobine, b.z * u * 0.35, ENCRE)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(boitier.position.x, boitier.position.y + u * 0.12), Vector2(boitier.position.x, boitier.end.y - u * 0.1), Vector2(objectif.x, boitier.end.y), Vector2(objectif.x, boitier.position.y + u * 0.02)]), Color("3b3760"))
+			c.draw_line(Vector2(objectif.x, boitier.position.y + u * 0.02), Vector2(objectif.x, boitier.end.y), Color("7df6ff"), maxf(1.5, u * 0.05))
+			c.draw_rect(boitier.grow(maxf(1.0, u * 0.03)), ENCRE)
+			c.draw_rect(boitier, Color("d8dcf5"))
+			c.draw_circle(boitier.position + Vector2(0.44, 0.12) * u, u * 0.06, Color("e5484d"))
+			for k in 3: # 💨
+				c.draw_line(centre + Vector2(1.6, 0.02 + k * 0.14) * u, centre + Vector2(1.7 - (k % 2) * 0.05, 0.02 + k * 0.14) * u, Color(1.0, 1.0, 1.0, 0.55), maxf(1.0, u * 0.035))
+		"telephone":
+			# 📱 Le téléphone qui reçoit la mise à jour tout droit (flèche dorée) au lieu du détour en boucles, jauge pleine, et le bouton vert à confirmer
+			var tel := Rect2(centre + Vector2(-0.3, -0.86) * u, Vector2(0.94, 1.72) * u)
+			var detour := PackedVector2Array() # ➰ l'ancien détour : un chemin pâle qui fait deux boucles
+			for k in 49:
+				var t: float = k / 48.0
+				detour.append(centre + Vector2(lerpf(-1.48, -0.62, t) - 0.17 * sin(t * TAU * 2.0), 0.5 + 0.2 * cos(t * TAU * 2.0)) * u)
+			c.draw_polyline(detour, Color(0.8, 0.78, 0.95, 0.5), maxf(1.5, u * 0.045), true)
+			# ➡️ le chemin direct
+			var fleche := Rect2(centre + Vector2(-1.64, -0.36) * u, Vector2(0.86, 0.2) * u)
+			c.draw_rect(fleche, ACCENT)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(fleche.end.x - 1.0, fleche.position.y - u * 0.16), Vector2(tel.position.x - u * 0.06, fleche.get_center().y), Vector2(fleche.end.x - 1.0, fleche.end.y + u * 0.16)]), ACCENT)
+			var coque := StyleBoxFlat.new()
+			coque.bg_color = Color("24408a")
+			coque.border_color = Color("d8dcf5")
+			coque.set_border_width_all(maxi(2, int(u * 0.07)))
+			coque.set_corner_radius_all(int(u * 0.16))
+			coque.draw(c.get_canvas_item(), tel)
+			c.draw_line(Vector2(tel.get_center().x - u * 0.12, tel.position.y + u * 0.17), Vector2(tel.get_center().x + u * 0.12, tel.position.y + u * 0.17), Color("d8dcf5"), maxf(1.5, u * 0.04))
+			# 💎 à l'écran : le cristal du jeu et la jauge pleine
+			var gemme: Vector2 = tel.get_center() + Vector2(0.0, -0.2) * u
+			var faces := PackedVector2Array()
+			for p: Vector2 in [Vector2(0.0, -1.0), Vector2(0.6, -0.4), Vector2(0.5, 0.6), Vector2(0.0, 1.0), Vector2(-0.5, 0.6), Vector2(-0.6, -0.4)]:
+				faces.append(gemme + p * u * 0.34)
+			for i in 6:
+				c.draw_colored_polygon(PackedVector2Array([gemme, faces[i], faces[(i + 1) % 6]]), Color.from_hsv(i / 6.0, 0.7, 1.0))
+			faces.append(faces[0])
+			c.draw_polyline(faces, ENCRE, maxf(1.0, u * 0.03), true)
+			var jauge := Rect2(Vector2(tel.position.x + u * 0.15, tel.get_center().y + u * 0.32), Vector2(tel.size.x - u * 0.3, u * 0.12))
+			c.draw_rect(jauge.grow(maxf(1.0, u * 0.025)), ENCRE)
+			c.draw_rect(jauge, Color("5bffb0"))
+			# ✅ le bouton à confirmer
+			var bouton: Vector2 = tel.end + Vector2(0.06, -0.3) * u
+			c.draw_circle(bouton, u * 0.33, ENCRE)
+			c.draw_circle(bouton, u * 0.29, Color("34c26a"))
+			c.draw_polyline(PackedVector2Array([bouton + Vector2(-0.15, 0.0) * u, bouton + Vector2(-0.04, 0.12) * u, bouton + Vector2(0.16, -0.11) * u]), Color.WHITE, maxf(2.0, u * 0.08), true)
 		"ligues":
 			# 🏆 Trois îlots qui montent : la pousse tout en bas, la flamme au milieu, la couronne rayonnante au sommet
 			var sommet := centre + Vector2(u * 0.82, u * 0.02)
