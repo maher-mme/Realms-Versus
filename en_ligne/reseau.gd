@@ -41,6 +41,8 @@ var dernieres_entrees: Array = []
 var entrees_total := 0 ## hôte : paquets de touches reçus (pour les tests)
 var etats_recus := 0 ## invité : états reçus (pour les tests)
 var effets_en_attente: Array = []
+const BULLE_EMOTE := preload("res://scripts/bulle_emote.gd") ## 😄 la bulle d'émoji au-dessus d'un combattant
+const ATTENTE_EMOTE := 3000 ## ⏱️ ms entre deux émojis d'un même joueur (pas de spam)
 const EFFETS_LEGERS := ["son", "chiffre", "etincelles", "secousse", "arret"] ## 🔊 envoyés avec l'état (canal rapide)
 var rids := {} ## hôte : nœud (objet, projectile) -> numéro envoyé à l'invité
 var prochain_rid := 1
@@ -945,6 +947,77 @@ func _appliquer_effet(nom: String, args: Array) -> void:
 			combat.SCRIPT_OBJET.particules_a(combat.monde, args[0], args[1], int(args[2]), float(args[3]))
 		"fin":
 			combat.hud._terminer(perso(int(args[0])), perso(int(args[1])))
+		"emote":
+			_montrer_emote(int(args[0]), int(args[1]))
+
+
+# 😄 --- Émojis en ligne : touches 1 à 4, ou le bouton tactile ------------------------------------
+
+var derniere_emote := -100000 ## ⏱️ (ms) mon dernier émoji envoyé
+var derniere_emote_invite := -100000 ## ⏱️ (ms, chez l'hôte) le dernier émoji reçu de l'invité
+
+
+## 😄 Un émoji est possible : match en ligne en cours, pas trop vite après le précédent
+func emote_possible() -> bool:
+	return en_match and combat != null and is_instance_valid(combat) and not multiplayer.get_peers().is_empty() \
+		and Time.get_ticks_msec() - derniere_emote >= ATTENTE_EMOTE
+
+
+## 😄 Envoie l'émoji n (1 à 4) : il s'affiche tout de suite chez moi, et chez l'autre joueur
+func envoyer_emote(n: int) -> void:
+	if n < 1 or n > BULLE_EMOTE.NOMBRE or not emote_possible():
+		return
+	derniere_emote = Time.get_ticks_msec()
+	_montrer_emote(indice_local(), n)
+	if est_hote:
+		effet("emote", [0, n])
+	else:
+		rpc_id(1, "_rpc_emote", n)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_emote(n: int) -> void:
+	if not est_hote or multiplayer.get_remote_sender_id() == 1 or n < 1 or n > BULLE_EMOTE.NOMBRE:
+		return
+	if Time.get_ticks_msec() - derniere_emote_invite < ATTENTE_EMOTE - 500:
+		return # 🛑 (l'invité en envoie trop vite : on ignore)
+	derniere_emote_invite = Time.get_ticks_msec()
+	_montrer_emote(1, n)
+
+
+## 😄 La bulle au-dessus du combattant i (elle le suit pendant 2 s)
+func _montrer_emote(i: int, n: int) -> void:
+	var p := perso(i)
+	if p == null or not p.is_inside_tree():
+		return
+	var ancienne: Node = p.get_meta("bulle_emote") if p.has_meta("bulle_emote") else null
+	if ancienne != null and is_instance_valid(ancienne):
+		ancienne.queue_free()
+	var hauteur_corps := 95.0
+	var forme: Variant = p.get("forme")
+	if forme is CollisionShape2D and forme.shape is RectangleShape2D:
+		hauteur_corps = forme.shape.size.y
+	var b: Node2D = BULLE_EMOTE.new()
+	b.numero = n
+	b.couleur = Color("e0362e") if int(p.get("joueur")) == 1 else Color("3f8cff")
+	b.cible = p
+	p.get_parent().add_child(b)
+	b.global_position = p.global_position + Vector2(0.0, -hauteur_corps - 88.0) # 📐 (au-dessus du pseudo)
+	p.set_meta("bulle_emote", b)
+	Sons.jouer("gling", -8.0)
+
+
+func _input(event: InputEvent) -> void:
+	if not en_match or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var touche: int = event.physical_keycode
+	var n := 0
+	if touche >= KEY_1 and touche <= KEY_4:
+		n = touche - KEY_1 + 1
+	elif touche >= KEY_KP_1 and touche <= KEY_KP_4:
+		n = touche - KEY_KP_1 + 1
+	if n > 0:
+		envoyer_emote(n)
 
 
 # 🏷️ --- Salon Firebase : partie privée par code, partie au hasard, bot en attendant ---------------

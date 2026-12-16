@@ -33,6 +33,9 @@ const BOUTONS_COMBAT := [
 const BOUTONS_MENU := [
 	{"action": "ui_cancel", "coin": "bas_gauche", "a": Vector2(74.0, -64.0), "rayon": 40.0, "dessin": "retour", "couleur": Color("ff6b5e")}, # 📐 (petit : il ne doit pas mordre sur les panneaux)
 ]
+## 😄 En ligne : le bouton des émojis (à gauche de la pause) et, ouverte, la colonne des quatre émojis
+const BOUTON_EMOTES := {"action": "emote_menu", "coin": "haut", "a": Vector2(-130.0, 60.0), "rayon": 28.0, "dessin": "emote_menu", "couleur": Color("ffd23f")}
+const BULLE_EMOTE := preload("res://scripts/bulle_emote.gd")
 const DIRECTIONS_COMBAT := ["p1_gauche", "p1_droite", "p1_haut", "p1_bas"]
 const DIRECTIONS_MENU := ["ui_left", "ui_right", "ui_up", "ui_down"]
 const BASE_STICK := Vector2(170.0, -230.0) ## 🕹️ place du joystick au repos, depuis le coin bas-gauche
@@ -48,6 +51,7 @@ var directions_tenues := {} ## 📱 menus : action de direction -> true tant que
 var saut_tenu := false ## 🕹️ la poussée vers le haut a déjà donné son saut (jusqu'au retour du pouce)
 var saut_a_relacher := false ## 🕹️ p1_saut a été pressée à cette image : relâchée à la suivante
 var temps := 0.0
+var emotes_ouvertes := false ## 😄 la colonne des émojis est dépliée
 var force := false ## 🧪 pour les tests : affiché même sans écran tactile
 
 
@@ -91,6 +95,7 @@ func _process(delta: float) -> void:
 	if combat != en_combat:
 		_tout_relacher() # 📱 (les boutons changent de sens : on repart de zéro)
 		en_combat = combat
+		emotes_ouvertes = false
 	toile.queue_redraw()
 
 
@@ -124,7 +129,14 @@ func _input(event: InputEvent) -> void:
 
 func _boutons() -> Array:
 	if en_combat:
-		return BOUTONS_COMBAT
+		if not _en_ligne():
+			return BOUTONS_COMBAT
+		var liste: Array = BOUTONS_COMBAT.duplicate()
+		liste.append(BOUTON_EMOTES)
+		if emotes_ouvertes:
+			for n in range(1, BULLE_EMOTE.NOMBRE + 1):
+				liste.append({"action": "emote_%d" % n, "coin": "haut", "a": Vector2(-130.0 - 64.0 * n, 60.0), "rayon": 28.0, "dessin": "emote_%d" % n, "couleur": Color("fff8e6")})
+		return liste
 	# 📱 Sur le menu principal, Retour n'a rien à fermer : pas de bouton du tout
 	var scene := get_tree().current_scene
 	if scene != null and scene.has_method("retour_possible") and not scene.retour_possible():
@@ -135,6 +147,10 @@ func _boutons() -> Array:
 func _doigt_pose(doigt: int, ou: Vector2) -> void:
 	for b: Dictionary in _boutons():
 		if ou.distance_to(_centre(b)) <= float(b["rayon"]) + 12.0:
+			if String(b["action"]).begins_with("emote"):
+				_toucher_emote(String(b["action"]))
+				get_viewport().set_input_as_handled()
+				return
 			appuis[doigt] = b["action"]
 			_envoyer(String(b["action"]), true)
 			get_viewport().set_input_as_handled()
@@ -214,6 +230,20 @@ func _pousser() -> void:
 
 ## 📱 Envoie une action comme si on avait appuyé sur sa touche (les menus l'entendent par
 ## _unhandled_input, le combat par Input.is_action_*)
+## 😄 Un match en ligne est en cours (les émojis n'existent qu'en ligne)
+func _en_ligne() -> bool:
+	return Partie.reseau != null and Partie.reseau.en_match
+
+
+## 😄 Le bouton ouvre ou ferme la colonne ; un émoji part (puis la colonne se referme)
+func _toucher_emote(action: String) -> void:
+	if action == "emote_menu":
+		emotes_ouvertes = not emotes_ouvertes
+		return
+	Partie.reseau.envoyer_emote(int(action.trim_prefix("emote_")))
+	emotes_ouvertes = false
+
+
 func _envoyer(action: String, presse: bool) -> void:
 	var event := InputEventAction.new()
 	event.action = action
@@ -253,7 +283,15 @@ func _dessiner() -> void:
 		var centre := _centre(b)
 		var rayon := float(b["rayon"])
 		var enfonce := appuis.values().has(b["action"])
-		toile.draw_circle(centre, rayon, APPUYE if enfonce else FOND)
+		if String(b["dessin"]).begins_with("emote_") and b["dessin"] != "emote_menu":
+			# 😄 Un émoji : pastille claire (l'encre des icônes se perd sur fond sombre), grisée en attente
+			var pret: bool = Partie.reseau.emote_possible()
+			toile.draw_circle(centre, rayon, Color(b["couleur"], 0.92 if pret else 0.45))
+			BULLE_EMOTE.dessiner_icone(toile, centre, rayon * 1.5, int(String(b["dessin"]).trim_prefix("emote_")))
+			if not pret:
+				toile.draw_circle(centre, rayon, Color(0.06, 0.05, 0.12, 0.5))
+			continue
+		toile.draw_circle(centre, rayon, APPUYE if (enfonce or (b["action"] == "emote_menu" and emotes_ouvertes)) else FOND)
 		toile.draw_arc(centre, rayon, 0.0, TAU, 40, Color(b["couleur"], 0.85), 3.0)
 		_dessiner_icone(String(b["dessin"]), centre, rayon, b["couleur"])
 
@@ -307,6 +345,8 @@ func _dessiner_icone(genre: String, c: Vector2, rayon: float, _couleur: Color) -
 			toile.draw_colored_polygon(PackedVector2Array([c + Vector2(0.0, -0.42) * rayon, c + Vector2(0.36, -0.42) * rayon, c + Vector2(0.36, -0.02) * rayon, c + Vector2(0.0, 0.46) * rayon]), Color("3aa6dd"))
 			toile.draw_polyline(ecu + PackedVector2Array([ecu[0]]), encre, 2.5, true)
 			toile.draw_polyline(coeur + PackedVector2Array([coeur[0]]), encre, 1.5, true)
+		"emote_menu":
+			BULLE_EMOTE.dessiner_icone(toile, c, rayon * 1.3, 2) # 😄 (le visage qui rit)
 		"pause":
 			var l := rayon * 0.16
 			var h := rayon * 0.42

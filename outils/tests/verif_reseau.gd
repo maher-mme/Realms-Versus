@@ -117,6 +117,10 @@ func _match_hote() -> void:
 		p1.velocity = Vector2.ZERO
 		p1.regard = -1
 		combat.apparaitre_objet("cristal_ultime", 260.0, true)
+		# 😄 L'émoji de l'invité (envoyé à son tic 150) est arrivé au-dessus de son combattant ; on répond
+		_verifier("hôte : l'émoji de l'invité s'affiche", _a_une_bulle(p1))
+		reseau.envoyer_emote(2)
+		_verifier("hôte : son propre émoji s'affiche", _a_une_bulle(p0))
 		_verifier("hôte : le cristal est enregistré pour l'invité (%d)" % reseau.rids.size(), reseau.rids.size() >= 1)
 	if tick_phase == 300:
 		# 🎒 L'hôte ramasse le cristal (changement de parent) : l'invité doit garder son miroir
@@ -145,6 +149,12 @@ func _match_invite() -> void:
 	var p0: Node = combat.combattants[0]
 	if tick_phase == 100:
 		_verifier("invité : ses combattants sont des miroirs", p0.miroir and combat.combattants[1].miroir)
+	if tick_phase == 150:
+		reseau.envoyer_emote(1)
+		_verifier("invité : son émoji s'affiche chez lui", _a_une_bulle(combat.combattants[1]))
+		_verifier("invité : pas de deuxième émoji tout de suite", not reseau.emote_possible())
+	if tick_phase == 300:
+		_verifier("invité : l'émoji de l'hôte est arrivé", _a_une_bulle(p0))
 	if tick_phase == 260 or tick_phase == 300 or tick_phase == 340:
 		Input.action_press("p1_attaque")
 	if tick_phase == 263 or tick_phase == 303 or tick_phase == 343:
@@ -173,6 +183,14 @@ func _match_invite() -> void:
 		reseau.quitter("")
 	elif tick_phase == tick_fin + 30:
 		_finir()
+
+
+## 😄 Une bulle d'émoji vivante au-dessus de ce combattant ?
+func _a_une_bulle(p: Node) -> bool:
+	if not p.has_meta("bulle_emote"):
+		return false
+	var b: Variant = p.get_meta("bulle_emote")
+	return is_instance_valid(b) and not (b as Node).is_queued_for_deletion()
 
 
 ## 💎 L'invité a-t-il encore un miroir de cristal dans l'arbre ?
