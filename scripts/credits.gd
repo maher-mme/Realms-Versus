@@ -40,6 +40,8 @@ const MUSIQUES := [
 	["Grotte", "", ""],
 	["Le Cœur de silicium", "roalteck", "Éclat Électrique"],
 ]
+## 🔗 Auteurs dont le nom ouvre une page quand on clique dessus (crédits et « Quoi de neuf »)
+const LIENS_AUTEURS := {"roalteck": "https://scratch.mit.edu/users/roalteck"}
 const NOTE_MUSIQUES := "Les musiques des terrains viennent de Pixabay (licence de contenu Pixabay), sauf Le Cœur de silicium, de roalteck."
 
 ## 📄 Les lignes dépliables : nom, précision, d'où vient le texte, et s'il faut recoller ses
@@ -193,6 +195,21 @@ func _texte(texte: String, taille: int, couleur: Color, alignement := HORIZONTAL
 	return l
 
 
+## 🔗 Un nom d'auteur cliquable (souligné, couleur d'accent) qui ouvre sa page
+static func _lien(nom: String, taille: int) -> LinkButton:
+	var l := LinkButton.new()
+	l.text = nom
+	l.uri = String(LIENS_AUTEURS[nom])
+	l.underline = LinkButton.UNDERLINE_MODE_ALWAYS
+	l.focus_mode = Control.FOCUS_NONE
+	l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	l.add_theme_font_size_override("font_size", taille)
+	l.add_theme_color_override("font_color", Color("8fd0ff"))
+	l.add_theme_color_override("font_hover_color", Color("c4e6ff"))
+	l.add_theme_color_override("font_pressed_color", Color("c4e6ff"))
+	return l
+
+
 func _espace(hauteur: float) -> Control:
 	var e := Control.new()
 	e.custom_minimum_size = Vector2(0.0, hauteur)
@@ -251,6 +268,13 @@ func _paire(role: String, nom: String, precision := "") -> Control:
 	droite.add_theme_constant_override("v_separation", 0)
 	droite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rangee.add_child(droite)
+	if LIENS_AUTEURS.has(nom):
+		droite.add_child(_lien(nom, 18))
+		if precision != "":
+			var suite_lien := _texte(precision, 16, GRIS)
+			suite_lien.size_flags_vertical = Control.SIZE_SHRINK_END
+			droite.add_child(suite_lien)
+		return rangee
 	var valeur := _texte(nom, 18, Color.WHITE)
 	if precision == "":
 		# (seule sur sa ligne, elle peut aller à la ligne dans toute la colonne)

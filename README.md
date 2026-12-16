@@ -71,7 +71,7 @@ Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.
 - Création, code, dessins des terrains, découpe des personnages : Obstinate, avec l'aide de Claude (Anthropic).
 - Combattants en dessin animé : images générées avec ChatGPT, puis découpées et animées pour le jeu. Combattants carrés : Cuberra Isles, l'autre jeu d'Obstinate.
 - Fond du terrain « Le Cœur de silicium » : image générée avec Recraft.
-- Musique du menu : roalteck.
+- Musiques du menu et du Cœur de silicium : [roalteck](https://scratch.mit.edu/users/roalteck).
 - Musiques des terrains ([Pixabay](https://pixabay.com/service/license-summary/)) : Osynthw (Terrain de base), Lux-aeterna (Arbre Monde), GeoffHarvey (L'île inondée), hitslab (Désert), TheMountain (L'île rougeante), marlowemusic (Neige) ; Grotte et Château noir : Pixabay.
 - Bruitages : [Pixabay](https://pixabay.com/) (libres d'utilisation) et sons fabriqués par le code du jeu.
 - Mode en ligne : extension webrtc-native (licence MIT), point de rendez-vous Firebase.

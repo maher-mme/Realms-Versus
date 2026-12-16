@@ -11,6 +11,7 @@ const ACCENT := Color("f2c14e")
 const ENCRE := Color(0.1, 0.06, 0.16)
 const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
 const BULLE := preload("res://scripts/bulle_emote.gd") ## 💬 pour dessiner les émojis du jeu en ligne
+const CREDITS := preload("res://scripts/credits.gd") ## 🔗 pour les liens vers les auteurs (LIENS_AUTEURS)
 const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveauté suivante
 ## 📰 Par version, de la plus récente à la plus ancienne : titre, une ligne, et la clé du dessin
 ## (voir dessiner_illustration). Les nouveautés de la version en cours tournent sur la carte.
@@ -105,14 +106,37 @@ func _rangee(info: Dictionary) -> HBoxContainer:
 	titre.text = String(info["titre"])
 	titre.add_theme_font_size_override("font_size", 22)
 	textes.add_child(titre)
-	var texte := Label.new()
-	texte.text = String(info["texte"])
-	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texte.add_theme_font_size_override("font_size", 16)
-	texte.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
-	textes.add_child(texte)
+	textes.add_child(_texte_avec_liens(String(info["texte"])))
 	rangee.add_child(textes)
 	return rangee
+
+
+## 🔗 Le texte d'une nouveauté ; un auteur connu (voir LIENS_AUTEURS des crédits) devient un lien
+func _texte_avec_liens(brut: String) -> Control:
+	var liens: Dictionary = CREDITS.LIENS_AUTEURS
+	var a_un_lien := false
+	for nom: String in liens:
+		a_un_lien = a_un_lien or brut.contains(nom)
+	if not a_un_lien:
+		var texte := Label.new()
+		texte.text = brut
+		texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		texte.add_theme_font_size_override("font_size", 16)
+		texte.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
+		return texte
+	var riche := RichTextLabel.new()
+	riche.bbcode_enabled = true
+	riche.fit_content = true
+	riche.scroll_active = false
+	riche.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	riche.add_theme_font_size_override("normal_font_size", 16)
+	riche.add_theme_color_override("default_color", Color(0.86, 0.86, 0.9))
+	var bb := brut.replace("[", "[lb]")
+	for nom: String in liens:
+		bb = bb.replace(nom, "[url=%s][color=#8fd0ff][u]%s[/u][/color][/url]" % [String(liens[nom]), nom])
+	riche.text = bb
+	riche.meta_clicked.connect(func(lien: Variant) -> void: OS.shell_open(String(lien)))
+	return riche
 
 
 func ouvrir() -> void:
