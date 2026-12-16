@@ -38,8 +38,9 @@ const MUSIQUES := [
 	["Neige", "marlowemusic", "Snowfall"],
 	["Château noir", "", ""],
 	["Grotte", "", ""],
+	["Le Cœur de silicium", "roalteck", "Éclat Électrique"],
 ]
-const NOTE_MUSIQUES := "Les musiques des terrains viennent de Pixabay (licence de contenu Pixabay)."
+const NOTE_MUSIQUES := "Les musiques des terrains viennent de Pixabay (licence de contenu Pixabay), sauf Le Cœur de silicium, de roalteck."
 
 ## 📄 Les lignes dépliables : nom, précision, d'où vient le texte, et s'il faut recoller ses
 ## lignes coupées à 80 colonnes (sinon elles se recoupent n'importe où dans 600 px)

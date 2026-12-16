@@ -80,7 +80,6 @@ const MUSIQUE_EMPRUNTEE := {
 	"canyon": "desert", # 🏜️ roche et sable
 	"aurore": "neige", # ❄️ nuit polaire
 	"marais": "chateau_noir", # 👻 hanté
-	"coeur_silicium": "terrain_de_base",
 	"jardin_cerisiers": "arbre_monde", # 🌸 jardin paisible
 }
 
