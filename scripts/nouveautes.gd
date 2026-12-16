@@ -18,6 +18,8 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.40", "titre": "La boutique fait sa vitrine", "texte": "La boutique devient une vitrine : ton combattant en grand sur son île, sa fiche et son ultime, un gros bouton d'achat avec la jauge de tes économies, et les 18 combattants en tuiles.", "dessin": "vitrine"},
+	{"version": "1.40", "titre": "À chacun sa vraie taille", "texte": "Sur l'écran de chargement, chaque combattant s'affiche à sa vraie taille de combat (Nitro n'est plus minuscule) et les cartes ne restent plus vides.", "dessin": "chargement"},
 	{"version": "1.39", "titre": "Un émoji vaut mille mots", "texte": "En ligne, envoie « Bien joué », « Rire », « Grr » ou « Oups » : la bulle s'affiche au-dessus de ton combattant, chez toi et chez ton adversaire.", "dessin": "emotes"},
 	{"version": "1.39", "titre": "Le silicium a son tempo", "texte": "Le Cœur de silicium a enfin sa propre musique : « Éclat Électrique », composée par roalteck.", "dessin": "eclat"},
 	{"version": "1.39", "titre": "Sous les cerisiers en fleurs", "texte": "Nouveau terrain 2D : le Jardin des cerisiers, avec son torii rouge, ses bambous qui ploient au vent et ses pétales qui tombent.", "dessin": "cerisiers"},
@@ -459,6 +461,121 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 			c.draw_colored_polygon(PackedVector2Array([g, g + axe_e * u * 1.0, lame_e[3], lame_e[4]]), Color("ee4a4a"))
 			c.draw_polyline(lame_e, ENCRE, maxf(1.0, u * 0.03), true)
 			c.draw_line(g - cote_e * u * 0.25, g + cote_e * u * 0.25, ACCENT, u * 0.1, true)
+		"vitrine":
+			# 🛍️ Une devanture : le combattant sur son île derrière la vitre, sous le store rayé et le projecteur ; à droite le gros bouton d'achat, la jauge des économies et les tuiles des combattants
+			var vitre := Rect2(centre + Vector2(-1.34, -0.56) * u, Vector2(1.34, 1.4) * u)
+			c.draw_rect(vitre, Color("2456b8"))
+			c.draw_colored_polygon(PackedVector2Array([vitre.position + Vector2(0.0, 0.62) * u, vitre.position + Vector2(1.34, 0.2) * u, vitre.position + Vector2(1.34, 0.62) * u, vitre.position + Vector2(0.0, 1.04) * u]), Color("5b8cff"))
+			var socle: Vector2 = Vector2(vitre.get_center().x, vitre.end.y - u * 0.34)
+			# 🔦 le projecteur qui tombe sur le combattant
+			c.draw_colored_polygon(PackedVector2Array([Vector2(socle.x - u * 0.1, vitre.position.y), Vector2(socle.x + u * 0.1, vitre.position.y), Vector2(socle.x + u * 0.58, socle.y), Vector2(socle.x - u * 0.58, socle.y)]), Color(1.0, 1.0, 1.0, 0.2))
+			# 🏝️ l'île et le cube en grand
+			c.draw_colored_polygon(PackedVector2Array([socle + Vector2(-0.52, 0.0) * u, socle + Vector2(0.52, 0.0) * u, socle + Vector2(0.2, 0.28) * u, socle + Vector2(-0.24, 0.24) * u]), Color("6b4a33"))
+			c.draw_rect(Rect2(socle + Vector2(-0.58, -0.06) * u, Vector2(1.16, 0.12) * u), Color("5fb33f"))
+			var vedette := Rect2(socle + Vector2(-0.33, -0.72) * u, Vector2(0.66, 0.66) * u)
+			c.draw_rect(vedette, Color("ff6a3d"))
+			c.draw_rect(vedette, ENCRE, false, maxf(1.5, u * 0.04))
+			for x: float in [-0.16, 0.07]:
+				c.draw_rect(Rect2(vedette.get_center() + Vector2(u * x, -u * 0.15), Vector2(u * 0.09, u * 0.18)), Color.WHITE)
+			# ✨ les reflets de la vitre, puis son cadre
+			for k in 2:
+				var reflet: Vector2 = vitre.position + Vector2(0.12 + k * 0.14, 0.1) * u
+				c.draw_line(reflet + Vector2(0.22, 0.0) * u, reflet + Vector2(0.0, 0.3) * u, Color(1.0, 1.0, 1.0, 0.4), maxf(1.5, u * 0.05))
+			c.draw_rect(vitre, ENCRE, false, maxf(3.0, u * 0.11))
+			c.draw_rect(vitre, ACCENT, false, maxf(1.5, u * 0.05))
+			# ⛱️ le store rayé rouge et blanc, à festons
+			var largeur_raie: float = (vitre.size.x + u * 0.12) / 7.0
+			for k in 7:
+				var raie := Rect2(vitre.position.x - u * 0.06 + k * largeur_raie, vitre.position.y - u * 0.34, largeur_raie, u * 0.3)
+				var teinte: Color = Color("e5484d") if k % 2 == 0 else Color("eef0ff")
+				c.draw_rect(raie, teinte)
+				c.draw_circle(Vector2(raie.get_center().x, raie.end.y), largeur_raie * 0.5, teinte)
+			c.draw_rect(Rect2(vitre.position.x - u * 0.06, vitre.position.y - u * 0.38, vitre.size.x + u * 0.12, u * 0.07), ENCRE)
+			# 🪙 le gros bouton d'achat : une pièce et son prix
+			var bouton := Rect2(centre + Vector2(0.14, -0.86) * u, Vector2(1.34, 0.46) * u)
+			var plaque_b := StyleBoxFlat.new()
+			plaque_b.bg_color = ACCENT
+			plaque_b.border_color = ENCRE
+			plaque_b.set_border_width_all(int(maxf(1.0, u * 0.04)))
+			plaque_b.border_width_bottom = int(maxf(2.0, u * 0.1))
+			plaque_b.set_corner_radius_all(int(u * 0.14))
+			plaque_b.draw(c.get_canvas_item(), bouton)
+			var piece: Vector2 = bouton.position + Vector2(0.3, 0.2) * u
+			c.draw_circle(piece, u * 0.15, ENCRE)
+			c.draw_circle(piece, u * 0.12, Color("ffe9a8"))
+			c.draw_circle(piece, u * 0.06, Color("c98a1e"))
+			c.draw_rect(Rect2(bouton.position + Vector2(0.54, 0.11) * u, Vector2(0.62, 0.09) * u), ENCRE)
+			c.draw_rect(Rect2(bouton.position + Vector2(0.54, 0.25) * u, Vector2(0.4, 0.06) * u), Color("9a6412"))
+			# 💰 la jauge des économies, presque pleine, une pièce au bout
+			var jauge := Rect2(centre + Vector2(0.14, -0.26) * u, Vector2(1.34, 0.12) * u)
+			c.draw_rect(jauge, Color(1.0, 1.0, 1.0, 0.18))
+			c.draw_rect(Rect2(jauge.position, Vector2(jauge.size.x * 0.72, jauge.size.y)), Color("5bffb0"))
+			var bout: Vector2 = jauge.position + Vector2(jauge.size.x * 0.72, jauge.size.y * 0.5)
+			c.draw_circle(bout, u * 0.11, ENCRE)
+			c.draw_circle(bout, u * 0.08, ACCENT)
+			# 🧩 les tuiles : la choisie cerclée d'or, les débloquées en couleur, les trop chères éteintes
+			var robes: Array[Color] = [Color("ff6a3d"), Color("5be07a"), Color("c78bff"), Color("5b8cff"), Color("ff8ad0"), Color("7df6ff"), Color("e5484d"), Color("eef0ff")]
+			for k in 8:
+				var tuile := Rect2(centre + Vector2(0.14 + (k % 4) * 0.345, floori(k / 4.0) * 0.46) * u, Vector2(0.305, 0.4) * u)
+				var eteinte: bool = k >= 6
+				c.draw_rect(tuile, Color(0.16, 0.13, 0.27) if eteinte else Color(0.3, 0.22, 0.5))
+				var figurine := Rect2(tuile.get_center() - Vector2(0.1, 0.07) * u, Vector2(0.2, 0.2) * u)
+				c.draw_rect(figurine, Color(0.36, 0.33, 0.5) if eteinte else robes[k])
+				if not eteinte:
+					for x: float in [-0.055, 0.02]:
+						c.draw_rect(Rect2(figurine.get_center() + Vector2(u * x, -u * 0.05), Vector2(u * 0.035, u * 0.07)), ENCRE)
+				if k == 0:
+					c.draw_rect(tuile, ACCENT, false, maxf(1.5, u * 0.05))
+		"chargement":
+			# 📏 Deux cartes de chargement devant la toise : l'ancien cube minuscule en pointillés, le même à sa vraie taille de combat, son voisin plus grand, et la barre qui se remplit
+			var sol_c: float = centre.y + u * 0.4
+			var toise_x: float = centre.x - u * 1.27
+			var cartes_x: Array[float] = [-1.2, 0.16]
+			var bandes: Array[Color] = [Color("5be07a"), Color("c78bff")]
+			for k in 2:
+				var fiche_c := Rect2(centre + Vector2(cartes_x[k], -0.86) * u, Vector2(1.24, 1.42) * u)
+				c.draw_rect(fiche_c, Color(0.16, 0.12, 0.28))
+				c.draw_rect(Rect2(fiche_c.position, Vector2(fiche_c.size.x, u * 0.12)), bandes[k])
+				c.draw_rect(Rect2(fiche_c.position.x, sol_c, fiche_c.size.x, fiche_c.end.y - sol_c), Color(0.24, 0.19, 0.42))
+				c.draw_rect(fiche_c, Color(0.62, 0.56, 0.85), false, maxf(1.0, u * 0.03))
+			# 📏 la toise et ses graduations, et le trait doré de la vraie taille qui traverse la première carte
+			var haut_vrai: float = sol_c - u * 0.66
+			c.draw_line(Vector2(toise_x, sol_c), Vector2(toise_x, centre.y - u * 0.86), Color("eef0ff"), maxf(1.5, u * 0.045))
+			for k in 7:
+				var y_g: float = sol_c - k * u * 0.2
+				c.draw_line(Vector2(toise_x, y_g), Vector2(toise_x + u * (0.16 if k % 2 == 0 else 0.09), y_g), Color("eef0ff"), maxf(1.0, u * 0.03))
+			c.draw_dashed_line(Vector2(toise_x, haut_vrai), Vector2(centre.x + u * 0.04, haut_vrai), ACCENT, maxf(1.0, u * 0.035), u * 0.09)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(toise_x - u * 0.14, haut_vrai - u * 0.09), Vector2(toise_x - u * 0.02, haut_vrai), Vector2(toise_x - u * 0.14, haut_vrai + u * 0.09)]), ACCENT)
+			# 🐜 avant : le cube minuscule, en pointillés
+			var mini := Rect2(centre.x - u * 1.08, sol_c - u * 0.2, u * 0.2, u * 0.2)
+			var coins_m: Array[Vector2] = [mini.position, Vector2(mini.end.x, mini.position.y), mini.end, Vector2(mini.position.x, mini.end.y)]
+			for k in 4:
+				c.draw_dashed_line(coins_m[k], coins_m[(k + 1) % 4], Color(1.0, 1.0, 1.0, 0.6), maxf(1.0, u * 0.03), u * 0.05)
+			# ⬆️ la flèche qui le fait grandir
+			var pointe: Vector2 = Vector2(mini.get_center().x, haut_vrai + u * 0.1)
+			c.draw_line(Vector2(pointe.x, mini.position.y - u * 0.07), pointe + Vector2(0.0, u * 0.1), ACCENT, maxf(1.5, u * 0.05))
+			c.draw_colored_polygon(PackedVector2Array([pointe, pointe + Vector2(-0.1, 0.14) * u, pointe + Vector2(0.1, 0.14) * u]), ACCENT)
+			# 🟩 après : le même, à sa vraie taille de combat
+			var grand := Rect2(centre.x - u * 0.78, haut_vrai, u * 0.66, u * 0.66)
+			c.draw_rect(grand, Color("5be07a"))
+			c.draw_rect(grand, ENCRE, false, maxf(1.5, u * 0.04))
+			for x: float in [-0.16, 0.07]:
+				c.draw_rect(Rect2(grand.get_center() + Vector2(u * x, -u * 0.16), Vector2(u * 0.09, u * 0.18)), Color.WHITE)
+			# 🟪 le voisin, plus grand : chacun sa taille, les pieds sur la même ligne
+			var voisin := Rect2(centre.x + u * 0.47, sol_c - u * 0.96, u * 0.62, u * 0.96)
+			c.draw_rect(voisin, Color("c78bff"))
+			c.draw_rect(voisin, ENCRE, false, maxf(1.5, u * 0.04))
+			for x: float in [-0.16, 0.07]:
+				c.draw_rect(Rect2(Vector2(voisin.get_center().x + u * x, voisin.position.y + u * 0.16), Vector2(u * 0.09, u * 0.18)), Color.WHITE)
+			# ✅ la pastille verte : la carte est bien remplie
+			var pastille: Vector2 = centre + Vector2(1.24, -0.56) * u
+			c.draw_circle(pastille, u * 0.15, ENCRE)
+			c.draw_circle(pastille, u * 0.12, Color("5bffb0"))
+			c.draw_polyline(PackedVector2Array([pastille + Vector2(-0.06, 0.0) * u, pastille + Vector2(-0.015, 0.05) * u, pastille + Vector2(0.065, -0.05) * u]), ENCRE, maxf(1.0, u * 0.035))
+			# ⏳ la barre de chargement
+			var barre_c := Rect2(centre + Vector2(-1.4, 0.72) * u, Vector2(2.8, 0.14) * u)
+			c.draw_rect(barre_c, Color(1.0, 1.0, 1.0, 0.18))
+			c.draw_rect(Rect2(barre_c.position, Vector2(barre_c.size.x * 0.8, barre_c.size.y)), ACCENT)
 		"champion":
 			# 🏆 Le favori couronné sur son île, devant son bandeau oblique, sa médaille à côté, et à droite le bilan de trois combattants
 			var sc: Vector2 = centre + Vector2(-u * 0.62, 0.0)
