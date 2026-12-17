@@ -18,6 +18,13 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.41", "titre": "Une fleur qui a du mordant", "texte": "Flora, gardienne des fleurs, rejoint les combattants (150 pièces) : bâton fleuri, pollen qui ralentit, lianes, et un ultime où une fleur géante avale l'adversaire le plus proche et le recrache très haut.", "dessin": "fleur_geante"},
+	{"version": "1.41", "titre": "Le ciel vous tombe dessus", "texte": "Lyra, archère du vent, rejoint les combattants (150 pièces) : flèche de vent, bourrasque qui repousse tout le monde, et un ultime où une flèche géante file vers le ciel puis retombe en pluie sur toute l'arène.", "dessin": "pluie_fleches"},
+	{"version": "1.41", "titre": "Tout le monde au frais !", "texte": "Frimia, reine des cimes gelées, rejoint les combattants (150 pièces) : éclat de glace, pic jailli du sol, mur de glace, et un ultime dont le blizzard gèle tous les adversaires deux secondes avant de les éjecter.", "dessin": "blizzard"},
+	{"version": "1.41", "titre": "Décembre blanchit le menu", "texte": "Chaque décembre, le menu principal passe à l'heure d'hiver : ciel de givre, îles enneigées et leurs glaçons, flocons sur trois plans, congère en bas. Tout fond de lui-même le 1er janvier.", "dessin": "menu_neige"},
+	{"version": "1.41", "titre": "Tombé ? Remonte !", "texte": "Le tutoriel a une nouvelle étape, « Remonter sur l'île » : tombé à côté de l'île, au-dessus du vide, tu apprends que le spécial vers le haut te ramène sur l'herbe.", "dessin": "remonter"},
+	{"version": "1.41", "titre": "Six rubriques, zéro fouillis", "texte": "Les paramètres sont rangés en rubriques, chacune sous son titre doré : Son, Affichage, Commandes, Combats, Compte et aide, À propos.", "dessin": "rubriques"},
+	{"version": "1.41", "titre": "Kyoto, et des noms qui cliquent", "texte": "Le Jardin des cerisiers a sa propre musique, « Kyoto », composée par roalteck. Dans les Crédits comme ici, les noms de roalteck et d'Obstinate mènent à leurs pages Scratch.", "dessin": "kyoto"},
 	{"version": "1.40", "titre": "La boutique fait sa vitrine", "texte": "La boutique devient une vitrine : ton combattant en grand sur son île, sa fiche et son ultime, un gros bouton d'achat avec la jauge de tes économies, et les 18 combattants en tuiles.", "dessin": "vitrine"},
 	{"version": "1.40", "titre": "À chacun sa vraie taille", "texte": "Sur l'écran de chargement, chaque combattant s'affiche à sa vraie taille de combat (Nitro n'est plus minuscule) et les cartes ne restent plus vides.", "dessin": "chargement"},
 	{"version": "1.39", "titre": "Un émoji vaut mille mots", "texte": "En ligne, envoie « Bien joué », « Rire », « Grr » ou « Oups » : la bulle s'affiche au-dessus de ton combattant, chez toi et chez ton adversaire.", "dessin": "emotes"},
@@ -266,6 +273,215 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"fleur_geante":
+			# 🌺 Sur son île, une fleur géante vient de recracher un petit cube très haut (traînée de pétales) ; à droite, le bâton fleuri planté dans son îlot et son nuage de pollen
+			var rose_f := Color("f48fb8")
+			var prune_f := Color("5a2468")
+			var pied_f := centre + Vector2(-0.55, 0.76) * u
+			var coeur_f := centre + Vector2(-0.5, 0.24) * u
+			var axe_f := Vector2(0.42, -1.0).normalized() # 🌺 la fleur vise le ciel, un peu penchée
+			c.draw_colored_polygon(PackedVector2Array([pied_f + Vector2(-0.8, 0.04) * u, pied_f + Vector2(0.8, 0.04) * u, pied_f + Vector2(0.3, 0.3) * u, pied_f + Vector2(-0.36, 0.26) * u]), Color("6b4a33"))
+			c.draw_rect(Rect2(pied_f + Vector2(-0.86, -0.03) * u, Vector2(1.72, 0.12) * u), Color("5fb33f"))
+			# 🌿 la tige, épaisse, et ses deux feuilles
+			var tige_f := PackedVector2Array([pied_f, pied_f + Vector2(-0.2, -0.26) * u, coeur_f + Vector2(-0.14, 0.2) * u, coeur_f])
+			c.draw_polyline(tige_f, Color("2f6b3c"), u * 0.17, true)
+			c.draw_polyline(tige_f, Color("58a651"), u * 0.08, true)
+			for s: float in [-1.0, 1.0]:
+				var attache := pied_f + Vector2(-0.14, -0.2) * u
+				c.draw_colored_polygon(PackedVector2Array([attache, attache + Vector2(s * 0.24, -0.15) * u, attache + Vector2(s * 0.5, -0.06) * u, attache + Vector2(s * 0.26, 0.05) * u]), Color("58a651") if s > 0.0 else Color("3f8a47"))
+			# 🌺 la corolle : les pétales du fond, la gorge prune, puis les deux lèvres devant
+			for passe in 2:
+				for a: float in ([-0.55, 0.0, 0.55] if passe == 0 else [-1.25, 1.25]):
+					var dir_f := axe_f.rotated(a)
+					c.draw_set_transform(coeur_f + dir_f * u * 0.3, dir_f.angle(), Vector2(1.0, 0.56))
+					c.draw_circle(Vector2.ZERO, u * 0.34, ENCRE)
+					c.draw_circle(Vector2.ZERO, u * 0.3, Color("fbc4d8") if is_zero_approx(a) else (rose_f if passe == 0 else Color("e0699c")))
+				if passe == 0:
+					c.draw_set_transform(coeur_f + axe_f * u * 0.27, axe_f.angle(), Vector2(0.62, 1.0))
+					c.draw_circle(Vector2.ZERO, u * 0.26, prune_f)
+					c.draw_circle(Vector2(u * 0.05, 0.0), u * 0.11, ACCENT)
+			c.draw_set_transform(Vector2.ZERO)
+			c.draw_circle(coeur_f - axe_f * u * 0.03, u * 0.15, Color("2f6b3c"))
+			# 🟦 le cube recraché, tout là-haut, qui tourne ; sa traînée et les pétales qu'il emporte
+			var proie := coeur_f + axe_f * u * 0.98
+			for k in 3:
+				var trait_f := coeur_f + axe_f * u * (0.62 - absi(k - 1) * 0.08) + axe_f.orthogonal() * u * (k - 1) * 0.17
+				c.draw_line(trait_f, trait_f + axe_f * u * 0.2, Color(1.0, 1.0, 1.0, 0.75), maxf(1.5, u * 0.04))
+			c.draw_set_transform(proie, 0.5)
+			var cube_f := Rect2(Vector2(-0.14, -0.14) * u, Vector2(0.28, 0.28) * u)
+			c.draw_rect(cube_f.grow(maxf(1.0, u * 0.03)), ENCRE)
+			c.draw_rect(cube_f, Color("5b8cff"))
+			for x: float in [-0.09, 0.03]:
+				c.draw_rect(Rect2(Vector2(u * x, -u * 0.08), Vector2(u * 0.06, u * 0.11)), Color.WHITE)
+			for k in 6: # 🌸 les pétales qui volent
+				var p_f := centre + Vector2([-1.3, -1.05, 0.2, 0.45, 0.1, -1.45][k], [-0.5, 0.2, -0.3, 0.3, -0.72, -0.1][k]) * u
+				c.draw_set_transform(p_f, 0.5 + k * 0.9, Vector2(1.0, 0.5))
+				c.draw_circle(Vector2.ZERO, u * 0.08, rose_f if k % 2 == 0 else Color("fbc4d8"))
+			c.draw_set_transform(Vector2.ZERO)
+			# 🪄 le bâton fleuri, planté dans son îlot, et le pollen qui flotte autour
+			var pied_b := centre + Vector2(1.12, 0.74) * u
+			var tete_b := pied_b + Vector2(0.1, -0.98) * u
+			c.draw_colored_polygon(PackedVector2Array([pied_b + Vector2(-0.34, 0.04) * u, pied_b + Vector2(0.34, 0.04) * u, pied_b + Vector2(0.1, 0.24) * u, pied_b + Vector2(-0.12, 0.22) * u]), Color("6b4a33"))
+			c.draw_rect(Rect2(pied_b + Vector2(-0.38, -0.03) * u, Vector2(0.76, 0.11) * u), Color("5fb33f"))
+			c.draw_line(pied_b, tete_b, Color("3b2630"), u * 0.13, true)
+			c.draw_line(pied_b, tete_b, Color("b5803f"), u * 0.07, true)
+			c.draw_line(pied_b.lerp(tete_b, 0.38) - Vector2(0.06, 0.0) * u, pied_b.lerp(tete_b, 0.38) + Vector2(0.06, 0.0) * u, prune_f, u * 0.1)
+			for k in 5:
+				c.draw_circle(tete_b + Vector2.UP.rotated(k * TAU / 5.0) * u * 0.15, u * 0.12, rose_f if k % 2 == 0 else Color("fbc4d8"))
+			c.draw_circle(tete_b, u * 0.09, ACCENT)
+			for k in 7: # ✨ le pollen
+				var grain := tete_b + Vector2([-0.45, -0.3, 0.36, 0.44, -0.5, 0.3, -0.2][k], [-0.05, 0.36, 0.3, 0.62, 0.62, 0.9, 0.78][k]) * u
+				c.draw_circle(grain, u * (0.05 if k % 2 == 0 else 0.035), Color(1.0, 0.9, 0.4, 0.9 if k % 2 == 0 else 0.6))
+		"pluie_fleches":
+			# 🏹 L'arc vient de lâcher une flèche géante qui perce le ciel dans un anneau de vent, et la pluie de petites flèches turquoise s'abat déjà sur toute l'arène
+			var vent_l := Color("5fe3e0")
+			var sarcelle := Color("1f8a8c")
+			var sol_l: float = centre.y + u * 0.72
+			c.draw_colored_polygon(PackedVector2Array([Vector2(centre.x - u * 1.55, sol_l), Vector2(centre.x + u * 1.55, sol_l), Vector2(centre.x + u * 1.2, sol_l + u * 0.22), Vector2(centre.x - u * 1.25, sol_l + u * 0.22)]), Color("33235a"))
+			c.draw_rect(Rect2(centre.x - u * 1.62, sol_l - u * 0.03, u * 3.24, u * 0.1), Color("a9c8ff"))
+			var axe_l := Vector2(0.12, -1.0).normalized()
+			var cote_l := axe_l.orthogonal()
+			var base_l := Vector2(centre.x - u * 0.2, sol_l - u * 0.2)
+			var pointe_l := base_l + axe_l * u * 1.5
+			# 🌀 l'anneau de vent là où la flèche perce le ciel
+			var anneau := base_l + axe_l * u * 1.08
+			c.draw_set_transform(anneau, axe_l.angle() + PI * 0.5, Vector2(1.0, 0.3))
+			for k in 2:
+				c.draw_arc(Vector2.ZERO, u * (0.42 + k * 0.26), 0.0, TAU, 28, Color(vent_l, 0.85 - k * 0.45), maxf(1.5, u * 0.06), true)
+			c.draw_set_transform(Vector2.ZERO)
+			# 🏹 la flèche géante : sa lueur, son fût, sa pointe et son empennage
+			c.draw_line(base_l, pointe_l - axe_l * u * 0.2, Color(vent_l, 0.22), u * 0.36)
+			c.draw_line(base_l, pointe_l - axe_l * u * 0.2, vent_l, u * 0.15)
+			c.draw_line(base_l, pointe_l - axe_l * u * 0.2, Color("eafffe"), u * 0.06)
+			var tete_l := PackedVector2Array([pointe_l, pointe_l - axe_l * u * 0.4 + cote_l * u * 0.24, pointe_l - axe_l * u * 0.3, pointe_l - axe_l * u * 0.4 - cote_l * u * 0.24])
+			c.draw_colored_polygon(tete_l, Color("eafffe"))
+			c.draw_polyline(PackedVector2Array([tete_l[1], tete_l[0], tete_l[3]]), vent_l, maxf(1.5, u * 0.05), true)
+			for s: float in [-1.0, 1.0]:
+				c.draw_colored_polygon(PackedVector2Array([base_l + axe_l * u * 0.3, base_l + axe_l * u * 0.08 + cote_l * s * u * 0.2, base_l - axe_l * u * 0.06 + cote_l * s * u * 0.2, base_l + axe_l * u * 0.06]), sarcelle)
+			# 🏹 l'arc, couché sur l'arène, la corde encore tendue vers le haut
+			var centre_arc := Vector2(base_l.x, sol_l - u * 0.5)
+			c.draw_arc(centre_arc, u * 0.5, 0.12, PI - 0.12, 16, ENCRE, u * 0.17, true)
+			c.draw_arc(centre_arc, u * 0.5, 0.12, PI - 0.12, 16, sarcelle, u * 0.1, true)
+			for s: float in [-1.0, 1.0]:
+				var bout_l := centre_arc + Vector2(s * cos(0.12), sin(0.12)) * u * 0.5
+				c.draw_line(bout_l, base_l, Color(1.0, 1.0, 1.0, 0.8), maxf(1.0, u * 0.025), true)
+				c.draw_circle(bout_l, u * 0.07, ACCENT)
+			# 🌧️ la pluie de flèches de vent : une traînée pâle, un fût, une pointe
+			var chute_l := Vector2(-0.16, 1.0).normalized()
+			var travers_l := chute_l.orthogonal()
+			for k in 8:
+				var p_l := centre + Vector2([-1.5, -1.12, -0.74, 0.34, 0.7, 1.06, 1.42, -1.3][k], [0.3, -0.25, 0.42, -0.1, 0.46, -0.2, 0.36, -0.66][k]) * u
+				c.draw_line(p_l - chute_l * u * 0.62, p_l - chute_l * u * 0.2, Color(vent_l, 0.3), maxf(1.0, u * 0.035))
+				c.draw_line(p_l - chute_l * u * 0.34, p_l - chute_l * u * 0.1, vent_l, maxf(1.5, u * 0.055))
+				c.draw_colored_polygon(PackedVector2Array([p_l, p_l - chute_l * u * 0.17 + travers_l * u * 0.085, p_l - chute_l * u * 0.17 - travers_l * u * 0.085]), Color("eafffe"))
+			# 🟧 deux cubes pris sous l'averse
+			for k in 2:
+				var cube_l := Rect2(Vector2(centre.x + [-1.0, 0.9][k] * u, sol_l - u * 0.31), Vector2(0.28, 0.28) * u)
+				c.draw_rect(cube_l.grow(maxf(1.0, u * 0.03)), ENCRE)
+				c.draw_rect(cube_l, [Color("ff6a3d"), Color("c78bff")][k])
+				for x: float in [0.05, 0.16]:
+					c.draw_rect(Rect2(cube_l.position + Vector2(u * x, u * 0.04), Vector2(u * 0.055, u * 0.1)), Color.WHITE)
+		"blizzard":
+			# 🧊 Le sceptre au grand cristal de neige déchaîne le blizzard : ses volutes tournent au-dessus de l'arène, et chaque cube, sur son îlot, est pris dans un bloc de glace
+			var glacier := Color("7fd8ff")
+			var glace_pale := Color("bff4ff")
+			# 🌀 les volutes du blizzard : trois arcs aplatis qui s'enroulent, puis les rafales qui descendent
+			c.draw_set_transform(centre + Vector2(0.45, -0.5) * u, -0.08, Vector2(1.0, 0.36))
+			for k in 3:
+				c.draw_arc(Vector2.ZERO, u * (0.4 + k * 0.38), 0.6 + k * 1.9, 0.6 + k * 1.9 + 4.4, 26, Color(glacier, 0.9 - k * 0.2), u * (0.13 - k * 0.025), true)
+				c.draw_arc(Vector2.ZERO, u * (0.4 + k * 0.38), 1.4 + k * 1.9, 1.4 + k * 1.9 + 2.2, 16, Color.WHITE, maxf(1.0, u * 0.04), true)
+			c.draw_set_transform(Vector2.ZERO)
+			for k in 6:
+				var haut_z := centre + Vector2(-0.5 + k * 0.4, -0.3 + (k % 2) * 0.12) * u
+				c.draw_line(haut_z, haut_z + Vector2(-0.14, 0.34) * u, Color(glace_pale, 0.55), maxf(1.0, u * 0.035), true)
+			# 🧊 les trois îlots, et sur chacun un cube figé dans son bloc de glace hérissé
+			var robes_z: Array[Color] = [Color("ff6a3d"), Color("5be07a"), Color("c78bff")]
+			for k in 3:
+				var pied_z := centre + Vector2([-0.3, 0.55, 1.35][k], [0.74, 0.52, 0.7][k]) * u
+				c.draw_colored_polygon(PackedVector2Array([pied_z + Vector2(-0.34, 0.04) * u, pied_z + Vector2(0.34, 0.04) * u, pied_z + Vector2(0.1, 0.26) * u, pied_z + Vector2(-0.12, 0.22) * u]), Color("33235a"))
+				c.draw_rect(Rect2(pied_z + Vector2(-0.38, -0.03) * u, Vector2(0.76, 0.1) * u), Color("f7fbff"))
+				var cube_z := Rect2(pied_z + Vector2(-0.15, -0.36) * u, Vector2(0.3, 0.3) * u)
+				c.draw_rect(cube_z, robes_z[k])
+				for x: float in [0.05, 0.17]:
+					c.draw_rect(Rect2(cube_z.position + Vector2(u * x, u * 0.07), Vector2(u * 0.07, u * 0.12)), Color.WHITE)
+				var bloc := PackedVector2Array()
+				for p: Vector2 in [Vector2(-0.27, -0.03), Vector2(-0.3, -0.42), Vector2(-0.19, -0.66), Vector2(-0.08, -0.5), Vector2(0.03, -0.76), Vector2(0.13, -0.5), Vector2(0.23, -0.62), Vector2(0.3, -0.38), Vector2(0.27, -0.03)]:
+					bloc.append(pied_z + p * u)
+				c.draw_colored_polygon(bloc, Color(glace_pale, 0.36))
+				bloc.append(bloc[0])
+				c.draw_polyline(bloc, glacier, maxf(1.5, u * 0.045), true)
+				c.draw_line(pied_z + Vector2(-0.2, -0.38) * u, pied_z + Vector2(-0.08, -0.14) * u, Color(1.0, 1.0, 1.0, 0.9), maxf(1.2, u * 0.04), true)
+			# 👑 le sceptre d'argent, levé à gauche : écharpe cramoisie, lueur, et le grand cristal à six branches
+			var bas_z := centre + Vector2(-1.38, 0.86) * u
+			var cristal_z := centre + Vector2(-1.05, -0.3) * u
+			c.draw_line(bas_z, cristal_z, ENCRE, u * 0.15, true)
+			c.draw_line(bas_z, cristal_z, Color("d6dfec"), u * 0.08, true)
+			c.draw_line(bas_z.lerp(cristal_z, 0.5), bas_z.lerp(cristal_z, 0.62), Color("8e1b3a"), u * 0.13)
+			c.draw_circle(cristal_z, u * 0.5, Color(glacier, 0.16))
+			c.draw_circle(cristal_z, u * 0.32, Color(glacier, 0.22))
+			for passe in 2:
+				for b in 6:
+					var dir_z := Vector2.UP.rotated(b * TAU / 6.0)
+					var bout_z := cristal_z + dir_z * u * 0.4
+					var teinte_z: Color = Color("1d2a5c") if passe == 0 else glace_pale
+					var large_z: float = u * (0.14 if passe == 0 else 0.07)
+					c.draw_line(cristal_z, bout_z, teinte_z, large_z, true)
+					for s: float in [-1.0, 1.0]:
+						c.draw_line(cristal_z + dir_z * u * 0.24, cristal_z + dir_z * u * 0.24 + dir_z.rotated(s * 0.95) * u * 0.14, teinte_z, large_z * 0.8, true)
+			c.draw_circle(cristal_z, u * 0.09, Color.WHITE)
+			for k in 5: # ❄️ quelques flocons dans la tourmente
+				c.draw_circle(centre + Vector2([-0.55, -0.1, 0.95, 1.5, 0.25][k], [-0.7, 0.2, 0.05, 0.25, -0.05][k]) * u, u * 0.045, Color.WHITE)
+		"menu_neige":
+			# ❄️ Le menu en hiver : ciel de givre, soleil pâle, île enneigée à glaçons et son cube à bonnet blanc, plaques du menu coiffées de neige, flocons sur trois plans, cristaux devant, congère en bas
+			var cadre_n := Rect2(centre + Vector2(-1.62, -0.84) * u, Vector2(3.24, 1.68) * u)
+			var ciels: Array[Color] = [Color("24457c"), Color("6690c4"), Color("bcd3ea")]
+			for k in 3:
+				c.draw_rect(Rect2(cadre_n.position + Vector2(0.0, cadre_n.size.y * [0.0, 0.34, 0.68][k]), Vector2(cadre_n.size.x, cadre_n.size.y * 0.34)), ciels[k])
+			c.draw_circle(centre + Vector2(0.05, 0.18) * u, u * 0.34, Color(1.0, 0.97, 0.86, 0.55))
+			c.draw_circle(centre + Vector2(0.05, 0.18) * u, u * 0.22, Color("fff7dc"))
+			for k in 9: # ❄️ les flocons lointains
+				c.draw_circle(cadre_n.position + Vector2(fposmod(0.2 + k * 0.83, 3.1), fposmod(0.15 + k * 0.47, 1.2)) * u, maxf(0.9, u * 0.022), Color(1.0, 1.0, 1.0, 0.6))
+			# 🏝️ l'île flottante : terre brune, calotte de neige, trois glaçons, et le cube à bonnet blanc
+			var ile_n := centre + Vector2(-0.82, 0.12) * u
+			c.draw_colored_polygon(PackedVector2Array([ile_n + Vector2(-0.56, 0.0) * u, ile_n + Vector2(0.56, 0.0) * u, ile_n + Vector2(0.2, 0.4) * u, ile_n + Vector2(-0.1, 0.48) * u, ile_n + Vector2(-0.34, 0.3) * u]), Color("6b4a33"))
+			for k in 3:
+				var racine := ile_n + Vector2([-0.5, 0.18, 0.5][k], 0.02) * u
+				c.draw_colored_polygon(PackedVector2Array([racine + Vector2(-0.07, 0.0) * u, racine + Vector2(0.07, 0.0) * u, racine + Vector2(0.0, [0.34, 0.24, 0.4][k]) * u]), Color("d1e8f8"))
+			var cube_n := Rect2(ile_n + Vector2(-0.2, -0.5) * u, Vector2(0.4, 0.4) * u)
+			c.draw_rect(cube_n.grow(maxf(1.0, u * 0.03)), ENCRE)
+			c.draw_rect(cube_n, Color("3b78d4"))
+			for x: float in [0.09, 0.24]:
+				c.draw_rect(Rect2(cube_n.position + Vector2(u * x, u * 0.14), Vector2(u * 0.07, u * 0.13)), Color.WHITE)
+			c.draw_rect(Rect2(cube_n.position + Vector2(-0.05, -0.07) * u, Vector2(0.5, 0.13) * u), Color.WHITE)
+			c.draw_rect(Rect2(ile_n + Vector2(-0.62, -0.1) * u, Vector2(1.24, 0.14) * u), Color.WHITE)
+			for k in 4:
+				c.draw_circle(ile_n + Vector2(-0.48 + k * 0.32, -0.1) * u, u * 0.1, Color.WHITE)
+			# 🏠 les quatre plaques du menu, la première dorée, toutes coiffées de neige
+			for k in 4:
+				var plaque_n := Rect2(centre + Vector2(0.5, -0.4 + k * 0.27) * u, Vector2(1.0, 0.2) * u)
+				c.draw_rect(plaque_n, ACCENT if k == 0 else Color(0.06, 0.04, 0.12, 0.88))
+				c.draw_rect(Rect2(plaque_n.position, Vector2(u * 0.06, plaque_n.size.y)), Color.WHITE if k == 0 else ACCENT)
+				c.draw_rect(Rect2(plaque_n.position + Vector2(-0.03, -0.05) * u, Vector2(1.06, 0.07) * u), Color.WHITE)
+			for k in 6: # ❄️ les flocons du milieu
+				c.draw_circle(cadre_n.position + Vector2(fposmod(0.5 + k * 1.37, 3.0), fposmod(0.3 + k * 0.61, 1.25)) * u, u * 0.045, Color(1.0, 1.0, 1.0, 0.85))
+			# ⛄ la congère, en bas, bosselée
+			var congere := PackedVector2Array([cadre_n.position + Vector2(0.0, cadre_n.size.y)])
+			for k in 13:
+				var t_n := k / 12.0
+				congere.append(Vector2(cadre_n.position.x + cadre_n.size.x * t_n, cadre_n.end.y - u * (0.2 + 0.09 * sin(t_n * 9.0 + 0.6) + 0.05 * sin(t_n * 23.0))))
+			congere.append(cadre_n.end)
+			c.draw_colored_polygon(congere, Color("f7fbff"))
+			# ❄️ les cristaux du premier plan : six branches à barbes
+			for k in 3:
+				var o_n := centre + Vector2([-1.3, 0.12, 1.3][k], [-0.5, -0.5, 0.5][k]) * u
+				var rayon_n: float = u * [0.2, 0.15, 0.17][k]
+				for b in 6:
+					var dir_n := Vector2.RIGHT.rotated([0.3, 0.0, 0.5][k] + b * TAU / 6.0)
+					c.draw_line(o_n, o_n + dir_n * rayon_n, Color.WHITE, maxf(1.2, u * 0.04), true)
+					for s: float in [-1.0, 1.0]:
+						c.draw_line(o_n + dir_n * rayon_n * 0.55, o_n + dir_n * rayon_n * 0.55 + dir_n.rotated(s * 0.9) * rayon_n * 0.38, Color.WHITE, maxf(1.0, u * 0.03), true)
+			c.draw_rect(cadre_n, ENCRE, false, maxf(2.0, u * 0.08))
+			c.draw_rect(cadre_n, Color("d1e8f8"), false, maxf(1.0, u * 0.03))
 		"cerisiers":
 			# 🌸 Un torii rouge devant un grand soleil corail, des bambous à gauche, une branche de cerisier en fleurs et des pétales qui tombent
 			c.draw_circle(centre + Vector2(u * 0.15, -u * 0.12), u * 0.72, Color("f29a80"))
@@ -514,6 +730,170 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 						c.draw_rect(Rect2(figurine.get_center() + Vector2(u * x, -u * 0.05), Vector2(u * 0.035, u * 0.07)), ENCRE)
 				if k == 0:
 					c.draw_rect(tuile, ACCENT, false, maxf(1.5, u * 0.05))
+		"remonter":
+			# 🪂 Le cube est tombé à côté de l'île, au-dessus du vide rouge : le spécial vers le haut (chevrons dorés) le renvoie en cloche jusqu'au fanion planté sur l'herbe
+			var trait_r: float = maxf(1.5, u * 0.04)
+			for k in 3: # 🕳️ le vide, de plus en plus rouge vers le bas
+				var gouffre := StyleBoxFlat.new()
+				gouffre.bg_color = Color(0.9, 0.2, 0.25, 0.17)
+				gouffre.corner_radius_bottom_left = 10
+				gouffre.corner_radius_bottom_right = 10
+				var haut_v: float = r.end.y - u * (0.45 - k * 0.15)
+				gouffre.draw(c.get_canvas_item(), Rect2(r.position.x, haut_v, r.size.x, r.end.y - haut_v))
+			# 🏝️ l'île, à droite, et son fanion doré : c'est là qu'il faut revenir
+			var coin_i := centre + Vector2(0.02, 0.1) * u
+			c.draw_colored_polygon(PackedVector2Array([coin_i + Vector2(0.06, 0.08) * u, coin_i + Vector2(1.3, 0.08) * u, coin_i + Vector2(1.02, 0.46) * u, coin_i + Vector2(0.62, 0.72) * u, coin_i + Vector2(0.3, 0.5) * u]), Color("6b4a33"))
+			c.draw_rect(Rect2(coin_i, Vector2(1.36, 0.13) * u), Color("5fb33f"))
+			c.draw_rect(Rect2(coin_i, Vector2(1.36, 0.045) * u), Color("9be36a"))
+			var mat_f := coin_i + Vector2(1.12, 0.0) * u
+			c.draw_line(mat_f, mat_f + Vector2(0.0, -0.62) * u, Color("eef0ff"), maxf(1.5, u * 0.045))
+			c.draw_colored_polygon(PackedVector2Array([mat_f + Vector2(0.0, -0.62) * u, mat_f + Vector2(-0.34, -0.5) * u, mat_f + Vector2(0.0, -0.38) * u]), ACCENT)
+			# 🌀 la cloche : du bas de la chute jusqu'à l'herbe, en pointillés
+			var depart_r := centre + Vector2(-1.43, 0.6) * u
+			var sommet_r := centre + Vector2(-1.28, -1.55) * u
+			var arrivee_r := centre + Vector2(0.44, -0.14) * u
+			var demi_r: float = u * 0.24
+			var cube_r := Vector2.ZERO
+			for j in 15:
+				var t: float = (j + 1) / 16.0
+				var p := depart_r.lerp(sommet_r, t).lerp(sommet_r.lerp(arrivee_r, t), t)
+				if j == 5:
+					cube_r = p
+				elif j > 6 and j < 14:
+					c.draw_circle(p, u * 0.045, Color(1.0, 1.0, 1.0, 0.85))
+			# 👻 là où il flottait : le cube en fantôme, et les traits de sa chute
+			var fantome_r := Rect2(depart_r - Vector2(demi_r, demi_r), Vector2(demi_r, demi_r) * 2.0)
+			c.draw_rect(fantome_r, Color(0.36, 0.55, 1.0, 0.28))
+			c.draw_rect(fantome_r, Color(0.66, 0.78, 1.0, 0.6), false, 1.0)
+			# ⏫ le spécial vers le haut : trois chevrons dorés qui poussent le cube
+			for k in 3:
+				var pointe_c := cube_r + Vector2(0.0, 0.36 + k * 0.2) * u
+				var aile: float = u * (0.26 - k * 0.04)
+				c.draw_polyline(PackedVector2Array([pointe_c + Vector2(-aile, aile * 0.6), pointe_c, pointe_c + Vector2(aile, aile * 0.6)]), Color(ACCENT, 1.0 - k * 0.28), maxf(2.0, u * (0.09 - k * 0.015)), true)
+			# 🟦 le cube, en pleine remontée, les yeux sur l'île
+			var corps_r := Rect2(cube_r - Vector2(demi_r, demi_r), Vector2(demi_r, demi_r) * 2.0)
+			c.draw_rect(corps_r, Color("5b8cff"))
+			c.draw_rect(corps_r, ENCRE, false, trait_r)
+			for x: float in [-0.07, 0.1]:
+				c.draw_rect(Rect2(cube_r + Vector2(u * x, -u * 0.15), Vector2(u * 0.075, u * 0.15)), Color.WHITE)
+			# 🎯 la place qui l'attend sur l'herbe
+			c.draw_rect(Rect2(arrivee_r - Vector2(demi_r, demi_r), Vector2(demi_r, demi_r) * 2.0), Color(1.0, 1.0, 1.0, 0.55), false, 1.0)
+		"rubriques":
+			# 🗂️ Les six rubriques des paramètres, chacune avec son pictogramme et son titre doré souligné, puis ses réglages : curseurs, interrupteurs, touches, boutons, lignes de texte
+			var sortes_p: Array[int] = [0, 0, 1, 2, 3, 3, 0, 1, 4, 4, 5, 5] # 🎚️ deux réglages par rubrique
+			var trait_p: float = maxf(1.0, u * 0.03)
+			for k in 6:
+				var bloc := Rect2(centre + Vector2(-1.68 + (k % 3) * 1.14, -0.9 + floori(k / 3.0) * 0.94) * u, Vector2(1.08, 0.86) * u)
+				var fiche_p := StyleBoxFlat.new()
+				fiche_p.bg_color = Color(0.21, 0.16, 0.37)
+				fiche_p.set_corner_radius_all(int(u * 0.1))
+				fiche_p.draw(c.get_canvas_item(), bloc)
+				# 🏷️ le titre doré et son filet
+				c.draw_rect(Rect2(bloc.position + Vector2(0.42, 0.13) * u, Vector2([0.3, 0.52, 0.56, 0.46, 0.58, 0.44][k] * u, 0.14 * u)), ACCENT)
+				c.draw_line(bloc.position + Vector2(0.08, 0.4) * u, bloc.position + Vector2(1.0, 0.4) * u, Color(ACCENT, 0.55), trait_p)
+				# 🔣 le pictogramme : haut-parleur, écran, croix de manette, épées croisées, joueur, « i »
+				var o_p := bloc.position + Vector2(0.22, 0.2) * u
+				var e_p: float = u * 0.13
+				match k:
+					0:
+						c.draw_colored_polygon(PackedVector2Array([o_p + Vector2(-1.0, -0.4) * e_p, o_p + Vector2(-0.45, -0.4) * e_p, o_p + Vector2(0.2, -1.0) * e_p, o_p + Vector2(0.2, 1.0) * e_p, o_p + Vector2(-0.45, 0.4) * e_p, o_p + Vector2(-1.0, 0.4) * e_p]), ACCENT)
+						c.draw_arc(o_p + Vector2(0.2, 0.0) * e_p, e_p * 0.75, -0.9, 0.9, 8, ACCENT, maxf(1.2, e_p * 0.25), true)
+					1:
+						c.draw_rect(Rect2(o_p + Vector2(-1.05, -0.85) * e_p, Vector2(2.1, 1.35) * e_p), ACCENT)
+						c.draw_rect(Rect2(o_p + Vector2(-0.75, -0.58) * e_p, Vector2(1.5, 0.8) * e_p), Color(0.21, 0.16, 0.37))
+						c.draw_rect(Rect2(o_p + Vector2(-0.55, 0.72) * e_p, Vector2(1.1, 0.26) * e_p), ACCENT)
+					2:
+						c.draw_rect(Rect2(o_p + Vector2(-0.33, -1.0) * e_p, Vector2(0.66, 2.0) * e_p), ACCENT)
+						c.draw_rect(Rect2(o_p + Vector2(-1.0, -0.33) * e_p, Vector2(2.0, 0.66) * e_p), ACCENT)
+					3:
+						for s: float in [-1.0, 1.0]:
+							c.draw_line(o_p + Vector2(-0.9 * s, 0.95) * e_p, o_p + Vector2(0.9 * s, -0.95) * e_p, ACCENT, maxf(1.5, e_p * 0.36), true)
+							c.draw_line(o_p + Vector2(-0.95 * s, 0.25) * e_p, o_p + Vector2(-0.3 * s, 0.9) * e_p, ACCENT, maxf(1.2, e_p * 0.28), true)
+					4:
+						c.draw_circle(o_p + Vector2(0.0, -0.5) * e_p, e_p * 0.5, ACCENT)
+						c.draw_colored_polygon(PackedVector2Array([o_p + Vector2(-0.95, 1.0) * e_p, o_p + Vector2(-0.55, 0.2) * e_p, o_p + Vector2(0.55, 0.2) * e_p, o_p + Vector2(0.95, 1.0) * e_p]), ACCENT)
+					5:
+						c.draw_circle(o_p, e_p, ACCENT)
+						c.draw_circle(o_p + Vector2(0.0, -0.5) * e_p, e_p * 0.19, ENCRE)
+						c.draw_rect(Rect2(o_p + Vector2(-0.17, -0.15) * e_p, Vector2(0.34, 0.8) * e_p), ENCRE)
+				# 🎚️ les deux réglages de la rubrique
+				for j in 2:
+					var gauche_p := bloc.position + Vector2(0.1, 0.54 + j * 0.19) * u
+					var large_p: float = u * 0.88
+					match sortes_p[k * 2 + j]:
+						0: # 🎚️ un curseur
+							var plein: float = large_p * [0.74, 0.42, 0.6][(k + j) % 3]
+							c.draw_line(gauche_p, gauche_p + Vector2(large_p, 0.0), Color(1.0, 1.0, 1.0, 0.22), maxf(2.0, u * 0.06))
+							c.draw_line(gauche_p, gauche_p + Vector2(plein, 0.0), Color("5bffb0"), maxf(2.0, u * 0.06))
+							c.draw_circle(gauche_p + Vector2(plein, 0.0), maxf(2.5, u * 0.07), Color.WHITE)
+						1, 2: # 🔘 un interrupteur, allumé ou éteint, après son libellé
+							var allume: bool = sortes_p[k * 2 + j] == 1
+							c.draw_line(gauche_p, gauche_p + Vector2(large_p * 0.5, 0.0), Color(1.0, 1.0, 1.0, 0.45), maxf(1.5, u * 0.045))
+							var bascule := gauche_p + Vector2(large_p * 0.7, 0.0)
+							c.draw_line(bascule, bascule + Vector2(large_p * 0.3, 0.0), Color("5bffb0") if allume else Color(0.45, 0.42, 0.6), maxf(3.0, u * 0.13), true)
+							c.draw_circle(bascule + Vector2(large_p * (0.3 if allume else 0.0), 0.0), maxf(2.0, u * 0.065), Color.WHITE)
+						3: # ⌨️ une rangée de touches
+							for t in 4:
+								var touche_p := Rect2(gauche_p + Vector2(t * 0.23 * u, -0.07 * u), Vector2(0.19, 0.14) * u)
+								c.draw_rect(touche_p, Color("5b8cff") if t == j + 1 else Color(0.4, 0.33, 0.62))
+						4: # 🔲 deux boutons : le compte en bleu, l'aide en doré
+							var bouton_p := StyleBoxFlat.new()
+							bouton_p.bg_color = Color("5b8cff") if j == 0 else Color(0.4, 0.33, 0.62)
+							bouton_p.set_corner_radius_all(int(u * 0.06))
+							bouton_p.draw(c.get_canvas_item(), Rect2(gauche_p + Vector2(0.0, -0.07 * u), Vector2(large_p * (0.8 if j == 0 else 0.6), 0.14 * u)))
+						5: # 📄 des lignes de texte
+							c.draw_line(gauche_p, gauche_p + Vector2(large_p * (0.9 if j == 0 else 0.55), 0.0), Color(1.0, 1.0, 1.0, 0.45), maxf(1.5, u * 0.045))
+		"kyoto":
+			# 🎶 Un petit torii sur son îlot devant le soleil corail, des notes dont la tête est une fleur de cerisier ; à droite les deux noms soulignés comme des liens, et le pointeur qui clique sur le second
+			var astre_k := centre + Vector2(-0.98, -0.02) * u
+			c.draw_circle(astre_k, u * 0.74, Color("f29a80"))
+			var pied_k := centre + Vector2(-0.98, 0.62) * u
+			c.draw_colored_polygon(PackedVector2Array([pied_k + Vector2(-0.62, 0.04) * u, pied_k + Vector2(0.62, 0.04) * u, pied_k + Vector2(0.24, 0.32) * u, pied_k + Vector2(-0.2, 0.28) * u]), Color("6f6480"))
+			c.draw_rect(Rect2(pied_k + Vector2(-0.68, 0.0) * u, Vector2(1.36, 0.1) * u), Color("efe8d6"))
+			var laque_k := Color("cf3a2e")
+			for s: float in [-1.0, 1.0]: # ⛩️ le torii
+				c.draw_rect(Rect2(pied_k.x + s * u * 0.3 - u * 0.045, pied_k.y - u * 0.74, u * 0.09, u * 0.74), laque_k)
+			c.draw_colored_polygon(PackedVector2Array([pied_k + Vector2(-0.56, -0.88) * u, pied_k + Vector2(0.56, -0.88) * u, pied_k + Vector2(0.47, -0.77) * u, pied_k + Vector2(-0.47, -0.77) * u]), Color("2c2629"))
+			c.draw_rect(Rect2(pied_k + Vector2(-0.43, -0.66) * u, Vector2(0.86, 0.07) * u), laque_k)
+			# 🎵 les notes-fleurs : hampe et crochet crème cernés d'encre, cinq pétales roses pour tête
+			for n: Vector2 in [Vector2(-1.54, -0.52), Vector2(-0.36, -0.5)]:
+				var tete_k := centre + n * u
+				var hampe_k := PackedVector2Array([tete_k + Vector2(0.14, 0.0) * u, tete_k + Vector2(0.14, -0.36) * u, tete_k + Vector2(0.3, -0.27) * u, tete_k + Vector2(0.32, -0.14) * u])
+				c.draw_polyline(hampe_k, ENCRE, u * 0.12, true)
+				for q in 5:
+					c.draw_circle(tete_k + Vector2.from_angle(q * TAU / 5.0 - PI * 0.5) * u * 0.1, u * 0.115, ENCRE)
+				c.draw_polyline(hampe_k, Color("fff8e6"), maxf(1.5, u * 0.055), true)
+				for q in 5:
+					c.draw_circle(tete_k + Vector2.from_angle(q * TAU / 5.0 - PI * 0.5) * u * 0.1, u * 0.085, Color("fcd3e2") if q % 2 == 0 else Color("f4a3c4"))
+				c.draw_circle(tete_k, u * 0.05, Color("ffe14a"))
+			# 🔗 les deux noms, soulignés : celui que le pointeur survole s'éclaire et se cercle d'or
+			var police_k := ThemeDB.fallback_font
+			var corps_k: int = maxi(8, int(u * 0.27))
+			var noms_k: Array[String] = ["roalteck", "Obstinate"]
+			for k in 2:
+				var plaque_k := Rect2(centre + Vector2(-0.06, -0.72 + k * 0.66) * u, Vector2(1.72, 0.52) * u)
+				var survol: bool = k == 1
+				var fond_k := StyleBoxFlat.new()
+				fond_k.bg_color = Color(0.21, 0.16, 0.37)
+				fond_k.border_color = ACCENT if survol else Color(0.4, 0.33, 0.62)
+				fond_k.set_border_width_all(maxi(1, int(u * 0.04)))
+				fond_k.set_corner_radius_all(int(u * 0.14))
+				fond_k.draw(c.get_canvas_item(), plaque_k)
+				var bleu_k: Color = Color("c4e6ff") if survol else Color("8fd0ff")
+				var large_k: float = police_k.get_string_size(noms_k[k], HORIZONTAL_ALIGNMENT_LEFT, -1.0, corps_k).x
+				var base_k := Vector2(plaque_k.get_center().x - large_k * 0.5, plaque_k.get_center().y + corps_k * 0.32)
+				c.draw_string(police_k, base_k, noms_k[k], HORIZONTAL_ALIGNMENT_LEFT, -1.0, corps_k, bleu_k)
+				c.draw_line(base_k + Vector2(0.0, u * 0.07), base_k + Vector2(large_k, u * 0.07), bleu_k, maxf(1.0, u * 0.03))
+			# 🖱️ le pointeur, et les trois traits du clic
+			var bec_k := centre + Vector2(1.5, 0.36) * u
+			for a: float in [-1.15, -0.5, 0.15]:
+				c.draw_line(bec_k + Vector2.from_angle(a) * u * 0.1, bec_k + Vector2.from_angle(a) * u * 0.24, ACCENT, maxf(1.5, u * 0.045), true)
+			var fleche_k := PackedVector2Array()
+			for p: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, 1.0), Vector2(0.26, 0.76), Vector2(0.44, 1.16), Vector2(0.6, 1.08), Vector2(0.42, 0.7), Vector2(0.74, 0.7)]:
+				fleche_k.append(bec_k + p * u * 0.42)
+			c.draw_colored_polygon(fleche_k, Color.WHITE)
+			fleche_k.append(fleche_k[0])
+			c.draw_polyline(fleche_k, ENCRE, maxf(1.2, u * 0.04), true)
 		"chargement":
 			# 📏 Deux cartes de chargement devant la toise : l'ancien cube minuscule en pointillés, le même à sa vraie taille de combat, son voisin plus grand, et la barre qui se remplit
 			var sol_c: float = centre.y + u * 0.4
