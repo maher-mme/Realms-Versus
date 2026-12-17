@@ -18,6 +18,8 @@ const ETAPES := [
 		"tactile": "Le bouton impact (rouge) attaque. Joystick vers le haut ou le bas + impact pour frapper vers le haut ou le bas. Essaie-en deux."},
 	{"titre": "Les spéciaux", "texte": "{p1_special} pour un spécial. Avec {p1_haut}, {p1_bas} ou une direction, c'est un autre spécial. Essaie-en deux.",
 		"tactile": "Le bouton étoile (bleu) lance un spécial. Avec le joystick vers le haut, le bas ou de côté, c'est un autre spécial. Essaie-en deux."},
+	{"titre": "Remonter sur l'île", "texte": "Te voilà au-dessus du vide ! Pour revenir, fais {p1_haut} + {p1_special} : ton spécial vers le haut te propulse dans les airs. Puis {p1_droite} pour revenir au-dessus de l'île.",
+		"tactile": "Te voilà au-dessus du vide ! Pour revenir, joystick vers le haut + bouton étoile : ton spécial vers le haut te propulse dans les airs. Puis pousse le joystick vers l'île."},
 	{"titre": "La garde", "texte": "{p1_garde} pour te mettre en garde : tant que tu tiens la touche, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-la une seconde.",
 		"tactile": "Le bouton bouclier te met en garde : tant que tu le tiens, les coups ne font presque rien et ne t'éjectent pas. Mais elle s'use, alors relâche à temps. Tiens-le une seconde."},
 	{"titre": "Les objets", "texte": "Une potion descend du ciel. {p1_attaque} à côté pour la ramasser, {p1_attaque} encore pour la boire.",
@@ -39,6 +41,8 @@ var potion: Node2D = null
 var termine := false
 var en_transition := false
 var parti := false ## 🎓 le retour au menu est lancé (un tap donne aussi un clic : une seule fois)
+var suspendu := false ## 🪂 étape « Remonter » : le joueur flotte au-dessus du vide en attendant son spécial vers le haut
+var point_vide := Vector2.ZERO
 var ko_depart := 0 ## 🎓 KO du joueur au début de l'étape de la potion (tomber ne doit pas la valider)
 # 🎓 Ce que le tutoriel change dans Partie, rendu en partant
 var ancien_mode := 0
@@ -98,23 +102,37 @@ func _process(delta: float) -> void:
 				speciaux_vus[joueur.etat] = true
 			reussi = speciaux_vus.size() >= 2
 		5:
+			# 🪂 Suspendu au-dessus du vide jusqu'au spécial vers le haut ; tombé : on recommence
+			if joueur.ko_recus != ko_depart:
+				ko_depart = joueur.ko_recus
+				_suspendre()
+			if suspendu:
+				if joueur.etat == "special_haut":
+					suspendu = false
+				else:
+					joueur.position = point_vide
+					joueur.velocity = Vector2.ZERO
+					joueur.sauts_restants = 0 # 🪂 pas de saut pour s'en sortir : seulement le spécial
+					joueur.special_haut_dispo = true
+			reussi = not suspendu and joueur.is_on_floor() and absf(joueur.position.x) < bord
+		6:
 			# 🛡️ Une seconde de garde tenue, en une ou plusieurs fois
 			if joueur.etat == "garde":
 				garde_tenue += delta
 			reussi = garde_tenue >= 1.0
-		6:
+		7:
 			if joueur.ko_recus != ko_depart:
 				ko_depart = joueur.ko_recus
 				joueur.degats = 40.0 # 🎓 tomber ne soigne pas : il faut boire la potion
 			reussi = joueur.degats < 35.0
 			if not reussi and not is_instance_valid(potion) and joueur.objet_tenu == null:
 				potion = apparaitre_objet("potion_slime", joueur.position.x + 60.0) # elle a disparu : une autre
-		7:
+		8:
 			# 💥 Validé dès que l'ultime part (la jauge a été remplie au début de l'étape)
 			reussi = joueur.onde_temps >= 0.0 or joueur.etat == "ultime"
 			if not reussi and not joueur.ultime_pret:
 				joueur.preparer_ultime() # au cas où il aurait été dépensé
-		8:
+		9:
 			reussi = mannequin.est_elimine
 	if reussi:
 		_valider()
@@ -131,23 +149,35 @@ func _lancer_etape(numero: int) -> void:
 		0:
 			x_depart = joueur.position.x
 		5:
-			garde_tenue = 0.0
+			ko_depart = joueur.ko_recus
+			_suspendre()
 		6:
+			garde_tenue = 0.0
+		7:
 			joueur.degats = 40.0
 			ko_depart = joueur.ko_recus
 			potion = apparaitre_objet("potion_slime", joueur.position.x + 60.0)
-		7:
+		8:
 			# 💥 Jauge pleine d'office, et le mannequin remis devant pour encaisser l'ultime
 			joueur.preparer_ultime()
 			mannequin.position = Vector2(joueur.position.x + 170.0, -40.0)
 			mannequin.regard = -1
-		8:
+		9:
 			mannequin.vies = 1
 			mannequin.est_elimine = false # 🎓 (au cas où l'ultime l'aurait sorti plus tôt)
 			mannequin.visible = true
 			mannequin.collision_layer = 4
 			mannequin.degats = 100.0
 			mannequin.position = Vector2(0.3 * bord, -40.0)
+
+
+## 🪂 Le joueur flotte juste à gauche de l'île, un peu sous son niveau : sans le spécial vers le haut, il tombe
+func _suspendre() -> void:
+	point_vide = Vector2(-bord - 80.0, 70.0)
+	suspendu = true
+	joueur.position = point_vide
+	joueur.velocity = Vector2.ZERO
+	joueur.regard = 1
 
 
 ## 🎮 Les touches du joueur à la place des {actions} (il a pu les changer dans Paramètres → Commandes)
