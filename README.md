@@ -68,8 +68,8 @@ Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.
 
 ## Crédits
 
-- Création, code, dessins des terrains, découpe des personnages : Obstinate, avec l'aide de Claude (Anthropic).
-- Combattants en dessin animé : images générées avec ChatGPT, puis découpées et animées pour le jeu. Combattants carrés : Cuberra Isles, l'autre jeu d'Obstinate.
+- Création, code, dessins des terrains, découpe des personnages : [Obstinate](https://scratch.mit.edu/users/-Obstinate-), avec l'aide de Claude (Anthropic).
+- Combattants en dessin animé : images générées avec ChatGPT, puis découpées et animées pour le jeu. Combattants carrés : Cuberra Isles, l'autre jeu d'[Obstinate](https://scratch.mit.edu/users/-Obstinate-).
 - Fond du terrain « Le Cœur de silicium » : image générée avec Recraft.
 - Musiques du menu, du Cœur de silicium et du Jardin des cerisiers : [roalteck](https://scratch.mit.edu/users/roalteck).
 - Musiques des terrains ([Pixabay](https://pixabay.com/service/license-summary/)) : Osynthw (Terrain de base), Lux-aeterna (Arbre Monde), GeoffHarvey (L'île inondée), hitslab (Désert), TheMountain (L'île rougeante), marlowemusic (Neige) ; Grotte et Château noir : Pixabay.

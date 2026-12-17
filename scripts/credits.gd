@@ -42,7 +42,7 @@ const MUSIQUES := [
 	["Jardin des cerisiers", "roalteck", "Kyoto"],
 ]
 ## 🔗 Auteurs dont le nom ouvre une page quand on clique dessus (crédits et « Quoi de neuf »)
-const LIENS_AUTEURS := {"roalteck": "https://scratch.mit.edu/users/roalteck"}
+const LIENS_AUTEURS := {"roalteck": "https://scratch.mit.edu/users/roalteck", "Obstinate": "https://scratch.mit.edu/users/-Obstinate-"}
 const NOTE_MUSIQUES := "Les musiques des terrains viennent de Pixabay (licence de contenu Pixabay), sauf celles de roalteck (Le Cœur de silicium et le Jardin des cerisiers)."
 
 ## 📄 Les lignes dépliables : nom, précision, d'où vient le texte, et s'il faut recoller ses
@@ -149,7 +149,9 @@ func _construire() -> void:
 	colonne.add_child(ouverture)
 	ouverture.add_child(_espace(6.0))
 	ouverture.add_child(_texte("Création, idées, code et réglages", 16, GRIS, HORIZONTAL_ALIGNMENT_CENTER))
-	ouverture.add_child(_texte("Obstinate", 40, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
+	var createur := _lien("Obstinate", 40)
+	createur.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ouverture.add_child(createur)
 	ouverture.add_child(_texte("avec l'aide de Claude (Anthropic)", 18, GRIS, HORIZONTAL_ALIGNMENT_CENTER))
 
 	colonne.add_child(_rubrique("Images"))
@@ -209,6 +211,25 @@ static func _lien(nom: String, taille: int) -> LinkButton:
 	l.add_theme_color_override("font_hover_color", Color("c4e6ff"))
 	l.add_theme_color_override("font_pressed_color", Color("c4e6ff"))
 	return l
+
+
+## 🔗 Un texte où chaque auteur de LIENS_AUTEURS devient un lien souligné (crédits, « Quoi de neuf »)
+static func texte_avec_liens(brut: String, taille: int, couleur: Color, largeur := 0.0) -> RichTextLabel:
+	var riche := RichTextLabel.new()
+	riche.bbcode_enabled = true
+	riche.fit_content = true
+	riche.scroll_active = false
+	riche.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	riche.custom_minimum_size = Vector2(largeur, 0.0)
+	riche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riche.add_theme_font_size_override("normal_font_size", taille)
+	riche.add_theme_color_override("default_color", couleur)
+	var bb := brut.replace("[", "[lb]")
+	for nom: String in LIENS_AUTEURS:
+		bb = bb.replace(nom, "[url=%s][color=#8fd0ff][u]%s[/u][/color][/url]" % [String(LIENS_AUTEURS[nom]), nom])
+	riche.text = bb
+	riche.meta_clicked.connect(func(lien: Variant) -> void: OS.shell_open(String(lien)))
+	return riche
 
 
 func _espace(hauteur: float) -> Control:
@@ -276,6 +297,11 @@ func _paire(role: String, nom: String, precision := "") -> Control:
 			suite_lien.size_flags_vertical = Control.SIZE_SHRINK_END
 			droite.add_child(suite_lien)
 		return rangee
+	for auteur: String in LIENS_AUTEURS:
+		if nom.contains(auteur):
+			# 🔗 Un auteur cité dans la phrase : texte riche, son nom devient un lien
+			droite.add_child(texte_avec_liens(nom, 18, Color.WHITE, LARGEUR - LARGEUR_ROLE - float(ECART_COLONNES) - 20.0))
+			return rangee
 	var valeur := _texte(nom, 18, Color.WHITE)
 	if precision == "":
 		# (seule sur sa ligne, elle peut aller à la ligne dans toute la colonne)

@@ -126,19 +126,7 @@ func _texte_avec_liens(brut: String) -> Control:
 		texte.add_theme_font_size_override("font_size", 16)
 		texte.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
 		return texte
-	var riche := RichTextLabel.new()
-	riche.bbcode_enabled = true
-	riche.fit_content = true
-	riche.scroll_active = false
-	riche.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	riche.add_theme_font_size_override("normal_font_size", 16)
-	riche.add_theme_color_override("default_color", Color(0.86, 0.86, 0.9))
-	var bb := brut.replace("[", "[lb]")
-	for nom: String in liens:
-		bb = bb.replace(nom, "[url=%s][color=#8fd0ff][u]%s[/u][/color][/url]" % [String(liens[nom]), nom])
-	riche.text = bb
-	riche.meta_clicked.connect(func(lien: Variant) -> void: OS.shell_open(String(lien)))
-	return riche
+	return CREDITS.texte_avec_liens(brut, 16, Color(0.86, 0.86, 0.9))
 
 
 func ouvrir() -> void:
