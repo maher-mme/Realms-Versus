@@ -39,10 +39,11 @@ const MUSIQUES := [
 	["Château noir", "", ""],
 	["Grotte", "", ""],
 	["Le Cœur de silicium", "roalteck", "Éclat Électrique"],
+	["Jardin des cerisiers", "roalteck", "Kyoto"],
 ]
 ## 🔗 Auteurs dont le nom ouvre une page quand on clique dessus (crédits et « Quoi de neuf »)
 const LIENS_AUTEURS := {"roalteck": "https://scratch.mit.edu/users/roalteck"}
-const NOTE_MUSIQUES := "Les musiques des terrains viennent de Pixabay (licence de contenu Pixabay), sauf Le Cœur de silicium, de roalteck."
+const NOTE_MUSIQUES := "Les musiques des terrains viennent de Pixabay (licence de contenu Pixabay), sauf celles de roalteck (Le Cœur de silicium et le Jardin des cerisiers)."
 
 ## 📄 Les lignes dépliables : nom, précision, d'où vient le texte, et s'il faut recoller ses
 ## lignes coupées à 80 colonnes (sinon elles se recoupent n'importe où dans 600 px)
