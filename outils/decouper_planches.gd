@@ -916,6 +916,70 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# ❄️ Frimia : la jeune reine des glaces, sceptre au flocon. Planche ChatGPT de 15 rangées ; « planche.png »
+	# est Frimia.png nettoyée par script : halo effacé (alpha < 60), et les rangées qui se touchaient écartées
+	# (le pic de glace seul descendu de 25 px, le blizzard de l'ultime coupé du pilier à y = 1354).
+	"frimia": {
+		"dossier": "Frimia",
+		"nom_scene": "Frimia",
+		"ruee": true,
+		"bandes": {"planche.png": [[8, 113], [129, 235], [250, 369], [375, 471], [479, 563], [575, 670], [686, 779], [794, 893], [906, 996], [997, 1098], [1118, 1213], [1225, 1291], [1301, 1378], [1409, 1489], [1521, 1615]]},
+		"couleur_corps": "8e1b3a", # 🔴 la ceinture rouge cramoisi
+		"tolerance": 55,
+		"ancre_y": "bas", # 🦶 les pieds sont le bas de chaque dessin
+		"largeur_min": {"planche.png": 24}, # ✂️ (les flocons qui flottent seuls ne sont pas des dessins)
+		"couleur_menu": "7fd8ff", # ❄️ le bleu glacier de son sceptre
+		"echelle": 1.5,
+		# ⚖️ Posée et solide, elle contrôle le terrain
+		"proprietes": {"fiche": "Reine des glaces, posée · sceptre, éclat et pic de glace · Ultime : blizzard qui gèle tout le monde", "vitesse_course": 380.0, "poids": 1.0, "hauteur_special_haut": 14.0},
+		"coups": {
+			"attaque": {"degats": 7, "zone": [10, -95, 135, 85], "actif": [2, 4]},
+			"attaque_haut": {"degats": 8, "zone": [-50, -175, 130, 150], "actif": [2, 5]},
+			"attaque_bas": {"degats": 7, "zone": [0, -65, 150, 65], "actif": [2, 4]},
+			"attaque_cote": {"degats": 10, "force": 1.15, "zone": [10, -95, 160, 90], "actif": [3, 5]},
+			"special_bas": {"degats": 11, "force": 1.3, "angle": 80, "zone": [30, -150, 160, 150], "actif": [2, 5]},
+			"special_cote": {"degats": 9, "force": 1.1, "zone": [10, -80, 170, 80], "actif": [1, 4]},
+			"special_haut": {"degats": 8, "force": 1.0, "zone": [-70, -150, 140, 160], "actif": [0, 2]},
+		},
+		# 🧊 L'éclat de glace, lancé tout droit
+		"projectiles": {"neutre": {"frame": 4, "vitesse": [1000, 0], "gravite": 0, "degats": 8, "angle": 30, "force": 0.9, "duree": 1.2, "decalage": [60, -70]}},
+		# ❄️ Un blizzard tombe sur chaque adversaire, où qu'il soit : il le gèle 2 s, puis la tempête l'éjecte
+		"ultime": {"type": "racines", "frame": 2, "couleur": "7fd8ff", "degats": 12,
+			"racines": {"partout": true, "suit": true, "colle": 0.0, "effet": ["gele", 2.0], "degats": 12, "angle": 70, "force": 1.3, "eclosion": 1.8, "vitesse": [0, 0], "decor": false},
+			"description": "un blizzard s'abat sur tous les adversaires, les gèle deux secondes puis les éjecte"},
+		"planches": {
+			"planche.png": [
+				{"nom": "repos", "fps": 5, "boucle": true, "ecart": 10},
+				{"nom": "course", "fps": 12, "boucle": true, "ecart": 6},
+				{"ecart": 10, "parties": [
+					{"nom": "saut", "fps": 10, "boucle": false, "frames": [0, 2]},
+					{"nom": "chute", "fps": 8, "boucle": false, "frames": [3, 4]},
+					{"nom": "atterrissage", "fps": 12, "boucle": false, "frames": [5, 6]},
+				]},
+				{"ecart": 10, "parties": [{"nom": "bord", "fps": 6, "boucle": false, "frames": [0, 3]}]}, # 🧗 pendue sous le rebord, bras levés (la 5e, la remontée, inutilisée)
+				{"nom": "ejection", "fps": 10, "boucle": false, "ecart": 10},
+				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 10},
+				{"nom": "attaque_bas", "fps": 12, "boucle": false, "ecart": 10}, # 🗡️ la fente, sceptre bas
+				{"nom": "attaque_haut", "fps": 12, "boucle": false, "ecart": 10}, # ❄️ l'arc de givre au-dessus de sa tête
+				{"nom": "attaque_cote", "fps": 12, "boucle": false, "ecart": 10},
+				{"ecart": 10, "parties": [ # 🧊 6 dessins du lancer, puis l'éclat seul
+					{"nom": "special_neutre", "fps": 12, "boucle": false, "frames": [0, 5]},
+					{"nom": "projectile_neutre", "fps": 8, "boucle": true, "indices": [6]},
+				]},
+				{"ecart": 10, "parties": [{"nom": "special_bas", "fps": 12, "boucle": false, "frames": [0, 5]}]}, # ❄️ le pic de glace (le pic seul, à la fin, est ignoré)
+				{"nom": "special_cote", "fps": 12, "boucle": false, "ecart": 10, "coupes": [152, 310, 449, 596, 724]}, # 🛷 la glissade sur la glace (✂️ les traînées relient les dessins)
+				{"ecart": 10, "parties": [{"nom": "special_haut", "fps": 10, "boucle": false, "frames": [0, 4]}]}, # 🧊 le pilier de glace (le 6e morceau : un éclat du blizzard)
+				{"ecart": 10, "parties": [ # 🌨️ le blizzard autour d'elle, puis le blizzard seul (celui qui tombe sur les adversaires)
+					{"nom": "ultime", "fps": 6, "boucle": false, "frames": [0, 4]},
+					{"nom": "projectile_ultime", "fps": 1, "boucle": false, "indices": [5]},
+				]},
+				{"ecart": 10, "parties": [ # 🛡️ le mur de glace, puis la victoire
+					{"nom": "garde", "fps": 5, "boucle": true, "frames": [0, 2]},
+					{"nom": "victoire", "fps": 6, "boucle": true, "frames": [3, 7]},
+				]},
+			],
+		},
+	},
 	# ⚡ Nitro : le manieur de foudre, épée rouge dans le dos. Planche en grille (20 rangées, colonnes
 	# égales, pieds au milieu de chaque colonne) : les pieds sont donnés par "pieds", pas par la couleur.
 	"nitro": {
@@ -979,7 +1043,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8, "frimia": 0.8,
 }
 
 const ULTIMES := {

@@ -941,6 +941,9 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 				continue # 🪨 en l'air, à l'abri du séisme
 			if float(racines.get("colle", 2.2)) > 0.0:
 				autre.appliquer_effet("colle", float(racines.get("colle", 2.2)))
+			if racines.has("effet"):
+				# ❄️ « effet » : [nom, durée] posé sur chaque cible (le blizzard de Frimia gèle)
+				autre.appliquer_effet(String(racines["effet"][0]), float(racines["effet"][1]))
 			# 🌿 (tout est réglé avant l'entrée dans l'arbre : un projectile fixe ne doit pas frapper au contact)
 			var pied: Vector2 = autre.position
 			if not autre.is_on_floor():
