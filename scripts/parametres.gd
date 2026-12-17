@@ -22,19 +22,29 @@ const TOUTES_LIGNES := [
 	{"cle": "volume_musique", "nom": "Volume de la musique", "type": "pourcent", "pas": 10},
 	{"cle": "volume_effets", "nom": "Volume des effets", "type": "pourcent", "pas": 10},
 	{"cle": "plein_ecran", "nom": "Plein écran", "type": "oui_non"},
+	{"cle": "effets_coups", "nom": "Secousses et chiffres de dégâts", "type": "oui_non"},
 	{"cle": "tactile", "nom": "Commandes tactiles", "type": "choix", "options": ["Auto", "Oui", "Non"]},
+	{"cle": "commandes", "nom": "Touches du clavier et de la manette", "type": "page"},
 	# ⚙️ Fréquence des objets : l'indice est enregistré dans Partie.frequence_objets
 	{"cle": "frequence_objets", "nom": "Objets pendant les combats", "type": "choix", "options": ["Aucun", "Rares", "Normaux", "Fréquents"]},
-	{"cle": "effets_coups", "nom": "Secousses et chiffres de dégâts", "type": "oui_non"},
 	{"cle": "vies", "nom": "Vies en mode normal", "type": "entier", "min": 1, "max": 5},
 	{"cle": "duree_match", "nom": "Durée en mode temps", "type": "choix", "options": ["2 min", "3 min", "5 min"]},
 	{"cle": "mort_subite", "nom": "Mort subite à égalité (mode temps)", "type": "oui_non"},
-	{"cle": "commandes", "nom": "Commandes (clavier et manette)", "type": "page"},
 	{"cle": "sauvegarde", "nom": "Sauvegarde en ligne (même progression partout)", "type": "page"},
 	{"cle": "signaler", "nom": "Signaler un problème", "type": "page"},
 	{"cle": "credits", "nom": "Crédits et licences", "type": "page"},
 	# 🏠 Pas une page du panneau : le menu principal ouvre son cadre « Du même créateur »
 	{"cle": "autre_jeu", "nom": "Du même créateur : Cuberra Isles", "type": "page"},
+]
+## 🗂️ Les rubriques : leur titre s'affiche au-dessus de la première ligne qui leur appartient
+## (si cette ligne manque, comme le plein écran sur le web, le titre passe à la suivante)
+const RUBRIQUES := [
+	["Son", ["volume_general", "volume_musique", "volume_effets"]],
+	["Affichage", ["plein_ecran", "effets_coups"]],
+	["Commandes", ["tactile", "commandes"]],
+	["Combats", ["frequence_objets", "vies", "duree_match", "mort_subite"]],
+	["Compte et aide", ["sauvegarde", "signaler"]],
+	["À propos", ["credits", "autre_jeu"]],
 ]
 ## 🌐 Dans le navigateur, pas de plein écran : Échap (qu'on presse sans arrêt pour revenir en
 ## arrière) en ferait sortir à chaque fois. La ligne n'est pas proposée.
@@ -42,6 +52,7 @@ var LIGNES: Array = TOUTES_LIGNES.filter(func(l: Dictionary) -> bool: return not
 
 var selection := 0
 var lignes: Array = [] ## cadre de chaque ligne
+var titres_rubriques: Array = [] ## 🗂️ les titres de rubrique (cachés hors de la page des réglages)
 var noms: Array = [] ## étiquette du nom de chaque ligne
 var valeurs: Array = [] ## étiquette de la valeur de chaque ligne
 var fleches: Array = [] ## [gauche, droite] par ligne
@@ -97,7 +108,14 @@ func _ready() -> void:
 	contenu.add_theme_constant_override("separation", 6)
 	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	defilement.add_child(contenu)
+	var rubriques_posees := {}
 	for i in LIGNES.size():
+		for r: Array in RUBRIQUES:
+			if not rubriques_posees.has(r[0]) and (r[1] as Array).has(LIGNES[i]["cle"]):
+				rubriques_posees[r[0]] = true
+				var t := _titre_rubrique(String(r[0]), titres_rubriques.is_empty())
+				titres_rubriques.append(t)
+				contenu.add_child(t)
 		contenu.add_child(_ligne(i))
 	_construire_commandes()
 	_construire_sauvegarde()
@@ -157,6 +175,43 @@ func _ligne(index: int) -> PanelContainer:
 	noms.append(nom)
 	valeurs.append(valeur)
 	return cadre
+
+
+## 🗂️ Un titre de rubrique : le mot en doré entre deux filets fins (comme dans les Crédits)
+func _titre_rubrique(texte: String, premier: bool) -> Control:
+	var bloc := VBoxContainer.new()
+	bloc.add_theme_constant_override("separation", 0)
+	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not premier:
+		var espace := Control.new()
+		espace.custom_minimum_size = Vector2(0.0, 8.0)
+		espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bloc.add_child(espace)
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 12)
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bloc.add_child(rangee)
+	rangee.add_child(_filet(true))
+	var mot := Label.new()
+	mot.text = texte
+	mot.add_theme_font_size_override("font_size", 18)
+	mot.add_theme_color_override("font_color", ACCENT)
+	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_child(mot)
+	rangee.add_child(_filet(false))
+	return bloc
+
+
+func _filet(vers_la_droite: bool) -> Control:
+	var filet := Control.new()
+	filet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	filet.draw.connect(func() -> void:
+		var y := filet.size.y * 0.5 + 1.0
+		var couleurs := PackedColorArray([Color(ACCENT, 0.0), Color(ACCENT, 0.55)] if vers_la_droite else [Color(ACCENT, 0.55), Color(ACCENT, 0.0)])
+		filet.draw_polyline_colors(PackedVector2Array([Vector2(0.0, y), Vector2(filet.size.x, y)]), couleurs, 2.0, true)
+	)
+	return filet
 
 
 func _fleche(texte: String, index: int, sens: int) -> Button:
@@ -227,6 +282,10 @@ func _montrer_ligne(ligne: Control) -> void:
 		return
 	# ⚙️ Position de la ligne dans le contenu qui défile, puis on fait glisser juste ce qu'il faut
 	var haut_ligne: float = ligne.global_position.y - contenu.global_position.y
+	# 🗂️ La première ligne d'une rubrique remonte avec son titre
+	var avant := ligne.get_index() - 1
+	if avant >= 0 and titres_rubriques.has(ligne.get_parent().get_child(avant)):
+		haut_ligne = (ligne.get_parent().get_child(avant) as Control).global_position.y - contenu.global_position.y
 	var bas_ligne: float = haut_ligne + ligne.size.y
 	if bas_ligne > float(defilement.scroll_vertical) + defilement.size.y:
 		defilement.scroll_vertical = int(bas_ligne - defilement.size.y + 6.0)
@@ -347,6 +406,8 @@ func _montrer_page(nom: String) -> void:
 	var reglages := page == "reglages"
 	for cadre in lignes:
 		cadre.visible = reglages
+	for t: Control in titres_rubriques:
+		t.visible = reglages
 	bloc_commandes.visible = page == "commandes"
 	bloc_sauvegarde.visible = page == "sauvegarde"
 	bloc_signalement.visible = page == "signaler"
