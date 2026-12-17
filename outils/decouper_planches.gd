@@ -754,6 +754,168 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# 🌺 Flora : la gardienne des fleurs, bâton fleuri, lianes, pollen et pétales. Planche ChatGPT de
+	# 13 rangées (1024 x 1536) ; « planche.png » est la planche d'origine (Flora.png) nettoyée par script :
+	# halo de fond effacé (alpha < 60) et blocs gris de la rangée « bord » retirés.
+	"flora": {
+		"dossier": "Flora",
+		"nom_scene": "Flora",
+		"ruee": true,
+		"bandes": {"planche.png": [[11, 125], [140, 252], [259, 376], [384, 478], [488, 577], [587, 685], [694, 808], [817, 918], [937, 1024], [1039, 1132], [1145, 1245], [1247, 1370], [1391, 1516]]},
+		"couleur_corps": "5a2468", # 🟣 la ceinture violet foncé
+		"tolerance": 55,
+		"ancre_y": "bas", # 🦶 les pieds sont le bas de chaque dessin
+		"largeur_min": {"planche.png": 24}, # ✂️ (les pétales qui flottent seuls ne sont pas des dessins)
+		"couleur_menu": "f48fb8", # 🌸 le rose de ses fleurs
+		"echelle": 1.45,
+		# ⚖️ Légère et agile, contrôle de zone
+		"proprietes": {"fiche": "Gardienne des fleurs, légère · bâton fleuri, lianes, pollen qui ralentit · Ultime : fleur géante", "vitesse_course": 400.0, "poids": 0.9, "hauteur_special_haut": 13.0},
+		"coups": {
+			"attaque": {"degats": 7, "zone": [10, -95, 130, 85], "actif": [2, 5]},
+			"attaque_haut": {"degats": 8, "zone": [-50, -170, 120, 150], "actif": [2, 5]},
+			"attaque_bas": {"degats": 7, "zone": [0, -55, 140, 55], "actif": [0, 2]},
+			"attaque_cote": {"degats": 10, "force": 1.15, "zone": [10, -90, 145, 85], "actif": [3, 5]},
+			"special_bas": {"degats": 6, "force": 0.9, "zone": [-120, -120, 240, 125], "actif": [2, 5], "effet": ["lent", 2.5]},
+			"special_cote": {"degats": 11, "force": 1.25, "actif": [3, 5], "zone": [10, -90, 220, 80]},
+			"special_haut": {"degats": 8, "force": 1.0, "zone": [-60, -170, 120, 160], "actif": [1, 3]},
+		},
+		# 🌱 La graine lancée en cloche
+		"projectiles": {"neutre": {"frame": 3, "vitesse": [620, -420], "gravite": 1300, "degats": 8, "angle": 45, "force": 1.0, "duree": 1.6, "decalage": [50, -70]}},
+		# 🌺 Une fleur géante pousse sous l'adversaire le plus proche, le retient, puis l'avale et le recrache en l'air
+		"ultime": {"type": "racines", "frame": 1, "couleur": "f48fb8", "degats": 22,
+			"racines": {"plus_proche": true, "partout": true, "colle": 1.2, "degats": 22, "angle": 85, "force": 1.8, "eclosion": 1.0, "vitesse": [0, 0], "decor": false},
+			"description": "une fleur géante pousse sous l'adversaire le plus proche, l'avale puis le recrache très haut"},
+		"planches": {
+			"planche.png": [
+				{"nom": "repos", "fps": 5, "boucle": true, "ecart": 10},
+				{"nom": "course", "fps": 12, "boucle": true, "ecart": 6},
+				{"ecart": 10, "parties": [
+					{"nom": "saut", "fps": 10, "boucle": false, "frames": [0, 3]},
+					{"nom": "chute", "fps": 8, "boucle": false, "frames": [4, 5]},
+					{"nom": "atterrissage", "fps": 12, "boucle": false, "frames": [6, 7]},
+				]},
+				{"ecart": 10, "parties": [{"nom": "bord", "fps": 6, "boucle": false, "frames": [0, 3]}]},
+				{"nom": "ejection", "fps": 10, "boucle": false, "ecart": 10},
+				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 10},
+				{"nom": "attaque_haut", "fps": 12, "boucle": false, "ecart": 10},
+				{"ecart": 10, "parties": [ # 🗡️ le grand coup de côté ; ses balayages au ras du sol servent d'attaque basse
+					{"nom": "attaque_cote", "fps": 12, "boucle": false, "frames": [0, 6]},
+					{"nom": "attaque_bas", "fps": 12, "boucle": false, "frames": [3, 6]},
+				]},
+				{"ecart": 10, "parties": [ # 🌱 5 dessins du lancer, puis la graine, la pousse et la plante seules
+					{"nom": "special_neutre", "fps": 12, "boucle": false, "frames": [0, 4]},
+					{"nom": "projectile_neutre", "fps": 8, "boucle": true, "indices": [5]},
+				]},
+				{"nom": "special_bas", "fps": 12, "boucle": false, "ecart": 10},
+				{"nom": "special_cote", "fps": 12, "boucle": false, "ecart": 10, "coupes": [153, 308, 486, 645, 852]}, # ✂️ les lianes relient les dessins
+				{"ecart": 10, "parties": [ # 🌸 l'envol dans les pétales, puis la fleur géante (bouton, ouverte, refermée)
+					{"nom": "special_haut", "fps": 10, "boucle": false, "frames": [0, 3]},
+					{"nom": "projectile_ultime", "fps": 1, "boucle": false, "indices": [4, 5]},
+				]},
+				{"ecart": 10, "coupes": [144, 283, 460, 636, 762, 886], "parties": [ # 🛡️ bouclier de pétales, puis la victoire (bâton levé : sert aussi d'ultime)
+					{"nom": "garde", "fps": 5, "boucle": true, "frames": [0, 2]},
+					{"nom": "victoire", "fps": 6, "boucle": true, "frames": [3, 6]},
+					{"nom": "ultime", "fps": 5, "boucle": false, "indices": [3, 4, 4]},
+				]},
+			],
+		},
+	},
+	# 🏹 Lyra : l'archère du vent, arc et flèches de vent. Planche ChatGPT ; « planche.png » est Lyra.png
+	# nettoyée par script : halo effacé (alpha < 60), rangée « bord » ratée (accroupie SUR le rebord)
+	# effacée, dernière rangée (garde + victoire) descendue de 80 px (elle touchait l'ultime), et une
+	# nouvelle rangée « bord » ajoutée en bas : la pose bras levé de l'éjection, qui se balance autour
+	# de son poing posé sur le coin du rebord, jambes dans le vide (retournée : le jeu la retourne
+	# encore face à l’île, le poing se retrouve du côté du rebord).
+	"lyra": {
+		"dossier": "Lyra",
+		"nom_scene": "Lyra",
+		"ruee": true,
+		"bandes": {"planche.png": [[7, 132], [151, 259], [269, 403], [531, 637], [650, 757], [767, 879], [889, 980], [981, 1093], [1103, 1208], [1210, 1373], [1440, 1594], [1631, 1724]]},
+		"ancre_y": "bas", # 🦶 les pieds sont le bas de chaque dessin
+		"largeur_min": {"planche.png": 24}, # ✂️ (les bouts de vent qui flottent seuls ne sont pas des dessins)
+		"couleur_menu": "5fe3e0", # 🌬️ le turquoise de son vent
+		"echelle": 1.32,
+		# ⚖️ Rapide et légère, elle harcèle de loin
+		"proprietes": {"fiche": "Archère du vent, rapide · flèches de vent, bourrasque · Ultime : pluie de flèches", "vitesse_course": 420.0, "poids": 0.85, "hauteur_special_haut": 14.0},
+		"coups": {
+			"attaque": {"degats": 7, "zone": [10, -95, 125, 85], "actif": [3, 5]},
+			"attaque_haut": {"degats": 8, "zone": [-50, -175, 120, 150], "actif": [1, 2]},
+			"attaque_bas": {"degats": 7, "zone": [0, -60, 145, 60], "actif": [1, 3]},
+			"attaque_cote": {"degats": 10, "force": 1.15, "zone": [10, -95, 150, 90], "actif": [3, 5]},
+			"special_bas": {"degats": 5, "force": 1.4, "angle": 30, "zone": [-140, -130, 280, 135], "actif": [2, 4], "autour": true},
+			"special_cote": {"degats": 10, "force": 1.2, "zone": [10, -95, 170, 90], "actif": [3, 5]},
+			"special_haut": {"degats": 7, "force": 1.0, "zone": [-70, -150, 140, 150], "actif": [0, 1]},
+		},
+		# 🌬️ La flèche de vent, tendue et rapide
+		"projectiles": {"neutre": {"frame": 4, "vitesse": [1150, 0], "gravite": 0, "degats": 8, "angle": 30, "force": 0.95, "duree": 1.1, "decalage": [60, -70]}},
+		# 🏹 Une flèche géante part vers le ciel, puis une pluie de 24 flèches de vent retombe sur toute l'arène
+		# (une tous les 100 px, à des moments un peu différents)
+		"ultime": {"type": "projectiles", "frame": 2, "couleur": "5fe3e0", "degats": 6,
+			"projectiles": [
+				{"image": 0, "vitesse": [0, -1500], "decalage": [0, -120], "degats": 8, "angle": 85, "force": 1.2, "duree": 0.9, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.57, "vitesse": [0, 1300], "decalage": [-1150, -646], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.81, "vitesse": [0, 1300], "decalage": [-1050, -742], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.53, "vitesse": [0, 1300], "decalage": [-950, -637], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.46, "vitesse": [0, 1300], "decalage": [-850, -760], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.91, "vitesse": [0, 1300], "decalage": [-750, -635], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.56, "vitesse": [0, 1300], "decalage": [-650, -757], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.63, "vitesse": [0, 1300], "decalage": [-550, -664], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.86, "vitesse": [0, 1300], "decalage": [-450, -687], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.56, "vitesse": [0, 1300], "decalage": [-350, -626], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.86, "vitesse": [0, 1300], "decalage": [-250, -686], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.85, "vitesse": [0, 1300], "decalage": [-150, -669], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.53, "vitesse": [0, 1300], "decalage": [-50, -694], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.76, "vitesse": [0, 1300], "decalage": [50, -715], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.49, "vitesse": [0, 1300], "decalage": [150, -706], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.79, "vitesse": [0, 1300], "decalage": [250, -749], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.57, "vitesse": [0, 1300], "decalage": [350, -683], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.69, "vitesse": [0, 1300], "decalage": [450, -642], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.92, "vitesse": [0, 1300], "decalage": [550, -760], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.87, "vitesse": [0, 1300], "decalage": [650, -621], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.90, "vitesse": [0, 1300], "decalage": [750, -699], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.87, "vitesse": [0, 1300], "decalage": [850, -750], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false},
+				{"image": 2, "delai": 0.55, "vitesse": [0, 1300], "decalage": [950, -728], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.75, "vitesse": [0, 1300], "decalage": [1050, -730], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+				{"image": 2, "delai": 0.68, "vitesse": [0, 1300], "decalage": [1150, -679], "degats": 7, "angle": 70, "force": 0.9, "duree": 1.2, "traverse": true, "decor": false, "muet": true},
+			],
+			"description": "une flèche géante part vers le ciel, puis une pluie de flèches de vent retombe sur toute l'arène"},
+		"planches": {
+			"planche.png": [
+				{"ecart": 10, "parties": [{"nom": "repos", "fps": 5, "boucle": true, "indices": [0, 1, 3]}]}, # 🧍 (la 3e a les jambes à moitié transparentes)
+				{"nom": "course", "fps": 12, "boucle": true, "ecart": 6},
+				{"ecart": 10, "parties": [
+					{"nom": "saut", "fps": 10, "boucle": false, "frames": [0, 2]},
+					{"nom": "chute", "fps": 8, "boucle": false, "frames": [3, 5]},
+					{"nom": "atterrissage", "fps": 12, "boucle": false, "frames": [6, 7]},
+				]},
+				{"nom": "ejection", "fps": 10, "boucle": false, "ecart": 10},
+				{"nom": "attaque", "fps": 14, "boucle": false, "ecart": 5},
+				{"ecart": 10, "parties": [ # 🗡️ l'arc balayé dans le vent ; ses premiers dessins, arc bas, servent d'attaque basse
+					{"nom": "attaque_cote", "fps": 12, "boucle": false, "frames": [0, 6]},
+					{"nom": "attaque_bas", "fps": 12, "boucle": false, "frames": [0, 3]},
+				]},
+				{"ecart": 5, "parties": [ # 🏹 6 dessins du tir, puis la flèche simple et la flèche de vent seules
+					{"nom": "special_neutre", "fps": 12, "boucle": false, "frames": [0, 5]},
+					{"nom": "projectile_neutre", "fps": 8, "boucle": true, "indices": [7]},
+				]},
+				{"ecart": 10, "parties": [{"nom": "special_bas", "fps": 12, "boucle": false, "frames": [0, 4]}]}, # 🌪️ la bourrasque (le vent seul, à la fin, est ignoré)
+				{"ecart": 10, "parties": [ # 💨 la ruée dans le vent ; la vrille dans son tourbillon sert de spécial haut
+					{"nom": "special_cote", "fps": 12, "boucle": false, "frames": [1, 5]},
+					{"nom": "special_haut", "fps": 10, "boucle": false, "indices": [2, 3, 3]},
+				]},
+				{"ecart": 10, "parties": [ # 🏹 l'arc levé dans le vent (attaque haute et ultime), puis la flèche géante, la flèche montante et la flèche qui retombe
+					{"nom": "attaque_haut", "fps": 12, "boucle": false, "frames": [0, 2]},
+					{"nom": "ultime", "fps": 6, "boucle": false, "frames": [0, 3]},
+					{"nom": "projectile_ultime", "fps": 1, "boucle": false, "indices": [4, 5, 6]},
+				]},
+				{"ecart": 10, "parties": [ # 🛡️ le mur de vent (seulement la 3e : sur les deux premières, genoux repliés, elle semblait sauter), puis la victoire
+					{"nom": "garde", "fps": 5, "boucle": true, "indices": [2]},
+					{"nom": "victoire", "fps": 6, "boucle": true, "frames": [3, 7]},
+				]},
+				{"ecart": 10, "parties": [{"nom": "bord", "fps": 6, "boucle": false, "frames": [0, 2]}]}, # 🧗 refaite par script
+			],
+		},
+	},
 	# ⚡ Nitro : le manieur de foudre, épée rouge dans le dos. Planche en grille (20 rangées, colonnes
 	# égales, pieds au milieu de chaque colonne) : les pieds sont donnés par "pieds", pas par la couleur.
 	"nitro": {
@@ -817,7 +979,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8,
 }
 
 const ULTIMES := {

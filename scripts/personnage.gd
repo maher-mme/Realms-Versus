@@ -925,8 +925,17 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 		var n := 0
 		if float(racines.get("secousse", 0.0)) > 0.0:
 			_secouer(float(racines["secousse"]))
+		var proche: Node = null # 🌺 « plus_proche » : la fleur géante de Flora n'avale que l'adversaire le plus proche
+		if bool(racines.get("plus_proche", false)):
+			var distance := INF
+			for autre in get_tree().get_nodes_in_group("joueurs"):
+				if autre != self and autre is Personnage and not autre.est_elimine and not est_allie(autre) and position.distance_to(autre.position) < distance:
+					distance = position.distance_to(autre.position)
+					proche = autre
 		for autre in get_tree().get_nodes_in_group("joueurs"):
 			if autre == self or not (autre is Personnage) or autre.est_elimine or est_allie(autre):
+				continue
+			if proche != null and autre != proche:
 				continue
 			if bool(racines.get("au_sol", false)) and not autre.is_on_floor():
 				continue # 🪨 en l'air, à l'abri du séisme
@@ -1427,7 +1436,14 @@ func _verifier_coup() -> void:
 		if autre.invulnerable > 0.0:
 			continue # ⚔️ (un invulnérable ne « mange » pas le coup destiné à celui qui est derrière)
 		if zone.intersects(autre.rect_corps()):
-			autre.subir_coup(coup["degats"], regard, coup["angle"], coup["force"], self)
+			if coup.has("effet") and autre.etat != "garde":
+				# 🌼 « effet » : [nom, durée] posé par le coup (le pollen de Flora ralentit)
+				autre.appliquer_effet(String(coup["effet"][0]), float(coup["effet"][1]))
+			# 🌪️ « autour » : chacun est repoussé du côté où il se trouve (la bourrasque de Lyra)
+			var sens := regard
+			if bool(coup.get("autour", false)):
+				sens = 1 if autre.position.x >= position.x else -1
+			autre.subir_coup(coup["degats"], sens, coup["angle"], coup["force"], self)
 			a_touche = true
 			if coup_final:
 				_etincelles(Color(couleur.lightened(0.5), 0.95), 18)

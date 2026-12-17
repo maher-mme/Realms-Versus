@@ -1,0 +1,383 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnages/Lyra/lyra.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(106, 158)
+
+[node name="Lyra" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(0.373, 0.890, 0.878, 1)
+projectiles = {
+"neutre": {
+"angle": 30,
+"decalage": [60, -70],
+"degats": 8,
+"duree": 1.1,
+"force": 0.95,
+"frame": 4,
+"gravite": 0,
+"vitesse": [1150, 0]
+}
+}
+coups = {
+"attaque": {
+"actif": [3, 5],
+"degats": 7,
+"zone": [10, -95, 125, 85]
+},
+"attaque_bas": {
+"actif": [1, 3],
+"degats": 7,
+"zone": [0, -60, 145, 60]
+},
+"attaque_cote": {
+"actif": [3, 5],
+"degats": 10,
+"force": 1.15,
+"zone": [10, -95, 150, 90]
+},
+"attaque_haut": {
+"actif": [1, 2],
+"degats": 8,
+"zone": [-50, -175, 120, 150]
+},
+"special_bas": {
+"actif": [2, 4],
+"angle": 30,
+"autour": true,
+"degats": 5,
+"force": 1.4,
+"zone": [-140, -130, 280, 135]
+},
+"special_cote": {
+"actif": [3, 5],
+"degats": 10,
+"force": 1.2,
+"zone": [10, -95, 170, 90]
+},
+"special_haut": {
+"actif": [0, 1],
+"degats": 7,
+"force": 1.0,
+"zone": [-70, -150, 140, 150]
+}
+}
+ultime_config = {
+"couleur": "5fe3e0",
+"degats": 6,
+"description": "une flèche géante part vers le ciel, puis une pluie de flèches de vent retombe sur toute l'arène",
+"frame": 2,
+"projectiles": [{
+"angle": 85,
+"decalage": [0, -120],
+"decor": false,
+"degats": 8,
+"duree": 0.9,
+"force": 1.2,
+"image": 0,
+"traverse": true,
+"vitesse": [0, -1500]
+}, {
+"angle": 70,
+"decalage": [-1150, -646],
+"decor": false,
+"degats": 7,
+"delai": 0.57,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-1050, -742],
+"decor": false,
+"degats": 7,
+"delai": 0.81,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-950, -637],
+"decor": false,
+"degats": 7,
+"delai": 0.53,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-850, -760],
+"decor": false,
+"degats": 7,
+"delai": 0.46,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-750, -635],
+"decor": false,
+"degats": 7,
+"delai": 0.91,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-650, -757],
+"decor": false,
+"degats": 7,
+"delai": 0.56,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-550, -664],
+"decor": false,
+"degats": 7,
+"delai": 0.63,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-450, -687],
+"decor": false,
+"degats": 7,
+"delai": 0.86,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-350, -626],
+"decor": false,
+"degats": 7,
+"delai": 0.56,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-250, -686],
+"decor": false,
+"degats": 7,
+"delai": 0.86,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-150, -669],
+"decor": false,
+"degats": 7,
+"delai": 0.85,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [-50, -694],
+"decor": false,
+"degats": 7,
+"delai": 0.53,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [50, -715],
+"decor": false,
+"degats": 7,
+"delai": 0.76,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [150, -706],
+"decor": false,
+"degats": 7,
+"delai": 0.49,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [250, -749],
+"decor": false,
+"degats": 7,
+"delai": 0.79,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [350, -683],
+"decor": false,
+"degats": 7,
+"delai": 0.57,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [450, -642],
+"decor": false,
+"degats": 7,
+"delai": 0.69,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [550, -760],
+"decor": false,
+"degats": 7,
+"delai": 0.92,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [650, -621],
+"decor": false,
+"degats": 7,
+"delai": 0.87,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [750, -699],
+"decor": false,
+"degats": 7,
+"delai": 0.9,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [850, -750],
+"decor": false,
+"degats": 7,
+"delai": 0.87,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [950, -728],
+"decor": false,
+"degats": 7,
+"delai": 0.55,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [1050, -730],
+"decor": false,
+"degats": 7,
+"delai": 0.75,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}, {
+"angle": 70,
+"decalage": [1150, -679],
+"decor": false,
+"degats": 7,
+"delai": 0.68,
+"duree": 1.2,
+"force": 0.9,
+"image": 2,
+"muet": true,
+"traverse": true,
+"vitesse": [0, 1300]
+}],
+"type": "projectiles"
+}
+fiche = "Archère du vent, rapide · flèches de vent, bourrasque · Ultime : pluie de flèches"
+vitesse_course = 420.0
+poids = 0.85
+hauteur_special_haut = 14.0
+charge_ultime = 0.8
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.32, 1.32)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-88, -159)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -79)
+shape = SubResource("Corps")
