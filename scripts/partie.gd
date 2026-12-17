@@ -67,6 +67,7 @@ const MOTS_MUSIQUE := {
 	"ile_rougeante": ["rouge", "red", "sunset"],
 	"terrain_de_base": ["base"],
 	"menu": ["menu", "title", "titre"],
+	"jardin_cerisiers": ["kyoto", "cerisier", "sakura"],
 }
 ## 🎵 Terrains sans musique à eux : ils empruntent celle d'un terrain à l'ambiance proche
 const MUSIQUE_EMPRUNTEE := {
@@ -80,7 +81,6 @@ const MUSIQUE_EMPRUNTEE := {
 	"canyon": "desert", # 🏜️ roche et sable
 	"aurore": "neige", # ❄️ nuit polaire
 	"marais": "chateau_noir", # 👻 hanté
-	"jardin_cerisiers": "arbre_monde", # 🌸 jardin paisible
 }
 
 var joueur1 := "petit_cube"
