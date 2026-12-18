@@ -1,14 +1,14 @@
 extends SceneTree
 ## 🖼️ L'affiche du jeu, composée par code avec le vrai fond du menu et les vrais combattants :
-## titre doré, les 18 combattants en trois rangs de six, accroche et date de sortie. Avec fenêtre uniquement :
+## titre doré, les 21 combattants en trois rangs de sept, accroche et date de sortie. Avec fenêtre uniquement :
 ##   Godot_console.exe --path . --resolution 1920x1080 --script res://outils/affiche.gd
 ## Titre, combattants, accroche (sans date : l'utilisateur a déjà une affiche de sortie).
 ## Écrit « affiche.png » dans le scratchpad de Claude (puis convertie en docs/images/affiche.jpg pour le site).
 
-const SORTIES := ["C:/Users/Essaf/AppData/Local/Temp/claude/7de21704ece82087/482e65c0-1f1b-4d79-bd98-b9d7a0dd98ed/scratchpad/affiche.png"] # 🖼️ (plus sur le Bureau : l'utilisateur y garde sa propre affiche)
+const SORTIES := ["C:/Users/Essaf/AppData/Local/Temp/claude/s/719027594780/scratchpad/affiche.png"] # 🖼️ (plus sur le Bureau : l'utilisateur y garde sa propre affiche)
 const ACCENT := Color("f2c14e")
 ## 🖼️ Ordre sur l'affiche : la mascotte au centre, les plus grands vers l'extérieur
-const ORDRE := ["vaillance", "grondar", "roi_demon", "zahir", "cernal", "nadir", "selene", "ghost", "griffe", "gaiko", "neree", "demon_du_feu", "sylvain", "astra", "obstinate", "nitro", "petit_cube", "mere_gertrude"]
+const ORDRE := ["vaillance", "grondar", "zahir", "frimia", "roi_demon", "cernal", "nadir", "selene", "ghost", "griffe", "lyra", "gaiko", "neree", "demon_du_feu", "sylvain", "astra", "flora", "obstinate", "nitro", "petit_cube", "mere_gertrude"]
 
 var tick := 0
 var calque: CanvasLayer
@@ -64,17 +64,17 @@ func _composer() -> void:
 	var scene_persos := Node2D.new()
 	calque.add_child(scene_persos)
 	var partie: Node = root.get_node("Partie")
-	# 📸 Photo de classe : trois rangs serrés au centre (6 derrière, 6 au milieu, 6 devant), les
+	# 📸 Photo de classe : trois rangs serrés au centre (7 derrière, 7 au milieu, 7 devant), les
 	# rangs du fond un peu plus hauts et plus petits ; la mascotte Obstinate au milieu du premier rang
 	var presents: Array = []
 	for id in ORDRE:
 		if partie.personnages_disponibles().has(id):
 			presents.append(id)
-	var rangs := [presents.slice(0, 6), presents.slice(6, 12), presents.slice(12, 18)]
+	var rangs := [presents.slice(0, 7), presents.slice(7, 14), presents.slice(14, 21)]
 	var ordre_dessin := []
 	for r in rangs.size():
 		var rang: Array = rangs[r]
-		var ecart := 172.0 # (serrés les uns contre les autres, comme sur une vraie photo de classe)
+		var ecart := 158.0 # (serrés les uns contre les autres, comme sur une vraie photo de classe)
 		var y: float = [taille.y * 0.66, taille.y * 0.78, taille.y * 0.9][r]
 		var echelle: float = [0.78, 0.9, 1.0][r]
 		var largeur := ecart * (rang.size() - 1)
