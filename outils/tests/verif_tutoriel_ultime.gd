@@ -23,9 +23,9 @@ func _physics_process(_delta: float) -> bool:
 		return false
 	match tick:
 		10:
-			scene._lancer_etape(7)
+			scene._lancer_etape(8)
 		20:
-			var ok: bool = scene.etape == 7 and scene.joueur.ultime >= scene.joueur.ULTIME_MAX
+			var ok: bool = scene.etape == 8 and scene.joueur.ultime >= scene.joueur.ULTIME_MAX
 			print("  etape ultime lancee, jauge pleine : %s (etape %d, jauge %.0f)" % ["OK" if ok else "RATE", scene.etape, scene.joueur.ultime])
 			if not ok:
 				rates += 1
@@ -37,7 +37,7 @@ func _physics_process(_delta: float) -> bool:
 			e.pressed = true
 			Input.parse_input_event(e)
 		90:
-			var ok: bool = scene.etape == 8 and scene.mannequin.degats > 0.0
+			var ok: bool = scene.etape == 9 and scene.mannequin.degats > 0.0
 			print("  ultime declenche, etape suivante : %s (etape %d, mannequin %.0f %%)" % ["OK" if ok else "RATE", scene.etape, scene.mannequin.degats])
 			if not ok:
 				rates += 1

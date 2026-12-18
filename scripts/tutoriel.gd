@@ -173,7 +173,7 @@ func _lancer_etape(numero: int) -> void:
 
 ## 🪂 Le joueur flotte juste à gauche de l'île, un peu sous son niveau : sans le spécial vers le haut, il tombe
 func _suspendre() -> void:
-	point_vide = Vector2(-bord - 80.0, 70.0)
+	point_vide = Vector2(-bord - 80.0, 200.0)
 	suspendu = true
 	joueur.position = point_vide
 	joueur.velocity = Vector2.ZERO
