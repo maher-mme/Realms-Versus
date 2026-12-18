@@ -1,0 +1,53 @@
+LE SITE DE REALMS VERSUS (dossier docs/)
+========================================
+
+Pourquoi « docs » ? C'est le nom que GitHub Pages attend : une fois le dépôt en ligne,
+Settings → Pages → Source « Deploy from a branch » → branche main, dossier /docs → Save.
+Le site est alors visible à https://maher-mme.github.io/Realms-Versus/ (quelques minutes).
+
+Fichiers
+--------
+index.html              la page (tout le style est dedans, pas de dépendance extérieure)
+images/icone.svg        l'icône du jeu
+images/match_*.jpg      captures de matchs (faites avec le script capture_site.gd)
+images/terrains/*.jpg   les vignettes des 18 terrains (copiées de interface/terrains)
+images/combattants/*.png  le portrait de chaque combattant (1re image de « repos »)
+
+Le jour de la sortie
+--------------------
+Ouvre index.html et, tout en bas, remplis le bloc LIENS :
+  version : le numéro affiché (le même que VERSION_JEU dans en_ligne/reseau.gd)
+  windows : l'adresse du zip Windows (posé dans telechargements/, sa version dans version.json)
+  android : l'adresse de l'apk (telechargements/RealmsVersus.apk)
+  web     : "jeu/index.html" si tu poses un export Web de Godot dans docs/jeu/ (sinon "")
+  code    : l'adresse du dépôt, si tu veux le montrer
+
+Un lien vide = bouton gris « Bientôt ». Rien d'autre à changer.
+
+Version navigateur (FAIT le 28 nov. 2026 : docs/jeu/)
+---------------------------------------------------
+Le préréglage « Web » est dans export_presets.cfg. Pour refaire l'export après un changement du jeu :
+  Godot_console.exe --headless --path . --export-release "Web" docs/jeu/index.html
+(ou dans l'éditeur : Projet → Exporter → Web → Exporter le projet, vers docs/jeu/index.html).
+Pour l'essayer chez toi (un navigateur refuse d'ouvrir le jeu depuis un simple fichier) :
+  dans docs/jeu :  python -m http.server 8000   puis ouvre http://localhost:8000
+Sur GitHub Pages ça marche directement (le bouton « Jouer dans le navigateur » du site y mène).
+Les trois erreurs « GDExtension … webrtc_native » dans la console du navigateur sont normales :
+cette extension n'existe que sur Windows, le navigateur a son propre WebRTC.
+Ce qui a été réglé pour le web : les bruitages sont fabriqués sans fil d'exécution (sons.gd) et
+l'écran de chargement charge les scènes directement (chargement.gd), car l'export est mono-fil.
+Rappel des conditions :
+  1. sur le web, Godot passe tout seul en rendu « Compatibility » (le bureau garde Forward+) ;
+     les terrains 3D peuvent changer un peu d'aspect, vérifié : l'île de base s'affiche bien ;
+  2. cocher « Thread Support » = désactivé (GitHub Pages n'envoie pas les en-têtes
+     nécessaires aux threads) ;
+  3. exporter dans docs/jeu/ avec comme nom de fichier index.html.
+Le mode en ligne marche aussi dans le navigateur (WebRTC est natif dans Chrome, Edge,
+Firefox) ; l'extension webrtc-native n'est utilisée que sur Windows.
+Le jeu pèse lourd pour un navigateur (plusieurs dizaines de Mo) : le premier chargement est long.
+
+Version Android
+---------------
+L'apk est posé dans docs/telechargements/RealmsVersus.apk (lien android du bloc LIENS). Il est
+construit par le préréglage « Android » (voir PUBLIER.txt : SDK, Java et clé de signature). Sur un
+écran tactile, le jeu affiche ses commandes tactiles (joystick + boutons) tout seul.
