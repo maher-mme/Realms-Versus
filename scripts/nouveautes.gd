@@ -177,11 +177,19 @@ static func construire_carte() -> PanelContainer:
 	var titre := Label.new()
 	titre.name = "Titre"
 	titre.add_theme_font_size_override("font_size", 20)
+	# 📐 Un titre long passe à la ligne au lieu d'élargir la carte (le menu la cale sur 270 px pour
+	# qu'elle s'arrête avant le « R » du titre du jeu)
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre.custom_minimum_size = Vector2(246.0, 0.0)
 	colonne.add_child(titre)
 	var texte := Label.new()
 	texte.name = "Texte"
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texte.custom_minimum_size = Vector2(246.0, 0.0)
+	# 📐 Cinq lignes au plus, finies par « … » : la carte ne descend pas sur la mascotte (le texte
+	# entier se lit dans le panneau « Quoi de neuf »)
+	texte.max_lines_visible = 5
+	texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	texte.add_theme_font_size_override("font_size", 14)
 	texte.add_theme_color_override("font_color", Color(0.86, 0.86, 0.9))
 	colonne.add_child(texte)
