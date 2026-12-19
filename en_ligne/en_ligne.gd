@@ -1,7 +1,8 @@
 extends PanelContainer
 ## 🌐 Panneau « Jouer en ligne » du menu principal.
-## - Partie privée : l'hôte reçoit un code de 5 signes, l'ami le tape dans « Rejoindre ».
-## - Partie au hasard : le jeu relie deux joueurs qui cherchent, où qu'ils soient.
+## Accueil : deux grandes cartes, « Privé » et « Public », et deux petits boutons en dessous.
+## - Privé : « Créer une partie » (l'hôte reçoit un code de 5 signes) ou « Rejoindre avec un code ».
+## - Public : le jeu relie deux joueurs qui cherchent, où qu'ils soient.
 ## Le rendez-vous passe par la base Firebase gratuite, le match directement d'un PC à l'autre
 ## (voir en_ligne/reseau.gd). En attendant un joueur, l'hôte peut se battre contre un bot.
 ## « Autres façons » : même Wi-Fi ou Radmin VPN, avec un code de 7 signes.
@@ -22,13 +23,14 @@ const MODES := ["Normal", "Temps"]
 const LONGUEUR_PSEUDO := 12
 ## 📖 Diaporama « Comment ça marche » : titre, texte, dessin (voir _dessiner_aide)
 const AIDE := [
-	["Partie privée", "« Partie privée » te donne un code de 5 signes.\nDis-le à ton ami : à voix haute, par message, comme tu veux.", "code"],
-	["Rejoindre", "Ton ami tape ton code dans « Rejoindre un ami » et appuie sur Entrée.\nVous êtes reliés directement, sans rien installer.", "clavier"],
-	["Partie au hasard", "Personne sous la main ? « Partie au hasard » te relie au premier\njoueur qui cherche aussi, où qu'il soit dans le monde.", "hasard"],
+	["Privé : créer", "Dans « Privé », « Créer une partie » te donne un code de 5 signes.\nDis-le à ton ami : à voix haute, par message, comme tu veux.", "code"],
+	["Privé : rejoindre", "Ton ami ouvre « Privé », tape ton code dans « Rejoindre avec un code »\net appuie sur Entrée. Vous êtes reliés directement, sans rien installer.", "clavier"],
+	["Public", "Personne sous la main ? « Public » te relie au premier\njoueur qui cherche aussi, où qu'il soit dans le monde.", "hasard"],
 	["En attendant", "Tant que personne n'arrive, bats-toi contre un bot : dès qu'un joueur\nse connecte, tu reviens au salon. Chacun choisit son combattant,\nl'hôte le terrain, et Entrée quand tu es prêt !", "bot"],
 ]
 
-var page := "accueil" ## accueil, pseudo, aide, code (hôte privé), recherche (hasard, invité), attente et connexion (Wi-Fi), autres, salon
+var page := "accueil" ## accueil, prive, pseudo, aide, code (hôte privé), recherche (public, invité), attente et connexion (Wi-Fi), autres, salon
+var page_retour := "accueil" ## 🔙 où revenir quand une attente s'arrête : « prive » après un code, sinon l'accueil
 var selection := 0
 var message: Label
 var titre: Label
@@ -76,7 +78,7 @@ func _ready() -> void:
 	message.custom_minimum_size = Vector2(620.0, 28.0)
 	message.add_theme_font_size_override("font_size", 18)
 	colonne.add_child(message)
-	for nom in ["accueil", "pseudo", "aide", "code", "recherche", "attente", "connexion", "autres", "salon"]:
+	for nom in ["accueil", "prive", "pseudo", "aide", "code", "recherche", "attente", "connexion", "autres", "salon"]:
 		var p := VBoxContainer.new()
 		p.name = nom
 		p.add_theme_constant_override("separation", 10)
@@ -85,6 +87,7 @@ func _ready() -> void:
 		pages[nom] = p
 		lignes[nom] = []
 	_construire_accueil()
+	_construire_prive()
 	_construire_pseudo()
 	_construire_aide()
 	_construire_code()
@@ -114,6 +117,7 @@ func ouvrir(texte := "") -> void:
 		if String(reseau.salon[reseau.mon_camp()]["perso"]) == "":
 			_entrer_salon() # 🤖 le joueur est arrivé pendant le combat d'attente : je choisis maintenant
 	elif reseau.par_code and (reseau.est_hote or reseau.hasard):
+		page_retour = "accueil" if reseau.hasard else "prive"
 		_montrer_page("recherche" if reseau.hasard else "code") # 🤖 retour du combat d'attente
 	elif Partie.pseudo == "" or not Partie.pseudo_reserve:
 		_montrer_page("pseudo") # 🏷️ une seule fois (ou à confirmer s'il n'a jamais été réservé)
@@ -130,39 +134,217 @@ func _exit_tree() -> void:
 		m.free()
 
 
-# 🏠 --- Accueil : partie privée, rejoindre, partie au hasard, aide, autres façons -----------------
+# 🏠 --- Accueil : deux grandes cartes (Privé, Public), puis l'aide et les autres façons en petit ---
 
 func _construire_accueil() -> void:
 	var p: VBoxContainer = pages["accueil"]
-	p.add_child(_etiquette_aide("Un code de 5 signes relie deux amis, où qu'ils soient, sans rien installer. Ou affronte n'importe qui avec « Partie au hasard »."))
-	_ligne_texte("accueil", "Partie privée : héberger, je reçois un code à donner", _heberger_prive, 22)
+	var cartes := HBoxContainer.new()
+	cartes.add_theme_constant_override("separation", 14)
+	p.add_child(cartes)
+	cartes.add_child(_carte_mode("Privé", "Avec un ami, grâce à un code", ACCENT, "prive", _ouvrir_prive))
+	cartes.add_child(_carte_mode("Public", "Contre n'importe qui", BLEU, "public", _chercher_au_hasard))
+	# 🔘 En dessous, en petit : le mode d'emploi et les autres façons de se relier
+	var petits := HBoxContainer.new()
+	petits.alignment = BoxContainer.ALIGNMENT_CENTER
+	petits.add_theme_constant_override("separation", 10)
+	p.add_child(petits)
+	petits.add_child(_petit_bouton("accueil", "Comment ça marche ?", _ouvrir_aide))
+	petits.add_child(_petit_bouton("accueil", "Autres façons (même Wi-Fi, Radmin VPN)", func() -> void: _montrer_page("autres")))
+	p.add_child(_etiquette_petite(Partie.aide("Entrée : choisir        Échap : retour", "Touche une carte pour choisir        " + Partie.AIDE_RETOUR_TACTILE)))
+
+
+## 🃏 Une grande carte de l'accueil : un dessin, un grand titre, une ligne d'explication
+func _carte_mode(nom: String, explication: String, couleur: Color, genre: String, action: Callable) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cadre.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 2)
+	cadre.add_child(colonne)
+	var dessin := Control.new()
+	dessin.custom_minimum_size = Vector2(280.0, 112.0)
+	dessin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dessin.draw.connect(func() -> void: _dessiner_carte(dessin, genre))
+	colonne.add_child(dessin)
+	var grand := Label.new()
+	grand.text = nom
+	grand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	grand.add_theme_font_size_override("font_size", 34)
+	grand.add_theme_color_override("font_color", couleur)
+	colonne.add_child(grand)
+	var petit := Label.new()
+	petit.text = explication
+	petit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	petit.add_theme_font_size_override("font_size", 16)
+	petit.add_theme_color_override("font_color", Color(0.93, 0.93, 0.96))
+	colonne.add_child(petit)
+	# ✨ Choisie : bord blanc et halo de sa couleur ; l'autre s'efface un peu
+	cadre.set_meta("apparence", func(actif: bool) -> void:
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(couleur.darkened(0.8), 0.95) if actif else FOND
+		s.border_color = Color.WHITE if actif else Color(couleur, 0.8)
+		s.set_border_width_all(4 if actif else 2)
+		s.set_corner_radius_all(18)
+		s.set_content_margin_all(14.0)
+		s.shadow_color = Color(couleur, 0.5) if actif else Color(0.0, 0.0, 0.0, 0.35)
+		s.shadow_size = 16 if actif else 6
+		cadre.add_theme_stylebox_override("panel", s)
+		colonne.modulate = Color.WHITE if actif else Color(0.78, 0.78, 0.84)
+	)
+	_enregistrer_ligne("accueil", cadre, action)
+	return cadre
+
+
+## 🔘 Un petit bouton discret, sélectionnable comme une ligne (clavier, manette, souris, doigt)
+func _petit_bouton(nom_page: String, texte: String, action: Callable) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	cadre.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var l := Label.new()
+	l.text = texte
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 15)
+	cadre.add_child(l)
+	cadre.set_meta("apparence", func(actif: bool) -> void:
+		var s := StyleBoxFlat.new()
+		s.bg_color = FOND_ACTIF if actif else Color(FOND, 0.6)
+		s.border_color = Color.WHITE if actif else Color(GRIS, 0.45)
+		s.set_border_width_all(2 if actif else 1)
+		s.set_corner_radius_all(10)
+		s.content_margin_left = 14.0
+		s.content_margin_right = 14.0
+		s.content_margin_top = 5.0
+		s.content_margin_bottom = 5.0
+		cadre.add_theme_stylebox_override("panel", s)
+		l.add_theme_color_override("font_color", ACCENT if actif else GRIS)
+	)
+	_enregistrer_ligne(nom_page, cadre, action)
+	return cadre
+
+
+## 🃏 Le dessin d'une carte, tout par code : deux amis et un cadenas, ou le monde et un inconnu
+func _dessiner_carte(c: Control, genre: String) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	var sol := h - 8.0
+	var milieu := Vector2(w * 0.5, h * 0.5)
+	_petit_bonhomme(c, Vector2(w * 0.5 - 96.0, sol), BLEU)
+	if genre == "prive":
+		_petit_bonhomme(c, Vector2(w * 0.5 + 96.0, sol), VERT)
+		for k in 9: # (le fil qui relie les deux amis, à travers le cadenas)
+			c.draw_circle(Vector2(w * 0.5 - 60.0 + k * 15.0, h * 0.58), 2.5, Color(ACCENT, 0.7))
+		_cadenas(c, milieu + Vector2(0.0, 6.0))
+	else:
+		_inconnu(c, Vector2(w * 0.5 + 96.0, sol))
+		_globe(c, milieu)
+
+
+func _petit_bonhomme(c: CanvasItem, pied: Vector2, couleur: Color) -> void:
+	c.draw_set_transform(pied, 0.0, Vector2(0.75, 0.75))
+	_bonhomme(c, Vector2.ZERO, couleur)
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 🃏 L'adversaire qu'on ne connaît pas encore : une silhouette sombre et un « ? »
+func _inconnu(c: CanvasItem, pied: Vector2) -> void:
+	var t := 48.0
+	var sombre := Color(0.24, 0.21, 0.36)
+	_rect_arrondi(c, Rect2(pied + Vector2(-t * 0.5, -t), Vector2(t, t)), sombre, Color(BLEU, 0.7), 8)
+	for dx in [-10.5, 10.5]:
+		c.draw_rect(Rect2(pied + Vector2(dx - 5.0, -1.5), Vector2(10.0, 4.5)), sombre.darkened(0.3))
+	c.draw_string(ThemeDB.fallback_font, pied + Vector2(-t * 0.5, -t * 0.5 + 12.0), "?", HORIZONTAL_ALIGNMENT_CENTER, t, 34, ACCENT)
+
+
+func _cadenas(c: CanvasItem, centre: Vector2) -> void:
+	c.draw_arc(centre + Vector2(0.0, -10.0), 15.0, PI, TAU, 16, ACCENT.lightened(0.25), 7.0)
+	c.draw_line(centre + Vector2(-15.0, -11.0), centre + Vector2(-15.0, -2.0), ACCENT.lightened(0.25), 7.0)
+	c.draw_line(centre + Vector2(15.0, -11.0), centre + Vector2(15.0, -2.0), ACCENT.lightened(0.25), 7.0)
+	_rect_arrondi(c, Rect2(centre + Vector2(-27.0, -6.0), Vector2(54.0, 42.0)), ACCENT, ACCENT.darkened(0.35), 9)
+	var trou := Color(0.2, 0.13, 0.05)
+	c.draw_circle(centre + Vector2(0.0, 11.0), 6.0, trou)
+	c.draw_rect(Rect2(centre + Vector2(-2.5, 12.0), Vector2(5.0, 14.0)), trou)
+
+
+func _globe(c: CanvasItem, centre: Vector2) -> void:
+	var r := 40.0
+	var encre := Color(BLEU, 0.9)
+	c.draw_circle(centre, r, Color(0.1, 0.24, 0.42))
+	c.draw_line(centre + Vector2(-r, 0.0), centre + Vector2(r, 0.0), encre, 2.0)
+	for dy in [-20.0, 20.0]: # (deux parallèles)
+		var demi := sqrt(r * r - dy * dy)
+		c.draw_line(centre + Vector2(-demi, dy), centre + Vector2(demi, dy), encre, 2.0)
+	c.draw_line(centre + Vector2(0.0, -r), centre + Vector2(0.0, r), encre, 2.0)
+	c.draw_set_transform(centre, 0.0, Vector2(0.5, 1.0)) # (un méridien : un cercle écrasé)
+	c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, encre, 3.0)
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	c.draw_arc(centre, r, 0.0, TAU, 48, BLEU, 3.0)
+
+
+## ⌨️ L'accueil est une grille de deux colonnes : cartes en haut, petits boutons en bas
+func _deplacer_accueil(colonne: int, rangee: int) -> void:
+	var nouvelle_colonne := wrapi((selection & 1) + colonne, 0, 2)
+	var nouvelle_rangee := wrapi((selection >> 1) + rangee, 0, 2)
+	_selectionner(nouvelle_rangee * 2 + nouvelle_colonne)
+
+
+# 🔒 --- Privé : créer une partie (je reçois un code) ou rejoindre avec le code d'un ami ---------
+
+func _construire_prive() -> void:
+	var p: VBoxContainer = pages["prive"]
+	p.add_child(_etiquette_aide("Une partie privée se joue entre deux amis, où qu'ils soient, sans rien installer : l'un crée la partie et reçoit un code de 5 signes, l'autre le tape ici."))
+	var creer := _cadre_ligne()
+	creer.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	creer.add_child(_titre_et_detail("Créer une partie", "Je reçois un code à donner à mon ami"))
+	_enregistrer_ligne("prive", creer, _heberger_prive)
+	p.add_child(creer)
 	# 🏷️ Rejoindre : le code de l'ami + bouton
 	var rejoindre := _cadre_ligne()
+	var colonne := _titre_et_detail("Rejoindre avec un code", "")
+	colonne.add_theme_constant_override("separation", 8)
+	rejoindre.add_child(colonne)
 	var rangee := HBoxContainer.new()
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_theme_constant_override("separation", 10)
-	rejoindre.add_child(rangee)
-	var texte_r := Label.new()
-	texte_r.text = "Rejoindre un ami :"
-	texte_r.add_theme_font_size_override("font_size", 22)
-	rangee.add_child(texte_r)
+	colonne.add_child(rangee)
 	champ_code = LineEdit.new()
 	Partie.preparer_champ(champ_code)
 	champ_code.placeholder_text = "son code (ex. KR7PX)"
 	champ_code.max_length = 5
-	champ_code.custom_minimum_size = Vector2(230.0, 0.0)
-	champ_code.add_theme_font_size_override("font_size", 22)
+	champ_code.custom_minimum_size = Vector2(250.0, 0.0)
+	champ_code.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	champ_code.add_theme_font_size_override("font_size", 24)
 	champ_code.text_changed.connect(_majuscules)
 	champ_code.text_submitted.connect(func(_t: String) -> void: _rejoindre_code())
 	champ_code.focus_entered.connect(func() -> void: _selectionner(1))
 	rangee.add_child(champ_code)
 	rangee.add_child(_plaque("Se connecter", _rejoindre_code))
-	_enregistrer_ligne("accueil", rejoindre, func() -> void: champ_code.grab_focus())
+	_enregistrer_ligne("prive", rejoindre, func() -> void: champ_code.grab_focus())
 	p.add_child(rejoindre)
-	_ligne_texte("accueil", "Partie au hasard : affronter n'importe qui", _chercher_au_hasard, 22)
-	_ligne_texte("accueil", "Comment ça marche ?", _ouvrir_aide, 19)
-	_ligne_texte("accueil", "Autres façons (même Wi-Fi, Radmin VPN)", func() -> void: _montrer_page("autres"), 19)
 	p.add_child(_etiquette_petite(Partie.aide("Entrée : choisir        Échap : retour", "Touche une ligne pour choisir        " + Partie.AIDE_RETOUR_TACTILE)))
+
+
+## 🧱 Le contenu d'une ligne en deux étages : un titre, et un détail en petit dessous (s'il y en a un)
+func _titre_et_detail(texte: String, detail: String) -> VBoxContainer:
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 0)
+	var l := Label.new()
+	l.text = texte
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(600.0, 0.0)
+	l.add_theme_font_size_override("font_size", 24)
+	colonne.add_child(l)
+	if detail != "":
+		var d := Label.new()
+		d.text = detail
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		d.add_theme_font_size_override("font_size", 15)
+		d.add_theme_color_override("font_color", GRIS)
+		colonne.add_child(d)
+	return colonne
+
+
+func _ouvrir_prive() -> void:
+	Sons.jouer("valider")
+	_montrer_page("prive")
 
 
 ## 🏷️ Le code se tape en majuscules, quoi qu'on fasse
@@ -179,6 +361,7 @@ func _heberger_prive() -> void:
 	if erreur != "":
 		_dire(erreur, ROUGE)
 		return
+	page_retour = "prive"
 	Sons.jouer("valider")
 	_montrer_page("code")
 
@@ -190,6 +373,7 @@ func _rejoindre_code() -> void:
 		_dire(erreur, ROUGE)
 		return
 	champ_code.release_focus()
+	page_retour = "prive" # 🔙 (code inconnu, annulation : on revient devant le champ, le code encore écrit)
 	Sons.jouer("valider")
 	_montrer_page("recherche")
 
@@ -199,6 +383,7 @@ func _chercher_au_hasard() -> void:
 	if erreur != "":
 		_dire(erreur, ROUGE)
 		return
+	page_retour = "accueil"
 	Sons.jouer("valider")
 	_montrer_page("recherche")
 
@@ -427,9 +612,9 @@ func _fleche(c: CanvasItem, de: Vector2, a: Vector2) -> void:
 	c.draw_polygon(PackedVector2Array([a + dir * 10.0, a - dir * 8.0 + n * 9.0, a - dir * 8.0 - n * 9.0]), PackedColorArray([ACCENT]))
 
 
-## 📖 La ligne « Rejoindre un ami : [KR7PX] Se connecter », comme à l'accueil
+## 📖 La ligne « Rejoindre avec un code : [KR7PX] Se connecter », comme dans « Privé »
 func _champ(c: CanvasItem, centre: Vector2, texte: String, police: Font) -> void:
-	c.draw_string(police, Vector2(centre.x - 310.0, centre.y + 8.0), "Rejoindre un ami :", HORIZONTAL_ALIGNMENT_RIGHT, 185.0, 20, Color.WHITE)
+	c.draw_string(police, Vector2(centre.x - 310.0, centre.y + 8.0), "Avec un code :", HORIZONTAL_ALIGNMENT_RIGHT, 185.0, 20, Color.WHITE)
 	var rect := Rect2(centre + Vector2(-110.0, -24.0), Vector2(220.0, 48.0))
 	_rect_arrondi(c, rect, Color(0.1, 0.08, 0.17), Color.WHITE, 8)
 	c.draw_string(police, Vector2(rect.position.x + 14.0, centre.y + 10.0), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
@@ -485,7 +670,7 @@ func _etoile_pow(c: CanvasItem, centre: Vector2, police: Font) -> void:
 
 func _construire_code() -> void:
 	var p: VBoxContainer = pages["code"]
-	p.add_child(_etiquette_aide("Dis ce code à ton ami : il le tape dans « Rejoindre un ami ». Laisse cette fenêtre ouverte, ou bats-toi contre un bot en attendant."))
+	p.add_child(_etiquette_aide("Dis ce code à ton ami : il le tape dans « Privé », puis « Rejoindre avec un code ». Laisse cette fenêtre ouverte, ou bats-toi contre un bot en attendant."))
 	etiquette_code = Label.new()
 	etiquette_code.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	etiquette_code.add_theme_font_size_override("font_size", 64)
@@ -511,7 +696,7 @@ func _construire_recherche() -> void:
 	p.add_child(_etiquette_petite(Partie.aide("Échap : annuler", "Bouton ← : annuler")))
 
 
-## 🤖 Le bouton du bot : pour celui qui héberge, et pour qui cherche une partie au hasard (la
+## 🤖 Le bouton du bot : pour celui qui héberge, et pour qui cherche une partie publique (la
 ## recherche continue pendant le combat : Reseau vit sous Partie, et ramène au salon à la liaison)
 func _rafraichir_recherche() -> void:
 	var reseau: Node = Partie.reseau
@@ -586,6 +771,7 @@ func _heberger_wifi() -> void:
 	if erreur != "":
 		_dire(erreur, ROUGE)
 		return
+	page_retour = "accueil"
 	Sons.jouer("valider")
 	_montrer_page("attente")
 
@@ -596,6 +782,7 @@ func _rejoindre_wifi() -> void:
 	if erreur != "":
 		_dire(erreur, ROUGE)
 		return
+	page_retour = "accueil"
 	Partie.regler("adresse_en_ligne", adresse) # 💾 pour la prochaine fois
 	champ_adresse.release_focus()
 	Sons.jouer("valider")
@@ -738,7 +925,11 @@ func _selectionner_visible(sens: int) -> void:
 func _rafraichir_cadres() -> void:
 	var cadres := _lignes_de_la_page()
 	for k in cadres.size():
-		cadres[k].add_theme_stylebox_override("panel", _style(k == selection))
+		var cadre: Control = cadres[k]
+		if cadre.has_meta("apparence"): # 🃏 cartes et petits boutons de l'accueil : leur propre allure
+			cadre.get_meta("apparence").call(k == selection)
+		else:
+			cadre.add_theme_stylebox_override("panel", _style(k == selection))
 
 
 ## 🧱 Entrée sur la ligne choisie
@@ -754,7 +945,7 @@ func _valider() -> void:
 ## 🧱 Le champ de texte de la page (il garde le clavier tant qu'il a le focus)
 func _champ_de_la_page() -> LineEdit:
 	match page:
-		"accueil":
+		"prive":
 			return champ_code
 		"autres":
 			return champ_adresse
@@ -952,6 +1143,7 @@ func _basculer_pret() -> void:
 
 func _sur_connecte() -> void:
 	Sons.jouer("valider")
+	page_retour = "accueil" # 🔙 (en quittant le salon, on repart de l'accueil)
 	_dire("Connecté !", VERT)
 	_montrer_page("salon")
 	_entrer_salon()
@@ -976,7 +1168,7 @@ func _sur_deconnecte(raison: String) -> void:
 	if not visible:
 		return
 	Partie.reseau.message = "" # (déjà montré ici : le menu principal n'a pas à le répéter)
-	_montrer_page("accueil")
+	_montrer_page(page_retour)
 	if raison != "":
 		_dire(raison, ROUGE)
 
@@ -986,6 +1178,7 @@ func _montrer_page(nom: String) -> void:
 	for cle in pages:
 		pages[cle].visible = cle == nom
 	selection = 0
+	titre.text = "Partie privée" if nom == "prive" else "Jouer en ligne"
 	match nom:
 		"attente":
 			# 🔑 Un code par adresse de cette machine (Wi-Fi, et Radmin / ZeroTier s'ils sont installés)
@@ -1008,7 +1201,7 @@ func _montrer_page(nom: String) -> void:
 		"pseudo":
 			champ_pseudo.text = Partie.pseudo
 			champ_pseudo.grab_focus.call_deferred()
-	if nom != "accueil" and nom != "salon":
+	if nom != "accueil" and nom != "prive" and nom != "salon":
 		message.text = ""
 	_rafraichir_cadres()
 
@@ -1040,7 +1233,7 @@ func _echap() -> void:
 	match page:
 		"accueil":
 			_fermer()
-		"autres":
+		"autres", "prive":
 			Sons.jouer("retour")
 			_montrer_page("accueil")
 		"aide":
@@ -1051,7 +1244,7 @@ func _echap() -> void:
 			# ⏳ / 🏷️ / 🛋️ Annuler l'attente, la recherche ou quitter le salon : on coupe et on revient
 			Partie.reseau.quitter("")
 			Sons.jouer("retour")
-			_montrer_page("accueil")
+			_montrer_page(page_retour)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1085,6 +1278,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_aide_vers(1)
 		elif Partie.action_pressee(event, "ui_accept"):
 			_aide_suivant()
+		else:
+			return
+	elif page == "accueil":
+		if Partie.action_pressee(event, "ui_down"):
+			_deplacer_accueil(0, 1)
+		elif Partie.action_pressee(event, "ui_up"):
+			_deplacer_accueil(0, -1)
+		elif Partie.action_pressee(event, "ui_left"):
+			_deplacer_accueil(-1, 0)
+		elif Partie.action_pressee(event, "ui_right"):
+			_deplacer_accueil(1, 0)
+		elif Partie.action_pressee(event, "ui_accept"):
+			_valider()
 		else:
 			return
 	else:
