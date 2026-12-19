@@ -532,7 +532,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false))) + int(pieces_parrainage > 0)
 	if not arcade_bilan.is_empty():
 		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
-	var hauteur_bandeau := 220.0 + float(lignes_en_plus) * 30.0
+	var hauteur_bandeau := 240.0 + float(lignes_en_plus) * 32.0 # 📐 marge : le bandeau penche, ses bords droits remontent
 	var bandeau := ColorRect.new()
 	bandeau.color = Color(couleur, 0.9)
 	bandeau.size = Vector2(ecran.x * 1.6, hauteur_bandeau)
