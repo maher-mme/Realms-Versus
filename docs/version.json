@@ -4,10 +4,10 @@
   "android": "https://maher-mme.github.io/Realms-Versus/telechargements/RealmsVersus.apk",
   "pck": "https://maher-mme.github.io/Realms-Versus/telechargements/RealmsVersus-pck.zip",
   "exe_sha256": "6a0a97f76c83458d39fa147627cff3fdcbfb00635988c326fadd29ad6de7bf6e",
-  "taille_windows": 105061206,
-  "taille_pck": 64679575,
-  "sha256_windows": "454863e37ed2393e735611590df1e3afc82f27ef71cfd46583a54d94744b1ab6",
-  "sha256_pck": "57192dd72230c547cce8becbe4f0560d9fc9ccd4077b234f9d005d2a6e5eba69",
+  "taille_windows": 105061472,
+  "taille_pck": 64679841,
+  "sha256_windows": "19782a3226381285924895df54cacb7a26bcf448a3e95c2ecdc3a3f5c8a39eb7",
+  "sha256_pck": "514b695db1b022c4fb244b1c4f70a44abaf900e57488898c9bbe6be50e8ff8b2",
   "taille_android": 95164770,
-  "sha256_android": "f3000e670f827637d445b9fbcd7552d0b4c2fe06178029543cd6fe4fada80934"
+  "sha256_android": "9c620eac01648ccc4e39fca4e6668ca127b73dc2fe27320c1d5a2c0b807599a6"
 }
