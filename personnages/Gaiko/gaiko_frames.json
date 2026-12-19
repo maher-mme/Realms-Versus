@@ -8,10 +8,10 @@
 			"fps": 14,
 			"frames": [
 				{
-					"ancre_x": 93,
+					"ancre_x": 92,
 					"ancre_y": 152,
 					"hauteur": 156,
-					"largeur": 170,
+					"largeur": 169,
 					"planche_x": 33,
 					"planche_y": 657
 				},
@@ -19,7 +19,7 @@
 					"ancre_x": 91,
 					"ancre_y": 148,
 					"hauteur": 154,
-					"largeur": 170,
+					"largeur": 169,
 					"planche_x": 269,
 					"planche_y": 661
 				},
@@ -32,7 +32,7 @@
 					"planche_y": 667
 				},
 				{
-					"ancre_x": 64,
+					"ancre_x": 65,
 					"ancre_y": 146,
 					"hauteur": 148,
 					"largeur": 141,
@@ -41,7 +41,7 @@
 				},
 				{
 					"ancre_x": 99,
-					"ancre_y": 154,
+					"ancre_y": 153,
 					"hauteur": 156,
 					"largeur": 169,
 					"planche_x": 977,
@@ -90,7 +90,7 @@
 					"planche_y": 1090
 				},
 				{
-					"ancre_x": 94,
+					"ancre_x": 95,
 					"ancre_y": 145,
 					"hauteur": 151,
 					"largeur": 170,
@@ -132,7 +132,7 @@
 					"planche_y": 1090
 				},
 				{
-					"ancre_x": 94,
+					"ancre_x": 95,
 					"ancre_y": 145,
 					"hauteur": 151,
 					"largeur": 170,
@@ -148,18 +148,18 @@
 					"planche_y": 1092
 				},
 				{
-					"ancre_x": 97,
+					"ancre_x": 96,
 					"ancre_y": 156,
 					"hauteur": 163,
-					"largeur": 170,
+					"largeur": 169,
 					"planche_x": 977,
 					"planche_y": 1090
 				},
 				{
-					"ancre_x": 95,
+					"ancre_x": 94,
 					"ancre_y": 161,
 					"hauteur": 166,
-					"largeur": 168,
+					"largeur": 167,
 					"planche_x": 1214,
 					"planche_y": 1084
 				},
@@ -177,7 +177,7 @@
 		"attaque_haut": {
 			"boucle": false,
 			"cellule_hauteur": 166,
-			"cellule_largeur": 187,
+			"cellule_largeur": 186,
 			"fichier": "res://personnages/Gaiko/frames/attaque_haut.png",
 			"fps": 12,
 			"frames": [
@@ -194,12 +194,12 @@
 					"ancre_y": 156,
 					"hauteur": 157,
 					"largeur": 177,
-					"planche_x": 266,
+					"planche_x": 265,
 					"planche_y": 877
 				},
 				{
 					"ancre_x": 101,
-					"ancre_y": 156,
+					"ancre_y": 155,
 					"hauteur": 158,
 					"largeur": 165,
 					"planche_x": 507,
@@ -214,11 +214,11 @@
 					"planche_y": 882
 				},
 				{
-					"ancre_x": 100,
+					"ancre_x": 99,
 					"ancre_y": 149,
 					"hauteur": 153,
-					"largeur": 183,
-					"planche_x": 970,
+					"largeur": 182,
+					"planche_x": 971,
 					"planche_y": 888
 				},
 				{
@@ -243,32 +243,32 @@
 		"atterrissage": {
 			"boucle": false,
 			"cellule_hauteur": 119,
-			"cellule_largeur": 132,
+			"cellule_largeur": 136,
 			"fichier": "res://personnages/Gaiko/frames/atterrissage.png",
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 79,
+					"ancre_x": 80,
 					"ancre_y": 102,
 					"hauteur": 113,
-					"largeur": 128,
-					"planche_x": 998,
+					"largeur": 132,
+					"planche_x": 996,
 					"planche_y": 491
 				},
 				{
-					"ancre_x": 76,
+					"ancre_x": 78,
 					"ancre_y": 103,
 					"hauteur": 112,
-					"largeur": 126,
-					"planche_x": 1235,
+					"largeur": 129,
+					"planche_x": 1233,
 					"planche_y": 492
 				},
 				{
-					"ancre_x": 79,
+					"ancre_x": 80,
 					"ancre_y": 111,
 					"hauteur": 115,
-					"largeur": 121,
-					"planche_x": 1473,
+					"largeur": 125,
+					"planche_x": 1471,
 					"planche_y": 492
 				}
 			],
@@ -277,32 +277,32 @@
 		"chute": {
 			"boucle": false,
 			"cellule_hauteur": 113,
-			"cellule_largeur": 135,
+			"cellule_largeur": 139,
 			"fichier": "res://personnages/Gaiko/frames/chute.png",
 			"fps": 8,
 			"frames": [
 				{
-					"ancre_x": 73,
+					"ancre_x": 75,
 					"ancre_y": 92,
 					"hauteur": 101,
-					"largeur": 128,
-					"planche_x": 998,
+					"largeur": 132,
+					"planche_x": 996,
 					"planche_y": 338
 				},
 				{
-					"ancre_x": 71,
+					"ancre_x": 73,
 					"ancre_y": 98,
 					"hauteur": 106,
-					"largeur": 123,
-					"planche_x": 1236,
+					"largeur": 127,
+					"planche_x": 1234,
 					"planche_y": 336
 				},
 				{
-					"ancre_x": 80,
-					"ancre_y": 98,
+					"ancre_x": 82,
+					"ancre_y": 97,
 					"hauteur": 109,
-					"largeur": 131,
-					"planche_x": 1468,
+					"largeur": 135,
+					"planche_x": 1466,
 					"planche_y": 342
 				}
 			],
@@ -310,107 +310,107 @@
 		},
 		"course": {
 			"boucle": true,
-			"cellule_hauteur": 116,
-			"cellule_largeur": 140,
+			"cellule_hauteur": 117,
+			"cellule_largeur": 144,
 			"fichier": "res://personnages/Gaiko/frames/course.png",
 			"fps": 7,
 			"frames": [
 				{
-					"ancre_x": 80,
+					"ancre_x": 82,
 					"ancre_y": 92,
 					"hauteur": 104,
-					"largeur": 136,
-					"planche_x": 50,
+					"largeur": 140,
+					"planche_x": 48,
 					"planche_y": 178
 				},
 				{
-					"ancre_x": 66,
-					"ancre_y": 90,
+					"ancre_x": 68,
+					"ancre_y": 89,
 					"hauteur": 105,
-					"largeur": 118,
-					"planche_x": 295,
+					"largeur": 122,
+					"planche_x": 293,
 					"planche_y": 182
 				},
 				{
-					"ancre_x": 77,
+					"ancre_x": 79,
 					"ancre_y": 94,
 					"hauteur": 107,
-					"largeur": 131,
-					"planche_x": 524,
+					"largeur": 135,
+					"planche_x": 522,
 					"planche_y": 181
 				},
 				{
-					"ancre_x": 78,
+					"ancre_x": 80,
 					"ancre_y": 94,
-					"hauteur": 112,
-					"largeur": 132,
-					"planche_x": 760,
-					"planche_y": 181
+					"hauteur": 113,
+					"largeur": 136,
+					"planche_x": 758,
+					"planche_y": 180
 				},
 				{
-					"ancre_x": 78,
-					"ancre_y": 88,
+					"ancre_x": 80,
+					"ancre_y": 87,
 					"hauteur": 103,
-					"largeur": 132,
-					"planche_x": 996,
+					"largeur": 136,
+					"planche_x": 994,
 					"planche_y": 191
 				},
 				{
-					"ancre_x": 68,
+					"ancre_x": 70,
 					"ancre_y": 91,
 					"hauteur": 105,
-					"largeur": 123,
-					"planche_x": 1236,
+					"largeur": 127,
+					"planche_x": 1234,
 					"planche_y": 193
 				},
 				{
-					"ancre_x": 72,
+					"ancre_x": 74,
 					"ancre_y": 92,
-					"hauteur": 103,
-					"largeur": 123,
-					"planche_x": 1472,
-					"planche_y": 196
+					"hauteur": 104,
+					"largeur": 127,
+					"planche_x": 1470,
+					"planche_y": 195
 				}
 			],
 			"planche": "Gaiko_planche_v2.png"
 		},
 		"ejection": {
 			"boucle": false,
-			"cellule_hauteur": 120,
-			"cellule_largeur": 140,
+			"cellule_hauteur": 121,
+			"cellule_largeur": 144,
 			"fichier": "res://personnages/Gaiko/frames/ejection.png",
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 84,
-					"ancre_y": 114,
-					"hauteur": 116,
-					"largeur": 136,
-					"planche_x": 50,
-					"planche_y": 477
+					"ancre_x": 85,
+					"ancre_y": 115,
+					"hauteur": 117,
+					"largeur": 140,
+					"planche_x": 48,
+					"planche_y": 476
 				},
 				{
-					"ancre_x": 78,
-					"ancre_y": 102,
-					"hauteur": 109,
-					"largeur": 127,
-					"planche_x": 290,
-					"planche_y": 486
+					"ancre_x": 79,
+					"ancre_y": 103,
+					"hauteur": 110,
+					"largeur": 131,
+					"planche_x": 288,
+					"planche_y": 485
 				},
 				{
-					"ancre_x": 81,
+					"ancre_x": 82,
 					"ancre_y": 106,
 					"hauteur": 113,
-					"largeur": 129,
-					"planche_x": 525,
+					"largeur": 133,
+					"planche_x": 523,
 					"planche_y": 483
 				},
 				{
-					"ancre_x": 68,
+					"ancre_x": 70,
 					"ancre_y": 103,
 					"hauteur": 111,
-					"largeur": 122,
-					"planche_x": 765,
+					"largeur": 126,
+					"planche_x": 763,
 					"planche_y": 484
 				}
 			],
@@ -453,64 +453,64 @@
 		"repos": {
 			"boucle": true,
 			"cellule_hauteur": 138,
-			"cellule_largeur": 129,
+			"cellule_largeur": 133,
 			"fichier": "res://personnages/Gaiko/frames/repos.png",
 			"fps": 5,
 			"frames": [
 				{
+					"ancre_x": 83,
+					"ancre_y": 131,
+					"hauteur": 134,
+					"largeur": 127,
+					"planche_x": 54,
+					"planche_y": 19
+				},
+				{
 					"ancre_x": 82,
 					"ancre_y": 131,
 					"hauteur": 134,
-					"largeur": 122,
-					"planche_x": 57,
+					"largeur": 124,
+					"planche_x": 292,
 					"planche_y": 19
 				},
 				{
 					"ancre_x": 81,
 					"ancre_y": 131,
 					"hauteur": 134,
-					"largeur": 120,
-					"planche_x": 294,
+					"largeur": 122,
+					"planche_x": 529,
 					"planche_y": 19
 				},
 				{
-					"ancre_x": 80,
-					"ancre_y": 131,
+					"ancre_x": 81,
+					"ancre_y": 130,
 					"hauteur": 134,
-					"largeur": 119,
-					"planche_x": 530,
+					"largeur": 121,
+					"planche_x": 765,
 					"planche_y": 19
 				},
 				{
-					"ancre_x": 80,
-					"ancre_y": 129,
+					"ancre_x": 86,
+					"ancre_y": 128,
 					"hauteur": 133,
-					"largeur": 120,
-					"planche_x": 766,
+					"largeur": 127,
+					"planche_x": 998,
 					"planche_y": 20
 				},
 				{
 					"ancre_x": 85,
-					"ancre_y": 128,
-					"hauteur": 133,
-					"largeur": 123,
-					"planche_x": 1000,
-					"planche_y": 20
-				},
-				{
-					"ancre_x": 84,
 					"ancre_y": 129,
 					"hauteur": 134,
-					"largeur": 123,
-					"planche_x": 1236,
+					"largeur": 127,
+					"planche_x": 1234,
 					"planche_y": 20
 				},
 				{
-					"ancre_x": 84,
+					"ancre_x": 85,
 					"ancre_y": 127,
 					"hauteur": 132,
-					"largeur": 125,
-					"planche_x": 1471,
+					"largeur": 129,
+					"planche_x": 1469,
 					"planche_y": 22
 				}
 			],
@@ -518,41 +518,41 @@
 		},
 		"saut": {
 			"boucle": false,
-			"cellule_hauteur": 119,
-			"cellule_largeur": 140,
+			"cellule_hauteur": 120,
+			"cellule_largeur": 144,
 			"fichier": "res://personnages/Gaiko/frames/saut.png",
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 84,
-					"ancre_y": 102,
-					"hauteur": 115,
-					"largeur": 136,
-					"planche_x": 50,
-					"planche_y": 322
+					"ancre_x": 86,
+					"ancre_y": 103,
+					"hauteur": 116,
+					"largeur": 140,
+					"planche_x": 48,
+					"planche_y": 321
 				},
 				{
-					"ancre_x": 83,
-					"ancre_y": 97,
+					"ancre_x": 84,
+					"ancre_y": 96,
 					"hauteur": 111,
-					"largeur": 136,
-					"planche_x": 286,
+					"largeur": 140,
+					"planche_x": 284,
 					"planche_y": 330
 				},
 				{
-					"ancre_x": 77,
+					"ancre_x": 78,
 					"ancre_y": 96,
 					"hauteur": 107,
-					"largeur": 130,
-					"planche_x": 525,
+					"largeur": 134,
+					"planche_x": 523,
 					"planche_y": 327
 				},
 				{
-					"ancre_x": 75,
-					"ancre_y": 96,
+					"ancre_x": 77,
+					"ancre_y": 94,
 					"hauteur": 106,
-					"largeur": 129,
-					"planche_x": 761,
+					"largeur": 133,
+					"planche_x": 759,
 					"planche_y": 331
 				}
 			],
@@ -567,11 +567,11 @@
 			"frames": [
 				{
 					"ancre_x": 89,
-					"ancre_y": 128,
-					"hauteur": 130,
+					"ancre_y": 129,
+					"hauteur": 131,
 					"largeur": 159,
 					"planche_x": 58,
-					"planche_y": 1849
+					"planche_y": 1848
 				},
 				{
 					"ancre_x": 88,
@@ -583,11 +583,11 @@
 				},
 				{
 					"ancre_x": 88,
-					"ancre_y": 134,
-					"hauteur": 140,
+					"ancre_y": 135,
+					"hauteur": 141,
 					"largeur": 174,
 					"planche_x": 600,
-					"planche_y": 1841
+					"planche_y": 1840
 				},
 				{
 					"ancre_x": 93,
@@ -624,10 +624,10 @@
 			"fps": 12,
 			"frames": [
 				{
-					"ancre_x": 83,
+					"ancre_x": 82,
 					"ancre_y": 147,
 					"hauteur": 157,
-					"largeur": 164,
+					"largeur": 163,
 					"planche_x": 36,
 					"planche_y": 1296
 				},
@@ -656,8 +656,8 @@
 					"planche_y": 1308
 				},
 				{
-					"ancre_x": 98,
-					"ancre_y": 165,
+					"ancre_x": 99,
+					"ancre_y": 164,
 					"hauteur": 172,
 					"largeur": 178,
 					"planche_x": 973,
@@ -675,7 +675,7 @@
 					"ancre_x": 92,
 					"ancre_y": 141,
 					"hauteur": 147,
-					"largeur": 158,
+					"largeur": 157,
 					"planche_x": 1455,
 					"planche_y": 1316
 				}
@@ -690,12 +690,12 @@
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 81,
-					"ancre_y": 103,
-					"hauteur": 112,
+					"ancre_x": 82,
+					"ancre_y": 104,
+					"hauteur": 113,
 					"largeur": 172,
 					"planche_x": 32,
-					"planche_y": 1495
+					"planche_y": 1494
 				},
 				{
 					"ancre_x": 78,
@@ -706,7 +706,7 @@
 					"planche_y": 1497
 				},
 				{
-					"ancre_x": 69,
+					"ancre_x": 70,
 					"ancre_y": 97,
 					"hauteur": 111,
 					"largeur": 159,
@@ -714,16 +714,16 @@
 					"planche_y": 1496
 				},
 				{
-					"ancre_x": 57,
-					"ancre_y": 93,
+					"ancre_x": 59,
+					"ancre_y": 87,
 					"hauteur": 106,
-					"largeur": 108,
-					"planche_x": 772,
+					"largeur": 112,
+					"planche_x": 770,
 					"planche_y": 1498
 				},
 				{
 					"ancre_x": 96,
-					"ancre_y": 100,
+					"ancre_y": 99,
 					"hauteur": 117,
 					"largeur": 185,
 					"planche_x": 1205,
@@ -783,11 +783,11 @@
 				},
 				{
 					"ancre_x": 58,
-					"ancre_y": 117,
-					"hauteur": 118,
+					"ancre_y": 118,
+					"hauteur": 119,
 					"largeur": 110,
 					"planche_x": 299,
-					"planche_y": 2057
+					"planche_y": 2056
 				},
 				{
 					"ancre_x": 52,
@@ -822,7 +822,7 @@
 					"planche_y": 2025
 				},
 				{
-					"ancre_x": 98,
+					"ancre_x": 99,
 					"ancre_y": 126,
 					"hauteur": 166,
 					"largeur": 196,
@@ -837,7 +837,7 @@
 		"ancre_x": 139,
 		"ancre_y": 169,
 		"hauteur": 209,
-		"largeur": 237
+		"largeur": 236
 	},
 	"marge_cellule": 2
 }

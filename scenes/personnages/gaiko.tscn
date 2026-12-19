@@ -4,7 +4,7 @@
 [ext_resource type="SpriteFrames" path="res://personnages/Gaiko/gaiko.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="Corps"]
-size = Vector2(119, 146)
+size = Vector2(124, 146)
 
 [node name="Gaiko" type="CharacterBody2D" groups=["joueurs"]]
 collision_mask = 3
