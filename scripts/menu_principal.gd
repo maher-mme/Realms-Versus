@@ -1,6 +1,6 @@
 extends Node
 ## 🏠 Menu principal : quatre gros boutons (Jouer, Boutique, Stats, Paramètres) et, tout en
-## bas, un petit Tutoriel pour le refaire. « Jouer » ouvre un sous-menu à sa place : Jouer en
+## bas, un petit Tutoriel pour le refaire et « Inviter un ami » (scripts/panneau_inviter.gd). « Jouer » ouvre un sous-menu à sa place : Jouer en
 ## local, Arcade, Jouer en ligne. « Signaler un problème » et « Du même créateur » (l'image de
 ## Cuberra Isles, qui ouvre sa page) vivent dans les Paramètres (voir scripts/parametres.gd).
 ## En haut à gauche, la carte « Quoi de neuf » (scripts/nouveautes.gd) fait tourner les nouveautés
@@ -14,14 +14,15 @@ const ACCENT := Color("f2c14e")
 ## 🏠 Le jeu d'où viennent les combattants, et son image dans le dossier autre_jeu
 const LIEN_AUTRE_JEU := "https://maher-mme.github.io/cuberra-isles/"
 const IMAGE_AUTRE_JEU := "res://interface/cuberra_isles.png"
-## 🏠 [texte, action, emplacement] dans l'ordre de navigation : liste (le menu), bas (le petit
-## bouton du bas) ou sous (le sous-menu « Jouer », qui remplace la liste)
+## 🏠 [texte, action, emplacement] dans l'ordre de navigation : liste (le menu), bas (les petits
+## boutons du bas, côte à côte) ou sous (le sous-menu « Jouer », qui remplace la liste)
 const ENTREES := [
 	["Jouer", "jouer", "liste"],
 	["Boutique", "boutique", "liste"],
 	["Stats", "stats", "liste"],
 	["Paramètres", "parametres", "liste"],
 	["Tutoriel", "tutoriel", "bas"],
+	["Inviter un ami", "inviter", "bas"],
 	["Nouveautés", "nouveautes", "carte"],
 	["Ligues", "ligues", "carte"],
 	["Jouer en local", "local", "sous"],
@@ -33,6 +34,7 @@ const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/arcade.gd")
 const SCRIPT_STATS := preload("res://scripts/panneau_stats.gd")
 const SCRIPT_LIGUES := preload("res://scripts/panneau_ligues.gd")
+const SCRIPT_INVITER := preload("res://scripts/panneau_inviter.gd")
 const ECUSSON := preload("res://scripts/ecusson_ligue.gd")
 const SCRIPT_NOUVEAUTES := preload("res://scripts/nouveautes.gd")
 ## 🏠 Taille de police et largeur des boutons selon l'emplacement
@@ -66,6 +68,7 @@ var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/boutique.gd
 var panneau_en_ligne: PanelContainer = null ## 🌐 voir en_ligne/en_ligne.gd
 var panneau_arcade: PanelContainer = null ## 🕹️ voir scripts/arcade.gd
 var panneau_ligues: PanelContainer = null ## 🏆 voir scripts/panneau_ligues.gd
+var panneau_inviter: PanelContainer = null ## 🤝 voir scripts/panneau_inviter.gd
 var carte_ligue: PanelContainer = null ## 🏆 la carte en haut à droite : écusson, ligue, points
 var texte_ligue: Label = null
 var sous_texte_ligue: Label = null
@@ -83,7 +86,13 @@ func _ready() -> void:
 		return
 	Partie.jouer_musique_menu() # 🎵 musique/menu.mp3, commune au menu principal et à la sélection
 	_construire_sous_menu()
-	var parents := {"liste": liste, "bas": bas, "sous": sous_menu}
+	# 🏠 Les petits boutons du bas (Tutoriel, Inviter un ami) tiennent côte à côte
+	var rangee_bas := HBoxContainer.new()
+	rangee_bas.name = "Rangee"
+	rangee_bas.alignment = BoxContainer.ALIGNMENT_CENTER
+	rangee_bas.add_theme_constant_override("separation", 18)
+	bas.add_child(rangee_bas)
+	var parents := {"liste": liste, "bas": rangee_bas, "sous": sous_menu}
 	for i in ENTREES.size():
 		if ENTREES[i][2] == "carte":
 			boutons.append(_carte_nouveautes(i) if ENTREES[i][1] == "nouveautes" else _carte_ligue(i))
@@ -112,6 +121,7 @@ func _ready() -> void:
 	_construire_en_ligne()
 	_construire_arcade()
 	_construire_ligues()
+	_construire_inviter()
 	_construire_stats()
 	_construire_nouveautes()
 	_styliser_titre()
@@ -207,6 +217,14 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(-r * 0.55, -r * 0.1), centre + Vector2(r * 0.55, -r * 0.1), centre + Vector2(r * 0.45, r * 0.7), centre + Vector2(-r * 0.45, r * 0.7)]), couleur)
 			c.draw_line(centre + Vector2(r * 1.05, -r * 0.35), centre + Vector2(r * 1.05, r * 0.5), couleur, t * 0.06, true)
 			c.draw_circle(centre + Vector2(r * 1.05, r * 0.55), t * 0.07, couleur)
+		"inviter":
+			# 🤝 Un ami de plus : une tête, un buste, et un « + » à côté
+			var x: float = centre.x - r * 0.38
+			c.draw_circle(Vector2(x, centre.y - r * 0.42), r * 0.4, couleur)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(x - r * 0.62, centre.y + r), Vector2(x + r * 0.62, centre.y + r), Vector2(x + r * 0.48, centre.y + r * 0.12), Vector2(x - r * 0.48, centre.y + r * 0.12)]), couleur)
+			var plus := centre + Vector2(r * 0.72, -r * 0.3)
+			c.draw_line(plus + Vector2(-r * 0.36, 0.0), plus + Vector2(r * 0.36, 0.0), couleur, t * 0.11)
+			c.draw_line(plus + Vector2(0.0, -r * 0.36), plus + Vector2(0.0, r * 0.36), couleur, t * 0.11)
 
 
 ## 🏠 Le sous-menu « Jouer » : même place que la liste, un petit titre au-dessus de ses boutons
@@ -646,6 +664,34 @@ func _fermer_ligues() -> void:
 	_rafraichir_pieces()
 
 
+## 🤝 Panneau « Inviter un ami » (scripts/panneau_inviter.gd) : le lien du joueur, ses amis invités
+func _construire_inviter() -> void:
+	panneau_inviter = SCRIPT_INVITER.new()
+	panneau_inviter.name = "Inviter"
+	panneau_inviter.visible = false
+	panneau_inviter.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	panneau_inviter.set_anchors_preset(Control.PRESET_CENTER)
+	panneau_inviter.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panneau_inviter.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(panneau_inviter)
+	panneau_inviter.ferme.connect(_fermer_inviter)
+	# 🏷️ Pas encore de pseudo : « Jouer en ligne » s'ouvre à la place, il le demande tout de suite
+	panneau_inviter.demande_pseudo.connect(func() -> void:
+		panneau_inviter.visible = false
+		_ouvrir_en_ligne()
+	)
+
+
+func _ouvrir_inviter() -> void:
+	_montrer_menu(false)
+	panneau_inviter.ouvrir()
+
+
+func _fermer_inviter() -> void:
+	panneau_inviter.visible = false
+	_montrer_menu(true)
+
+
 ## 🏆 Sur le podium de la semaine passée : une plaque tout en haut, au-dessus du titre, quelques secondes
 func _annoncer_podium() -> void:
 	var annonce: Dictionary = Partie.classement.annonce
@@ -816,6 +862,14 @@ func _bouton(texte: String, index: int, parent: Node, emplacement: String) -> Pa
 	rangee.add_child(etiquette)
 	bouton.set_meta("etiquette", etiquette)
 	bouton.set_meta("icone", icone)
+	if ENTREES[index][1] == "inviter":
+		# 🪙 Ce qu'on y gagne, dit dès le menu : « +50 » et une pièce
+		var prime: HBoxContainer = SCRIPT_BOUTIQUE.ligne_pieces("+%d" % Partie.PIECES_PARRAINAGE, 18, ACCENT)
+		prime.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var piece: Control = prime.get_meta("icone")
+		piece.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rangee.add_child(prime)
+		bouton.set_meta("prime", prime.get_meta("etiquette"))
 	bouton.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_selectionner(index)
@@ -856,6 +910,9 @@ func _selectionner(index: int) -> void:
 			boutons[k].scale = Vector2.ONE
 		var etiquette: Label = boutons[k].get_meta("etiquette")
 		etiquette.add_theme_color_override("font_color", Color(0.1, 0.08, 0.14) if actif and ENTREES[k][2] != "carte" else Color.WHITE)
+		if boutons[k].has_meta("prime"):
+			var prime: Label = boutons[k].get_meta("prime")
+			prime.add_theme_color_override("font_color", Color(0.1, 0.08, 0.14) if actif else ACCENT)
 		var icone: Control = boutons[k].get_meta("icone")
 		icone.set_meta("actif", actif)
 		icone.queue_redraw()
@@ -864,11 +921,11 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (ecran_stats != null and ecran_stats.visible):
+	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible):
 		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne, arcade) qui écoute
 	if autre_jeu_ouvert:
 		if Partie.action_pressee(event, "ui_cancel"):
@@ -911,6 +968,8 @@ func _valider() -> void:
 			_ouvrir_nouveautes()
 		"ligues":
 			_ouvrir_ligues()
+		"inviter":
+			_ouvrir_inviter()
 		"boutique":
 			_ouvrir_boutique()
 		"en_ligne":

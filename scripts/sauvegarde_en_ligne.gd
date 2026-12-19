@@ -18,7 +18,8 @@ const SCRIPT_CLASSEMENT := preload("res://en_ligne/classement.gd")
 const DELAI_ENVOI := 3.0 ## s après le dernier enregistrement local
 const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos", "tutoriel_fait", "defis_date", "matchs_du_jour", "defis", "pseudo", "pseudo_reserve",
 	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine", # 🏅 progression et Arcade (depuis la 1.13)
-	"ligue_semaine"] # 🏆 classement de la semaine (depuis la 1.37)
+	"ligue_semaine", # 🏆 classement de la semaine (depuis la 1.37)
+	"parrain", "parrain_recompense", "filleuls"] # 🤝 parrainage (depuis la 1.42)
 ## 🗓️ Ces champs changent tout seuls chaque jour : ils sont envoyés, mais ne rendent pas notre partie « plus récente »
 const CHAMPS_DU_JOUR := ["defis_date", "matchs_du_jour", "defis", "defi_semaine", "ligue_semaine"]
 const DELAI_REESSAI := 30.0 ## s avant un nouvel essai quand la base ne répond pas
@@ -333,7 +334,12 @@ func _depaqueter(p: Dictionary) -> void:
 				if valeur is Dictionary:
 					# 🔐 Points et jeton d'ici ne sont pas perdus : sans le bon jeton, la base refuse mon score
 					Partie.ligue_semaine = SCRIPT_CLASSEMENT.reunir(Partie.ligue_semaine, valeur) if meme_joueur else valeur
-			"tutoriel_fait", "pseudo_reserve":
+			"filleuls":
+				if valeur is Array:
+					for cle in valeur: # 🤝 réunis : un ami déjà payé ne repaie jamais
+						if not Partie.filleuls.has(String(cle)):
+							Partie.filleuls.append(String(cle))
+			"tutoriel_fait", "pseudo_reserve", "parrain_recompense":
 				Partie.set(champ, bool(valeur) or bool(Partie.get(champ)))
 			"stats_persos":
 				if valeur is Dictionary:

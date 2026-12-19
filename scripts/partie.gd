@@ -180,6 +180,9 @@ var adresse_en_ligne := "" ## 🌐 dernière adresse rejointe (enregistrée)
 var pseudo := "" ## 🏷️ demandé une fois à la première ouverture du jeu en ligne, affiché au-dessus de toi
 var pseudo_reserve := false ## 🏷️ le pseudo est enregistré dans la base (unique entre tous les joueurs)
 var aide_en_ligne_vue := false ## 🌐 le diaporama « comment ça marche » a été montré une fois
+var parrain := "" ## 🤝 pseudo de l'ami qui m'a invité ("" : personne)
+var parrain_recompense := false ## 🤝 le premier match en ligne avec mon parrain a déjà rapporté ses pièces
+var filleuls: Array = [] ## 🤝 clés des pseudos des amis invités qui m'ont déjà rapporté des pièces
 ## 🎮 Actions du joueur 1 modifiables dans Paramètres > Commandes, et leur nom
 const ACTIONS_JOUEUR := [["p1_gauche", "Gauche"], ["p1_droite", "Droite"], ["p1_haut", "Haut"], ["p1_bas", "Bas"], ["p1_saut", "Saut"], ["p1_attaque", "Attaque"], ["p1_special", "Spécial"], ["p1_ultime", "Ultime"], ["p1_garde", "Garde"]]
 ## 🎮 Manette par défaut : stick gauche et croix pour les directions, A saut, X attaque,
@@ -253,6 +256,7 @@ func _ready() -> void:
 	elif lecture_ratee:
 		tutoriel_fait = true # 🛟 (ce joueur a déjà une sauvegarde : pas de tutoriel en attendant qu'elle se débloque)
 		_reessayer_lecture()
+	_parrain_du_lien()
 	# 🛒 Un humain ne joue qu'un combattant débloqué (les bots, eux, peuvent tout jouer)
 	if not est_debloque(joueur1):
 		joueur1 = GRATUITS[0]
@@ -413,6 +417,10 @@ func _prendre_reglages(reglages: ConfigFile) -> void:
 	pseudo = String(reglages.get_value("reseau", "pseudo", "")).substr(0, 12)
 	pseudo_reserve = bool(reglages.get_value("reseau", "pseudo_reserve", false))
 	aide_en_ligne_vue = bool(reglages.get_value("reseau", "aide_vue", false))
+	parrain = String(reglages.get_value("parrainage", "parrain", "")).substr(0, 12)
+	parrain_recompense = bool(reglages.get_value("parrainage", "recompense", false))
+	var json_filleuls: Variant = JSON.parse_string(String(reglages.get_value("parrainage", "filleuls", "[]")))
+	filleuls = json_filleuls if json_filleuls is Array else []
 	var json_debloques: Variant = JSON.parse_string(String(reglages.get_value("progression", "debloques", "[]")))
 	if json_debloques is Array:
 		debloques.assign(json_debloques)
@@ -613,6 +621,9 @@ func _sauver_reglages() -> void:
 	reglages.set_value("reseau", "pseudo", pseudo)
 	reglages.set_value("reseau", "pseudo_reserve", pseudo_reserve)
 	reglages.set_value("reseau", "aide_vue", aide_en_ligne_vue)
+	reglages.set_value("parrainage", "parrain", parrain)
+	reglages.set_value("parrainage", "recompense", parrain_recompense)
+	reglages.set_value("parrainage", "filleuls", JSON.stringify(filleuls))
 	reglages.set_value("progression", "debloques", JSON.stringify(debloques))
 	for b in choix_bots.size():
 		reglages.set_value("partie", "choix_bot_%d" % (b + 1), choix_bots[b])
@@ -698,6 +709,64 @@ func calculer_gain(victoire: bool) -> int:
 func gagner_pieces(n: int) -> void:
 	pieces += maxi(n, 0)
 	_sauver_reglages()
+
+
+# 🤝 --- Inviter un ami (parrainage) ------------------------------------------------------
+# 🤝 L'ami ouvre mon lien (ou tape mon pseudo) : je deviens son parrain. À notre premier match en
+# ligne ensemble, chacun gagne PIECES_PARRAINAGE. Il faut vraiment jouer ensemble : impossible
+# de se parrainer seul, et un parrain est payé pour MAX_FILLEULS amis au plus.
+
+const PIECES_PARRAINAGE := 50
+const MAX_FILLEULS := 10
+const SITE_JEU := "https://maher-mme.github.io/Realms-Versus/"
+
+
+## 🤝 Le lien à donner à un ami ("" tant que je n'ai pas de pseudo réservé)
+func lien_invitation() -> String:
+	if pseudo == "" or not pseudo_reserve:
+		return ""
+	return SITE_JEU + "?ami=" + pseudo.uri_encode()
+
+
+## 🤝 Note l'ami qui m'a invité ; renvoie "" si c'est fait, sinon la raison du refus
+func definir_parrain(nom: String) -> String:
+	var propre := nom.strip_edges().substr(0, 12)
+	var cle: String = reseau.cle_pseudo(propre)
+	if cle.length() < 2:
+		return "Tape le pseudo de l'ami qui t'a invité"
+	if parrain != "":
+		return "Tu as déjà été invité par %s" % parrain
+	if pseudo != "" and cle == reseau.cle_pseudo(pseudo):
+		return "Tu ne peux pas t'inviter toi-même"
+	parrain = propre
+	_sauver_reglages()
+	return ""
+
+
+## 🤝 Jeu web ouvert par un lien d'invitation (…/jeu/?ami=Pseudo) : l'ami devient mon parrain
+func _parrain_du_lien() -> void:
+	if not OS.has_feature("web") or parrain != "":
+		return
+	var ami := String(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('ami') || ''", true))
+	if ami != "":
+		definir_parrain(ami.uri_decode())
+
+
+## 🤝 Fin d'un match en ligne contre ce joueur : pièces de parrainage gagnées (0 le plus souvent)
+func recompense_parrainage(pseudo_adversaire: String, parrain_adversaire: String) -> int:
+	var cle_adversaire: String = reseau.cle_pseudo(pseudo_adversaire)
+	if cle_adversaire.length() < 2 or pseudo == "":
+		return 0
+	var gain := 0
+	if parrain != "" and not parrain_recompense and reseau.cle_pseudo(parrain) == cle_adversaire:
+		parrain_recompense = true # 🤝 je joue enfin avec l'ami qui m'a invité
+		gain += PIECES_PARRAINAGE
+	if reseau.cle_pseudo(parrain_adversaire) == reseau.cle_pseudo(pseudo) and not filleuls.has(cle_adversaire) and filleuls.size() < MAX_FILLEULS:
+		filleuls.append(cle_adversaire) # 🤝 un ami que j'ai invité joue avec moi
+		gain += PIECES_PARRAINAGE
+	if gain > 0:
+		gagner_pieces(gain)
+	return gain
 
 
 # 🗓️ --- Défis du jour --------------------------------------------------------------------

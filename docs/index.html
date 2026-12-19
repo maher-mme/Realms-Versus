@@ -362,7 +362,10 @@
       a.download = "RealmsVersus-" + LIENS.version + ".apk";
     }
   }
-  brancher("bouton-web", "lien-web", LIENS.web, "Bientôt");
+  // 🤝 Lien d'invitation (?ami=Pseudo) : transmis au jeu web, qui note l'ami comme parrain
+  var ami = new URLSearchParams(window.location.search).get("ami");
+  var lienWeb = (LIENS.web && ami) ? LIENS.web + "?ami=" + encodeURIComponent(ami.slice(0, 12)) : LIENS.web;
+  brancher("bouton-web", "lien-web", lienWeb, "Bientôt");
   if (!LIENS.web) {
     document.getElementById("sous-titre-web").textContent = "bientôt";
     document.getElementById("note-web").hidden = false;

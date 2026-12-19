@@ -28,6 +28,7 @@ var gain_xp := 0 ## 🏆 points de ligue gagnés à ce match
 var nouveau_palier := 0 ## 🏆 division ou ligue atteinte à ce match (0 sinon)
 var pieces_ligue := 0 ## 🪙 pièces données par une nouvelle ligue
 var nouveau_rang := {} ## 🏅 rang gagné avec ce combattant à ce match ({} sinon)
+var pieces_parrainage := 0 ## 🤝 pièces du premier match en ligne avec un ami invité (ou son parrain)
 var texte_rang := "" ## 🏅 progression de rang du joueur 1 après ce match ("" si non compté)
 var defi_semaine := {} ## 📅 {reussi, texte, niveau} si le défi de la semaine vient d'être réussi
 var arcade_bilan := {} ## 🕹️ voir Partie.arcade_resultat ({} hors Arcade)
@@ -447,6 +448,11 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 			# 🪙 Une nouvelle ligue rapporte des pièces (déjà données par Partie.gagner_xp)
 			pieces_ligue = Partie.Ligues.pieces_promotion(palier_avant, Partie.palier())
 			gain_pieces += pieces_ligue
+			# 🤝 Premier match en ligne avec l'ami qu'on a invité (ou qui nous a invités)
+			if Partie.en_ligne:
+				var autre := 1 - Partie.indice_local()
+				pieces_parrainage = Partie.recompense_parrainage(Partie.reseau.pseudo_de(autre), Partie.reseau.parrain_de(autre))
+				gain_pieces += pieces_parrainage
 	get_tree().paused = true
 	# 🏆 La caméra s'avance sur le gagnant (sauf match nul, ou secousses coupées dans les paramètres)
 	var camera := get_viewport().get_camera_2d()
@@ -523,7 +529,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		couleur = COULEURS_EQUIPES.get(gagnant.equipe, couleur)
 	# 📊 Lignes en plus sous le nom (pièces, défis, points, ligue, rang, semaine, Arcade) : le
 	# bandeau s'épaissit pour qu'elles restent dessus au lieu de déborder sur le décor
-	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false)))
+	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false))) + int(pieces_parrainage > 0)
 	if not arcade_bilan.is_empty():
 		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
 	var hauteur_bandeau := 220.0 + float(lignes_en_plus) * 30.0
@@ -638,6 +644,8 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		_ligne_resultat(colonne, "Rang %s avec %s !" % [String(nouveau_rang["nom"]), premier.nom_affiche()], 22, couleur_rang)
 	if texte_rang != "":
 		_ligne_resultat(colonne, texte_rang, 19, Color(0.85, 0.85, 0.9))
+	if pieces_parrainage > 0:
+		_ligne_resultat(colonne, "Premier match entre amis invités : +%d pièces" % pieces_parrainage, 19, Color("8fe3a8"))
 	if bool(defi_semaine.get("reussi", false)):
 		_ligne_resultat(colonne, "Défi de la semaine réussi : %s  (+%d pièces, +%d points, 1 étoile)" % [String(defi_semaine["texte"]), Partie.PIECES_DEFI_SEMAINE, Partie.XP_DEFI_SEMAINE], 19, Color("ffd36b"))
 	if not arcade_bilan.is_empty():
