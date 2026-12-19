@@ -18,6 +18,8 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.42", "titre": "Un ami, un lien, 50 pièces", "texte": "Nouveau bouton « Inviter un ami » dans le menu : donne ton lien ou ton pseudo à un ami, et à votre premier match en ligne ensemble, vous gagnez 50 pièces chacun. Jusqu'à 10 amis !", "dessin": "inviter"},
+	{"version": "1.42", "titre": "Privé ou public ? À toi de choisir", "texte": "« Jouer en ligne » tient en deux grandes cartes : Privé, pour créer une partie avec un ami ou le rejoindre avec son code, et Public, pour affronter n'importe qui. L'aide et les autres façons de jouer attendent en petits boutons dessous.", "dessin": "prive_public"},
 	{"version": "1.41", "titre": "Une fleur qui a du mordant", "texte": "Flora, gardienne des fleurs, rejoint les combattants (150 pièces) : bâton fleuri, pollen qui ralentit, lianes, et un ultime où une fleur géante avale l'adversaire le plus proche et le recrache très haut.", "dessin": "fleur_geante"},
 	{"version": "1.41", "titre": "Le ciel vous tombe dessus", "texte": "Lyra, archère du vent, rejoint les combattants (150 pièces) : flèche de vent, bourrasque qui repousse tout le monde, et un ultime où une flèche géante file vers le ciel puis retombe en pluie sur toute l'arène.", "dessin": "pluie_fleches"},
 	{"version": "1.41", "titre": "Tout le monde au frais !", "texte": "Frimia, reine des cimes gelées, rejoint les combattants (150 pièces) : éclat de glace, pic jailli du sol, mur de glace, et un ultime dont le blizzard gèle tous les adversaires deux secondes avant de les éjecter.", "dessin": "blizzard"},
@@ -273,6 +275,163 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"inviter":
+			# 💌 Deux îles, un cube sur chacune : l'invitation part en avion de papier de l'un vers l'autre, le lien (une plaque et ses deux maillons d'or) fait le pont entre elles, une pièce « +50 » pour chacun, et dessous les dix places d'amis dont trois déjà prises
+			var police_i := ThemeDB.fallback_font
+			var trait_i: float = maxf(1.5, u * 0.04)
+			var corps_i: int = maxi(9, int(u * 0.26))
+			var robes_i: Array[Color] = [Color("ff6a3d"), Color("5b8cff")]
+			for k in 2:
+				var sens_i: float = -1.0 if k == 0 else 1.0
+				var pied_i := centre + Vector2(sens_i * 1.2, 0.34) * u
+				# 🏝️ l'île de chacun
+				c.draw_colored_polygon(PackedVector2Array([pied_i + Vector2(-0.44, 0.06) * u, pied_i + Vector2(0.44, 0.06) * u, pied_i + Vector2(0.24 - sens_i * 0.04, 0.36) * u, pied_i + Vector2(sens_i * 0.1, 0.54) * u, pied_i + Vector2(-0.26 - sens_i * 0.04, 0.32) * u]), Color("6b4a33"))
+				c.draw_rect(Rect2(pied_i + Vector2(-0.48, 0.0) * u, Vector2(0.96, 0.13) * u), Color("5fb33f"))
+				c.draw_rect(Rect2(pied_i + Vector2(-0.48, 0.0) * u, Vector2(0.96, 0.045) * u), Color("9be36a"))
+				# 🟧 le cube, les yeux tournés vers son ami
+				var cube_i := Rect2(pied_i + Vector2(-0.25, -0.5) * u, Vector2(0.5, 0.5) * u)
+				c.draw_rect(cube_i, robes_i[k])
+				c.draw_rect(cube_i, ENCRE, false, trait_i)
+				for x: float in [-0.05, 0.11]:
+					var oeil_i: float = x if k == 0 else -x - 0.075
+					c.draw_rect(Rect2(cube_i.get_center() + Vector2(u * oeil_i, -u * 0.15), Vector2(u * 0.075, u * 0.16)), Color.WHITE)
+				# 🪙 la récompense : une pièce et « +50 », la même pour les deux
+				var piece_i := pied_i + Vector2(-0.34, -0.8) * u
+				c.draw_circle(piece_i, u * 0.17, ENCRE)
+				c.draw_circle(piece_i, u * 0.135, Color("ffe9a8"))
+				c.draw_circle(piece_i, u * 0.07, Color("c98a1e"))
+				var ou_i := pied_i + Vector2(-0.13, -0.8) * u + Vector2(0.0, corps_i * 0.36)
+				c.draw_string_outline(police_i, ou_i, "+50", HORIZONTAL_ALIGNMENT_LEFT, -1.0, corps_i, maxi(2, int(u * 0.09)), ENCRE)
+				c.draw_string(police_i, ou_i, "+50", HORIZONTAL_ALIGNMENT_LEFT, -1.0, corps_i, ACCENT)
+			# 🔗 le lien qui relie les deux îles : une plaque cerclée d'or, deux maillons, et l'adresse à copier
+			var plaque_i := Rect2(centre + Vector2(-0.6, 0.02) * u, Vector2(1.2, 0.4) * u)
+			var fond_i := StyleBoxFlat.new()
+			fond_i.bg_color = Color(0.21, 0.16, 0.37)
+			fond_i.border_color = ACCENT
+			fond_i.set_border_width_all(maxi(1, int(u * 0.04)))
+			fond_i.set_corner_radius_all(int(u * 0.2))
+			fond_i.draw(c.get_canvas_item(), plaque_i)
+			var maillon_i := StyleBoxFlat.new()
+			maillon_i.draw_center = false
+			maillon_i.border_color = ACCENT
+			maillon_i.set_border_width_all(maxi(2, int(u * 0.05)))
+			maillon_i.set_corner_radius_all(int(u * 0.09))
+			for s: float in [-1.0, 1.0]:
+				c.draw_set_transform(plaque_i.position + Vector2(0.3, 0.2) * u + Vector2.from_angle(-0.6) * s * u * 0.085, -0.6, Vector2.ONE)
+				maillon_i.draw(c.get_canvas_item(), Rect2(Vector2(-0.14, -0.08) * u, Vector2(0.28, 0.16) * u))
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			c.draw_line(plaque_i.position + Vector2(0.56, 0.15) * u, plaque_i.position + Vector2(1.04, 0.15) * u, Color("8fd0ff"), maxf(2.0, u * 0.06))
+			c.draw_line(plaque_i.position + Vector2(0.56, 0.27) * u, plaque_i.position + Vector2(0.86, 0.27) * u, Color(1.0, 1.0, 1.0, 0.4), maxf(1.5, u * 0.045))
+			# ✈️ l'invitation, en avion de papier : sa trace en pointillés, et le chemin qu'il lui reste
+			var depart_i := centre + Vector2(-0.76, -0.04) * u
+			var sommet_i := centre + Vector2(0.0, -1.36) * u
+			var arrivee_i := centre + Vector2(0.76, -0.04) * u
+			var vol_i: float = 0.62
+			for j in 15:
+				var t: float = (j + 1) / 16.0
+				if absf(t - vol_i) < 0.09 or t < 0.12 or t > 0.9:
+					continue
+				var p_i := depart_i.lerp(sommet_i, t).lerp(sommet_i.lerp(arrivee_i, t), t)
+				c.draw_circle(p_i, u * 0.04, Color(1.0, 1.0, 1.0, 0.85 if t < vol_i else 0.3))
+			var avion_i := depart_i.lerp(sommet_i, vol_i).lerp(sommet_i.lerp(arrivee_i, vol_i), vol_i)
+			var cap_i: float = ((sommet_i - depart_i) * (1.0 - vol_i) + (arrivee_i - sommet_i) * vol_i).angle()
+			c.draw_set_transform(avion_i, cap_i, Vector2.ONE)
+			var coque_i := PackedVector2Array([Vector2(0.3, 0.0) * u, Vector2(-0.24, -0.2) * u, Vector2(-0.12, 0.0) * u, Vector2(-0.24, 0.2) * u])
+			c.draw_colored_polygon(coque_i, Color.WHITE)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(0.3, 0.0) * u, Vector2(-0.12, 0.0) * u, Vector2(-0.24, 0.2) * u]), Color("c9d2f2"))
+			coque_i.append(coque_i[0])
+			c.draw_polyline(coque_i, ENCRE, trait_i, true)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# 👥 les dix places d'amis : trois déjà prises
+			for k in 10:
+				var place_i := Rect2(centre + Vector2(-0.585 + k * 0.13 - 0.045, 0.66) * u, Vector2(0.09, 0.09) * u)
+				if k < 3:
+					c.draw_rect(place_i, ACCENT)
+				else:
+					c.draw_rect(place_i, Color(1.0, 1.0, 1.0, 0.16))
+		"prive_public":
+			# 🚪 Les deux grandes cartes de « Jouer en ligne » : Privé, cerclée d'or, deux amis reliés par un cadenas ; Public, cerclée de bleu, toi, le monde, et un inconnu marqué « ? » ; dessous, les deux petits boutons (l'aide et les autres façons)
+			var police_o := ThemeDB.fallback_font
+			var corps_o: int = maxi(9, int(u * 0.26))
+			var trait_o: float = maxf(1.0, u * 0.028)
+			var bleu_o := Color("5b8cff")
+			var noms_o: Array[String] = ["Privé", "Public"]
+			for k in 2:
+				var teinte_o: Color = ACCENT if k == 0 else bleu_o
+				var carte_o := Rect2(centre + Vector2(-1.66 + k * 1.72, -0.92) * u, Vector2(1.6, 1.32) * u)
+				var fond_o := StyleBoxFlat.new()
+				fond_o.bg_color = Color(0.21, 0.16, 0.37)
+				fond_o.border_color = teinte_o
+				fond_o.set_border_width_all(maxi(1, int(u * 0.045)))
+				fond_o.border_width_bottom = maxi(2, int(u * 0.1))
+				fond_o.set_corner_radius_all(int(u * 0.14))
+				fond_o.draw(c.get_canvas_item(), carte_o)
+				var milieu_o := Vector2(carte_o.get_center().x, carte_o.position.y + u * 0.48)
+				# 🧵 le fil en pointillés entre les deux joueurs
+				for j in 9:
+					c.draw_circle(Vector2(milieu_o.x + (j - 4) * u * 0.1, carte_o.position.y + u * 0.7), maxf(1.0, u * 0.025), Color(teinte_o, 0.75))
+				# 🟧 toi à gauche ; à droite ton ami (vert), ou un inconnu (sombre, marqué « ? »)
+				for j in 2:
+					var joueur_o := Rect2(Vector2(milieu_o.x + (j * 2 - 1) * u * 0.54 - u * 0.16, carte_o.position.y + u * 0.54), Vector2(0.32, 0.32) * u)
+					var inconnu_o: bool = k == 1 and j == 1
+					c.draw_rect(joueur_o, Color("ff6a3d") if j == 0 else (Color(0.12, 0.1, 0.22) if inconnu_o else Color("5be07a")))
+					c.draw_rect(joueur_o, bleu_o if inconnu_o else ENCRE, false, trait_o)
+					if inconnu_o:
+						c.draw_string(police_o, joueur_o.position + Vector2(0.0, u * 0.16 + corps_o * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, joueur_o.size.x, corps_o, ACCENT)
+					else:
+						for x: float in [-0.085, 0.03]:
+							c.draw_rect(Rect2(joueur_o.get_center() + Vector2(u * (x + (0.03 if j == 0 else -0.03)), -u * 0.09), Vector2(u * 0.055, u * 0.11)), Color.WHITE)
+				if k == 0:
+					# 🔒 le cadenas doré : une partie rien que pour vous deux
+					var anse_o: Color = ACCENT.lightened(0.3)
+					var large_o: float = maxf(2.0, u * 0.075)
+					c.draw_arc(milieu_o + Vector2(0.0, -0.12) * u, u * 0.15, PI, TAU, 14, anse_o, large_o, true)
+					for s: float in [-1.0, 1.0]:
+						c.draw_line(milieu_o + Vector2(s * 0.15, -0.12) * u, milieu_o + Vector2(s * 0.15, 0.02) * u, anse_o, large_o)
+					var coffre_o := Rect2(milieu_o + Vector2(-0.25, -0.02) * u, Vector2(0.5, 0.4) * u)
+					var plaque_o := StyleBoxFlat.new()
+					plaque_o.bg_color = ACCENT
+					plaque_o.border_color = ENCRE
+					plaque_o.set_border_width_all(maxi(1, int(u * 0.035)))
+					plaque_o.set_corner_radius_all(int(u * 0.07))
+					plaque_o.draw(c.get_canvas_item(), coffre_o)
+					c.draw_circle(coffre_o.get_center() + Vector2(0.0, -0.05) * u, u * 0.065, ENCRE)
+					c.draw_rect(Rect2(coffre_o.get_center() + Vector2(-0.028, -0.04) * u, Vector2(0.056, 0.15) * u), ENCRE)
+				else:
+					# 🌍 le globe bleu : n'importe qui, n'importe où
+					var rayon_o: float = u * 0.31
+					var mer_o := milieu_o + Vector2(0.0, 0.04) * u
+					var grille_o := Color(0.36, 0.55, 1.0, 0.6)
+					c.draw_circle(mer_o, rayon_o, Color(0.1, 0.24, 0.42))
+					c.draw_line(mer_o + Vector2(-rayon_o, 0.0), mer_o + Vector2(rayon_o, 0.0), grille_o, maxf(1.0, u * 0.025))
+					for s: float in [-1.0, 1.0]:
+						var demi_o: float = sqrt(rayon_o * rayon_o - rayon_o * rayon_o * 0.25)
+						c.draw_line(mer_o + Vector2(-demi_o, s * rayon_o * 0.5), mer_o + Vector2(demi_o, s * rayon_o * 0.5), grille_o, maxf(1.0, u * 0.025))
+					c.draw_line(mer_o + Vector2(0.0, -rayon_o), mer_o + Vector2(0.0, rayon_o), grille_o, maxf(1.0, u * 0.025))
+					c.draw_set_transform(mer_o, 0.0, Vector2(0.5, 1.0)) # 🌍 (un méridien : un cercle écrasé)
+					c.draw_arc(Vector2.ZERO, rayon_o, 0.0, TAU, 32, grille_o, maxf(1.5, u * 0.04), true)
+					c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+					c.draw_arc(mer_o, rayon_o, 0.0, TAU, 40, bleu_o, maxf(1.5, u * 0.05), true)
+				# 🏷️ le nom de la carte
+				c.draw_string(police_o, Vector2(carte_o.position.x, carte_o.position.y + u * 1.02 + corps_o * 0.36), noms_o[k], HORIZONTAL_ALIGNMENT_CENTER, carte_o.size.x, corps_o, ACCENT if k == 0 else Color("a9c4ff"))
+			# 🔘 dessous, les deux petits boutons : « Comment ça marche ? » et « Autres façons »
+			for k in 2:
+				var bouton_o := Rect2(centre + Vector2(-1.0 + k * 1.03, 0.54) * u, Vector2(0.97, 0.3) * u)
+				var pastille_o := StyleBoxFlat.new()
+				pastille_o.bg_color = Color(0.16, 0.13, 0.27)
+				pastille_o.border_color = Color(0.4, 0.33, 0.62)
+				pastille_o.set_border_width_all(maxi(1, int(u * 0.03)))
+				pastille_o.set_corner_radius_all(int(u * 0.15))
+				pastille_o.draw(c.get_canvas_item(), bouton_o)
+				var signe_o := bouton_o.position + Vector2(0.2, 0.15) * u
+				if k == 0:
+					var petit_o: int = maxi(8, int(u * 0.2))
+					c.draw_circle(signe_o, u * 0.1, ACCENT)
+					c.draw_string(police_o, signe_o + Vector2(-u * 0.1, petit_o * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, u * 0.2, petit_o, ENCRE)
+				else:
+					for j in 3:
+						c.draw_circle(signe_o + Vector2((j - 1) * 0.08, 0.0) * u, maxf(1.2, u * 0.03), Color(0.8, 0.8, 0.9))
+				c.draw_line(bouton_o.position + Vector2(0.38, 0.15) * u, bouton_o.position + Vector2(0.38 + (0.44 if k == 0 else 0.36), 0.15) * u, Color(1.0, 1.0, 1.0, 0.45), maxf(1.5, u * 0.045))
 		"fleur_geante":
 			# 🌺 Sur son île, une fleur géante vient de recracher un petit cube très haut (traînée de pétales) ; à droite, le bâton fleuri planté dans son îlot et son nuage de pollen
 			var rose_f := Color("f48fb8")
