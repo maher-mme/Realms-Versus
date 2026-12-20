@@ -5,7 +5,7 @@
 # Usage, depuis le dossier du jeu, après les exports :  python outils/publier_site.py
 # Les gros fichiers (docs/jeu/, docs/telechargements/) restent sur le disque mais ne sont plus
 # suivis par la branche main (voir .gitignore).
-import io, os, socket, subprocess, sys, time
+import io, os, shutil, socket, subprocess, sys, time
 sys.stdout.reconfigure(encoding="utf8")
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -25,12 +25,46 @@ for f in ["docs/index.html", "docs/jeu/index.html", "docs/jeu/index.pck", "docs/
     if not os.path.exists(f):
         raise SystemExit("il manque " + f + " : refais les exports avant de publier")
 
-# 📦 Un index temporaire avec tout docs/ (fichiers ignorés compris), dont on écrit l'arbre
+# 📦 Les téléchargements vont dans la Release GitHub « v<version> » (2 Gio par fichier ; gh-pages
+# refuse tout fichier de plus de 100 Mio : le zip Windows y a atteint 105 Mo le 19 déc. 2026).
+# Il faut GitHub CLI (gh), connecté une fois avec « gh auth login ». Envoyés AVANT le site, pour
+# que version.json ne pointe jamais vers un fichier absent.
+GH = shutil.which("gh") or "C:/Program Files/GitHub CLI/gh.exe"
+TELECHARGEMENTS = ["docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus-pck.zip", "docs/telechargements/RealmsVersus.apk"]
+DEPOT = "maher-mme/Realms-Versus"
+
+
+def gh(*args):
+    r = subprocess.run([GH, *args, "--repo", DEPOT], capture_output=True, text=True, encoding="utf8")
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+etiquette = "v" + version
+if gh("release", "view", etiquette)[0] != 0:
+    code, sortie = gh("release", "create", etiquette, "--title", "Realms Versus " + version, "--latest",
+        "--notes", "Version %s de Realms Versus. Joue en ligne ou télécharge le jeu sur https://maher-mme.github.io/Realms-Versus/" % version)
+    if code != 0:
+        raise SystemExit("release %s impossible à créer (gh auth login fait ?) : %s" % (etiquette, sortie))
+for f in TELECHARGEMENTS:
+    for essai in range(1, 9):
+        debut = time.time()
+        code, sortie = gh("release", "upload", etiquette, f, "--clobber")
+        if code == 0:
+            print("📦 %s : %d Mo en %d s (release %s)" % (os.path.basename(f), os.path.getsize(f) >> 20, time.time() - debut, etiquette), flush=True)
+            break
+        print("   coupure (essai %d sur 8) : %s" % (essai, sortie[-160:].replace("\n", " ")), flush=True)
+        if essai == 8:
+            raise SystemExit("envoi impossible : " + f)
+        time.sleep(10 * essai)
+
+# 📦 Un index temporaire avec tout docs/ (fichiers ignorés compris) sauf les téléchargements,
+# dont on écrit l'arbre
 env_index = os.path.abspath(".git/index_gh_pages")
 if os.path.exists(env_index):
     os.remove(env_index)
 env = dict(os.environ, GIT_INDEX_FILE=env_index)
 subprocess.run(["git", "add", "-f", "docs"], check=True, env=env)
+subprocess.run(["git", "rm", "-r", "--cached", "--quiet", "--ignore-unmatch", "docs/telechargements"], check=True, env=env)
 arbre = subprocess.run(["git", "write-tree", "--prefix=docs/"], capture_output=True, text=True, check=True, env=env).stdout.strip()
 os.remove(env_index)
 # 📝 Un commit sans parent (la branche ne garde jamais que ce commit)

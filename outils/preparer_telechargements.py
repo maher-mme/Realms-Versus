@@ -8,7 +8,9 @@ import hashlib, io, json, os, sys, time, zipfile
 
 EXPORT = os.path.join("..", "export_realms_versus")
 DOSSIER = os.path.join("docs", "telechargements")
-SITE = "https://maher-mme.github.io/Realms-Versus"
+# 📦 Depuis la 1.43, les téléchargements sont des fichiers de la Release GitHub de chaque version
+# (2 Gio par fichier, au lieu de 100 Mio dans gh-pages) : publier_site.py les y envoie
+RELEASES = "https://github.com/maher-mme/Realms-Versus/releases/download/v"
 
 
 def zipper(cible, fichiers):
@@ -46,8 +48,10 @@ def empreinte(fichier):
 sha_exe = empreinte(os.path.join(EXPORT, exe[0]))
 chemin = os.path.join("docs", "version.json")
 d = json.load(io.open(chemin, encoding="utf8"))
-d["windows"] = SITE + "/telechargements/RealmsVersus-Windows.zip"
-d["pck"] = SITE + "/telechargements/RealmsVersus-pck.zip"
+depot = RELEASES + str(d["version"]) + "/"
+d["windows"] = depot + "RealmsVersus-Windows.zip"
+d["pck"] = depot + "RealmsVersus-pck.zip"
+d["android"] = depot + "RealmsVersus.apk"
 d["exe_sha256"] = sha_exe
 d["sha256_windows"] = empreinte(complet)  # 🔎 un téléchargement repris en plusieurs fois se vérifie avant d'être installé
 d["sha256_pck"] = empreinte(leger)
