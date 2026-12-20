@@ -14,7 +14,8 @@ SITE = "https://maher-mme.github.io/Realms-Versus"
 def zipper(cible, fichiers):
     for essai in range(30):
         try:
-            with zipfile.ZipFile(cible, "w", zipfile.ZIP_DEFLATED) as z:
+            # 📦 compression maximale : GitHub refuse tout fichier de plus de 100 Mio (zip Windows à 105 Mo le 19 déc.)
+            with zipfile.ZipFile(cible, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
                 for f in fichiers:
                     z.write(os.path.join(EXPORT, f), f)
             return
