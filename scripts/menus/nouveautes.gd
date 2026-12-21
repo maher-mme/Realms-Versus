@@ -18,6 +18,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.43", "titre": "Une étagère par version", "texte": "Les téléchargements du jeu, sur PC comme sur Android, ont maintenant leur entrepôt, avec une étagère pour chaque version : le jeu peut continuer à grandir, nouveaux combattants compris, sans jamais bloquer les mises à jour, qui arrivent toujours toutes seules. Et le colis est un peu plus léger !", "dessin": "releases"},
 	{"version": "1.42", "titre": "Un ami, un lien, 50 pièces", "texte": "Nouveau bouton « Inviter un ami » dans le menu : donne ton lien ou ton pseudo à un ami, et à votre premier match en ligne ensemble, vous gagnez 50 pièces chacun. Jusqu'à 10 amis !", "dessin": "inviter"},
 	{"version": "1.42", "titre": "Privé ou public ? À toi de choisir", "texte": "« Jouer en ligne » tient en deux grandes cartes : Privé, pour créer une partie avec un ami ou le rejoindre avec son code, et Public, pour affronter n'importe qui. L'aide et les autres façons de jouer attendent en petits boutons dessous.", "dessin": "prive_public"},
 	{"version": "1.41", "titre": "Une fleur qui a du mordant", "texte": "Flora, gardienne des fleurs, rejoint les combattants (150 pièces) : bâton fleuri, pollen qui ralentit, lianes, et un ultime où une fleur géante avale l'adversaire le plus proche et le recrache très haut.", "dessin": "fleur_geante"},
@@ -283,6 +284,78 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"releases":
+			# 📦 L'entrepôt des versions : un grand rayonnage où chaque version a sa caisse (la 1.43, dorée, vient d'être rangée), des places libres au-dessus pour la suite, et un colis qui s'envole sous son ballon (il est plus léger) vers le cube qui l'attend sur son île
+			var police_e := ThemeDB.fallback_font
+			var corps_e: int = maxi(8, int(u * 0.19))
+			var trait_e: float = maxf(1.0, u * 0.035)
+			var acier_e := Color(0.5, 0.45, 0.78)
+			var gauche_e: float = -1.64
+			var droite_e: float = -0.14
+			# 🧱 le fond du rayonnage, un peu plus clair que la nuit
+			c.draw_rect(Rect2(centre + Vector2(gauche_e, -0.9) * u, Vector2(droite_e - gauche_e, 1.76) * u), Color(0.15, 0.12, 0.28))
+			# 📦 les caisses : deux anciennes en bas, la 1.42 et la toute nouvelle au milieu, deux places libres en haut
+			var noms_e: Array[String] = ["1.40", "1.41", "1.42", "1.43", "", ""]
+			for k in 6:
+				var etage_e: int = floori(k / 2.0)
+				var caisse_e := Rect2(centre + Vector2(gauche_e + 0.12 + (k % 2) * 0.68, 0.4 - etage_e * 0.58) * u, Vector2(0.6, 0.4) * u)
+				if k >= 4:
+					# ➕ une place libre : le contour seul, et un « + » pour la prochaine version
+					c.draw_rect(caisse_e, Color(1.0, 1.0, 1.0, 0.22), false, trait_e)
+					var plus_e := caisse_e.get_center()
+					c.draw_line(plus_e + Vector2(-0.08, 0.0) * u, plus_e + Vector2(0.08, 0.0) * u, Color(1.0, 1.0, 1.0, 0.4), maxf(1.5, u * 0.04))
+					c.draw_line(plus_e + Vector2(0.0, -0.08) * u, plus_e + Vector2(0.0, 0.08) * u, Color(1.0, 1.0, 1.0, 0.4), maxf(1.5, u * 0.04))
+					continue
+				var neuve_e: bool = k == 3
+				var bois_e := StyleBoxFlat.new()
+				bois_e.bg_color = ACCENT if neuve_e else Color(0.33, 0.27, 0.56)
+				bois_e.border_color = ENCRE
+				bois_e.set_border_width_all(maxi(1, int(u * 0.035)))
+				bois_e.set_corner_radius_all(int(u * 0.05))
+				bois_e.draw(c.get_canvas_item(), caisse_e)
+				c.draw_string(police_e, Vector2(caisse_e.position.x, caisse_e.get_center().y + corps_e * 0.36), noms_e[k], HORIZONTAL_ALIGNMENT_CENTER, caisse_e.size.x, corps_e, ENCRE if neuve_e else Color(0.86, 0.84, 1.0))
+			# 🪜 les montants et les trois planches du rayonnage
+			for k in 3:
+				c.draw_rect(Rect2(centre + Vector2(gauche_e, 0.8 - k * 0.58) * u, Vector2(droite_e - gauche_e, 0.07) * u), acier_e)
+			for x: float in [gauche_e, droite_e - 0.07]:
+				c.draw_rect(Rect2(centre + Vector2(x, -0.9) * u, Vector2(0.07, 1.82) * u), acier_e.lightened(0.18))
+			# 🏝️ l'île du joueur, à droite
+			var pied_e := centre + Vector2(1.08, 0.48) * u
+			c.draw_colored_polygon(PackedVector2Array([pied_e + Vector2(-0.44, 0.06) * u, pied_e + Vector2(0.44, 0.06) * u, pied_e + Vector2(0.2, 0.3) * u, pied_e + Vector2(0.06, 0.44) * u, pied_e + Vector2(-0.3, 0.28) * u]), Color("6b4a33"))
+			c.draw_rect(Rect2(pied_e + Vector2(-0.48, 0.0) * u, Vector2(0.96, 0.13) * u), Color("5fb33f"))
+			c.draw_rect(Rect2(pied_e + Vector2(-0.48, 0.0) * u, Vector2(0.96, 0.045) * u), Color("9be36a"))
+			# 🟦 le cube, les yeux levés vers son colis
+			var cube_e := Rect2(pied_e + Vector2(-0.05, -0.46) * u, Vector2(0.46, 0.46) * u)
+			c.draw_rect(cube_e, Color("5b8cff"))
+			c.draw_rect(cube_e, ENCRE, false, trait_e)
+			for x: float in [-0.16, -0.02]:
+				c.draw_rect(Rect2(cube_e.get_center() + Vector2(u * x, -u * 0.17), Vector2(u * 0.07, u * 0.15)), Color.WHITE)
+			# 🌀 le trajet du colis, en pointillés : du rayonnage jusqu'au joueur
+			var depart_e := centre + Vector2(-0.02, 0.02) * u
+			var sommet_e := centre + Vector2(0.5, -0.62) * u
+			var arrivee_e := pied_e + Vector2(-0.2, -0.5) * u
+			var vol_e: float = 0.5
+			for j in 15:
+				var t: float = (j + 1) / 16.0
+				if absf(t - vol_e) < 0.14:
+					continue
+				var p_e := depart_e.lerp(sommet_e, t).lerp(sommet_e.lerp(arrivee_e, t), t)
+				c.draw_circle(p_e, maxf(1.2, u * 0.04), Color(1.0, 1.0, 1.0, 0.85 if t < vol_e else 0.35))
+			var colis_e := depart_e.lerp(sommet_e, vol_e).lerp(sommet_e.lerp(arrivee_e, vol_e), vol_e)
+			# 🎈 le ballon qui le porte : le téléchargement s'est allégé
+			var ballon_e := colis_e + Vector2(0.06, -0.5) * u
+			c.draw_line(colis_e + Vector2(0.02, -0.14) * u, ballon_e + Vector2(0.0, 0.15) * u, Color(1.0, 1.0, 1.0, 0.7), maxf(1.0, u * 0.025))
+			c.draw_circle(ballon_e, u * 0.17, ENCRE)
+			c.draw_circle(ballon_e, u * 0.17 - trait_e, Color("ff6a3d"))
+			c.draw_circle(ballon_e + Vector2(-0.05, -0.06) * u, u * 0.04, Color(1.0, 1.0, 1.0, 0.7))
+			# 🎁 le colis : un carton clair, son ruban rouge en croix
+			c.draw_set_transform(colis_e, 0.14, Vector2.ONE)
+			var carton_e := Rect2(Vector2(-0.2, -0.15) * u, Vector2(0.4, 0.3) * u)
+			c.draw_rect(carton_e, Color("f3e3c0"))
+			c.draw_rect(Rect2(Vector2(-0.04, -0.15) * u, Vector2(0.08, 0.3) * u), Color("e8504a"))
+			c.draw_rect(Rect2(Vector2(-0.2, -0.035) * u, Vector2(0.4, 0.07) * u), Color("e8504a"))
+			c.draw_rect(carton_e, ENCRE, false, trait_e)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"inviter":
 			# 💌 Deux îles, un cube sur chacune : l'invitation part en avion de papier de l'un vers l'autre, le lien (une plaque et ses deux maillons d'or) fait le pont entre elles, une pièce « +50 » pour chacun, et dessous les dix places d'amis dont trois déjà prises
 			var police_i := ThemeDB.fallback_font
