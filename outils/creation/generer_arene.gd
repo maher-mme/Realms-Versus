@@ -236,6 +236,42 @@ const TERRAINS := {
 		"ambiance": Color("7d8292"),
 		"ambiance_energie": 1.3,
 	},
+	"ile_cristal": {
+		# 💎 Île de cristal : île d'ardoise mauve au crépuscule rose. De grandes grappes de
+		# cristaux violets et turquoise luisent derrière le plateau, d'autres percent les
+		# flancs ou pendent sous les plateformes, des cristaux lévitent autour à la place des
+		# rochers, et un immense cristal turquoise flotte loin derrière. Trois plateformes en
+		# triangle : deux basses sur les côtés, une haute au milieu
+		"theme": {
+			"herbe": Color("525c9a"),
+			"herbe_sombre": Color("3c4478"),
+			"terre": Color("33315e"),
+			"terre_sombre": Color("252147"),
+			"roche": Color("4c4a7a"),
+			"rochers": false,
+			"cristaux": [[-10.2, -2.0, 2.4, 0], [-6.5, -3.9, 3.6, 1], [-2.0, -4.3, 2.2, 0], [3.0, -4.2, 4.4, 0], [7.5, -3.4, 2.8, 1], [10.6, -1.6, 1.8, 0]],
+			"cristaux_flancs": [[0.35, 1, 1.5, 0], [0.75, 0, 1.6, 1], [1.25, 1, 2.2, 0], [1.6, 2, 1.8, 1], [1.9, 0, 1.4, 0], [2.4, 1, 2.0, 1], [2.85, 0, 1.3, 1]],
+			"cristaux_flottants": [[-16.0, -2.0, -5.0, 2.4, 1], [17.0, -4.0, -6.0, 3.0, 0], [-12.5, -8.0, -7.0, 1.8, 0], [13.0, -10.0, -5.0, 2.0, 1], [-4.0, -13.0, -9.0, 1.4, 1], [6.0, -12.5, -8.0, 2.4, 0], [-19.0, 5.0, -9.0, 1.6, 0], [20.0, 6.5, -10.0, 2.0, 1]],
+			"cristaux_plateformes": true,
+			"cristal_geant": {"x": -20.0, "y": 16.0, "z": -58.0, "hauteur": 20.0},
+			"poussiere_cristal": true,
+		},
+		"plateformes": [[-8.0, 3.5, 5.5], [8.0, 3.5, 5.5], [0.0, 7.0, 6.0]],
+		# 💎 Crépuscule : indigo en haut, rose à l'horizon, soleil bas et rosé venu de devant,
+		# ambiance violette pour que les flancs sombres restent lisibles, brume rose au loin
+		"ciel_haut": Color("2a1b5c"),
+		"ciel_horizon": Color("ff9fc6"),
+		"ciel_sol_horizon": Color("c97fb0"),
+		"ciel_sol_bas": Color("3b2a63"),
+		"soleil": Color("ffe0e6"),
+		"soleil_energie": 1.0,
+		"soleil_rotation": Vector3(-28.0, -35.0, 0.0),
+		"soleil_taille": 10.0,
+		"ambiance": Color("7f7fc0"),
+		"ambiance_energie": 0.9,
+		"brouillard": Color("e39ac0"),
+		"brouillard_densite": 0.0015,
+	},
 }
 
 var fait := false

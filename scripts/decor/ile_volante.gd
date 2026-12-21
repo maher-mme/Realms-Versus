@@ -86,6 +86,19 @@ const THEME_BASE := {
 	# ❄️ Château noir : la cour autour de la salle est couverte de neige, avec des congères
 	"neige_autour": false,
 	"neige_couleur": Color("eef3f8"),
+	# 💎 Île de cristal : grappes de cristaux lumineux [x, z, hauteur, teinte] sur le plateau
+	# (teinte 0 = violet, 1 = turquoise), cristaux qui percent les flancs de l'île
+	# [angle, niveau de la paroi (0 à 2), hauteur, teinte], cristaux qui lévitent autour
+	# [x, y, z, hauteur, teinte], un cristal sous chaque plateforme, un immense cristal
+	# loin derrière {"x", "y", "z", "hauteur"} et une poussière lumineuse qui monte
+	"cristaux": [],
+	"cristaux_flancs": [],
+	"cristaux_flottants": [],
+	"cristaux_plateformes": false,
+	"cristal_geant": {},
+	"poussiere_cristal": false,
+	"cristal_violet": Color("7a3df0"),
+	"cristal_turquoise": Color("12b8ac"),
 }
 
 ## 🕳️ Arche de la grotte : la ligne que suit la voûte (unités, y vers le haut), du pied du
@@ -113,6 +126,9 @@ var plateformes := [[-7.0, 4.0, 7.0], [7.0, 4.0, 7.0]]
 var rng := RandomNumberGenerator.new()
 ## 🏝️ Matériau partagé par toutes les pièces : les couleurs viennent des sommets.
 var materiau: StandardMaterial3D
+## 💎 Maillages et matériaux des cristaux, fabriqués une fois puis partagés
+var maillages_cristal := {}
+var materiaux_cristal := {}
 
 
 func _ready() -> void:
@@ -413,6 +429,13 @@ func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante
 	if glissante:
 		# ❄️ Glace : translucide, lisse et un peu luisante
 		mi.material_override = _materiau_glace()
+	if theme["cristaux_plateformes"]:
+		# 💎 Un cristal pend sous la plateforme, pointe en bas, avec deux éclats à côté
+		var teinte := int(pos.x > 0.5) if absf(pos.x) > 0.5 else 1
+		var sous := Vector3(0.0, -0.7, 0.0)
+		_cristal(mi, "Cristal", sous, 1.2, 0.36, teinte, 0.32).rotation = Vector3(PI + 0.06, 0.4, 0.05)
+		_cristal(mi, "Eclat_1", sous + Vector3(-0.75 * largeur / 7.0 * 1.4, 0.15, 0.1), 0.7, 0.22, teinte, 0.32).rotation = Vector3(PI, 0.0, -0.32)
+		_cristal(mi, "Eclat_2", sous + Vector3(0.7 * largeur / 7.0 * 1.4, 0.15, -0.1), 0.55, 0.18, 1 - teinte, 0.32).rotation = Vector3(PI, 1.0, 0.3)
 
 
 ## 🏰 Escaliers du terrain (polygones [x, y] en unités, y vers le haut), pour la collision 2D
@@ -467,7 +490,9 @@ func _construire_decor() -> void:
 		and not theme["renard"] and theme["tortues"].is_empty() and theme["fleurs"].is_empty() and theme["anguilles"] == 0 \
 		and theme["grand_arbre"].is_empty() and not theme["lucioles"] and theme["cactus"].is_empty() and not theme["canyons"] \
 		and theme["sapins"].is_empty() and not theme["flocons"] and theme["glace"].is_empty() and not theme["chateau"] \
-		and theme["rampes"].is_empty() and not theme["grotte"]
+		and theme["rampes"].is_empty() and not theme["grotte"] and theme["cristaux"].is_empty() \
+		and theme["cristaux_flancs"].is_empty() and theme["cristaux_flottants"].is_empty() \
+		and theme["cristal_geant"].is_empty() and not theme["poussiere_cristal"]
 	if vide:
 		return
 	var decor := Node3D.new()
@@ -547,6 +572,20 @@ func _construire_decor() -> void:
 		decor.add_child(_chateau())
 	if theme["grotte"]:
 		decor.add_child(_grotte())
+	# 💎 Île de cristal : grappes sur le plateau, cristaux des flancs, cristaux qui lévitent,
+	# immense cristal du fond, poussière lumineuse
+	numero = 1
+	for c in theme["cristaux"]:
+		decor.add_child(_grappe_cristaux(Vector3(c[0], 0.0, c[1]), c[2], int(c[3]), numero))
+		numero += 1
+	if not theme["cristaux_flancs"].is_empty():
+		decor.add_child(_cristaux_flancs())
+	if not theme["cristaux_flottants"].is_empty():
+		decor.add_child(_cristaux_flottants())
+	if not theme["cristal_geant"].is_empty():
+		decor.add_child(_cristal_geant(theme["cristal_geant"]))
+	if theme["poussiere_cristal"]:
+		decor.add_child(_poussiere_cristal())
 
 
 # 🕳️ --- Grotte ---------------------------------------------------------------------------
@@ -1404,6 +1443,200 @@ func _feuilles() -> GPUParticles3D:
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	feuille.material = m
 	particules.draw_pass_1 = feuille
+	return particules
+
+
+# 💎 --- Île de cristal --------------------------------------------------------------------
+
+## 💎 Maillage d'un cristal à six pans, haut de 1 et de rayon 1 (on l'étire ensuite) :
+## « plante » a sa base en y = 0 et une pointe en haut, « double » a une pointe à chaque bout
+## et son milieu en y = 0 (pour ceux qui lévitent). Les sommets vont du clair (pointe) au
+## sombre (base) : le matériau y multiplie sa teinte.
+func _maillage_cristal(double: bool) -> ArrayMesh:
+	var cle := "double" if double else "plante"
+	if maillages_cristal.has(cle):
+		return maillages_cristal[cle]
+	var clair := Color(1.0, 1.0, 1.0)
+	var moyen := Color(0.8, 0.8, 0.8)
+	var sombre := Color(0.42, 0.42, 0.42)
+	var anneaux: Array
+	var mesh: ArrayMesh
+	if double:
+		anneaux = [
+			{"y": 0.24, "rx": 1.0, "rz": 1.0, "couleur": clair, "bruit": 0.06, "lisse": false},
+			{"y": -0.2, "rx": 0.92, "rz": 0.92, "couleur": moyen, "bruit": 0.06, "lisse": false},
+		]
+		mesh = _corps_de_revolution(anneaux, 6, false, Vector3(0.1, 0.5, 0.05), Vector3(-0.08, -0.5, 0.0))
+	else:
+		anneaux = [
+			{"y": 0.7, "rx": 1.0, "rz": 1.0, "couleur": clair, "bruit": 0.06, "lisse": false},
+			{"y": 0.0, "rx": 0.78, "rz": 0.78, "couleur": sombre, "bruit": 0.04, "lisse": false},
+		]
+		mesh = _corps_de_revolution(anneaux, 6, false, Vector3(0.12, 1.0, 0.06), Vector3(0.0, -0.05, 0.0))
+	maillages_cristal[cle] = mesh
+	return mesh
+
+
+## 💎 Matériau d'un cristal (shaders/cristal.gdshader) : teinte 0 = violet, 1 = turquoise ;
+## lueur = force de la lumière propre ; flottement = amplitude du va-et-vient vertical.
+func _materiau_cristal(teinte: int, lueur: float, flottement: float = 0.0) -> ShaderMaterial:
+	var cle := "%d_%.2f_%.2f" % [teinte, lueur, flottement]
+	if materiaux_cristal.has(cle):
+		return materiaux_cristal[cle]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/cristal.gdshader")
+	m.set_shader_parameter("teinte", theme["cristal_turquoise"] if teinte == 1 else theme["cristal_violet"])
+	m.set_shader_parameter("lueur", lueur)
+	m.set_shader_parameter("flottement", flottement)
+	materiaux_cristal[cle] = m
+	return m
+
+
+## 💎 Un cristal : hauteur et rayon en unités, base (ou milieu, si double) en pos.
+func _cristal(parent: Node, nom: String, pos: Vector3, hauteur: float, rayon: float, teinte: int, lueur: float, double: bool = false, flottement: float = 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	mi.mesh = _maillage_cristal(double)
+	mi.material_override = _materiau_cristal(teinte, lueur, flottement)
+	mi.position = pos
+	mi.scale = Vector3(rayon, hauteur, rayon)
+	parent.add_child(mi)
+	return mi
+
+
+## 💎 Grappe posée sur le plateau : un grand cristal presque droit, des plus petits qui
+## s'écartent autour de son pied (l'un d'eux de l'autre teinte), sur un petit socle de roche.
+func _grappe_cristaux(pos: Vector3, hauteur: float, teinte: int, numero: int) -> Node3D:
+	var grappe := Node3D.new()
+	grappe.name = "Cristaux_%d" % numero
+	grappe.position = pos
+	grappe.rotation.y = rng.randf_range(0.0, TAU)
+	var socle := _boule(grappe, "Socle", hauteur * 0.3, Vector3(0.0, 0.0, 0.0), _materiau_uni(theme["roche"]))
+	socle.scale = Vector3(1.0, 0.35, 1.0)
+	var grand := _cristal(grappe, "Grand", Vector3.ZERO, hauteur, hauteur * 0.17, teinte, 0.32)
+	grand.rotation = Vector3(rng.randf_range(-0.12, 0.12), rng.randf_range(0.0, TAU), rng.randf_range(-0.12, 0.12))
+	var combien := 4 if hauteur > 2.5 else 3
+	for k in combien:
+		var angle := TAU * float(k) / float(combien) + rng.randf_range(-0.4, 0.4)
+		var h := hauteur * rng.randf_range(0.32, 0.62)
+		var penche := rng.randf_range(0.35, 0.7)
+		var petit := _cristal(grappe, "Petit_%d" % (k + 1), Vector3(cos(angle), 0.0, sin(angle)) * hauteur * 0.14, h, h * 0.2, (1 - teinte) if k == 1 else teinte, 0.32)
+		# 💎 Penché vers l'extérieur de la grappe
+		petit.quaternion = Quaternion(Vector3.UP, Vector3(cos(angle) * sin(penche), cos(penche), sin(angle) * sin(penche)).normalized())
+	# 💎 La grappe éclaire le sol autour d'elle de sa couleur (petite lumière sans ombre)
+	var lumiere := OmniLight3D.new()
+	lumiere.name = "Lumiere"
+	lumiere.light_color = theme["cristal_turquoise"] if teinte == 1 else theme["cristal_violet"]
+	lumiere.light_energy = 1.4
+	lumiere.omni_range = hauteur * 1.3 + 1.5
+	lumiere.omni_attenuation = 1.4
+	lumiere.position = Vector3(0.0, hauteur * 0.3, 0.0)
+	grappe.add_child(lumiere)
+	return grappe
+
+
+## 💎 Cristaux qui percent la paroi de l'île : plantés sur un des anneaux du corps, ils
+## pointent vers le bas et un peu vers l'extérieur, avec un éclat à côté de chacun.
+func _cristaux_flancs() -> Node3D:
+	var groupe := Node3D.new()
+	groupe.name = "Cristaux_Flancs"
+	var paroi := [[-1.7, 11.1, 4.6], [-3.6, 9.5, 3.95], [-5.6, 7.0, 2.95]] # y, rx, rz à mi-hauteur de chaque bande
+	var f: float = theme["elargissement"]
+	var numero := 1
+	for c in theme["cristaux_flancs"]:
+		var angle: float = c[0]
+		var p: Array = paroi[int(c[1])]
+		var dehors := Vector3(cos(angle), 0.0, sin(angle))
+		var pied := Vector3(dehors.x * p[1] * f * 0.9, p[0], dehors.z * p[2] * 0.9)
+		var sens := (dehors * 0.6 + Vector3(0.0, -1.0, 0.0)).normalized()
+		var h: float = c[2]
+		var cristal := _cristal(groupe, "Cristal_%d" % numero, pied, h, h * 0.2, int(c[3]), 0.32)
+		cristal.quaternion = Quaternion(Vector3.UP, sens)
+		var cote := Vector3(-dehors.z, 0.0, dehors.x)
+		var eclat := _cristal(groupe, "Eclat_%d" % numero, pied + cote * h * 0.22 + Vector3(0.0, 0.1, 0.0), h * 0.5, h * 0.12, int(c[3]), 0.32)
+		eclat.quaternion = Quaternion(Vector3.UP, (sens + cote * 0.6 + Vector3(0.0, 0.25, 0.0)).normalized())
+		numero += 1
+	return groupe
+
+
+## 💎 Cristaux qui lévitent autour de l'île (à la place des rochers) : à deux pointes,
+## penchés, ils montent et descendent lentement chacun à son rythme.
+func _cristaux_flottants() -> Node3D:
+	var groupe := Node3D.new()
+	groupe.name = "Cristaux_Flottants"
+	var numero := 1
+	for c in theme["cristaux_flottants"]:
+		var h: float = c[3]
+		var cristal := _cristal(groupe, "Cristal_%d" % numero, Vector3(c[0], c[1], c[2]), h, h * 0.2, int(c[4]), 0.32, true, 0.3)
+		cristal.rotation = Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(0.0, TAU), rng.randf_range(-0.45, 0.45))
+		numero += 1
+	return groupe
+
+
+## 💎 L'immense cristal du fond : loin derrière l'île, un cristal à deux pointes haut comme
+## une tour, penché, qui lévite avec deux compagnons et une couronne d'éclats autour de lui.
+func _cristal_geant(config: Dictionary) -> Node3D:
+	var geant := Node3D.new()
+	geant.name = "Cristal_Geant"
+	geant.position = Vector3(config["x"], config["y"], config["z"])
+	var h: float = config["hauteur"]
+	var coeur := _cristal(geant, "Coeur", Vector3.ZERO, h, h * 0.15, 1, 0.18, true, 0.6)
+	coeur.rotation = Vector3(0.05, 0.5, 0.14)
+	var gauche := _cristal(geant, "Compagnon_1", Vector3(-h * 0.24, -h * 0.2, -1.0), h * 0.42, h * 0.07, 0, 0.18, true, 0.6)
+	gauche.rotation = Vector3(0.0, 1.1, 0.3)
+	var droite := _cristal(geant, "Compagnon_2", Vector3(h * 0.22, h * 0.08, -2.0), h * 0.3, h * 0.055, 0, 0.18, true, 0.6)
+	droite.rotation = Vector3(0.1, 0.2, -0.42)
+	# 💎 Couronne d'éclats sur une ellipse penchée autour du cœur
+	for k in 9:
+		var angle := TAU * float(k) / 9.0 + rng.randf_range(-0.15, 0.15)
+		var pos := Vector3(cos(angle) * h * 0.4, sin(angle) * h * 0.1 + cos(angle) * h * 0.1, sin(angle) * h * 0.16)
+		var t := rng.randf_range(0.05, 0.1) * h
+		var eclat := _cristal(geant, "Eclat_%d" % (k + 1), pos, t, t * 0.26, k % 2, 0.18, true, 0.6)
+		eclat.rotation = Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(0.0, TAU), rng.randf_range(-0.6, 0.6))
+	return geant
+
+
+## 💎 Poussière de cristal : points turquoise et dorés qui montent lentement derrière le
+## plan de jeu, comme des étincelles sans chaleur.
+func _poussiere_cristal() -> GPUParticles3D:
+	var particules := GPUParticles3D.new()
+	particules.name = "Poussiere_Cristal"
+	particules.amount = 44
+	particules.lifetime = 11.0
+	particules.preprocess = 11.0
+	particules.visibility_aabb = AABB(Vector3(-20.0, -6.0, -9.0), Vector3(40.0, 22.0, 12.0))
+	particules.position = Vector3(0.0, 2.5, -3.0)
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	proc.emission_box_extents = Vector3(14.0, 3.0, 2.4)
+	proc.direction = Vector3(0.0, 1.0, 0.0)
+	proc.spread = 35.0
+	proc.initial_velocity_min = 0.2
+	proc.initial_velocity_max = 0.5
+	proc.gravity = Vector3.ZERO
+	proc.scale_min = 0.5
+	proc.scale_max = 1.3
+	proc.turbulence_enabled = true
+	proc.turbulence_noise_strength = 0.5
+	proc.turbulence_noise_scale = 1.8
+	# 💎 Chaque grain prend une teinte entre le turquoise et l'or pâle
+	var degrade := Gradient.new()
+	degrade.set_color(0, Color("3fe8d8"))
+	degrade.set_color(1, Color("ffd76a"))
+	var rampe := GradientTexture1D.new()
+	rampe.gradient = degrade
+	proc.color_initial_ramp = rampe
+	particules.process_material = proc
+	var point := QuadMesh.new()
+	point.size = Vector2(0.17, 0.17)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color.WHITE
+	m.vertex_color_use_as_albedo = true
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	point.material = m
+	particules.draw_pass_1 = point
 	return particules
 
 

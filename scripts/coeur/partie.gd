@@ -22,6 +22,7 @@ const NOMS_TERRAINS := {
 	"neige": "Neige",
 	"chateau_noir": "Château noir",
 	"grotte": "Grotte",
+	"ile_cristal": "Île de cristal",
 	"foret_lanternes": "Forêt des lanternes",
 	"toits_cite": "Toits de la cité",
 	"plage_coraux": "Plage des coraux",
@@ -68,9 +69,11 @@ const MOTS_MUSIQUE := {
 	"terrain_de_base": ["base"],
 	"menu": ["menu", "title", "titre"],
 	"jardin_cerisiers": ["kyoto", "cerisier", "sakura"],
+	"ile_cristal": ["cristal", "crystal"],
 }
 ## 🎵 Terrains sans musique à eux : ils empruntent celle d'un terrain à l'ambiance proche
 const MUSIQUE_EMPRUNTEE := {
+	"ile_cristal": "neige", # 💎 cristaux et glace, même ambiance froide
 	"foret_lanternes": "arbre_monde", # 🌲 forêt
 	"toits_cite": "terrain_de_base",
 	"plage_coraux": "ile_inondee", # 🌊 eau
