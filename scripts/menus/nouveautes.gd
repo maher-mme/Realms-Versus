@@ -18,6 +18,8 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.44", "titre": "Plus rien à déballer", "texte": "Sur PC, les prochaines mises à jour s'installeront plus vite : quand seul le contenu du jeu a changé, il arrive tel quel, prêt à jouer, sans paquet à ouvrir. Plus rien à déballer, et toujours rien à faire de ton côté.", "dessin": "maj_rapide"},
+	{"version": "1.44", "titre": "Un ami vaut une victoire", "texte": "Inviter un ami rapporte maintenant {parrainage} pièces chacun à votre premier match en ligne ensemble, au lieu de 50 : autant qu'une victoire en ligne. La boutique reste équilibrée et chaque combattant garde sa valeur. Toujours jusqu'à 10 amis !", "dessin": "parrainage_20"},
 	{"version": "1.43", "titre": "Une étagère par version", "texte": "Les téléchargements du jeu, sur PC comme sur Android, ont maintenant leur entrepôt, avec une étagère pour chaque version : le jeu peut continuer à grandir, nouveaux combattants compris, sans jamais bloquer les mises à jour, qui arrivent toujours toutes seules. Et le colis est un peu plus léger !", "dessin": "releases"},
 	{"version": "1.42", "titre": "Un ami, un lien, 50 pièces", "texte": "Nouveau bouton « Inviter un ami » dans le menu : donne ton lien ou ton pseudo à un ami, et à votre premier match en ligne ensemble, vous gagnez 50 pièces chacun. Jusqu'à 10 amis !", "dessin": "inviter"},
 	{"version": "1.42", "titre": "Privé ou public ? À toi de choisir", "texte": "« Jouer en ligne » tient en deux grandes cartes : Privé, pour créer une partie avec un ami ou le rejoindre avec son code, et Public, pour affronter n'importe qui. L'aide et les autres façons de jouer attendent en petits boutons dessous.", "dessin": "prive_public"},
@@ -109,7 +111,9 @@ func _rangee(info: Dictionary) -> HBoxContainer:
 	var dessin := Control.new()
 	dessin.custom_minimum_size = Vector2(150.0, 84.0)
 	dessin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dessin.draw.connect(func() -> void: dessiner_illustration(dessin, String(info["dessin"]), Rect2(Vector2.ZERO, dessin.size)))
+	# 📐 Le dessin garde son format (150 × 84), centré en hauteur : quand un long texte agrandit la
+	# rangée, il ne grossit pas avec elle (il débordait alors sur les côtés)
+	dessin.draw.connect(func() -> void: dessiner_illustration(dessin, String(info["dessin"]), Rect2(Vector2(0.0, (dessin.size.y - 84.0) * 0.5), Vector2(dessin.size.x, 84.0))))
 	rangee.add_child(dessin)
 	var textes := VBoxContainer.new()
 	textes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -118,9 +122,15 @@ func _rangee(info: Dictionary) -> HBoxContainer:
 	titre.text = String(info["titre"])
 	titre.add_theme_font_size_override("font_size", 22)
 	textes.add_child(titre)
-	textes.add_child(_texte_avec_liens(String(info["texte"])))
+	textes.add_child(_texte_avec_liens(texte_de(info)))
 	rangee.add_child(textes)
 	return rangee
+
+
+## 🪙 Le texte d'une nouveauté, ses montants lus dans le jeu : « {parrainage} » devient la prime
+## de parrainage (Partie.PIECES_PARRAINAGE), pour ne jamais l'écrire en dur
+static func texte_de(info: Dictionary) -> String:
+	return String(info["texte"]).replace("{parrainage}", str(Partie.PIECES_PARRAINAGE))
 
 
 ## 🔗 Le texte d'une nouveauté ; un auteur connu (voir LIENS_AUTEURS des crédits) devient un lien
@@ -251,7 +261,7 @@ static func tourner_carte(carte: PanelContainer, n: int) -> void:
 	var titre: Label = carte.get_meta("etiquette")
 	titre.text = String(info["titre"])
 	var texte: Label = carte.get_meta("texte")
-	texte.text = String(info["texte"])
+	texte.text = texte_de(info)
 	var dessin: Control = carte.get_meta("icone")
 	dessin.set_meta("genre", String(info["dessin"]))
 	dessin.queue_redraw()
@@ -284,6 +294,105 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"maj_rapide":
+			# ⚡ Plus rien à déballer : le carton, ouvert et vide, reste sur son étagère ; le jeu (sa gemme aux six couleurs) file tout seul, sans emballage, droit vers le cube qui l'attend sur son île, et la coche verte dit que c'est déjà installé
+			var trait_m: float = maxf(1.0, u * 0.035)
+			# 🪜 l'étagère de l'entrepôt, où le carton est resté
+			c.draw_rect(Rect2(centre + Vector2(-1.74, 0.76) * u, Vector2(1.3, 0.07) * u), Color(0.5, 0.45, 0.78))
+			# 📦 le carton vide : ses deux rabats ouverts, son fond sombre, son ruban défait qui pend
+			var carton_m := Rect2(centre + Vector2(-1.5, 0.26) * u, Vector2(0.8, 0.5) * u)
+			var kraft_m := Color("a57c52")
+			for s_m: float in [-1.0, 1.0]:
+				var coin_m := Vector2(carton_m.get_center().x + s_m * carton_m.size.x * 0.5, carton_m.position.y)
+				var rabat_m := PackedVector2Array([coin_m, coin_m + Vector2(-s_m * 0.2, 0.0) * u, coin_m + Vector2(s_m * 0.04, -0.3) * u, coin_m + Vector2(s_m * 0.22, -0.24) * u])
+				c.draw_colored_polygon(rabat_m, kraft_m.lightened(0.12))
+				rabat_m.append(rabat_m[0])
+				c.draw_polyline(rabat_m, ENCRE, trait_m, true)
+			c.draw_rect(carton_m, kraft_m)
+			c.draw_rect(Rect2(carton_m.position, Vector2(0.8, 0.13) * u), Color(0.06, 0.04, 0.12))
+			c.draw_rect(Rect2(carton_m.position + Vector2(0.34, 0.13) * u, Vector2(0.12, 0.37) * u), kraft_m.lightened(0.22))
+			c.draw_rect(carton_m, ENCRE, false, trait_m)
+			# 💨 les traits de vitesse : le jeu passe au-dessus du carton sans s'y arrêter
+			var gemme_m := centre + Vector2(0.16, -0.36) * u
+			c.draw_set_transform(gemme_m, 0.16, Vector2.ONE)
+			var debuts_m: Array[float] = [-1.25, -1.6, -1.4, -1.1]
+			for k in 4:
+				var haut_m: float = (k - 1.5) * 0.17 * u
+				c.draw_line(Vector2(debuts_m[k] * u, haut_m), Vector2(-0.95 * u, haut_m), Color(1.0, 1.0, 1.0, 0.22), maxf(1.5, u * 0.05))
+				c.draw_line(Vector2(-0.95 * u, haut_m), Vector2(-0.5 * u, haut_m), Color(1.0, 1.0, 1.0, 0.75) if k % 2 == 0 else ACCENT, maxf(1.5, u * 0.05))
+			# 💎 le jeu lui-même, sans emballage : la gemme de son icône
+			var faces_m: Array[Vector2] = [Vector2(0.0, -1.0), Vector2(0.6, -0.4), Vector2(0.5, 0.6), Vector2(0.0, 1.0), Vector2(-0.5, 0.6), Vector2(-0.6, -0.4)]
+			var tour_m := PackedVector2Array()
+			for face_m in faces_m:
+				tour_m.append(face_m * u * 0.42)
+			for k in 6:
+				c.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, tour_m[k], tour_m[(k + 1) % 6]]), Color.from_hsv(k / 6.0, 0.7, 1.0))
+			tour_m.append(tour_m[0])
+			c.draw_polyline(tour_m, ENCRE, trait_m, true)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# 🏝️ l'île du joueur, à droite
+			var pied_m := centre + Vector2(1.12, 0.48) * u
+			c.draw_colored_polygon(PackedVector2Array([pied_m + Vector2(-0.44, 0.06) * u, pied_m + Vector2(0.44, 0.06) * u, pied_m + Vector2(0.2, 0.3) * u, pied_m + Vector2(0.06, 0.44) * u, pied_m + Vector2(-0.3, 0.28) * u]), Color("6b4a33"))
+			c.draw_rect(Rect2(pied_m + Vector2(-0.48, 0.0) * u, Vector2(0.96, 0.13) * u), Color("5fb33f"))
+			c.draw_rect(Rect2(pied_m + Vector2(-0.48, 0.0) * u, Vector2(0.96, 0.045) * u), Color("9be36a"))
+			# 🟦 le cube, les yeux tournés vers le jeu qui arrive
+			var cube_m := Rect2(pied_m + Vector2(-0.2, -0.46) * u, Vector2(0.46, 0.46) * u)
+			c.draw_rect(cube_m, Color("5b8cff"))
+			c.draw_rect(cube_m, ENCRE, false, trait_m)
+			for x_m: float in [-0.17, -0.03]:
+				c.draw_rect(Rect2(cube_m.get_center() + Vector2(u * x_m, -u * 0.17), Vector2(u * 0.07, u * 0.15)), Color.WHITE)
+			# ✅ la coche : déjà installé, rien à ouvrir
+			var coche_m := pied_m + Vector2(0.36, -0.78) * u
+			c.draw_circle(coche_m, u * 0.2, ENCRE)
+			c.draw_circle(coche_m, u * 0.2 - trait_m, Color("5bffb0"))
+			c.draw_polyline(PackedVector2Array([coche_m + Vector2(-0.09, 0.0) * u, coche_m + Vector2(-0.02, 0.07) * u, coche_m + Vector2(0.1, -0.07) * u]), ENCRE, maxf(1.5, u * 0.055), true)
+		"parrainage_20":
+			# ⚖️ Un ami vaut une victoire : une balance bien droite, deux amis sur un plateau, la coupe d'une victoire en ligne sur l'autre, et au pivot la pièce qui donne le montant (lu dans Partie.PIECES_PARRAINAGE)
+			var police_p := ThemeDB.fallback_font
+			var trait_p: float = maxf(1.0, u * 0.035)
+			var acier_p := Color(0.5, 0.45, 0.78)
+			var pivot_p := centre + Vector2(0.0, -0.42) * u
+			# 🗼 le pied, le mât et le fléau, parfaitement à l'horizontale
+			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(-0.4, 0.9) * u, centre + Vector2(0.4, 0.9) * u, centre + Vector2(0.16, 0.7) * u, centre + Vector2(-0.16, 0.7) * u]), acier_p)
+			c.draw_rect(Rect2(centre + Vector2(-0.05, -0.42) * u, Vector2(0.1, 1.17) * u), acier_p)
+			c.draw_rect(Rect2(pivot_p + Vector2(-1.2, -0.045) * u, Vector2(2.4, 0.09) * u), acier_p.lightened(0.18))
+			var robes_p: Array[Color] = [Color("ff6a3d"), Color("5b8cff")]
+			for cote_p: float in [-1.0, 1.0]:
+				var bout_p := pivot_p + Vector2(cote_p * 1.15, 0.0) * u
+				var plateau_p := bout_p + Vector2(0.0, 0.86) * u
+				# ⛓️ les deux fils du plateau
+				for s_p: float in [-1.0, 1.0]:
+					c.draw_line(bout_p, plateau_p + Vector2(s_p * 0.45, 0.0) * u, Color(1.0, 1.0, 1.0, 0.55), maxf(1.0, u * 0.025))
+				c.draw_circle(bout_p, u * 0.07, acier_p.lightened(0.4))
+				# 🥣 le plateau
+				c.draw_colored_polygon(PackedVector2Array([plateau_p + Vector2(-0.5, 0.0) * u, plateau_p + Vector2(0.5, 0.0) * u, plateau_p + Vector2(0.28, 0.15) * u, plateau_p + Vector2(-0.28, 0.15) * u]), acier_p)
+				c.draw_rect(Rect2(plateau_p + Vector2(-0.5, 0.0) * u, Vector2(1.0, 0.05) * u), acier_p.lightened(0.3))
+				if cote_p < 0.0:
+					# 🟧 deux amis, côte à côte, qui se regardent
+					for k in 2:
+						var ami_p := Rect2(plateau_p + Vector2(-0.3 + k * 0.32, -0.28) * u, Vector2(0.28, 0.28) * u)
+						c.draw_rect(ami_p, robes_p[k])
+						c.draw_rect(ami_p, ENCRE, false, trait_p)
+						for x_p: float in [-0.02, 0.06]:
+							var oeil_p: float = x_p if k == 0 else -x_p - 0.045
+							c.draw_rect(Rect2(ami_p.get_center() + Vector2(u * oeil_p, -u * 0.09), Vector2(u * 0.045, u * 0.1)), Color.WHITE)
+				else:
+					# 🏆 la coupe d'une victoire en ligne : son socle, sa tige, ses deux anses
+					c.draw_rect(Rect2(plateau_p + Vector2(-0.17, -0.08) * u, Vector2(0.34, 0.08) * u), Color("c98a1e"))
+					c.draw_rect(Rect2(plateau_p + Vector2(-0.04, -0.2) * u, Vector2(0.08, 0.13) * u), Color("c98a1e"))
+					for s_p: float in [-1.0, 1.0]:
+						c.draw_arc(plateau_p + Vector2(s_p * 0.18, -0.35) * u, u * 0.075, 0.0, TAU, 12, ACCENT, maxf(1.5, u * 0.045), true)
+					var coupe_p := PackedVector2Array([plateau_p + Vector2(-0.2, -0.46) * u, plateau_p + Vector2(0.2, -0.46) * u, plateau_p + Vector2(0.15, -0.27) * u, plateau_p + Vector2(0.06, -0.19) * u, plateau_p + Vector2(-0.06, -0.19) * u, plateau_p + Vector2(-0.15, -0.27) * u])
+					c.draw_colored_polygon(coupe_p, ACCENT)
+					c.draw_colored_polygon(PackedVector2Array([coupe_p[0], coupe_p[0] + Vector2(0.1, 0.0) * u, plateau_p + Vector2(-0.07, -0.27) * u, coupe_p[5]]), Color("ffe9a8"))
+					coupe_p.append(coupe_p[0])
+					c.draw_polyline(coupe_p, ENCRE, trait_p, true)
+			# 🪙 au pivot, la pièce et son montant : le même des deux côtés
+			c.draw_circle(pivot_p, u * 0.36, ENCRE)
+			c.draw_circle(pivot_p, u * 0.36 - trait_p, Color("c98a1e"))
+			c.draw_circle(pivot_p, u * 0.27, Color("ffe9a8"))
+			var corps_p: int = maxi(9, int(u * 0.3))
+			c.draw_string(police_p, pivot_p + Vector2(-u * 0.4, corps_p * 0.36), str(Partie.PIECES_PARRAINAGE), HORIZONTAL_ALIGNMENT_CENTER, u * 0.8, corps_p, ENCRE)
 		"releases":
 			# 📦 L'entrepôt des versions : un grand rayonnage où chaque version a sa caisse (la 1.43, dorée, vient d'être rangée), des places libres au-dessus pour la suite, et un colis qui s'envole sous son ballon (il est plus léger) vers le cube qui l'attend sur son île
 			var police_e := ThemeDB.fallback_font
