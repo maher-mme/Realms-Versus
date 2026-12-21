@@ -41,7 +41,7 @@ var dernieres_entrees: Array = []
 var entrees_total := 0 ## hôte : paquets de touches reçus (pour les tests)
 var etats_recus := 0 ## invité : états reçus (pour les tests)
 var effets_en_attente: Array = []
-const BULLE_EMOTE := preload("res://scripts/bulle_emote.gd") ## 😄 la bulle d'émoji au-dessus d'un combattant
+const BULLE_EMOTE := preload("res://scripts/combat/bulle_emote.gd") ## 😄 la bulle d'émoji au-dessus d'un combattant
 const ATTENTE_EMOTE := 3000 ## ⏱️ ms entre deux émojis d'un même joueur (pas de spam)
 const EFFETS_LEGERS := ["son", "chiffre", "etincelles", "secousse", "arret"] ## 🔊 envoyés avec l'état (canal rapide)
 var rids := {} ## hôte : nœud (objet, projectile) -> numéro envoyé à l'invité
@@ -651,7 +651,7 @@ func lier_combat(scene: Node) -> void:
 				var p: Node = persos[1]
 				p.ia = true
 				p.niveau_ia = int(salon["invite"].get("niveau", 2))
-				var cerveau: Node = load("res://scripts/ia_simple.gd").new()
+				var cerveau: Node = load("res://scripts/combat/ia_simple.gd").new()
 				cerveau.name = "IA"
 				p.cerveau = cerveau
 				p.add_child(cerveau)

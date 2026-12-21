@@ -56,7 +56,7 @@ func _physics_process(_delta: float) -> bool:
 					c.position = Vector2(900.0, -40.0)
 			var tirages := 0
 			for i in 200:
-				if load("res://scripts/objet.gd").type_aleatoire() == "cristal_ultime":
+				if load("res://scripts/combat/objet.gd").type_aleatoire() == "cristal_ultime":
 					tirages += 1
 			_verifier("le cristal n'est jamais tiré au hasard", tirages == 0)
 			pnj.subir_coup(20.0, 1, 30.0, 1.0, j1)

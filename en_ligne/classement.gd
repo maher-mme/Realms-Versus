@@ -12,7 +12,7 @@ extends Node
 signal change ## 🏆 la liste, l'état ou mes points ont changé : l'écran se redessine
 signal podium ## 🏆 récompense de la semaine passée, à lire dans « annonce »
 
-const Ligues := preload("res://scripts/ligues.gd")
+const Ligues := preload("res://scripts/coeur/ligues.gd")
 const DELAI_ENVOI := 4.0 ## s après le dernier gain
 const DELAI_RETENTER := 60.0 ## s après un envoi sans réseau
 const LIGNES_LUES := 100
@@ -276,7 +276,7 @@ func verifier_podium() -> void:
 	)
 
 
-## 🏆 Tout ce que l'écran des ligues affiche (voir scripts/panneau_ligues.gd)
+## 🏆 Tout ce que l'écran des ligues affiche (voir scripts/menus/panneau_ligues.gd)
 func donnees() -> Dictionary:
 	var progres: Array[int] = Partie.progres_palier()
 	var cle := _ma_cle() if Partie.pseudo_reserve else ""

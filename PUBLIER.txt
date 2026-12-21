@@ -1,138 +1,61 @@
-PUBLIER REALMS VERSUS SUR GITHUB — pas à pas
-============================================
+PUBLIER UNE VERSION DE REALMS VERSUS
+====================================
 
-Avant (une fois)
-----------------
-1. Crée le dépôt sur github.com : « New repository », nom realms-versus, Private (tu le passes en
-   Public le jour de la sortie, dans Settings → Danger zone → Change visibility). Ne coche rien
-   (pas de README, pas de .gitignore : le projet a déjà les siens).
-2. Dans un terminal (Git Bash ou PowerShell), va dans le dossier du jeu :
-   cd "C:\Users\Essaf\OneDrive\Documents\godothub\project\jeu_combat"
-3. Dis à Git qui tu es (une fois pour toutes) :
-   git config --global user.name "obstinate"
-   git config --global user.email "ton-adresse@exemple.fr"
+Où va quoi
+----------
+- Le code : branche main du dépôt GitHub maher-mme/Realms-Versus.
+- Le site et le jeu web : branche gh-pages (GitHub Pages), https://maher-mme.github.io/Realms-Versus/
+  Elle ne contient qu'un seul commit, remplacé à chaque publication : le dépôt ne grossit pas.
+- Les téléchargements (zip Windows, zip du jeu seul, apk Android) : la Release GitHub « v<version> »
+  (jusqu'à 2 Go par fichier ; gh-pages refuse tout fichier de plus de 100 Mio).
+- docs/version.json : la version en ligne, avec les adresses, tailles et empreintes des téléchargements.
+  La mise à jour automatique du jeu (PC et Android) le lit au lancement.
+- Firebase (en_ligne/regles_firebase.txt) : salons en ligne, sauvegardes, pseudos, classement, signalements.
 
-Première publication
---------------------
-   git init
-   git add -A
-   git status            (regarde la liste : pas de .godot, pas d'exe, pas de ~fichiers)
-   git commit -m "Realms Versus : première version"
-   git branch -M main
-   git remote add origin https://github.com/maher-mme/Realms-Versus.git
-   git push -u origin main
+Les étapes (depuis le dossier du jeu)
+-------------------------------------
+1. Tests : outils/tests/ (voir outils/tests/LISEZMOI.txt).
+2. Nouveautés de la version : scripts/menus/nouveautes.gd (const LISTE), une illustration par entrée.
+3. Numéro de version partout :            python -I outils/changer_version.py 1.43
+4. Exports, avec le moteur Godot 4.8 (console) :
+     --headless --path . --export-release "Web" docs/jeu/index.html
+     --headless --path . --export-release "Windows Desktop" ../export_realms_versus/RealmsVersus.exe
+     bash outils/exporter_android.sh       (apk dans docs/telechargements/)
+5. Zips et version.json :                 python -I outils/preparer_telechargements.py
+6. Commit + push des fichiers de version (docs/index.html, docs/version.json, en_ligne/reseau.gd,
+   export_presets.cfg, project.godot, scripts/menus/nouveautes.gd).
+7. Publication :                          python -I outils/publier_site.py
+   (ou double-clic sur outils/publier_site.bat, résultat dans outils/publier_site_resultat.txt)
+   Le script crée la Release, y envoie les trois fichiers, PUIS publie le site sur gh-pages.
+   Il faut GitHub CLI connecté une fois :  gh auth login --web
+8. Vérifier : version.json en ligne, et la taille des fichiers de la Release.
 
-   (GitHub demande de te connecter la première fois : une fenêtre s'ouvre.)
-
-Chaque mise à jour ensuite
---------------------------
-   git add -A
-   git commit -m "Ce que tu as changé (ex. : nouveau personnage Ghost)"
-   git push
-
-Donner l'exe à un ami pour tester
----------------------------------
-1. Dans Godot : Projet → Exporter → Windows Desktop → Exporter le projet… dans un dossier
-   « export » À CÔTÉ du jeu (pas dedans ; de toute façon .gitignore l'écarte).
-   Copie aussi les DLL de addons/webrtc_native/lib dans le dossier de l'exe si Godot ne les
-   a pas mises (le mode en ligne en a besoin).
-2. Zippe le dossier « export » et envoie-le (Discord, Drive…), ou pose-le dans
-   docs/telechargements/ et pousse : le bouton Windows du site le donne.
-
-Le jour de la sortie (décembre)
--------------------------------
-1. Mets la bonne version dans en_ligne/reseau.gd (VERSION_JEU), project.godot (config/version),
-   export_presets.cfg (product_version), docs/index.html (LIENS.version) et docs/version.json.
-2. Exporte Windows, zippe le dossier export en docs/telechargements/RealmsVersus-Windows.zip,
-   refais l'export Web (docs/LISEZMOI.txt), commit, push : le site et le zip sont en ligne.
-3. Le dépôt est public (GitHub Pages en a besoin) ; le README renvoie au site pour télécharger.
-
-Sortie prévue : mercredi 2 décembre 2026, lien donné seulement à un ami pour commencer.
-Dernière vérification avant de publier : exporter l'exe (et refaire l'export Web : docs/LISEZMOI.txt),
-lancer bash outils/tests/firebase.sh code (le mode en ligne de bout en bout), puis commit et push.
-
-Mise à jour automatique de l'exe (scripts/mise_a_jour.gd)
----------------------------------------------------------
-Au lancement, la version Windows lit docs/version.json sur le site. Pour qu'une mise à jour soit
-vue :
-  - "version" dans docs/version.json doit être plus grande que VERSION_JEU du jeu installé (1.01) ;
-  - VERSION_JEU dans en_ligne/reseau.gd (de la nouvelle version) doit valoir la même chose ;
-  - "windows" doit être l'adresse du zip (le dossier export zippé : exe + pck + DLL), posé dans
-    docs/telechargements/ et poussé sur GitHub (Pages met une minute ou deux à le servir).
-Le joueur ne voit rien : le zip est téléchargé en silence pendant qu'il joue, puis décompressé
-dans user://mise_a_jour/. Un petit panneau dit alors que la nouvelle version s'installera toute
-seule à la fermeture du jeu (ou tout de suite avec « Installer maintenant »). À la fermeture, un
-petit script .bat copie les fichiers par-dessus les anciens (et relance le jeu dans le cas
-« Installer maintenant »). L'apk Android, lui, ne peut pas s'installer tout seul : Android demande
-toujours la confirmation de l'utilisateur.
-Antivirus (Avast…) : certains filtrent le https avec leur propre certificat, que Godot ne connaît
-pas ; la lecture directe de version.json échoue alors. Le jeu refait la demande avec curl.exe (livré
-avec Windows 10 et 11), qui utilise les certificats du système comme le navigateur : la mise à jour
-passe quand même. Test : outils/tests/verif_mise_a_jour.gd (va vraiment chercher version.json).
-
-Version Android (apk)
----------------------
-Tout est déjà installé sur ce PC : le SDK Android et Java 17 dans
-C:/Users/Essaf/AppData/Local/CuberraPublication (réglés dans l'éditeur), le modèle d'export
-android_release.apk, et la clé de signature de Realms Versus dans
-C:/Users/Essaf/AppData/Local/CuberraPublication/android/ (realms-versus-release.keystore, mot de
-passe dans realms-versus-mot-de-passe.txt : À SAUVEGARDER, sans elle plus de mise à jour possible).
-Pour construire l'apk (le mot de passe n'est jamais écrit dans le projet) :
-  bash outils/exporter_android.sh
-Il sort dans docs/telechargements/RealmsVersus.apk ; commit + push et le bouton Android du site le
-donne. À chaque nouvelle version : version/code (+1) et version/name dans export_presets.cfg.
-Android : les 18 terrains depuis la 1.08 (moteur de rendu « mobile », l'occlusion ambiante est
-réservée au PC par scripts/combat.gd), WebRTC absent (le mode en
-ligne par code ne marche pas sur Android, seul le Wi-Fi/Radmin passe).
-
-Le site (dossier docs/)
+Mise à jour automatique
 -----------------------
-La page d'accueil du jeu est docs/index.html (boutons Windows / Android / navigateur, combattants,
-terrains, mode en ligne). Voir docs/LISEZMOI.txt : activer GitHub Pages sur le dossier /docs, et
-remplir le bloc LIENS en bas de index.html le jour de la sortie.
+PC (scripts/coeur/mise_a_jour.gd) : le zip est téléchargé en silence, puis installé à la fermeture
+du jeu (ou tout de suite avec « Installer maintenant »). Si l'exe n'a pas changé, seul le zip du jeu
+(RealmsVersus-pck.zip) est téléchargé. Les antivirus qui filtrent le https (Avast…) bloquent Godot :
+le jeu passe alors par curl.exe, livré avec Windows.
+Android (scripts/coeur/mise_a_jour_android.gd) : l'apk est téléchargé, Android demande ensuite de
+confirmer l'installation.
 
-À faire une fois avant la sortie : republier les règles
--------------------------------------------------------
-en_ligne/regles_firebase.txt a changé le 30 nov. (la case « pris » d'un salon ne peut plus être
-prise deux fois). Console Firebase → Realtime Database → Règles : colle le contenu du fichier,
-puis « Publier ». Sans ça, le jeu marche quand même, mais deux invités qui tapent le même code
-à la même seconde peuvent se gêner.
+Android : la clé de signature
+-----------------------------
+Le SDK Android et Java 17 sont dans C:/Users/Essaf/AppData/Local/CuberraPublication.
+La clé de signature est dans C:/Users/Essaf/AppData/Local/CuberraPublication/android/
+(realms-versus-release.keystore et son mot de passe) : À SAUVEGARDER, sans elle plus aucune mise à
+jour Android n'est possible. Le mot de passe n'est jamais écrit dans le projet.
 
-Important : la base Firebase
-----------------------------
-L'adresse de la base est dans le code (en_ligne/reseau.gd, URL_FIREBASE) : c'est normal et sans
-danger, les règles (en_ligne/regles_firebase.txt) limitent ce qu'on peut y écrire. Ne publie
-JAMAIS la clé privée du compte de service Firebase (fichier .json de la console) : elle n'est
-pas dans le projet, garde ça ainsi.
+Firebase
+--------
+L'adresse de la base est dans le code (en_ligne/reseau.gd) : c'est normal, les règles limitent ce
+qu'on peut y écrire. À chaque changement de en_ligne/regles_firebase.txt, colle-le dans la console
+Firebase (Realtime Database → Règles → Publier). Ne publie JAMAIS le secret de la base ni la clé du
+compte de service : ils restent hors du projet.
+Signalements des joueurs :  python outils/admin/lire_signalements.py   (--effacer après lecture)
+ou double-clic sur outils/admin/lire_signalements.bat.
 
 Si quelque chose a été publié par erreur
 -----------------------------------------
-Un fichier retiré par un nouveau commit reste visible dans l'historique. Pour l'effacer
-vraiment, demande-moi : il faut réécrire l'historique (git filter-repo), c'est faisable.
-
-Sauvegarde en ligne et signalements (Firebase)
-----------------------------------------------
-Les règles de la base sont dans en_ligne/regles_firebase.txt : à chaque changement de ce fichier,
-copie-le dans la console Firebase (Realtime Database → Règles → Publier). Sans les règles
-« sauvegardes » publiées, le jeu dit « Hors ligne : la sauvegarde reste sur cet appareil ».
-Les messages « Signaler un problème » se lisent d'une console : python outils/lire_signalements.py
-(--effacer pour les supprimer après lecture). Ou dans Godot : ouvre outils/lire_signalements.gd dans
-l'éditeur de script, puis Fichier → Exécuter (Ctrl+Maj+X) ; ils s'affichent dans le panneau Sortie
-(si rien ne se passe, ferme d'abord la fenêtre « Rechercher dans les fichiers », qui bloque les autres).
-Une seule fois : colle le secret de la base (console Firebase → Paramètres du projet → Comptes de
-service → Secrets de base de données) dans le fichier indiqué en haut du script (hors du projet).
-Ils se lisent aussi dans la console Firebase → Données → signalements. Personne d'autre ne peut les lire.
-Test : Godot_console.exe --headless --path . --script res://outils/tests/verif_sauvegarde.gd
-
-Publier sans alourdir le dépôt (depuis la 1.13)
------------------------------------------------
-Jusqu'à la 1.12, chaque version ajoutait à l'historique git l'exe zippé, l'apk et le jeu web
-(170 Mo à chaque fois) : le dossier .git pesait 3,3 Go, ce qui remplissait OneDrive. Désormais :
-1. Les exports vont toujours dans docs/ (jeu web dans docs/jeu/, zip et apk dans docs/telechargements/),
-   mais ces fichiers ne sont plus suivis par la branche main (.gitignore).
-2. Après les exports : double-clic sur outils/publier_site.bat (ou  python outils/publier_site.py ) ;
-   le résultat est aussi écrit dans outils/publier_site_resultat.txt.
-   Le script pousse tout le dossier docs/ sur la branche gh-pages, en UN seul commit qui remplace
-   le précédent : le dépôt ne grossit plus. Puis commit + push de main comme d'habitude (le code).
-3. Fait le 6 déc. 2026 (une seule fois) : sur GitHub, Settings → Pages → Build and deployment → Branch : gh-pages, dossier
-   / (root), Save. Le site, le jeu web et les téléchargements gardent les mêmes adresses.
+Un fichier retiré par un nouveau commit reste dans l'historique : il faut réécrire l'historique
+(git filter-repo) pour l'effacer vraiment.

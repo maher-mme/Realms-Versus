@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/lointain.gd" id="1_uwi6t"]
+[ext_resource type="Script" path="res://scripts/decor/lointain.gd" id="1_uwi6t"]
 [ext_resource type="Shader" path="res://shaders/ile_lac.gdshader" id="2_7wtfo"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_inondee/sol.res" id="3_c58fk"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_inondee/eau.res" id="4_56h71"]
@@ -22,8 +22,8 @@
 [ext_resource type="ArrayMesh" path="res://maillages/ile_inondee/finitions_racine_6_1.res" id="20_dd47o"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_inondee/finitions_racine_6_2.res" id="21_yscnd"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_inondee/finitions_racine_6_3.res" id="22_ry0y8"]
-[ext_resource type="Script" path="res://scripts/tortue.gd" id="23_eujvr"]
-[ext_resource type="Script" path="res://scripts/anguille.gd" id="24_ck78v"]
+[ext_resource type="Script" path="res://scripts/decor/tortue.gd" id="23_eujvr"]
+[ext_resource type="Script" path="res://scripts/decor/anguille.gd" id="24_ck78v"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mbbe1"]
 sky_top_color = Color(0.019607844, 0.03137255, 0.101960786, 1)

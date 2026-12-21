@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _lancer() -> void:
 	root.get_node("Partie").sauvegarde_active = false # 💾 (jamais la vraie sauvegarde du joueur)
-	SCRIPT = load("res://scripts/mise_a_jour.gd")
+	SCRIPT = load("res://scripts/coeur/mise_a_jour.gd")
 	_verifier("1.01 est plus récente que 1.00", SCRIPT.plus_recente("1.01", "1.00"))
 	_verifier("1.10 est plus récente que 1.9", SCRIPT.plus_recente("1.10", "1.9"))
 	_verifier("2 est plus récente que 1.99", SCRIPT.plus_recente("2", "1.99"))
@@ -125,7 +125,7 @@ var couper := -1 ## (numéro de la demande coupée, -2 : toutes)
 
 
 func _tester_apk() -> void:
-	var script_apk: GDScript = load("res://scripts/mise_a_jour_android.gd")
+	var script_apk: GDScript = load("res://scripts/coeur/mise_a_jour_android.gd")
 	serveur = TCPServer.new()
 	serveur.listen(8197, "127.0.0.1")
 	faux_apk = Crypto.new().generate_random_bytes(5000000)

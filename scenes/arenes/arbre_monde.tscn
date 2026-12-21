@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/lointain.gd" id="1_pbvw3"]
+[ext_resource type="Script" path="res://scripts/decor/lointain.gd" id="1_pbvw3"]
 [ext_resource type="Material" path="res://materiaux/couleurs_sommets.tres" id="2_2ioxw"]
 [ext_resource type="ArrayMesh" path="res://maillages/arbre_monde/sol.res" id="3_3lbwj"]
 [ext_resource type="ArrayMesh" path="res://maillages/arbre_monde/plateforme_1.res" id="4_w18kf"]

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://qkgen7n1q666"]
 
 [ext_resource type="PackedScene" path="res://scenes/arenes/terrain_de_base.tscn" id="1_arene"]
-[ext_resource type="Script" uid="uid://3few4bu55bla" path="res://scripts/combat.gd" id="2_combat"]
-[ext_resource type="Script" uid="uid://bkkdkwf2rdvjm" path="res://scripts/camera_combat.gd" id="3_camera"]
-[ext_resource type="Script" uid="uid://dxg4a7ym8sqkg" path="res://scripts/hud_combat.gd" id="4_hud"]
+[ext_resource type="Script" uid="uid://3few4bu55bla" path="res://scripts/combat/combat.gd" id="2_combat"]
+[ext_resource type="Script" uid="uid://bkkdkwf2rdvjm" path="res://scripts/combat/camera_combat.gd" id="3_camera"]
+[ext_resource type="Script" uid="uid://dxg4a7ym8sqkg" path="res://scripts/combat/hud_combat.gd" id="4_hud"]
 
 [node name="Combat" type="Node" unique_id=1868528435]
 script = ExtResource("2_combat")

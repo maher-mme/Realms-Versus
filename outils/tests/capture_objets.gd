@@ -1,6 +1,6 @@
 extends SceneTree
 ## 🖼️ Planche-contact des objets : chaque objet dessiné en grand sur un fond uni, avec son nom,
-## pour juger les dessins (scripts/objet.gd). Avec fenêtre uniquement :
+## pour juger les dessins (scripts/combat/objet.gd). Avec fenêtre uniquement :
 ##   Godot_console.exe --path . --resolution 1280x720 --script res://outils/tests/capture_objets.gd -- nom.png
 
 const DOSSIER := "C:/Users/Essaf/AppData/Local/Temp/claude/7de21704ece82087/482e65c0-1f1b-4d79-bd98-b9d7a0dd98ed/scratchpad/"
@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> bool:
 		camera.position = Vector2(0.0, 0.0)
 		monde.add_child(camera)
 		camera.make_current()
-		var script_objet: GDScript = load("res://scripts/objet.gd")
+		var script_objet: GDScript = load("res://scripts/combat/objet.gd")
 		var types: Array = script_objet.TYPES.keys()
 		var colonnes := 5
 		for k in types.size():

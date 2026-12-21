@@ -18,7 +18,7 @@ func _physics_process(_delta: float) -> bool:
 		return false
 	var partie: Node = root.get_node("Partie")
 	partie.sauvegarde_active = false
-	var ligues: GDScript = load("res://scripts/ligues.gd")
+	var ligues: GDScript = load("res://scripts/coeur/ligues.gd")
 	var classement: Node = partie.classement
 	classement.reseau_permis = false
 	partie.xp = 0

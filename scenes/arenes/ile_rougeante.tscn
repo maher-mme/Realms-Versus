@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/lointain.gd" id="1_4fmay"]
+[ext_resource type="Script" path="res://scripts/decor/lointain.gd" id="1_4fmay"]
 [ext_resource type="Material" path="res://materiaux/couleurs_sommets.tres" id="2_rwn6v"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_rougeante/sol.res" id="3_3xs1i"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_rougeante/plateforme_1.res" id="4_684qu"]
@@ -31,7 +31,7 @@
 [ext_resource type="ArrayMesh" path="res://maillages/ile_rougeante/arbre_3_feuillage_3.res" id="29_p4hnv"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_rougeante/decor_buisson_1.res" id="30_3pf75"]
 [ext_resource type="ArrayMesh" path="res://maillages/ile_rougeante/decor_buisson_2.res" id="31_1c4v5"]
-[ext_resource type="Script" path="res://scripts/renard.gd" id="32_31du2"]
+[ext_resource type="Script" path="res://scripts/decor/renard.gd" id="32_31du2"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tsjqr"]
 sky_top_color = Color(0.22745098, 0.16470589, 0.43137255, 1)

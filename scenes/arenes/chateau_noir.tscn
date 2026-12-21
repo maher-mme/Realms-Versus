@@ -7,7 +7,7 @@
 [ext_resource type="ArrayMesh" path="res://maillages/chateau_noir/fenetre_2_vitre.res" id="5_hhool"]
 [ext_resource type="ArrayMesh" path="res://maillages/chateau_noir/fenetre_3_cadre.res" id="6_0vc5y"]
 [ext_resource type="ArrayMesh" path="res://maillages/chateau_noir/fenetre_3_vitre.res" id="7_5gdeh"]
-[ext_resource type="Script" path="res://scripts/torche.gd" id="8_6y754"]
+[ext_resource type="Script" path="res://scripts/decor/torche.gd" id="8_6y754"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sahqs"]
 sky_top_color = Color(0.039215688, 0.02745098, 0.09411765, 1)

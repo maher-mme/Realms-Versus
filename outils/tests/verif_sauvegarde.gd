@@ -54,7 +54,7 @@ func _physics_process(_delta: float) -> bool:
 			cloud.compte_a_rebours = -1.0
 			# ⚙️ La page Paramètres
 			partie.code_sauvegarde = CODE_TEST
-			panneau = load("res://scripts/parametres.gd").new()
+			panneau = load("res://scripts/menus/parametres.gd").new()
 			root.add_child(panneau)
 			panneau._montrer_page("sauvegarde")
 			_verifier("page sauvegarde : le bloc est visible, les réglages cachés", panneau.bloc_sauvegarde.visible and not panneau.lignes[0].visible)

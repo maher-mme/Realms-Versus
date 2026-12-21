@@ -1,0 +1,4 @@
+🗂️ Fichiers de travail qui ne vont pas dans le jeu (Godot ignore ce dossier grâce à .gdignore) :
+- modeles/ : images d'origine des combattants (planches ChatGPT avant nettoyage)
+- affiche.png : l'affiche du jeu en grand (docs/images/affiche.jpg pour le site)
+- histoire/ : le mode histoire écrit (à ne pas dévoiler)

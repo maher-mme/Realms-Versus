@@ -1,7 +1,7 @@
 // 🌊 Île avec lac : même rendu que le matériau à couleurs de sommets, mais la moitié avant
 // de l'île (z > 0) est découpée à l'endroit du bassin, pour qu'on voie l'intérieur du
 // lac comme dans un aquarium. La fenêtre suit le profil du bassin (voir PALIERS_LAC
-// dans scripts/ile_volante.gd), donc on ne voit jamais à travers l'île.
+// dans scripts/decor/ile_volante.gd), donc on ne voit jamais à travers l'île.
 // 🌊 Les faces internes de la coque sont dessinées aussi (cull_disabled), en terre
 // sableuse sombre : la fenêtre, plus proche de la caméra que la cuvette, paraît un peu
 // plus grande qu'elle, et sans cela on verrait le ciel dans l'écart.

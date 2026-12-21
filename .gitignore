@@ -43,3 +43,6 @@ docs/telechargements/
 
 # 🔧 Réglages locaux de Claude Code (autorisations), propres à ce PC
 .claude/settings.local.json
+
+# 🤫 le mode histoire écrit (avec sa fin) reste sur ce PC, pas sur GitHub
+sources/histoire/

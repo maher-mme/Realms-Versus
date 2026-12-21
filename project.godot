@@ -20,8 +20,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Partie="*res://scripts/partie.gd"
-Sons="*res://scripts/sons.gd"
+Partie="*res://scripts/coeur/partie.gd"
+Sons="*res://scripts/coeur/sons.gd"
 
 [display]
 

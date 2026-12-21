@@ -66,6 +66,23 @@ Godot_v4.8-stable_win64_console.exe --path .
 
 Le mode en ligne sur Windows utilise l'extension [webrtc-native](https://github.com/godotengine/webrtc-native) (dossier `addons/`). La version navigateur s'exporte avec le préréglage « Web » (voir `docs/LISEZMOI.txt`), le site est dans `docs/`.
 
+### Organisation du projet
+
+| Dossier | Contenu |
+|---|---|
+| `scripts/coeur/` | la partie (`partie.gd`, chargé au démarrage), les sons, la sauvegarde en ligne, les mises à jour, les ligues, les commandes tactiles |
+| `scripts/combat/` | le combat, les combattants, le HUD, la caméra, les bots, les objets, les projectiles, le tutoriel |
+| `scripts/menus/` | le menu principal et ses panneaux (boutique, stats, ligues, paramètres, nouveautés, crédits, inviter un ami…) |
+| `scripts/decor/` | les îles volantes, le fond du menu, les animaux et les torches |
+| `scripts/arenes_2d/` | les terrains dessinés en 2D |
+| `en_ligne/` | le jeu en ligne (salons, WebRTC, Firebase, classement) |
+| `personnages/<id>/` | les animations de chaque combattant (découpées depuis leur planche) |
+| `scenes/` | les scènes : menus, combat, `arenes/`, `personnages/` |
+| `musique/`, `sons/`, `polices/`, `interface/`, `maillages/`, `shaders/`, `materiaux/` | les ressources |
+| `outils/` | la publication (`PUBLIER.txt`), `creation/` (découpe des planches, arènes, affiche), `admin/` (signalements), `tests/` |
+| `sources/` | fichiers de travail ignorés par Godot (modèles des combattants, affiche en grand) |
+| `docs/` | le site (GitHub Pages) |
+
 ## Crédits
 
 - Création, code, dessins des terrains, découpe des personnages : [Obstinate](https://scratch.mit.edu/users/-Obstinate-), avec l'aide de Claude (Anthropic).

@@ -69,7 +69,7 @@ func _suivant() -> void:
 	var j1: Node = scene.get_node("Monde2D/Joueur1")
 	j1.ia = true
 	j1.niveau_ia = 4
-	var cerveau: Node = load("res://scripts/ia_simple.gd").new()
+	var cerveau: Node = load("res://scripts/combat/ia_simple.gd").new()
 	cerveau.name = "IA"
 	j1.cerveau = cerveau
 	j1.add_child(cerveau)

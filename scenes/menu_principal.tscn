@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://csgyuq35falya"]
 
-[ext_resource type="Script" uid="uid://mf26dpxpoq67" path="res://scripts/menu_principal.gd" id="1_menu"]
-[ext_resource type="Script" uid="uid://cuwie2ngg2p7u" path="res://scripts/fond_menu.gd" id="2_fond"]
-[ext_resource type="Script" uid="uid://b216ktbenk7xw" path="res://scripts/parametres.gd" id="3_parametres"]
+[ext_resource type="Script" uid="uid://mf26dpxpoq67" path="res://scripts/menus/menu_principal.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://cuwie2ngg2p7u" path="res://scripts/decor/fond_menu.gd" id="2_fond"]
+[ext_resource type="Script" uid="uid://b216ktbenk7xw" path="res://scripts/menus/parametres.gd" id="3_parametres"]
 
 [sub_resource type="StyleBoxFlat" id="CadreStats"]
 content_margin_left = 34.0

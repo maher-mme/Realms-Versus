@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
-[ext_resource type="Script" path="res://scripts/fond_menu.gd" id="2_fond"]
+[ext_resource type="Script" path="res://scripts/menus/menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/decor/fond_menu.gd" id="2_fond"]
 
 [sub_resource type="StyleBoxFlat" id="CadreSombre"]
 content_margin_left = 26.0
