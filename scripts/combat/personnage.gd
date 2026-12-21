@@ -150,6 +150,7 @@ var ultime := 0.0 ## 💥 jauge d'énergie, de 0 à ULTIME_MAX : elle se verse d
 var ultime_pret := false ## 💎 true quand on a fini de remplir un cristal : la touche Ultime déclenche l'attaque
 var onde_temps := -1.0 ## 💥 temps depuis le déclenchement de l'ultime (< 0 : aucune onde)
 var ultime_frappe := false
+var generation_ultime := 0 ## 🎯 change à chaque remise à zéro : les projectiles d'ultime encore en attente sont annulés
 var ultime_tenue := 0.0 ## 💥 temps restant d'un ultime prolongé (0 : aucun en cours)
 var ultime_prochain_tic := 0.0 ## 💥 temps avant le prochain coup d'un ultime prolongé
 ## 📊 Statistiques du match (écran de résultats, mode temps)
@@ -998,7 +999,7 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 			if attente <= 0.0:
 				_creer_projectile(p, "projectile_ultime")
 			else:
-				get_tree().create_timer(attente, false).timeout.connect(_creer_projectile.bind(p, "projectile_ultime"))
+				get_tree().create_timer(attente, false).timeout.connect(_creer_projectile_differe.bind(p, generation_ultime))
 		var hud_e: Node = _hud()
 		if hud_e != null and hud_e.has_method("eclair"):
 			hud_e.eclair(Color(Color(String(ultime_config.get("couleur", "ffd94d"))).lightened(0.4), 0.45))
@@ -1009,7 +1010,7 @@ func _frapper_ultime(final := true, avec_eclair := true) -> void:
 			if delai <= 0.0:
 				_creer_projectile(p, "projectile_ultime")
 			else:
-				get_tree().create_timer(delai, false).timeout.connect(_creer_projectile.bind(p, "projectile_ultime"))
+				get_tree().create_timer(delai, false).timeout.connect(_creer_projectile_differe.bind(p, generation_ultime))
 		var hud_p: Node = _hud()
 		if hud_p != null and hud_p.has_method("eclair"):
 			hud_p.eclair(Color(Color(String(ultime_config.get("couleur", "ffd94d"))).lightened(0.4), 0.5))
@@ -1315,6 +1316,21 @@ func _verifier_projectile() -> void:
 
 ## 🏹 Crée un projectile d'après sa description (voir « projectiles » et l'ultime). Si
 ## l'animation n'est pas dessinée, il se dessine par code (scripts/combat/projectile.gd, clé « dessin »).
+## 💥 Projectile d'ultime lancé après un délai (nuée, pluie de flèches) : rien si l'ultime a été
+## annulé entre-temps (remise à zéro de l'entraînement)
+func _creer_projectile_differe(p: Dictionary, generation: int) -> void:
+	if generation == generation_ultime:
+		_creer_projectile(p, "projectile_ultime")
+
+
+## 🎯 Arrête net un ultime en cours : plus de coup à venir, ni immédiat ni différé
+func annuler_ultime() -> void:
+	generation_ultime += 1
+	onde_temps = -1.0
+	ultime_tenue = 0.0
+	ultime_frappe = true
+
+
 func _creer_projectile(p: Dictionary, animation_defaut: String) -> Area2D:
 	if est_elimine:
 		return null

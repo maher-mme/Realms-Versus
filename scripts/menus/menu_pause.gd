@@ -345,6 +345,7 @@ func _remettre_a_zero() -> void:
 		p.position = Vector2(p.point_reapparition.x, -40.0)
 		p.etourdi = 0.0
 		p.endurance_garde = 1.0
+		p.annuler_ultime() # 💥 (sinon un ultime pas encore tombé, ou sa nuée en attente, frappait après)
 		for nom in p.effets.keys():
 			p._retirer_effet(nom)
 		if p.objet_tenu != null:
