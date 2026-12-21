@@ -18,6 +18,7 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.44", "titre": "Ça brille, et ça cogne", "texte": "Nouveau terrain 3D : l'Île de cristal. Une île d'ardoise sous un crépuscule rose, des grappes de cristaux violets et turquoise qui brillent, un cristal géant qui flotte au-dessus, et trois plateformes en triangle.", "dessin": "ile_cristal"},
 	{"version": "1.44", "titre": "Plus rien à déballer", "texte": "Sur PC, les prochaines mises à jour s'installeront plus vite : quand seul le contenu du jeu a changé, il arrive tel quel, prêt à jouer, sans paquet à ouvrir. Plus rien à déballer, et toujours rien à faire de ton côté.", "dessin": "maj_rapide"},
 	{"version": "1.44", "titre": "Un ami vaut une victoire", "texte": "Inviter un ami rapporte maintenant {parrainage} pièces chacun à votre premier match en ligne ensemble, au lieu de 50 : autant qu'une victoire en ligne. La boutique reste équilibrée et chaque combattant garde sa valeur. Toujours jusqu'à 10 amis !", "dessin": "parrainage_20"},
 	{"version": "1.43", "titre": "Une étagère par version", "texte": "Les téléchargements du jeu, sur PC comme sur Android, ont maintenant leur entrepôt, avec une étagère pour chaque version : le jeu peut continuer à grandir, nouveaux combattants compris, sans jamais bloquer les mises à jour, qui arrivent toujours toutes seules. Et le colis est un peu plus léger !", "dessin": "releases"},
@@ -294,6 +295,66 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"ile_cristal":
+			# 💎 L'Île de cristal : un crépuscule rose qui monte de l'horizon, l'île d'ardoise et ses grappes de cristaux violets et turquoise, les trois plateformes en triangle, et le cristal géant qui flotte, penché, dans son halo
+			var trait_c: float = maxf(1.0, u * 0.03)
+			var violet_c := Color("9a5cff")
+			var turquoise_c := Color("4fe0d8")
+			var ardoise_c := Color("5a4fa8")
+			# 🌇 le crépuscule : des bandes roses de plus en plus claires vers l'horizon
+			var horizon_c: float = centre.y + u * 0.42
+			var marge_c: float = minf(10.0, r.size.y * 0.12)
+			var ciel_c := StyleBoxFlat.new()
+			ciel_c.bg_color = Color("38224f")
+			ciel_c.set_corner_radius_all(10)
+			ciel_c.draw(c.get_canvas_item(), r)
+			for k in 12:
+				var haut_c: float = lerpf(r.position.y + marge_c, horizon_c, k / 12.0)
+				c.draw_rect(Rect2(r.position.x, haut_c, r.size.x, horizon_c - haut_c), Color(1.0, 0.5, 0.74, 0.065))
+			c.draw_rect(Rect2(r.position.x, horizon_c, r.size.x, r.end.y - marge_c - horizon_c), Color(0.3, 0.17, 0.5, 0.6))
+			# 🔷 un cristal : un prisme pointu, sa facette claire à gauche, planté en « pied » et penché de « angle »
+			var cristal_c := func(pied: Vector2, hauteur: float, largeur: float, angle: float, teinte: Color) -> void:
+				c.draw_set_transform(pied, angle, Vector2.ONE)
+				var prisme_c := PackedVector2Array([Vector2(-largeur * 0.5, 0.0), Vector2(-largeur * 0.5, -hauteur * 0.62), Vector2(0.0, -hauteur), Vector2(largeur * 0.5, -hauteur * 0.62), Vector2(largeur * 0.5, 0.0)])
+				c.draw_colored_polygon(prisme_c, teinte)
+				c.draw_colored_polygon(PackedVector2Array([prisme_c[0], prisme_c[1], prisme_c[2], Vector2(0.0, 0.0)]), teinte.lightened(0.35))
+				prisme_c.append(prisme_c[0])
+				c.draw_polyline(prisme_c, ENCRE, trait_c, true)
+				c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# 🏝️ l'île d'ardoise : son dessous taillé en pointe, son plateau plus clair
+			var sol_c := centre + Vector2(0.0, 0.52) * u
+			c.draw_colored_polygon(PackedVector2Array([sol_c + Vector2(-1.5, 0.08) * u, sol_c + Vector2(1.5, 0.08) * u, sol_c + Vector2(0.8, 0.34) * u, sol_c + Vector2(0.15, 0.46) * u, sol_c + Vector2(-0.9, 0.32) * u]), ardoise_c.darkened(0.45))
+			c.draw_rect(Rect2(sol_c + Vector2(-1.56, 0.0) * u, Vector2(3.12, 0.13) * u), ardoise_c)
+			c.draw_rect(Rect2(sol_c + Vector2(-1.56, 0.0) * u, Vector2(3.12, 0.045) * u), ardoise_c.lightened(0.3))
+			# 🟪 les trois plateformes, en triangle
+			for place_c: Vector2 in [Vector2(-0.72, -0.12), Vector2(0.72, -0.12), Vector2(0.0, -0.6)]:
+				var dalle_c := centre + place_c * u
+				c.draw_colored_polygon(PackedVector2Array([dalle_c + Vector2(-0.36, 0.04) * u, dalle_c + Vector2(0.36, 0.04) * u, dalle_c + Vector2(0.12, 0.17) * u, dalle_c + Vector2(-0.16, 0.15) * u]), ardoise_c.darkened(0.45))
+				c.draw_rect(Rect2(dalle_c + Vector2(-0.4, -0.04) * u, Vector2(0.8, 0.09) * u), ardoise_c.lightened(0.3))
+			# 💠 les grappes de cristaux, plantées sur l'île : un grand au milieu, deux petits penchés
+			var grappes_c: Array[float] = [-1.2, -0.3, 0.45, 1.25]
+			for k in 4:
+				var grappe_c := sol_c + Vector2(grappes_c[k], 0.02) * u
+				var grand_c: Color = violet_c if k % 2 == 0 else turquoise_c
+				var petit_c: Color = turquoise_c if k % 2 == 0 else violet_c
+				var taille_c: float = (0.38 if k % 2 == 0 else 0.29) * u
+				c.draw_circle(grappe_c + Vector2(0.0, -taille_c * 0.5), taille_c * 0.7, Color(grand_c, 0.16))
+				cristal_c.call(grappe_c + Vector2(-0.1, 0.0) * u, taille_c * 0.55, u * 0.1, -0.6, petit_c)
+				cristal_c.call(grappe_c + Vector2(0.1, 0.0) * u, taille_c * 0.62, u * 0.1, 0.55, petit_c)
+				cristal_c.call(grappe_c, taille_c, u * 0.15, 0.0, grand_c)
+			# 🔮 le cristal géant, qui flotte en haut à gauche : son halo, ses deux éclats, ses étincelles
+			var geant_c := centre + Vector2(-1.48, -0.16) * u
+			c.draw_circle(geant_c + Vector2(0.1, -0.42) * u, u * 0.4, Color(turquoise_c, 0.12))
+			c.draw_circle(geant_c + Vector2(0.1, -0.42) * u, u * 0.27, Color(turquoise_c, 0.14))
+			cristal_c.call(geant_c, u * 0.78, u * 0.26, 0.22, turquoise_c)
+			c.draw_set_transform(geant_c, 0.22, Vector2.ONE)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-0.13, 0.0) * u, Vector2(0.13, 0.0) * u, Vector2(0.0, 0.2) * u]), turquoise_c.darkened(0.25))
+			c.draw_polyline(PackedVector2Array([Vector2(-0.13, 0.0) * u, Vector2(0.0, 0.2) * u, Vector2(0.13, 0.0) * u]), ENCRE, trait_c, true)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			cristal_c.call(geant_c + Vector2(0.42, -0.02) * u, u * 0.26, u * 0.09, -0.3, violet_c)
+			for k in 7:
+				var eclat_c := centre + Vector2(-1.5 + fposmod(k * 0.53, 3.0), -0.8 + fposmod(k * 0.37, 1.1)) * u
+				c.draw_rect(Rect2(eclat_c, Vector2.ONE * maxf(1.5, u * 0.045)), Color(0.85, 1.0, 1.0, 0.9))
 		"maj_rapide":
 			# ⚡ Plus rien à déballer : le carton, ouvert et vide, reste sur son étagère ; le jeu (sa gemme aux six couleurs) file tout seul, sans emballage, droit vers le cube qui l'attend sur son île, et la coche verte dit que c'est déjà installé
 			var trait_m: float = maxf(1.0, u * 0.035)
