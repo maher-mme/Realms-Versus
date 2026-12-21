@@ -246,6 +246,12 @@ func _traiter_version(texte: String) -> void:
 		url_zip = url_pck
 		taille_zip = int(json.get("taille_pck", 0))
 		sha_zip = String(json.get("sha256_pck", ""))
+		# ⚡ Depuis la 1.44 : le fichier du jeu tel quel, sans zip (rien à décompresser)
+		var url_brut := _url(String(json.get("pck_brut", "")))
+		if url_brut != "":
+			url_zip = url_brut
+			taille_zip = int(json.get("taille_pck_brut", 0))
+			sha_zip = String(json.get("sha256_pck_brut", ""))
 	if url_zip == "" or not plus_recente(version_distante, Partie.reseau.VERSION_JEU):
 		return
 	_telecharger()
@@ -343,13 +349,20 @@ func _url(brute: String) -> String:
 
 ## ⏯️ Où va le zip de la version en cours de téléchargement (à moitié reçu ou entier)
 func chemin_zip() -> String:
+	if pck_brut():
+		return "user://%s%s_brut.pck" % [DEBUT_ZIP, version_distante.validate_filename()]
 	return "user://%s%s_%s.zip" % [DEBUT_ZIP, version_distante.validate_filename(), "pck" if url_zip.ends_with("-pck.zip") else "complet"]
+
+
+## ⚡ Le téléchargement en cours est le fichier du jeu seul, sans zip
+func pck_brut() -> bool:
+	return url_zip.ends_with(".pck")
 
 
 ## ⏯️ Efface les morceaux des versions précédentes (et l'ancien « mise_a_jour.zip »)
 static func nettoyer_morceaux(garder: String) -> void:
 	for nom in DirAccess.get_files_at("user://"):
-		if nom != garder and nom.ends_with(".zip") and (nom.begins_with(DEBUT_ZIP) or nom == "mise_a_jour.zip"):
+		if nom != garder and (nom.ends_with(".zip") or nom.ends_with(".pck")) and (nom.begins_with(DEBUT_ZIP) or nom == "mise_a_jour.zip"):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + nom))
 
 
@@ -506,7 +519,15 @@ func _preparer() -> void:
 		DirAccess.remove_absolute(zip)
 		_echec("Téléchargement abîmé : il recommencera tout seul dans un instant.")
 		return
-	if not extraire(zip, dossier):
+	if pck_brut():
+		# ⚡ Pas de zip : le fichier reçu est rangé tel quel dans le dossier de la mise à jour
+		if DirAccess.dir_exists_absolute(dossier):
+			OS.move_to_trash(dossier)
+		DirAccess.make_dir_recursive_absolute(dossier)
+		if DirAccess.rename_absolute(zip, dossier.path_join(NOM_PCK)) != OK:
+			_echec("Impossible de ranger la mise à jour")
+			return
+	elif not extraire(zip, dossier):
 		DirAccess.remove_absolute(zip)
 		_echec("Le zip de la mise à jour est illisible")
 		return
@@ -514,7 +535,8 @@ func _preparer() -> void:
 	if source == "":
 		_echec("Pas de jeu dans ce zip")
 		return
-	DirAccess.remove_absolute(zip) # (le zip ne sert plus)
+	if FileAccess.file_exists(zip):
+		DirAccess.remove_absolute(zip) # (le zip ne sert plus)
 	var marque := FileAccess.open(dossier.path_join(FICHIER_VERSION_PRETE), FileAccess.WRITE)
 	if marque != null:
 		marque.store_string(version_distante)

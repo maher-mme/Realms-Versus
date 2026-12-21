@@ -21,7 +21,7 @@ version = "?"
 if os.path.exists("docs/version.json"):
     import json
     version = str(json.load(io.open("docs/version.json", encoding="utf8")).get("version", "?"))
-for f in ["docs/index.html", "docs/jeu/index.html", "docs/jeu/index.pck", "docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus-pck.zip", "docs/telechargements/RealmsVersus.apk"]:
+for f in ["docs/index.html", "docs/jeu/index.html", "docs/jeu/index.pck", "docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus-pck.zip", "docs/telechargements/RealmsVersus.pck", "docs/telechargements/RealmsVersus.apk"]:
     if not os.path.exists(f):
         raise SystemExit("il manque " + f + " : refais les exports avant de publier")
 
@@ -30,7 +30,7 @@ for f in ["docs/index.html", "docs/jeu/index.html", "docs/jeu/index.pck", "docs/
 # Il faut GitHub CLI (gh), connecté une fois avec « gh auth login ». Envoyés AVANT le site, pour
 # que version.json ne pointe jamais vers un fichier absent.
 GH = shutil.which("gh") or "C:/Program Files/GitHub CLI/gh.exe"
-TELECHARGEMENTS = ["docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus-pck.zip", "docs/telechargements/RealmsVersus.apk"]
+TELECHARGEMENTS = ["docs/telechargements/RealmsVersus-Windows.zip", "docs/telechargements/RealmsVersus-pck.zip", "docs/telechargements/RealmsVersus.pck", "docs/telechargements/RealmsVersus.apk"]
 DEPOT = "maher-mme/Realms-Versus"
 
 

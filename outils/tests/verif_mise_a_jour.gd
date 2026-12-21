@@ -73,6 +73,18 @@ func _lancer() -> void:
 	panneau.sha_exe = "abc123"
 	panneau._traiter_version('{"version": "99.0", "windows": "t/RealmsVersus-Windows.zip", "pck": "t/RealmsVersus-pck.zip", "exe_sha256": "abc123", "taille_pck": 42}')
 	_verifier("même exe : le zip du pck seul est choisi (%s)" % panneau.url_zip, panneau.url_zip.ends_with("RealmsVersus-pck.zip") and panneau.taille_zip == 42)
+	# ⚡ Même exe et fichier brut annoncé (1.44) : le pck sans zip est choisi, et rangé tel quel
+	panneau._traiter_version('{"version": "99.0", "windows": "t/RealmsVersus-Windows.zip", "pck": "t/RealmsVersus-pck.zip", "pck_brut": "t/RealmsVersus.pck", "exe_sha256": "abc123", "taille_pck_brut": 3, "sha256_pck_brut": ""}')
+	_verifier("même exe : le pck brut est choisi (%s)" % panneau.url_zip, panneau.pck_brut() and panneau.taille_zip == 3 and panneau.chemin_zip() == "user://mise_a_jour_99.0_brut.pck")
+	var brut := FileAccess.open(panneau.chemin_zip(), FileAccess.WRITE)
+	brut.store_string("pck")
+	brut.close()
+	panneau.sha_zip = ""
+	panneau._preparer()
+	var maj_pck := ProjectSettings.globalize_path(SCRIPT.DOSSIER_MAJ).path_join(SCRIPT.NOM_PCK)
+	_verifier("le pck brut est rangé dans le dossier de mise à jour, prêt", FileAccess.file_exists(maj_pck) and not FileAccess.file_exists("user://mise_a_jour_99.0_brut.pck") and root.get_node("Partie").maj_prete != "")
+	root.get_node("Partie").maj_prete = ""
+	OS.move_to_trash(ProjectSettings.globalize_path(SCRIPT.DOSSIER_MAJ))
 	panneau._traiter_version('{"version": "99.0", "windows": "t/RealmsVersus-Windows.zip", "pck": "t/RealmsVersus-pck.zip", "exe_sha256": "autre", "taille_windows": 77}')
 	_verifier("exe différent : le zip complet est choisi (%s)" % panneau.url_zip, panneau.url_zip.ends_with("RealmsVersus-Windows.zip") and panneau.taille_zip == 77)
 	# ⏯️ Un morceau par version et par sorte de zip ; ceux des autres versions sont effacés
