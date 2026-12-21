@@ -1082,13 +1082,13 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 			c.draw_dashed_line(Vector2(toise_x, haut_vrai), Vector2(centre.x + u * 0.04, haut_vrai), ACCENT, maxf(1.0, u * 0.035), u * 0.09)
 			c.draw_colored_polygon(PackedVector2Array([Vector2(toise_x - u * 0.14, haut_vrai - u * 0.09), Vector2(toise_x - u * 0.02, haut_vrai), Vector2(toise_x - u * 0.14, haut_vrai + u * 0.09)]), ACCENT)
 			# 🐜 avant : le cube minuscule, en pointillés
-			var mini := Rect2(centre.x - u * 1.08, sol_c - u * 0.2, u * 0.2, u * 0.2)
-			var coins_m: Array[Vector2] = [mini.position, Vector2(mini.end.x, mini.position.y), mini.end, Vector2(mini.position.x, mini.end.y)]
+			var petit_carre := Rect2(centre.x - u * 1.08, sol_c - u * 0.2, u * 0.2, u * 0.2)
+			var coins_m: Array[Vector2] = [petit_carre.position, Vector2(petit_carre.end.x, petit_carre.position.y), petit_carre.end, Vector2(petit_carre.position.x, petit_carre.end.y)]
 			for k in 4:
 				c.draw_dashed_line(coins_m[k], coins_m[(k + 1) % 4], Color(1.0, 1.0, 1.0, 0.6), maxf(1.0, u * 0.03), u * 0.05)
 			# ⬆️ la flèche qui le fait grandir
-			var pointe: Vector2 = Vector2(mini.get_center().x, haut_vrai + u * 0.1)
-			c.draw_line(Vector2(pointe.x, mini.position.y - u * 0.07), pointe + Vector2(0.0, u * 0.1), ACCENT, maxf(1.5, u * 0.05))
+			var pointe: Vector2 = Vector2(petit_carre.get_center().x, haut_vrai + u * 0.1)
+			c.draw_line(Vector2(pointe.x, petit_carre.position.y - u * 0.07), pointe + Vector2(0.0, u * 0.1), ACCENT, maxf(1.5, u * 0.05))
 			c.draw_colored_polygon(PackedVector2Array([pointe, pointe + Vector2(-0.1, 0.14) * u, pointe + Vector2(0.1, 0.14) * u]), ACCENT)
 			# 🟩 après : le même, à sa vraie taille de combat
 			var grand := Rect2(centre.x - u * 0.78, haut_vrai, u * 0.66, u * 0.66)
