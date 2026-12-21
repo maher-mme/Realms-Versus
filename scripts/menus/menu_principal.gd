@@ -863,7 +863,7 @@ func _bouton(texte: String, index: int, parent: Node, emplacement: String) -> Pa
 	bouton.set_meta("etiquette", etiquette)
 	bouton.set_meta("icone", icone)
 	if ENTREES[index][1] == "inviter":
-		# 🪙 Ce qu'on y gagne, dit dès le menu : « +50 » et une pièce
+		# 🪙 Ce qu'on y gagne, dit dès le menu : « +20 » et une pièce
 		var prime: HBoxContainer = SCRIPT_BOUTIQUE.ligne_pieces("+%d" % Partie.PIECES_PARRAINAGE, 18, ACCENT)
 		prime.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var piece: Control = prime.get_meta("icone")

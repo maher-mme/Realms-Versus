@@ -716,7 +716,7 @@ func gagner_pieces(n: int) -> void:
 # ligne ensemble, chacun gagne PIECES_PARRAINAGE. Il faut vraiment jouer ensemble : impossible
 # de se parrainer seul, et un parrain est payé pour MAX_FILLEULS amis au plus.
 
-const PIECES_PARRAINAGE := 50
+const PIECES_PARRAINAGE := 20
 const MAX_FILLEULS := 10
 const SITE_JEU := "https://maher-mme.github.io/Realms-Versus/"
 
