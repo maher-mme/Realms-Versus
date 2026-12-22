@@ -18,6 +18,8 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.45", "titre": "Attention à la marche", "texte": "Nouveau terrain 3D : les Ruines célestes. Trois îlots de marbre séparés par des vides, une colonne brisée au milieu, et deux dalles dorées qui montent et descendent. Les bots savent sauter les vides : ne compte pas sur eux pour tomber tout seuls.", "dessin": "ruines_celestes"},
+	{"version": "1.45", "titre": "Personne ? Un bot prend la place", "texte": "En partie publique, si aucun adversaire n'arrive en 5 minutes, une fenêtre te propose de jouer tout de suite contre un bot, qui porte un vrai pseudo de joueur. Tu préfères attendre ? Refuse : la fenêtre se ferme et la recherche continue.", "dessin": "bot_public"},
 	{"version": "1.44", "titre": "Ça brille, et ça cogne", "texte": "Nouveau terrain 3D : l'Île de cristal. Une île d'ardoise sous un crépuscule rose, des grappes de cristaux violets et turquoise qui brillent, un cristal géant qui flotte au-dessus, et trois plateformes en triangle.", "dessin": "ile_cristal"},
 	{"version": "1.44", "titre": "Plus rien à déballer", "texte": "Sur PC, les prochaines mises à jour s'installeront plus vite : quand seul le contenu du jeu a changé, il arrive tel quel, prêt à jouer, sans paquet à ouvrir. Plus rien à déballer, et toujours rien à faire de ton côté.", "dessin": "maj_rapide"},
 	{"version": "1.44", "titre": "Un ami vaut une victoire", "texte": "Inviter un ami rapporte maintenant {parrainage} pièces chacun à votre premier match en ligne ensemble, au lieu de 50 : autant qu'une victoire en ligne. La boutique reste équilibrée et chaque combattant garde sa valeur. Toujours jusqu'à 10 amis !", "dessin": "parrainage_20"},
@@ -295,6 +297,164 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"ruines_celestes":
+			# 🏛️ Les Ruines célestes : une aube pâle au-dessus d'une mer de nuages, trois îlots de marbre séparés par des vides, la colonne brisée au milieu, les deux dalles dorées qui montent et descendent dans les vides, et un bot qui saute par-dessus
+			var trait_rc: float = maxf(1.0, u * 0.03)
+			var marbre_rc := Color("ece6f2")
+			var roche_rc := Color("8a6a55")
+			var lierre_rc := Color("5fb33f")
+			# 🌅 l'aube : un ciel lavande, de plus en plus pêche vers les nuages
+			var marge_rc: float = minf(10.0, r.size.y * 0.12)
+			var ciel_rc := StyleBoxFlat.new()
+			ciel_rc.bg_color = Color("56529c")
+			ciel_rc.set_corner_radius_all(10)
+			ciel_rc.draw(c.get_canvas_item(), r)
+			var bas_rc: float = r.end.y - marge_rc
+			for k in 12:
+				var haut_rc: float = lerpf(r.position.y + marge_rc, bas_rc, k / 12.0)
+				c.draw_rect(Rect2(r.position.x, haut_rc, r.size.x, bas_rc - haut_rc), Color(1.0, 0.76, 0.6, 0.06))
+			# ☁️ la mer de nuages, tout en bas : une nappe arrondie et ses bosses
+			var nappe_rc := StyleBoxFlat.new()
+			nappe_rc.bg_color = Color("f6eef0")
+			nappe_rc.corner_radius_bottom_left = 10
+			nappe_rc.corner_radius_bottom_right = 10
+			nappe_rc.draw(c.get_canvas_item(), Rect2(r.position.x, r.end.y - u * 0.24, r.size.x, u * 0.24))
+			var bosses_rc: int = int(r.size.x / (u * 0.4))
+			for k in bosses_rc:
+				var rayon_rc: float = u * (0.2 if k % 2 == 0 else 0.14)
+				c.draw_circle(Vector2(r.position.x + (k + 0.5) * r.size.x / bosses_rc, r.end.y - u * 0.24), rayon_rc, Color("f6eef0"))
+			# 🏛️ une colonne de marbre, plantée en « pied » : son socle, son fût cannelé, puis son chapiteau, ou sa cassure en dents si elle est brisée
+			var colonne_rc := func(pied: Vector2, hauteur: float, brisee: bool) -> void:
+				var fut_rc := PackedVector2Array([pied + Vector2(-0.075, 0.0) * u, pied + Vector2(-0.075 * u, -hauteur), pied + Vector2(0.075 * u, -hauteur), pied + Vector2(0.075, 0.0) * u])
+				if brisee:
+					fut_rc = PackedVector2Array([pied + Vector2(-0.075, 0.0) * u, pied + Vector2(-0.075 * u, -hauteur), pied + Vector2(-0.02 * u, -hauteur + u * 0.1), pied + Vector2(0.03 * u, -hauteur + u * 0.03), pied + Vector2(0.075 * u, -hauteur + u * 0.16), pied + Vector2(0.075, 0.0) * u])
+				c.draw_colored_polygon(fut_rc, marbre_rc)
+				c.draw_line(pied + Vector2(0.03 * u, -u * 0.04), pied + Vector2(0.03 * u, -hauteur + u * 0.2), marbre_rc.darkened(0.22), maxf(1.0, u * 0.03))
+				fut_rc.append(fut_rc[0])
+				c.draw_polyline(fut_rc, ENCRE, trait_rc, true)
+				var socle_rc := Rect2(pied + Vector2(-0.12, -0.06) * u, Vector2(0.24, 0.06) * u)
+				c.draw_rect(socle_rc, marbre_rc.darkened(0.12))
+				c.draw_rect(socle_rc, ENCRE, false, trait_rc)
+				if not brisee:
+					var chapiteau_rc := Rect2(pied + Vector2(-0.12 * u, -hauteur - u * 0.06), Vector2(0.24, 0.07) * u)
+					c.draw_rect(chapiteau_rc, marbre_rc)
+					c.draw_rect(chapiteau_rc, ENCRE, false, trait_rc)
+			# 🏝️ les trois îlots : leur dessous de roche taillé en pointe, leur dalle de marbre, un brin de lierre qui pend
+			var sol_rc := centre + Vector2(0.0, 0.3) * u
+			for k in 3:
+				var demi_rc: float = 0.42 if k == 1 else 0.36
+				var ilot_rc := sol_rc + Vector2((k - 1) * 1.2, 0.0) * u
+				c.draw_colored_polygon(PackedVector2Array([ilot_rc + Vector2(-demi_rc, 0.08) * u, ilot_rc + Vector2(demi_rc, 0.08) * u, ilot_rc + Vector2(demi_rc * 0.45, 0.36) * u, ilot_rc + Vector2(0.05, 0.52) * u, ilot_rc + Vector2(-demi_rc * 0.6, 0.34) * u]), roche_rc)
+				c.draw_colored_polygon(PackedVector2Array([ilot_rc + Vector2(-demi_rc, 0.08) * u, ilot_rc + Vector2(0.05, 0.08) * u, ilot_rc + Vector2(0.05, 0.52) * u, ilot_rc + Vector2(-demi_rc * 0.6, 0.34) * u]), roche_rc.darkened(0.25))
+				c.draw_rect(Rect2(ilot_rc + Vector2(-demi_rc - 0.04, 0.0) * u, Vector2(demi_rc * 2.0 + 0.08, 0.12) * u), marbre_rc.darkened(0.2))
+				c.draw_rect(Rect2(ilot_rc + Vector2(-demi_rc - 0.04, 0.0) * u, Vector2(demi_rc * 2.0 + 0.08, 0.05) * u), marbre_rc)
+				c.draw_rect(Rect2(ilot_rc + Vector2(demi_rc * (0.5 if k == 0 else -0.8), 0.03) * u, Vector2(0.07, 0.24) * u), lierre_rc)
+				c.draw_rect(Rect2(ilot_rc + Vector2(demi_rc * (0.5 if k == 0 else -0.8) + 0.07, 0.03) * u, Vector2(0.05, 0.13) * u), lierre_rc.lightened(0.25))
+			# 🏛️ les ruines : une colonne entière à gauche, la colonne brisée au milieu et son tambour tombé, un portique à droite
+			colonne_rc.call(sol_rc + Vector2(-1.3, 0.0) * u, u * 0.56, false)
+			colonne_rc.call(sol_rc + Vector2(1.04, 0.0) * u, u * 0.42, false)
+			colonne_rc.call(sol_rc + Vector2(1.38, 0.0) * u, u * 0.42, false)
+			var linteau_rc := Rect2(sol_rc + Vector2(0.88, -0.58) * u, Vector2(0.66, 0.1) * u)
+			c.draw_rect(linteau_rc, marbre_rc)
+			c.draw_rect(linteau_rc, ENCRE, false, trait_rc)
+			c.draw_set_transform(sol_rc + Vector2(-0.24, -0.05) * u, -0.2, Vector2.ONE)
+			c.draw_rect(Rect2(Vector2(-0.1, -0.06) * u, Vector2(0.2, 0.12) * u), marbre_rc.darkened(0.1))
+			c.draw_rect(Rect2(Vector2(-0.1, -0.06) * u, Vector2(0.2, 0.12) * u), ENCRE, false, trait_rc)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			colonne_rc.call(sol_rc + Vector2(0.06, 0.0) * u, u * 0.72, true)
+			# 🟨 les deux dalles dorées, chacune sur son rail en pointillé au-dessus d'un vide : celle de gauche monte, celle de droite descend
+			for k in 2:
+				var sens_rc: float = -1.0 if k == 0 else 1.0
+				var dalle_rc := sol_rc + Vector2(-0.81 if k == 0 else 0.81, -0.5 if k == 0 else -0.08) * u
+				c.draw_dashed_line(Vector2(dalle_rc.x, sol_rc.y - u * 0.78), Vector2(dalle_rc.x, sol_rc.y + u * 0.16), Color(1.0, 1.0, 1.0, 0.35), maxf(1.0, u * 0.025), u * 0.07)
+				var plaque_rc := Rect2(dalle_rc + Vector2(-0.19, -0.05) * u, Vector2(0.38, 0.1) * u)
+				c.draw_rect(plaque_rc, ACCENT)
+				c.draw_rect(Rect2(plaque_rc.position, Vector2(0.38, 0.04) * u), Color("ffe9a8"))
+				c.draw_rect(plaque_rc, ENCRE, false, trait_rc)
+				var fleche_rc := dalle_rc + Vector2(0.0, sens_rc * 0.2) * u
+				c.draw_colored_polygon(PackedVector2Array([fleche_rc + Vector2(-0.09, 0.0) * u, fleche_rc + Vector2(0.09, 0.0) * u, fleche_rc + Vector2(0.0, sens_rc * 0.11) * u]), Color("ffe9a8"))
+			# 🤖 le bot qui saute le vide de droite : sa trajectoire en pointillé, puis lui, en l'air
+			var saut_rc := PackedVector2Array()
+			for k in 9:
+				var t_rc: float = k / 8.0
+				saut_rc.append(sol_rc + Vector2(lerpf(0.3, 0.74, t_rc), -0.06 - 0.76 * sin(t_rc * PI * 0.5)) * u)
+			for k in 4:
+				c.draw_line(saut_rc[k * 2], saut_rc[k * 2 + 1], Color(1.0, 1.0, 1.0, 0.75), maxf(1.0, u * 0.035))
+			var bot_rc := Rect2(sol_rc + Vector2(0.52, -1.06) * u, Vector2(0.26, 0.26) * u)
+			c.draw_line(bot_rc.position + Vector2(0.13, 0.0) * u, bot_rc.position + Vector2(0.13, -0.09) * u, ENCRE, maxf(1.0, u * 0.04))
+			c.draw_circle(bot_rc.position + Vector2(0.13, -0.1) * u, u * 0.045, Color("e5484d"))
+			c.draw_rect(bot_rc, Color("9aa3b5"))
+			c.draw_rect(bot_rc, ENCRE, false, trait_rc)
+			c.draw_rect(Rect2(bot_rc.position + Vector2(0.06, 0.07) * u, Vector2(0.2, 0.09) * u), ENCRE)
+			for x_rc: float in [0.1, 0.19]:
+				c.draw_rect(Rect2(bot_rc.position + Vector2(x_rc, 0.09) * u, Vector2(0.045, 0.05) * u), Color("4fe0d8"))
+		"bot_public":
+			# ⏳ Personne ? Un bot prend la place : le joueur attend sur le quai, le sablier de 5 minutes s'est vidé, et dans la case en pointillé de l'adversaire qui n'est jamais venu se tient un bot, une étiquette de vrai pseudo au-dessus de la tête
+			var police_bp := ThemeDB.fallback_font
+			var trait_bp: float = maxf(1.0, u * 0.035)
+			var acier_bp := Color(0.5, 0.45, 0.78)
+			var quai_bp := centre + Vector2(0.0, 0.72) * u
+			# 🛤️ le quai d'attente
+			c.draw_rect(Rect2(quai_bp + Vector2(-1.62, 0.0) * u, Vector2(3.24, 0.08) * u), acier_bp)
+			c.draw_rect(Rect2(quai_bp + Vector2(-1.62, 0.0) * u, Vector2(3.24, 0.03) * u), acier_bp.lightened(0.3))
+			# 🟦 le joueur, à gauche, qui regarde le sablier ; ses trois points d'attente dans une bulle
+			var joueur_bp := Rect2(quai_bp + Vector2(-1.42, -0.5) * u, Vector2(0.5, 0.5) * u)
+			c.draw_rect(joueur_bp, Color("5b8cff"))
+			c.draw_rect(joueur_bp, ENCRE, false, trait_bp)
+			for x_bp: float in [0.04, 0.16]:
+				c.draw_rect(Rect2(joueur_bp.get_center() + Vector2(x_bp, -0.17) * u, Vector2(0.07, 0.15) * u), Color.WHITE)
+			var bulle_bp := StyleBoxFlat.new()
+			bulle_bp.bg_color = Color.WHITE
+			bulle_bp.set_corner_radius_all(int(u * 0.12))
+			var cadre_bp := Rect2(joueur_bp.position + Vector2(0.0, -0.4) * u, Vector2(0.5, 0.24) * u)
+			bulle_bp.draw(c.get_canvas_item(), cadre_bp)
+			c.draw_colored_polygon(PackedVector2Array([cadre_bp.position + Vector2(0.12, 0.22) * u, cadre_bp.position + Vector2(0.26, 0.22) * u, cadre_bp.position + Vector2(0.15, 0.33) * u]), Color.WHITE)
+			for k in 3:
+				c.draw_circle(cadre_bp.position + Vector2(0.13 + k * 0.12, 0.12) * u, u * 0.035, ENCRE)
+			# ⏳ le sablier de 5 minutes, vide en haut, tout son sable doré en bas
+			var sablier_bp := centre + Vector2(-0.12, 0.0) * u
+			var haut_bp: float = -0.42
+			var bas_bp: float = 0.64
+			var noeud_bp := sablier_bp + Vector2(0.0, (haut_bp + bas_bp) * 0.5) * u
+			var verre_bp := PackedVector2Array([sablier_bp + Vector2(-0.32, haut_bp) * u, sablier_bp + Vector2(0.32, haut_bp) * u, noeud_bp + Vector2(0.04, 0.0) * u, sablier_bp + Vector2(0.32, bas_bp) * u, sablier_bp + Vector2(-0.32, bas_bp) * u, noeud_bp + Vector2(-0.04, 0.0) * u])
+			c.draw_colored_polygon(PackedVector2Array([verre_bp[0], verre_bp[1], verre_bp[2], verre_bp[5]]), Color(0.75, 0.9, 1.0, 0.22))
+			c.draw_colored_polygon(PackedVector2Array([verre_bp[5], verre_bp[2], verre_bp[3], verre_bp[4]]), Color(0.75, 0.9, 1.0, 0.22))
+			c.draw_colored_polygon(PackedVector2Array([sablier_bp + Vector2(-0.32, bas_bp) * u, sablier_bp + Vector2(-0.2, bas_bp - 0.22) * u, sablier_bp + Vector2(0.0, bas_bp - 0.38) * u, sablier_bp + Vector2(0.2, bas_bp - 0.22) * u, sablier_bp + Vector2(0.32, bas_bp) * u]), ACCENT)
+			c.draw_line(noeud_bp, sablier_bp + Vector2(0.0, bas_bp - 0.36) * u, ACCENT, maxf(1.0, u * 0.03))
+			verre_bp.append(verre_bp[0])
+			c.draw_polyline(verre_bp, ENCRE, trait_bp, true)
+			for y_bp: float in [haut_bp - 0.09, bas_bp]:
+				var barre_bp := Rect2(sablier_bp + Vector2(-0.4, y_bp) * u, Vector2(0.8, 0.09) * u)
+				c.draw_rect(barre_bp, Color("c98a1e"))
+				c.draw_rect(barre_bp, ENCRE, false, trait_bp)
+			var corps_bp: int = maxi(9, int(u * 0.3))
+			c.draw_string(police_bp, sablier_bp + Vector2(-0.7, haut_bp - 0.2) * u, "5 min", HORIZONTAL_ALIGNMENT_CENTER, u * 1.4, corps_bp, Color("ffe9a8"))
+			# 🔲 la case de l'adversaire attendu, en pointillé : personne n'est venu
+			var case_bp := Rect2(quai_bp + Vector2(0.78, -0.66) * u, Vector2(0.66, 0.66) * u)
+			var coins_bp: Array[Vector2] = [case_bp.position, Vector2(case_bp.end.x, case_bp.position.y), case_bp.end, Vector2(case_bp.position.x, case_bp.end.y)]
+			for k in 3:
+				c.draw_dashed_line(coins_bp[(k + 3) % 4], coins_bp[k], Color(1.0, 1.0, 1.0, 0.6), maxf(1.0, u * 0.03), u * 0.09)
+			# 🤖 le bot qui prend la place : son antenne, sa visière et ses deux yeux turquoise
+			var robot_bp := Rect2(quai_bp + Vector2(0.87, -0.5) * u, Vector2(0.5, 0.5) * u)
+			c.draw_line(robot_bp.position + Vector2(0.25, 0.0) * u, robot_bp.position + Vector2(0.25, -0.13) * u, ENCRE, maxf(1.5, u * 0.05))
+			c.draw_circle(robot_bp.position + Vector2(0.25, -0.15) * u, u * 0.06, Color("e5484d"))
+			c.draw_rect(robot_bp, Color("9aa3b5"))
+			c.draw_rect(Rect2(robot_bp.position + Vector2(0.0, 0.38) * u, Vector2(0.5, 0.12) * u), Color("7a8398"))
+			c.draw_rect(robot_bp, ENCRE, false, trait_bp)
+			c.draw_rect(Rect2(robot_bp.position + Vector2(0.0, 0.1) * u, Vector2(0.4, 0.17) * u), ENCRE)
+			for x_bp: float in [0.06, 0.22]:
+				c.draw_rect(Rect2(robot_bp.position + Vector2(x_bp, 0.14) * u, Vector2(0.08, 0.09) * u), Color("4fe0d8"))
+			# 🏷️ son étiquette de pseudo, comme celle d'un vrai joueur : la pastille verte « en ligne » et le nom
+			var etiquette_bp := StyleBoxFlat.new()
+			etiquette_bp.bg_color = ENCRE
+			etiquette_bp.border_color = ACCENT
+			etiquette_bp.set_border_width_all(int(maxf(1.0, u * 0.035)))
+			etiquette_bp.set_corner_radius_all(int(u * 0.1))
+			var nom_bp := Rect2(quai_bp + Vector2(0.62, -1.24) * u, Vector2(1.0, 0.3) * u)
+			etiquette_bp.draw(c.get_canvas_item(), nom_bp)
+			c.draw_circle(nom_bp.position + Vector2(0.15, 0.15) * u, u * 0.06, Color("5bffb0"))
+			c.draw_rect(Rect2(nom_bp.position + Vector2(0.28, 0.1) * u, Vector2(0.36, 0.1) * u), Color.WHITE)
+			c.draw_rect(Rect2(nom_bp.position + Vector2(0.68, 0.1) * u, Vector2(0.2, 0.1) * u), ACCENT)
 		"ile_cristal":
 			# 💎 L'Île de cristal : un crépuscule rose qui monte de l'horizon, l'île d'ardoise et ses grappes de cristaux violets et turquoise, les trois plateformes en triangle, et le cristal géant qui flotte, penché, dans son halo
 			var trait_c: float = maxf(1.0, u * 0.03)
