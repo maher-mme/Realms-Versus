@@ -85,6 +85,7 @@ func _ready() -> void:
 		Partie.lancer.call_deferred(SCENE_TUTORIEL)
 		return
 	Partie.jouer_musique_menu() # 🎵 musique/menu.mp3, commune au menu principal et à la sélection
+	Partie.prechauffer_personnages() # ⏳ le sélecteur de « Jouer en local » s'ouvrira sans gel
 	_construire_sous_menu()
 	# 🏠 Les petits boutons du bas (Tutoriel, Inviter un ami) tiennent côte à côte
 	var rangee_bas := HBoxContainer.new()
@@ -143,7 +144,33 @@ func _ready() -> void:
 		_ouvrir_arcade.call_deferred()
 
 
+## ⏳ Le sélecteur s'ouvre dès que les combattants préchargés sont prêts ; en attendant, une ligne
+## le dit (avant, il les chargeait tous d'un coup et l'écran restait figé 2 à 4 s)
+var selection_demandee := false
+var etiquette_attente: Label = null
+
+
+func _ouvrir_selection_locale() -> void:
+	if Partie.prechargement_fini():
+		get_tree().change_scene_to_packed(Partie.scene_selecteur())
+		return
+	selection_demandee = true
+	if etiquette_attente == null:
+		etiquette_attente = Label.new()
+		etiquette_attente.text = "Chargement des combattants…"
+		etiquette_attente.add_theme_font_size_override("font_size", 22)
+		etiquette_attente.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+		etiquette_attente.add_theme_constant_override("outline_size", 6)
+		etiquette_attente.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		etiquette_attente.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		etiquette_attente.position.y -= 70.0
+		$UI.add_child(etiquette_attente)
+
+
 func _process(delta: float) -> void:
+	if selection_demandee and Partie.prechargement_fini():
+		selection_demandee = false
+		get_tree().change_scene_to_packed(Partie.scene_selecteur())
 	temps += delta
 	# 🏠 Le titre flotte doucement, la mascotte respire
 	titre.position.y = titre_y + sin(temps * 1.6) * 5.0
@@ -956,7 +983,7 @@ func _valider() -> void:
 		"jouer":
 			_ouvrir_sous_menu()
 		"local":
-			get_tree().change_scene_to_file(SCENE_SELECTION)
+			_ouvrir_selection_locale()
 		"arcade":
 			_ouvrir_arcade()
 		"stats":

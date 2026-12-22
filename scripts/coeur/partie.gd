@@ -223,6 +223,7 @@ func _police_de_secours() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # 🖥️ F11 marche aussi pendant la pause et les résultats
+	set_process(false) # ⏳ (_process ne sert qu'au préchargement des combattants)
 	_police_de_secours()
 	reseau = SCRIPT_RESEAU.new()
 	reseau.name = "Reseau"
@@ -1417,7 +1418,77 @@ func nom_du_niveau(indice: int) -> String:
 
 
 func scene_personnage(id: String) -> PackedScene:
-	return load(DOSSIER_PERSONNAGES + id + ".tscn")
+	var chemin := DOSSIER_PERSONNAGES + id + ".tscn"
+	if precharges.has(chemin):
+		return precharges[chemin] # ⏳ déjà chargé en arrière-plan par le menu principal
+	return load(chemin)
+
+
+# ⏳ --- Combattants préchargés pour le sélecteur ----------------------------------------------
+
+## ⏳ chemin -> ressource : le sélecteur et les combattants, chargés en arrière-plan pendant le
+## menu principal, pour que « Jouer en local » s'ouvre sans gel (avant : 2 à 4 s d'écran figé, le
+## temps de compiler menu.gd et de charger chaque combattant). Vidé au lancement d'un combat : les
+## 21 combattants pèsent environ 230 Mo de textures
+const SCENE_SELECTEUR := "res://scenes/menu.tscn"
+var precharges := {}
+var _a_precharger: Array[String] = []
+var _precharge_en_cours := ""
+
+
+## ⏳ Met en file le sélecteur puis tous les combattants (les bots peuvent prendre ceux qui ne sont
+## pas débloqués) ; un seul chargement à la fois : deux en parallèle faisaient parfois lire la même
+## ressource deux fois, voir chargement.gd
+func prechauffer_personnages() -> void:
+	if OS.has_feature("web"):
+		return # 🌐 (dans le navigateur, pas de chargement en arrière-plan : le sélecteur charge lui-même)
+	_a_precharger.clear()
+	var chemins: Array[String] = [SCENE_SELECTEUR]
+	for id in personnages_disponibles():
+		chemins.append(DOSSIER_PERSONNAGES + id + ".tscn")
+	for chemin in chemins:
+		if not precharges.has(chemin) and chemin != _precharge_en_cours:
+			_a_precharger.append(chemin)
+	set_process(true)
+
+
+## ⏳ Le sélecteur, déjà chargé si possible
+func scene_selecteur() -> PackedScene:
+	if precharges.has(SCENE_SELECTEUR):
+		return precharges[SCENE_SELECTEUR]
+	return load(SCENE_SELECTEUR)
+
+
+func prechargement_fini() -> bool:
+	return _a_precharger.is_empty() and _precharge_en_cours == ""
+
+
+## ⏳ Libère les combattants préchargés (le chargement en vol est attendu, pour ne pas croiser
+## ceux de l'écran de chargement)
+func vider_cache_personnages() -> void:
+	_a_precharger.clear()
+	if _precharge_en_cours != "":
+		ResourceLoader.load_threaded_get(_precharge_en_cours)
+		_precharge_en_cours = ""
+	precharges.clear()
+
+
+func _process(_delta: float) -> void:
+	if _precharge_en_cours != "":
+		var etat := ResourceLoader.load_threaded_get_status(_precharge_en_cours)
+		if etat == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		if etat == ResourceLoader.THREAD_LOAD_LOADED:
+			var ressource := ResourceLoader.load_threaded_get(_precharge_en_cours)
+			if ressource != null:
+				precharges[_precharge_en_cours] = ressource
+		_precharge_en_cours = ""
+	if _a_precharger.is_empty():
+		set_process(false)
+		return
+	_precharge_en_cours = _a_precharger.pop_front()
+	if ResourceLoader.load_threaded_request(_precharge_en_cours, "", false) != OK:
+		_precharge_en_cours = ""
 
 
 func scene_terrain(id: String) -> PackedScene:
@@ -1536,6 +1607,7 @@ func mannequin_du_tutoriel() -> String:
 ## ⏳ Passe par l'écran de chargement avant d'ouvrir la scène donnée (combat, tutoriel)
 func lancer(chemin: String) -> void:
 	scene_a_charger = chemin
+	vider_cache_personnages() # ⏳ (le combat n'a besoin que des siens, chargés par l'écran de chargement)
 	get_tree().paused = false # ⏳ (l'écran de résultats laisse l'arbre figé : rejouer en ligne restait bloqué)
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/chargement.tscn")
@@ -1550,7 +1622,7 @@ var selection_seule := ""
 ## 🎯 Ouvre le vrai sélecteur de combattant (l'écran des combattants du menu local) pour un seul choix
 func ouvrir_selecteur(mode: String) -> void:
 	selection_seule = mode
-	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	get_tree().change_scene_to_packed(scene_selecteur()) # ⏳ (déjà chargé si le menu principal l'a préchargé)
 
 
 ## 🎵 Lance la musique des menus si elle existe (et si elle ne joue pas déjà)

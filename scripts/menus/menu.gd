@@ -1173,6 +1173,8 @@ func _selectionner_terrain(index: int) -> void:
 ## 📐 Réduit un cadre trop haut pour l'écran (pivot en haut pour celui des combattants, accroché
 ## sous le sous-titre ; au centre pour les autres, centrés), sans jamais l'agrandir
 func _ajuster_cadres() -> void:
+	if not is_inside_tree():
+		return # 📐 (appel différé arrivé après le départ vers le combat)
 	var hauteur := get_viewport().get_visible_rect().size.y
 	for pg: Control in [page_mode, page_joueurs, page_combattants, page_terrains]:
 		var cadre: Control = pg.get_node("Cadre")
