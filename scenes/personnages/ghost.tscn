@@ -10,10 +10,10 @@ size = Vector2(112, 116)
 collision_mask = 3
 script = ExtResource("1_perso")
 couleur = Color(1.000, 0.231, 0.231, 1)
-ruee_special_cote = false
 projectiles = {
 "neutre": {
 "angle": 20,
+"recharge": 0.4,
 "decalage": [60, -38],
 "degats": 7,
 "duree": 1.1,

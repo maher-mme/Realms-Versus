@@ -165,6 +165,7 @@ var ko_recus := 0
 const ENCHAINEMENT_DELAI := 0.7
 var enchainement := 0 ## coups de base qui ont touché d'affilée
 var enchainement_temps := 99.0 ## temps depuis le dernier coup de base
+var recharges_special := {} ## 🔁 direction -> secondes avant de pouvoir relancer ce spécial à projectile (clé « recharge »)
 var coup_final := false ## l'attaque en cours est le troisième coup
 ## 💎 Coups que le bouclier de cristal peut encore annuler
 var bouclier_coups := 0
@@ -353,6 +354,8 @@ func _physics_process(delta: float) -> void:
 	bord_refus -= delta
 	dernier_coup_temps += delta
 	enchainement_temps += delta
+	for cle in recharges_special:
+		recharges_special[cle] -= delta
 	if etat == "bord":
 		_au_bord(delta)
 		_pencher(delta)
@@ -834,8 +837,10 @@ func _gerer_attaques(axe: float, au_sol: bool) -> void:
 			if changer_etat("special_bas") and not au_sol and not a_effet("colle"):
 				velocity.y = chute_max
 		elif axe != 0.0:
-			changer_etat("special_cote")
-		else:
+			if float(recharges_special.get("cote", 0.0)) <= 0.0:
+				changer_etat("special_cote")
+		elif float(recharges_special.get("neutre", 0.0)) <= 0.0:
+			# 🔁 (un spécial très court, comme celui de Ghost, tirait en rafale si on martelait le bouton)
 			changer_etat("special_neutre")
 
 
@@ -1297,6 +1302,8 @@ func _verifier_projectile() -> void:
 	if sprite.frame < int(p.get("frame", 2)):
 		return
 	projectile_lance = true
+	if p.has("recharge"):
+		recharges_special[cle] = float(p["recharge"]) # 🔁 délai avant le prochain tir de ce spécial
 	# 🔥 « nombre » projectiles d'un coup, répartis sur « eventail » degrés (un seul par défaut)
 	var nombre := int(p.get("nombre", 1))
 	if nombre <= 1:
