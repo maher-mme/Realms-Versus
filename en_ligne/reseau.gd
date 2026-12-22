@@ -1479,6 +1479,59 @@ func combat_en_attendant() -> void:
 	Partie.lancer(SCENE_COMBAT)
 
 
+# 🤖 Partie publique sans personne depuis ATTENTE_AVANT_BOT : un bot prend la place du joueur attendu,
+# avec un pseudo pris dans une liste (de vrais pseudos, pas des lettres au hasard). Ce combat compte
+# comme un combat contre un bot ; les réglages de Partie sont rendus au retour au menu.
+
+const ATTENTE_AVANT_BOT := 300.0 ## ⏳ s de recherche publique avant de proposer le bot
+const PSEUDOS_BOTS: Array[String] = ["Kiwi92", "StarBlade", "LunaFox", "Tomtom57", "NinjaCroquette", "Zekro", "PixelPanda", "Matheo_GG", "ShadowLynx", "Nova77", "CapitaineFrite", "LudoPro", "Yanis13", "Mistral", "LeaDrift", "BlueKoala", "Raph_Zz", "Nyx", "Kenzo", "TitanMou", "SweetMango", "DarkPingu", "ArthurLeRoi", "Volt", "Sami44", "CroissantFury", "Iris", "MaxTurbo", "EnzoPlays", "Lila", "Ryukai", "Pastek", "Choco_Lion", "Noa_31", "TempeteBleue", "Gaspard", "MiniYeti", "Kael", "Sushi_Rush", "Orage06"]
+
+var pseudo_bot := "" ## 🤖 pseudo du bot qui joue à la place d'un joueur ("" : aucun)
+var reglages_bot := {}
+
+
+## 🤖 « Jouer contre un bot » : la recherche s'arrête, le combat contre le bot commence
+func jouer_bot_a_la_place() -> void:
+	quitter("") # 🔍 (comme Échap sur la recherche : salon Firebase effacé, liaison coupée)
+	var pris: Array[String] = PSEUDOS_BOTS.filter(func(n: String) -> bool: return n.to_lower() != Partie.pseudo.to_lower())
+	pseudo_bot = pris.pick_random()
+	reglages_bot = {"mode_jeu": Partie.mode_jeu, "nombre_joueurs": Partie.nombre_joueurs, "joueur2_actif": Partie.joueur2_actif, "equipes": Partie.equipes, "choix_bots": Partie.choix_bots.duplicate(), "niveaux_bots": Partie.niveaux_bots.duplicate()}
+	Partie.niveaux_bots[0] = Partie.niveau_prefere() # 🤖 le niveau contre lequel on joue le plus
+	Partie.mode_jeu = 0
+	Partie.nombre_joueurs = 2
+	Partie.joueur2_actif = false
+	Partie.equipes = false
+	Partie.en_ligne = false
+	Partie.choix_bots.assign(["?", "?", "?"])
+	Partie.choisir_pnjs()
+	if not get_tree().scene_changed.is_connected(_apres_scene_bot):
+		get_tree().scene_changed.connect(_apres_scene_bot)
+	Partie.lancer(SCENE_COMBAT)
+
+
+## 🤖 Le combat (et ses revanches) passe par l'écran de chargement ; toute autre scène = fini
+func _apres_scene_bot() -> void:
+	var scene := get_tree().current_scene
+	if scene == null or scene.scene_file_path in [SCENE_COMBAT, "res://scenes/chargement.tscn"]:
+		return
+	fin_bot_a_la_place()
+
+
+func fin_bot_a_la_place() -> void:
+	if get_tree().scene_changed.is_connected(_apres_scene_bot):
+		get_tree().scene_changed.disconnect(_apres_scene_bot)
+	pseudo_bot = ""
+	if reglages_bot.is_empty():
+		return
+	Partie.mode_jeu = int(reglages_bot["mode_jeu"])
+	Partie.nombre_joueurs = int(reglages_bot["nombre_joueurs"])
+	Partie.joueur2_actif = bool(reglages_bot["joueur2_actif"])
+	Partie.equipes = bool(reglages_bot["equipes"])
+	Partie.choix_bots.assign(reglages_bot["choix_bots"])
+	Partie.niveaux_bots.assign(reglages_bot["niveaux_bots"])
+	reglages_bot = {}
+
+
 ## 🤖 Fin du combat d'attente (joueur arrivé, ou retour au menu) : Partie retrouve ses réglages
 func fin_attente_bot() -> void:
 	if not en_attente_bot:

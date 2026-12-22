@@ -130,6 +130,9 @@ func _pancarte(p: Personnage) -> PanelContainer:
 	var texte := ""
 	if p.mannequin:
 		texte = "Mannequin"
+	elif p.ia and Partie.reseau.pseudo_bot != "" and persos.find(p) == 1:
+		texte = Partie.reseau.pseudo_bot # 🤖 le bot qui remplace le joueur attendu porte un pseudo
+		p.poser_pseudo(texte)
 	elif p.ia:
 		texte = "Bot %d · %s" % [p.numero_bot, Partie.nom_du_niveau(p.niveau_ia)] if p.numero_bot > 0 else "bot " + Partie.nom_du_niveau(p.niveau_ia).to_lower()
 	elif Partie.en_ligne and persos.find(p) in [0, 1]:

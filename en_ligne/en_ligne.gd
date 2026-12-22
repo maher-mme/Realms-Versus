@@ -60,6 +60,14 @@ var modeles := {}
 var noms := {}
 var terrains: Array[String] = []
 var animation_message: Tween = null
+# 🤖 Fenêtre « un bot à la place ? » : partie publique sans personne depuis Reseau.ATTENTE_AVANT_BOT
+static var bot_propose := false ## 🤖 déjà proposé pendant cette recherche (vit d'un menu à l'autre)
+var attente_recherche := 0.0 ## ⏳ s passées sur la page de recherche publique, panneau affiché
+var fenetre_bot: Control
+var dessin_bot: Control
+var boutons_bot: Array[PanelContainer] = []
+var choix_bot := 0 ## 0 : jouer contre un bot, 1 : continuer à chercher
+var animation_bot: Tween = null
 
 
 func _ready() -> void:
@@ -96,6 +104,7 @@ func _ready() -> void:
 	_construire_connexion()
 	_construire_autres()
 	_construire_salon()
+	_construire_fenetre_bot()
 	var reseau: Node = Partie.reseau
 	reseau.connecte.connect(_sur_connecte)
 	reseau.deconnecte.connect(_sur_deconnecte)
@@ -384,6 +393,7 @@ func _chercher_au_hasard() -> void:
 		_dire(erreur, ROUGE)
 		return
 	page_retour = "accueil"
+	bot_propose = false # 🤖 (nouvelle recherche : le bot pourra être proposé une fois)
 	Sons.jouer("valider")
 	_montrer_page("recherche")
 
@@ -714,6 +724,176 @@ func _sur_salon_etat(m: String) -> void:
 	etat_code.text = m
 	etat_recherche.text = m
 	_rafraichir_recherche()
+
+
+# 🤖 --- Fenêtre « un bot à la place ? » (partie publique, personne depuis 5 minutes) ----------
+
+## ⏳ Le temps ne compte que sur la page de recherche publique, panneau affiché (pendant un combat
+## d'attente le panneau n'est plus dans l'arbre : rien ne tourne)
+func _process(delta: float) -> void:
+	if fenetre_bot.visible:
+		dessin_bot.queue_redraw() # 🤖 (le robot fait signe)
+		return
+	if bot_propose or page != "recherche" or not is_visible_in_tree() or not Partie.reseau.hasard:
+		return
+	attente_recherche += delta
+	if attente_recherche >= float(Partie.reseau.ATTENTE_AVANT_BOT):
+		_montrer_fenetre_bot()
+
+
+## 🤖 Par-dessus tout l'écran : un voile sombre qui arrête les clics, et la carte au milieu
+func _construire_fenetre_bot() -> void:
+	fenetre_bot = Control.new()
+	fenetre_bot.name = "FenetreBot"
+	fenetre_bot.top_level = true
+	fenetre_bot.z_index = 50
+	fenetre_bot.visible = false
+	add_child(fenetre_bot)
+	var voile := ColorRect.new()
+	voile.color = Color(0.03, 0.02, 0.07, 0.74)
+	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+	voile.mouse_filter = Control.MOUSE_FILTER_STOP
+	fenetre_bot.add_child(voile)
+	var centre := CenterContainer.new()
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fenetre_bot.add_child(centre)
+	var carte := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.09, 0.07, 0.17, 0.98)
+	s.border_color = BLEU # 🌐 (le bleu de la carte « Public »)
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(18)
+	s.set_content_margin_all(22.0)
+	s.shadow_color = Color(BLEU, 0.35)
+	s.shadow_size = 18
+	carte.add_theme_stylebox_override("panel", s)
+	centre.add_child(carte)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 12)
+	carte.add_child(colonne)
+	dessin_bot = Control.new()
+	dessin_bot.custom_minimum_size = Vector2(520.0, 132.0)
+	dessin_bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dessin_bot.draw.connect(func() -> void: _dessiner_fenetre_bot(dessin_bot))
+	colonne.add_child(dessin_bot)
+	var grand := Label.new()
+	grand.text = "Personne à l'horizon…"
+	grand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	grand.add_theme_font_size_override("font_size", 30)
+	grand.add_theme_color_override("font_color", ACCENT)
+	colonne.add_child(grand)
+	var texte := _etiquette_aide("Aucun joueur n'est arrivé depuis 5 minutes.\nUn bot est prêt à prendre sa place tout de suite. Ça te dit ?")
+	texte.custom_minimum_size = Vector2(520.0, 0.0)
+	texte.add_theme_font_size_override("font_size", 18)
+	colonne.add_child(texte)
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 14)
+	colonne.add_child(rangee)
+	rangee.add_child(_bouton_fenetre_bot("Jouer contre un bot", _accepter_bot))
+	rangee.add_child(_bouton_fenetre_bot("Continuer à chercher", _refuser_bot))
+	colonne.add_child(_etiquette_petite(Partie.aide("Entrée : choisir        Échap : continuer à chercher", "Touche un bouton pour choisir")))
+
+
+## 🤖 Un des deux boutons de la fenêtre : survol ou flèches pour le choisir, clic ou doigt pour valider
+func _bouton_fenetre_bot(texte: String, action: Callable) -> PanelContainer:
+	var index := boutons_bot.size()
+	var cadre := _cadre_ligne()
+	cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cadre.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var l := Label.new()
+	l.text = texte
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 20)
+	cadre.add_child(l)
+	cadre.set_meta("action", action)
+	cadre.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			choix_bot = index
+			_rafraichir_fenetre_bot()
+			action.call()
+	)
+	cadre.mouse_entered.connect(func() -> void: _choisir_bouton_bot(index))
+	boutons_bot.append(cadre)
+	return cadre
+
+
+func _rafraichir_fenetre_bot() -> void:
+	for k in boutons_bot.size():
+		var actif := k == choix_bot
+		boutons_bot[k].add_theme_stylebox_override("panel", _style(actif))
+		boutons_bot[k].get_child(0).add_theme_color_override("font_color", ACCENT if actif else GRIS)
+
+
+func _choisir_bouton_bot(index: int) -> void:
+	if index == choix_bot:
+		return
+	choix_bot = index
+	Sons.jouer("curseur")
+	_rafraichir_fenetre_bot()
+
+
+func _valider_bouton_bot() -> void:
+	boutons_bot[choix_bot].get_meta("action").call()
+
+
+## 🤖 Une seule fois par recherche ; « Jouer contre un bot » est choisi d'office
+func _montrer_fenetre_bot() -> void:
+	bot_propose = true
+	choix_bot = 0
+	_rafraichir_fenetre_bot()
+	fenetre_bot.position = Vector2.ZERO
+	fenetre_bot.size = get_viewport_rect().size
+	fenetre_bot.visible = true
+	Sons.jouer("valider")
+	if animation_bot != null:
+		animation_bot.kill()
+	fenetre_bot.modulate.a = 0.0
+	animation_bot = fenetre_bot.create_tween()
+	animation_bot.tween_property(fenetre_bot, "modulate:a", 1.0, 0.18)
+
+
+func _cacher_fenetre_bot() -> void:
+	if fenetre_bot == null or not fenetre_bot.visible:
+		return
+	if animation_bot != null:
+		animation_bot.kill()
+	fenetre_bot.visible = false
+
+
+## 🤖 Oui : je choisis mon combattant, puis la recherche s'arrête et le combat contre le bot démarre
+## (menu.gd et Reseau.jouer_bot_a_la_place)
+func _accepter_bot() -> void:
+	_cacher_fenetre_bot()
+	Sons.jouer("valider")
+	Partie.ouvrir_selecteur("bot_public")
+
+
+## 🤖 Non : la fenêtre se ferme, la recherche continue, et on ne la repropose plus
+func _refuser_bot() -> void:
+	Sons.jouer("retour")
+	_cacher_fenetre_bot()
+
+
+## 🤖 Le dessin : le robot fait signe et propose un match, mon combattant l'attend en face
+func _dessiner_fenetre_bot(c: Control) -> void:
+	var w := c.size.x
+	var sol := c.size.y - 8.0
+	var temps := Time.get_ticks_msec() / 1000.0
+	var police := ThemeDB.fallback_font
+	c.draw_line(Vector2(w * 0.5 - 190.0, sol + 5.0), Vector2(w * 0.5 + 190.0, sol + 5.0), Color(BLEU, 0.35), 2.0)
+	var pied := Vector2(w * 0.5 - 118.0, sol - absf(sin(temps * 3.0)) * 4.0)
+	# 👋 Le bras levé qui salue, derrière le corps ; l'autre le long du corps
+	var gris := Color(0.6, 0.62, 0.7)
+	var epaule := pied + Vector2(-30.0, -40.0)
+	var main := epaule + Vector2(-20.0, -26.0).rotated(sin(temps * 7.0) * 0.35)
+	c.draw_line(epaule, main, gris.darkened(0.4), 7.0)
+	c.draw_circle(main, 7.0, gris)
+	c.draw_line(pied + Vector2(30.0, -40.0), pied + Vector2(42.0, -18.0), gris.darkened(0.4), 7.0)
+	c.draw_circle(pied + Vector2(42.0, -18.0), 7.0, gris)
+	_robot(c, pied)
+	_bulle(c, Vector2(w * 0.5 - 8.0, 30.0), "On joue ?", police)
+	_bonhomme(c, Vector2(w * 0.5 + 128.0, sol), BLEU)
 
 
 # ⏳ --- Attente et connexion (même Wi-Fi, Radmin) --------------------------------------------
@@ -1175,6 +1355,8 @@ func _sur_deconnecte(raison: String) -> void:
 
 func _montrer_page(nom: String) -> void:
 	page = nom
+	attente_recherche = 0.0 # ⏳ (nouvelle recherche ou page quittée : on recompte depuis zéro)
+	_cacher_fenetre_bot() # 🤖 (un joueur arrive, la liaison tombe… : la proposition n'a plus lieu d'être)
 	for cle in pages:
 		pages[cle].visible = cle == nom
 	selection = 0
@@ -1230,6 +1412,9 @@ func _fermer() -> void:
 
 ## ⌨️ Échap selon la page : fermer, revenir, ou couper la liaison et revenir à l'accueil
 func _echap() -> void:
+	if fenetre_bot.visible:
+		_refuser_bot() # 🤖 d'abord la fenêtre : la recherche continue
+		return
 	match page:
 		"accueil":
 			_fermer()
@@ -1251,7 +1436,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	var champ := _champ_de_la_page()
-	if Partie.action_pressee(event, "ui_cancel"):
+	if fenetre_bot.visible:
+		# 🤖 La fenêtre du bot garde les touches : deux boutons côte à côte
+		if Partie.action_pressee(event, "ui_cancel"):
+			_refuser_bot()
+		elif Partie.action_pressee(event, "ui_left") or Partie.action_pressee(event, "ui_up"):
+			_choisir_bouton_bot(0)
+		elif Partie.action_pressee(event, "ui_right") or Partie.action_pressee(event, "ui_down"):
+			_choisir_bouton_bot(1)
+		elif Partie.action_pressee(event, "ui_accept"):
+			_valider_bouton_bot()
+		else:
+			return
+	elif Partie.action_pressee(event, "ui_cancel"):
 		if champ != null and champ.has_focus():
 			champ.release_focus()
 		else:

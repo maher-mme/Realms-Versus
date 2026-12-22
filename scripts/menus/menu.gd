@@ -94,7 +94,7 @@ var selection_mode := 0
 var etiquettes_equipes: Array = [] ## 🗂️ sous-titre de chaque pancarte « n joueurs »
 ## 🎯 Sélecteur seul : les réglages de Partie mis de côté (un seul joueur le temps du choix)
 var reglages_avant := {}
-const SOUS_TITRES_SELECTION := {"arcade": "Ton combattant pour l'Arcade", "en_ligne": "Ton combattant pour le match en ligne", "attente": "Ton combattant en attendant ton ami"}
+const SOUS_TITRES_SELECTION := {"arcade": "Ton combattant pour l'Arcade", "en_ligne": "Ton combattant pour le match en ligne", "attente": "Ton combattant en attendant ton ami", "bot_public": "Ton combattant contre ton adversaire"}
 
 
 func _ready() -> void:
@@ -1421,6 +1421,17 @@ func _terminer_selection() -> void:
 	match mode:
 		"arcade":
 			Partie.arcade_commencer(Partie.joueur1)
+		"bot_public":
+			# 🤖 Partie publique sans personne : le bot prend la place du joueur (sauf si un joueur
+			# est arrivé pendant le choix : alors droit au salon, comme d'habitude)
+			if not reseau.multiplayer.get_peers().is_empty():
+				reseau.choisir("couleur", Partie.couleur_joueur1)
+				reseau.choisir("perso", Partie.joueur1)
+				reseau.choisir("pret", false)
+				reseau.salon_a_rouvrir = true
+				get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)
+			else:
+				reseau.jouer_bot_a_la_place()
 		"en_ligne", "attente":
 			reseau.choisir("couleur", Partie.couleur_joueur1)
 			reseau.choisir("perso", Partie.joueur1)
