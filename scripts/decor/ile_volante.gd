@@ -99,6 +99,20 @@ const THEME_BASE := {
 	"poussiere_cristal": false,
 	"cristal_violet": Color("7a3df0"),
 	"cristal_turquoise": Color("12b8ac"),
+	# 🏛️ Ruines célestes : pas de grande île mais des îlots séparés par du vide, chacun
+	# [x_min, x_max] (dessus dallé à y = 0) ; plateformes en dalles de marbre (celles qui
+	# bougent portent un liseré doré) ; ruines du temple (colonnes, arche, lierre, temple
+	# lointain) ; mer de nuages sous les îlots
+	"ilots": [],
+	"plateformes_dalles": false,
+	"ruines": false,
+	"mer_nuages": false,
+	"marbre": Color("efe9dc"),
+	"marbre_ombre": Color("c9bfa8"),
+	"lierre": Color("4c8a3c"),
+	"lierre_sombre": Color("2f6230"),
+	"dorure": Color("e0b04a"),
+	"nuage": Color("fbeedb"),
 }
 
 ## 🕳️ Arche de la grotte : la ligne que suit la voûte (unités, y vers le haut), du pied du
@@ -129,6 +143,8 @@ var materiau: StandardMaterial3D
 ## 💎 Maillages et matériaux des cristaux, fabriqués une fois puis partagés
 var maillages_cristal := {}
 var materiaux_cristal := {}
+## 🏛️ Matériaux unis des ruines, un par couleur (partagés entre toutes les pierres)
+var materiaux_ruines := {}
 
 
 func _ready() -> void:
@@ -140,7 +156,7 @@ func _ready() -> void:
 	_construire_ile()
 	var numero := 1
 	for p in plateformes:
-		_construire_plateforme("Plateforme_%d" % numero, Vector3(p[0], p[1], 0.0), float(p[2]), p.size() > 3 and bool(p[3]))
+		_construire_plateforme("Plateforme_%d" % numero, Vector3(p[0], p[1], 0.0), float(p[2]), p.size() > 3 and bool(p[3]), p.size() > 4 and float(p[4]) != 0.0)
 		numero += 1
 	if theme["rochers"]:
 		_construire_rochers()
@@ -232,6 +248,9 @@ func _construire_sol() -> void:
 func _construire_ile() -> void:
 	if theme["sol"]:
 		_construire_sol()
+		return
+	if not theme["ilots"].is_empty():
+		_construire_ilots()
 		return
 	# 🏝️ Chaque anneau, du haut vers le bas : hauteur, rayons gauche-droite (rx) et avant-arrière (rz),
 	# couleur, irrégularité (bruit) et ombrage lisse ou à facettes pour la bande qui part de cet anneau.
@@ -388,6 +407,9 @@ func _ajouter_vitre(lac: Dictionary) -> void:
 ## Suit le même profil que le maillage : rive, bassin du lac s'il existe, flancs, pointe.
 func profil_2d() -> PackedVector2Array:
 	var pts := PackedVector2Array()
+	if not theme["ilots"].is_empty():
+		# 🏛️ Îlots : le « sol » est l'îlot du milieu, les autres passent par rampes_2d
+		return _profil_ilot(theme["ilots"][_ilot_central()])
 	if theme["sol"]:
 		# 🏰 Sol plat sur toute la largeur : on ne tombe jamais, on est poussé par les côtés
 		return PackedVector2Array([Vector2(-40.0, 0.0), Vector2(40.0, 0.0), Vector2(40.0, -12.0), Vector2(-40.0, -12.0)])
@@ -410,9 +432,26 @@ func profil_2d() -> PackedVector2Array:
 
 ## 🏝️ Plateforme flottante : petite île (largeur donnée, 7 par défaut), ou dalle de pierre
 ## dans le château ; une plateforme glissante devient une dalle de glace translucide.
-func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante: bool) -> void:
+func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante: bool, mobile: bool = false) -> void:
 	var mi: MeshInstance3D
-	if theme["plateformes_pierre"]:
+	if theme["plateformes_dalles"]:
+		# 🏛️ Dalle de marbre : dessus clair, dessous en retrait ; celles qui montent et
+		# descendent ont un liseré doré qui luit et un éclat de roche dessous
+		mi = _boite(self, nom, Vector3(largeur, 0.28, 2.6), pos + Vector3(0.0, -0.14, 0.0), theme["marbre"])
+		mi.material_override = _materiau_ruines(theme["marbre"])
+		_pierre(mi, "Dessous", Vector3(largeur - 0.5, 0.18, 2.2), Vector3(0.0, -0.23, 0.0), theme["marbre_ombre"])
+		if mobile:
+			var lisere := _pierre(mi, "Lisere", Vector3(largeur + 0.05, 0.08, 2.65), Vector3(0.0, -0.04, 0.0), theme["dorure"])
+			var or_luisant := StandardMaterial3D.new()
+			or_luisant.albedo_color = theme["dorure"]
+			or_luisant.roughness = 0.5
+			or_luisant.emission_enabled = true
+			or_luisant.emission = theme["dorure"]
+			or_luisant.emission_energy_multiplier = 0.9
+			lisere.material_override = or_luisant
+			var eclat := _cone(mi, "Eclat", largeur * 0.3, 1.1, Vector3(0.0, -0.87, -0.1), _materiau_ruines(theme["terre"]))
+			eclat.rotation.x = PI
+	elif theme["plateformes_pierre"]:
 		# 🏰 Dalle épaisse, dessus en pierre claire
 		mi = _boite(self, nom, Vector3(largeur, 0.5, 3.0), pos + Vector3(0.0, -0.25, 0.0), theme["pierre"])
 		_boite(mi, "Dessus", Vector3(largeur, 0.06, 3.0), Vector3(0.0, 0.25, 0.0), theme["pierre_claire"])
@@ -441,6 +480,10 @@ func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante
 ## 🏰 Escaliers du terrain (polygones [x, y] en unités, y vers le haut), pour la collision 2D
 func rampes_2d() -> Array:
 	var resultat := []
+	# 🏛️ Îlots : tous sauf celui du milieu (lui, c'est le « sol », voir profil_2d)
+	for i in theme["ilots"].size():
+		if i != _ilot_central():
+			resultat.append(_profil_ilot(theme["ilots"][i]))
 	for r in theme["rampes"]:
 		var poly := PackedVector2Array()
 		for p in r:
@@ -492,7 +535,8 @@ func _construire_decor() -> void:
 		and theme["sapins"].is_empty() and not theme["flocons"] and theme["glace"].is_empty() and not theme["chateau"] \
 		and theme["rampes"].is_empty() and not theme["grotte"] and theme["cristaux"].is_empty() \
 		and theme["cristaux_flancs"].is_empty() and theme["cristaux_flottants"].is_empty() \
-		and theme["cristal_geant"].is_empty() and not theme["poussiere_cristal"]
+		and theme["cristal_geant"].is_empty() and not theme["poussiere_cristal"] \
+		and not theme["ruines"] and not theme["mer_nuages"]
 	if vide:
 		return
 	var decor := Node3D.new()
@@ -586,6 +630,11 @@ func _construire_decor() -> void:
 		decor.add_child(_cristal_geant(theme["cristal_geant"]))
 	if theme["poussiere_cristal"]:
 		decor.add_child(_poussiere_cristal())
+	# 🏛️ Ruines célestes : le temple en ruines et la mer de nuages
+	if theme["ruines"]:
+		decor.add_child(_ruines())
+	if theme["mer_nuages"]:
+		decor.add_child(_mer_nuages())
 
 
 # 🕳️ --- Grotte ---------------------------------------------------------------------------
@@ -930,7 +979,7 @@ func _chateau() -> Node3D:
 		salle.add_child(torche)
 		numero += 1
 
-	# 🏰 Bannières rouge sombre à liseré doré, de part et d'autre de la fenêtre du milieu
+	# 🏰 Bannières rouge sombre à lisere doré, de part et d'autre de la fenêtre du milieu
 	numero = 1
 	for x in [-4.2, 4.2]:
 		var banniere := Node3D.new()
@@ -1638,6 +1687,285 @@ func _poussiere_cristal() -> GPUParticles3D:
 	point.material = m
 	particules.draw_pass_1 = point
 	return particules
+
+
+# 🏛️ --- Ruines célestes ------------------------------------------------------------------
+
+## 🏛️ L'îlot qui contient x = 0 (le premier s'il n'y en a pas) : c'est lui le « sol » du combat
+func _ilot_central() -> int:
+	var ilots: Array = theme["ilots"]
+	for i in ilots.size():
+		if float(ilots[i][0]) <= 0.0 and float(ilots[i][1]) >= 0.0:
+			return i
+	return 0
+
+
+## 🏛️ Coupe d'un îlot à z = 0 (unités, y vers le haut) : la dalle, puis la roche qui se
+## resserre jusqu'à la pointe. Mêmes proportions que le maillage (voir _construire_ilots).
+func _profil_ilot(ilot: Array) -> PackedVector2Array:
+	var x0 := float(ilot[0])
+	var x1 := float(ilot[1])
+	var cx := (x0 + x1) * 0.5
+	var rx := (x1 - x0) * 0.5
+	var pts := PackedVector2Array([Vector2(x0, 0.0), Vector2(x1, 0.0), Vector2(x1, -0.35)])
+	var flanc := [[0.88, -1.3], [0.6, -2.9], [0.3, -4.2]]
+	for q in flanc:
+		pts.append(Vector2(cx + rx * q[0], q[1]))
+	pts.append(Vector2(cx, -5.3))
+	for i in range(flanc.size() - 1, -1, -1):
+		pts.append(Vector2(cx - rx * flanc[i][0], flanc[i][1]))
+	pts.append(Vector2(x0, -0.35))
+	return pts
+
+
+## 🏛️ Les vides entre les îlots, [x_min, x_max] en unités, de gauche à droite : le combat y
+## évite de faire tomber les objets et les bots les franchissent en sautant
+func trous_2d() -> Array:
+	var ilots: Array = (theme["ilots"] as Array).duplicate()
+	ilots.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var trous := []
+	for i in range(ilots.size() - 1):
+		trous.append([float(ilots[i][1]), float(ilots[i + 1][0])])
+	return trous
+
+
+## 🏛️ Un matériau uni par couleur, partagé (les ruines ont des centaines de pierres)
+func _materiau_ruines(couleur: Color) -> StandardMaterial3D:
+	var cle := couleur.to_html()
+	if not materiaux_ruines.has(cle):
+		materiaux_ruines[cle] = _materiau_uni(couleur)
+	return materiaux_ruines[cle]
+
+
+## 🏛️ Un bloc de pierre (boîte) au matériau partagé
+func _pierre(parent: Node, nom: String, taille: Vector3, pos: Vector3, couleur: Color) -> MeshInstance3D:
+	var mi := _boite(parent, nom, taille, pos, couleur)
+	mi.material_override = _materiau_ruines(couleur)
+	return mi
+
+
+## 🏛️ Les îlots : pour chacun un bloc de roche claire qui se resserre vers le bas, coiffé
+## d'un sol de marbre (socle sombre, dalles claires un peu inégales, corniche devant).
+## Le dessus des dalles est à y = 0, de x_min à x_max : c'est là qu'on marche.
+func _construire_ilots() -> void:
+	var numero := 1
+	var marbre: Color = theme["marbre"]
+	var ombre: Color = theme["marbre_ombre"]
+	for ilot in theme["ilots"]:
+		var x0 := float(ilot[0])
+		var x1 := float(ilot[1])
+		var largeur := x1 - x0
+		var rx := largeur * 0.5
+		var anneaux := [
+			{"y": -0.35, "rx": rx * 0.96, "rz": 2.3, "couleur": theme["terre"], "bruit": 0.03, "lisse": false},
+			{"y": -1.3, "rx": rx * 0.88, "rz": 2.1, "couleur": theme["terre"], "bruit": 0.08, "lisse": false},
+			{"y": -2.9, "rx": rx * 0.6, "rz": 1.5, "couleur": theme["terre_sombre"], "bruit": 0.12, "lisse": false},
+			{"y": -4.2, "rx": rx * 0.3, "rz": 0.8, "couleur": theme["roche"], "bruit": 0.18, "lisse": false},
+		]
+		var mesh := _corps_de_revolution(anneaux, 18, true, Vector3.ZERO, Vector3(0.0, -5.3, 0.0))
+		var corps := _ajouter_mesh(self, "Ilot_%d" % numero, mesh, Vector3((x0 + x1) * 0.5, 0.0, -0.7))
+		# 🏛️ Le sol de marbre déborde un peu de la roche : socle, dalles, corniche
+		_pierre(corps, "Socle", Vector3(largeur, 0.27, 4.8), Vector3(0.0, -0.215, -0.1), ombre)
+		_pierre(corps, "Corniche", Vector3(largeur + 0.16, 0.12, 0.2), Vector3(0.0, -0.2, 2.34), marbre)
+		var colonnes := maxi(2, roundi(largeur / 1.9))
+		var pas := largeur / float(colonnes)
+		for c in colonnes:
+			for r in 2:
+				var teinte := marbre.lerp(ombre, rng.randf_range(0.0, 0.22))
+				_pierre(corps, "Dalle_%d_%d" % [c + 1, r + 1], Vector3(pas - 0.05, 0.08, 2.35), Vector3(-rx + pas * (float(c) + 0.5), -0.04, -1.3 + 2.4 * float(r)), teinte)
+		numero += 1
+
+
+## 🏛️ Colonne cannelée (8 pans) en tambours empilés sur une base carrée : entière avec son
+## chapiteau, ou brisée (le dernier tambour penche, cassé de biais).
+func _colonne(parent: Node, nom: String, pos: Vector3, hauteur: float, rayon: float, brisee: bool) -> Node3D:
+	var colonne := Node3D.new()
+	colonne.name = nom
+	colonne.position = pos
+	colonne.rotation.y = rng.randf_range(0.0, 0.7)
+	parent.add_child(colonne)
+	var marbre: Color = theme["marbre"]
+	var ombre: Color = theme["marbre_ombre"]
+	_pierre(colonne, "Base", Vector3(rayon * 2.7, 0.24, rayon * 2.7), Vector3(0.0, 0.12, 0.0), ombre)
+	var y := 0.24
+	var tambours := maxi(1, roundi((hauteur - 0.24) / 1.05))
+	var h := (hauteur - 0.24) / float(tambours)
+	for t in tambours:
+		var dernier := t == tambours - 1
+		var r := rayon * (1.0 - 0.03 * float(t)) * (0.96 if t % 2 == 1 else 1.0)
+		var m := _materiau_ruines(marbre.lerp(ombre, 0.25 if t % 2 == 1 else 0.0))
+		var tambour := _cylindre(colonne, "Tambour_%d" % (t + 1), r, h - 0.03, Vector3(0.0, y + h * 0.5, 0.0), m)
+		if brisee and dernier:
+			# 🏛️ Cassée : le haut part de biais
+			tambour.rotation = Vector3(0.16, 0.0, -0.2)
+			tambour.position += Vector3(0.05, -0.04, 0.0)
+		y += h
+	if not brisee:
+		var evase := _cylindre(colonne, "Echine", rayon * 1.3, 0.22, Vector3(0.0, y + 0.11, 0.0), _materiau_ruines(marbre))
+		(evase.mesh as CylinderMesh).bottom_radius = rayon * 0.95
+		_pierre(colonne, "Abaque", Vector3(rayon * 2.9, 0.2, rayon * 2.9), Vector3(0.0, y + 0.32, 0.0), marbre)
+	return colonne
+
+
+## 🌿 Lierre : une traînée de touffes vertes qui descend depuis un point en serpentant
+## (direction = vers où elle s'écarte en descendant, pour suivre un fût ou pendre dans le vide).
+func _lierre(parent: Node, nom: String, depart: Vector3, longueur: float, ecart: Vector3 = Vector3.ZERO) -> Node3D:
+	var lierre := Node3D.new()
+	lierre.name = nom
+	lierre.position = depart
+	parent.add_child(lierre)
+	var clair := _materiau_ruines(theme["lierre"])
+	var sombre := _materiau_ruines(theme["lierre_sombre"])
+	var n := maxi(3, roundi(longueur / 0.17))
+	for i in n:
+		var f := float(i) / float(n - 1)
+		var r := lerpf(0.25, 0.13, f) * rng.randf_range(0.85, 1.2)
+		var pos := Vector3(sin(f * 5.0 + depart.x) * 0.14, -f * longueur, 0.0) + ecart * f + Vector3(rng.randf_range(-0.07, 0.07), 0.0, rng.randf_range(-0.05, 0.05))
+		var touffe := _boule(lierre, "Feuille_%d" % (i + 1), r, pos, sombre if i % 3 == 1 else clair)
+		touffe.scale = Vector3(1.0, 0.75, 0.7)
+		if i % 2 == 0 and i < n - 1:
+			# 🌿 Une feuille de côté une fois sur deux : la traînée fait plus touffue
+			var cote := _boule(lierre, "Feuille_Cote_%d" % (i + 1), r * 0.7, pos + Vector3((0.2 if i % 4 == 0 else -0.2) * (1.0 - f * 0.5), 0.05, 0.03), sombre if i % 3 != 1 else clair)
+			cote.scale = Vector3(1.0, 0.7, 0.7)
+	return lierre
+
+
+## 🏛️ Le temple en ruines : au milieu la grande colonne brisée qui porte la plateforme haute,
+## à gauche une colonne entière et une colonne brisée avec un tambour tombé, à droite une
+## arche (deux colonnes et leur linteau), des pans de mur, du lierre partout, et très loin
+## derrière le fronton d'un grand temple sur sa propre île.
+func _ruines() -> Node3D:
+	var ruines := Node3D.new()
+	ruines.name = "Ruines"
+	var marbre: Color = theme["marbre"]
+	var ombre: Color = theme["marbre_ombre"]
+	# 🏛️ Milieu : la grande colonne, de la dalle jusque sous la plateforme haute (y = 5,5)
+	var tour := Node3D.new()
+	tour.name = "Tour"
+	tour.position = Vector3(0.0, 0.0, -0.45)
+	ruines.add_child(tour)
+	_pierre(tour, "Marche_1", Vector3(2.9, 0.22, 2.3), Vector3(0.0, 0.11, 0.0), ombre)
+	_pierre(tour, "Marche_2", Vector3(2.3, 0.22, 1.9), Vector3(0.0, 0.33, 0.0), marbre)
+	var y := 0.44
+	for t in 4:
+		var h := 1.04
+		var r := 0.82 - 0.025 * float(t)
+		var fut := _cylindre(tour, "Tambour_%d" % (t + 1), r * (0.97 if t % 2 == 1 else 1.0), h - 0.04, Vector3(0.0, y + h * 0.5, 0.0), _materiau_ruines(marbre.lerp(ombre, 0.25 if t % 2 == 1 else 0.0)))
+		(fut.mesh as CylinderMesh).radial_segments = 10
+		y += h
+	var echine := _cylindre(tour, "Echine", 1.25, 0.46, Vector3(0.0, y + 0.23, 0.0), _materiau_ruines(marbre))
+	(echine.mesh as CylinderMesh).bottom_radius = 0.74
+	(echine.mesh as CylinderMesh).radial_segments = 10
+	# 🏛️ Sur la plateforme, au fond : ce qui reste du tambour suivant, cassé
+	var reste := _cylindre(tour, "Reste", 0.6, 0.7, Vector3(-0.9, 5.82, -0.45), _materiau_ruines(ombre))
+	reste.rotation = Vector3(0.0, 0.0, 0.12)
+	_pierre(tour, "Gravat", Vector3(0.5, 0.3, 0.4), Vector3(1.3, 5.65, -0.6), marbre).rotation.y = 0.5
+	_lierre(tour, "Lierre_1", Vector3(0.55, 5.0, 0.62), 3.4, Vector3(-0.9, 0.0, 0.1))
+	_lierre(tour, "Lierre_2", Vector3(-1.5, 5.2, 0.9), 1.3)
+	# 🏛️ Pans de mur bas au fond de l'îlot du milieu
+	_pierre(ruines, "Mur_1", Vector3(1.7, 0.8, 0.5), Vector3(-3.3, 0.4, -2.6), ombre)
+	_pierre(ruines, "Mur_2", Vector3(0.8, 0.5, 0.5), Vector3(-3.6, 1.05, -2.6), marbre)
+	_pierre(ruines, "Mur_3", Vector3(1.3, 1.2, 0.5), Vector3(3.3, 0.6, -2.7), ombre)
+	_pierre(ruines, "Mur_4", Vector3(0.7, 0.4, 0.5), Vector3(3.1, 1.4, -2.7), marbre)
+	_lierre(ruines, "Lierre_Mur", Vector3(3.7, 1.25, -2.4), 1.1)
+	# 🏛️ Gauche : colonne entière, colonne brisée, tambour tombé
+	_colonne(ruines, "Colonne_1", Vector3(-12.4, 0.0, -2.4), 4.4, 0.42, false)
+	_colonne(ruines, "Colonne_2", Vector3(-9.0, 0.0, -2.6), 1.9, 0.42, true)
+	var tombe := _cylindre(ruines, "Tambour_Tombe", 0.4, 1.0, Vector3(-10.7, 0.4, -2.0), _materiau_ruines(marbre))
+	tombe.rotation = Vector3(0.0, 0.5, PI * 0.5)
+	_lierre(ruines, "Lierre_Colonne_1", Vector3(-12.2, 4.3, -1.98), 2.6, Vector3(0.3, 0.0, 0.0))
+	_lierre(ruines, "Lierre_Colonne_2", Vector3(-9.1, 1.9, -2.2), 1.2)
+	# 🏛️ Droite : l'arche, deux colonnes et un linteau dont un bout manque
+	_colonne(ruines, "Colonne_3", Vector3(8.9, 0.0, -2.5), 3.6, 0.4, false)
+	_colonne(ruines, "Colonne_4", Vector3(11.9, 0.0, -2.5), 3.6, 0.4, false)
+	_pierre(ruines, "Linteau", Vector3(4.1, 0.5, 1.0), Vector3(10.4, 4.27, -2.5), marbre)
+	_pierre(ruines, "Frise", Vector3(2.4, 0.4, 0.9), Vector3(9.6, 4.72, -2.5), ombre)
+	_pierre(ruines, "Bloc_Tombe", Vector3(0.9, 0.5, 0.7), Vector3(12.9, 0.25, -1.4), ombre).rotation.y = 0.4
+	_lierre(ruines, "Lierre_Arche_1", Vector3(11.3, 4.5, -1.95), 2.0)
+	_lierre(ruines, "Lierre_Arche_2", Vector3(10.2, 4.05, -1.95), 1.1)
+	# 🌿 Lierre qui pend dans le vide au bord des îlots (devant, sous le niveau du sol)
+	var pendants := [[-13.0, 1.6], [-8.3, 2.2], [-4.0, 1.4], [1.8, 2.4], [4.2, 1.2], [8.2, 1.9], [12.6, 1.5]]
+	var numero := 1
+	for p in pendants:
+		_lierre(ruines, "Lierre_Pendant_%d" % numero, Vector3(p[0], -0.12, 1.72), p[1])
+		numero += 1
+	# 🌿 Quelques touffes d'herbe entre les dalles du fond
+	numero = 1
+	for t in [[-11.3, -2.7], [-8.1, -1.9], [-1.9, -2.8], [2.2, -2.9], [9.9, -2.9], [13.0, -2.3]]:
+		for b in 3:
+			var brin := _cone(ruines, "Herbe_%d_%d" % [numero, b + 1], 0.07, rng.randf_range(0.3, 0.5), Vector3(t[0] + (b - 1) * 0.12, 0.2, t[1]), _materiau_ruines(theme["lierre"]))
+			brin.rotation.z = (b - 1) * -0.25
+		numero += 1
+	ruines.add_child(_temple_lointain())
+	return ruines
+
+
+## 🏛️ Très loin derrière, sur sa propre île : la façade d'un grand temple, six colonnes,
+## un entablement qui ne couvre plus que les quatre premières et la moitié d'un fronton.
+func _temple_lointain() -> Node3D:
+	var temple := Node3D.new()
+	temple.name = "Temple_Lointain"
+	temple.position = Vector3(-42.0, 15.0, -100.0)
+	temple.rotation.y = 0.3
+	var marbre: Color = theme["marbre"]
+	var ombre: Color = theme["marbre_ombre"]
+	var anneaux := [
+		{"y": 0.0, "rx": 17.0, "rz": 8.0, "couleur": ombre, "bruit": 0.0, "lisse": false},
+		{"y": -1.0, "rx": 17.5, "rz": 8.3, "couleur": theme["terre"], "bruit": 0.03, "lisse": false},
+		{"y": -5.0, "rx": 13.0, "rz": 6.0, "couleur": theme["terre"], "bruit": 0.1, "lisse": false},
+		{"y": -11.0, "rx": 6.0, "rz": 3.0, "couleur": theme["terre_sombre"], "bruit": 0.15, "lisse": false},
+	]
+	_ajouter_mesh(temple, "Ile", _corps_de_revolution(anneaux, 16, true, Vector3.ZERO, Vector3(0.0, -15.0, 0.0)), Vector3.ZERO)
+	_pierre(temple, "Marche_1", Vector3(27.0, 0.7, 9.0), Vector3(0.0, 0.35, 0.0), ombre)
+	_pierre(temple, "Marche_2", Vector3(25.0, 0.7, 7.6), Vector3(0.0, 1.05, 0.0), marbre)
+	for c in 6:
+		var x := -10.5 + 4.2 * float(c)
+		var h := 10.0 if c < 4 else (6.5 if c == 4 else 3.0)
+		var fut := _cylindre(temple, "Colonne_%d" % (c + 1), 0.95, h, Vector3(x, 1.4 + h * 0.5, 1.5), _materiau_ruines(marbre))
+		if c < 4:
+			_pierre(temple, "Chapiteau_%d" % (c + 1), Vector3(2.6, 0.5, 2.6), Vector3(x, 11.65, 1.5), marbre)
+		else:
+			fut.rotation.z = -0.05 # 🏛️ les colonnes cassées penchent un peu
+	_pierre(temple, "Entablement", Vector3(15.6, 1.4, 3.0), Vector3(-4.2, 12.6, 1.5), ombre)
+	var fronton := MeshInstance3D.new()
+	fronton.name = "Fronton"
+	var prisme := PrismMesh.new()
+	prisme.size = Vector3(15.6, 3.2, 3.0)
+	prisme.left_to_right = 0.85 # 🏛️ la pointe est du côté qui s'est effondré : il n'en reste que la moitié
+	fronton.mesh = prisme
+	fronton.material_override = _materiau_ruines(marbre)
+	fronton.position = Vector3(-4.2, 14.9, 1.5)
+	temple.add_child(fronton)
+	return temple
+
+
+## ☁️ Mer de nuages : un tapis de gros nuages ronds sous les îlots, jusqu'à l'horizon, posé
+## sur une nappe claire qui bouche les trous. On se bat au-dessus des nuages.
+func _mer_nuages() -> Node3D:
+	var mer := Node3D.new()
+	mer.name = "Mer_Nuages"
+	var blanc := StandardMaterial3D.new()
+	blanc.albedo_color = theme["nuage"]
+	blanc.roughness = 1.0
+	var nappe := MeshInstance3D.new()
+	nappe.name = "Nappe"
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(520.0, 320.0)
+	nappe.mesh = plan
+	nappe.material_override = blanc
+	nappe.position = Vector3(0.0, -13.5, -110.0)
+	nappe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mer.add_child(nappe)
+	for i in 90:
+		var loin := rng.randf() # 0 = tout près, 1 = à l'horizon
+		var r := rng.randf_range(2.6, 5.5) * (1.0 + loin * 1.8)
+		var pos := Vector3(rng.randf_range(-55.0, 55.0) * (1.0 + loin * 1.8), -13.2 + rng.randf_range(-0.6, 1.4), 12.0 - loin * 150.0)
+		var nuage := _boule(mer, "Nuage_%d" % (i + 1), r, pos, blanc)
+		(nuage.mesh as SphereMesh).radial_segments = 14
+		(nuage.mesh as SphereMesh).rings = 7
+		nuage.scale = Vector3(rng.randf_range(1.0, 1.5), 0.5, 1.0)
+		nuage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mer
 
 
 ## 🏝️ Construit un maillage par anneaux empilés, comme sur un tour de potier.

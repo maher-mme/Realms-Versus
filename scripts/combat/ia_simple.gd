@@ -69,11 +69,66 @@ func decider(e: Dictionary, delta: float) -> void:
 	# 🛡️ La garde est une touche tenue : elle dure le temps décidé
 	garde_restante -= delta
 	e["garde"] = garde_restante > 0.0
+	if not perso.trous.is_empty():
+		_franchir_trous(e)
 	e["axe"] = deplacement
 
 
-## 🤖 Se tourne vers la cible, sauf en pleine action : la ruée et la zone du coup suivent le regard,
-## se retourner au milieu ferait faire demi-tour au coup
+## 🏛️ Terrain en îlots : le bot saute au bord d'un vide au lieu d'y marcher ; au-dessus du
+## vide, quand il retombe au niveau du sol, il se sert de son saut en l'air pour atteindre
+## l'autre bord ; et tombé plus bas que le sol, il remonte par le milieu d'un vide (ou par
+## l'extérieur) au lieu de se coincer sous un îlot
+func _franchir_trous(e: Dictionary) -> void:
+	if perso.etat == "bord" or perso.etat == "ejecte" or perso.dans_eau:
+		return
+	var ici := perso.global_position
+	if not perso.is_on_floor() and ici.y > 24.0 and absf(ici.x) < perso.bord_terrain + 16.0:
+		# 🏛️ Sous le niveau du sol, entre les bords du terrain : viser l'ouverture la plus proche
+		# (le milieu d'un vide, ou juste dehors) et y monter
+		var cote := 1.0 if ici.x >= 0.0 else -1.0
+		var sortie := cote * (perso.bord_terrain + 60.0)
+		for t in perso.trous:
+			var milieu := (t.x + t.y) * 0.5
+			if absf(milieu - ici.x) < absf(sortie - ici.x):
+				sortie = milieu
+		deplacement = signf(sortie - ici.x) if absf(sortie - ici.x) > 18.0 else 0.0
+		if perso.velocity.y > 0.0 and absf(sortie - ici.x) < 70.0:
+			if perso.sauts_restants > 0:
+				e["saut"] = true
+			elif sait_revenir and not e["special"]:
+				e["haut"] = true
+				e["special"] = true
+		return
+	if not perso.is_on_floor() and ici.y <= -50.0 and perso.velocity.y > 0.0 and perso.sauts_restants <= 0:
+		# 🏛️ En train de retomber de haut sans saut en réserve (après une réapparition par
+		# exemple) : si la chute mène dans un vide, on se rabat vers l'îlot du côté où l'on est
+		var arrivee := ici.x + perso.velocity.x * clampf(-ici.y / maxf(perso.velocity.y, 300.0), 0.0, 1.0)
+		for t in perso.trous:
+			if arrivee > t.x - 14.0 and arrivee < t.y + 14.0:
+				deplacement = -1.0 if ici.x < (t.x + t.y) * 0.5 else 1.0
+		return
+	for t in perso.trous:
+		if perso.is_on_floor():
+			if ici.y < -30.0:
+				continue # sur une plateforme : rien à franchir
+			var vers_droite := deplacement > 0.0 and ici.x <= t.x + 4.0 and t.x - ici.x < 46.0
+			var vers_gauche := deplacement < 0.0 and ici.x >= t.y - 4.0 and ici.x - t.y < 46.0
+			if vers_droite or vers_gauche:
+				e["saut"] = true
+		elif ici.x > t.x - 8.0 and ici.x < t.y + 8.0 and ici.y > -200.0 and ici.y <= -50.0:
+			# 🏛️ En l'air au-dessus du vide : pas de coup qui figerait le bot là (il frappera arrivé)
+			for cle in ["attaque", "special", "ultime"]:
+				e[cle] = false
+		elif ici.x > t.x - 8.0 and ici.x < t.y + 8.0 and ici.y > -50.0:
+			for cle in ["attaque", "special", "ultime"]:
+				e[cle] = false
+			# 🏛️ En l'air au-dessus du vide, à hauteur du sol : on ne s'arrête pas là
+			if deplacement == 0.0:
+				deplacement = -1.0 if ici.x < (t.x + t.y) * 0.5 else 1.0
+			if perso.velocity.y > 0.0 and perso.sauts_restants > 0:
+				e["saut"] = true
+
+
 func _regarder(dx: float) -> void:
 	if perso.etat in Personnage.ACTIONS or perso.etat == "ejecte":
 		return

@@ -34,6 +34,12 @@ var zones_glace: Array[Rect2] = [] ## ❄️ parties verglacées du plateau, en 
 var zone_terrain: Array = []
 var reapparition_terrain: Array = []
 var hauteur_objets := 20.3
+## 🏛️ Terrain en îlots : les vides entre eux, Vector2(x gauche, x droit) en pixels (vide
+## ailleurs), et les plateformes qui montent et descendent [{corps, noeud_3d, y, amplitude,
+## periode, phase}] (y et amplitude en unités du générateur)
+var trous: Array[Vector2] = []
+var plateformes_mobiles: Array = []
+var temps_mobiles := 0.0
 var prochain_objet := PREMIER_OBJET
 ## 💎 Cristaux d'ultime encore à faire tomber dans ce match (nombre de joueurs × 2)
 var cristaux_restants := 0
@@ -184,6 +190,9 @@ func _charger_terrain() -> void:
 		zone_terrain = arene.get_meta("zone_de_jeu", [])
 		reapparition_terrain = arene.get_meta("reapparition", [])
 		hauteur_objets = float(arene.get_meta("hauteur_objets", 20.3))
+		trous = []
+		for t in arene.get_meta("trous", []):
+			trous.append(Vector2(float(t[0]), float(t[1])) * PIXELS_PAR_UNITE * echelle)
 	if profil.is_empty():
 		for p in PROFIL_DEFAUT:
 			profil.append(Vector2(p[0], p[1]))
@@ -236,8 +245,14 @@ func _construire_collisions(profil: PackedVector2Array, plateformes: Array, lac:
 	monde.move_child(sol, 0)
 
 	var numero := 1
+	plateformes_mobiles = []
 	for pf in plateformes:
-		var corps := StaticBody2D.new()
+		var corps: PhysicsBody2D = StaticBody2D.new()
+		if pf.size() > 6 and float(pf[4]) != 0.0:
+			# 🏛️ Plateforme qui monte et descend : [x, y, largeur, glissante, amplitude, période, phase]
+			corps = AnimatableBody2D.new()
+			var arene_3d := get_node_or_null("Arene")
+			plateformes_mobiles.append({"corps": corps, "noeud_3d": arene_3d.get_node_or_null("IleVolante/Plateforme_%d" % numero) if arene_3d != null else null, "y": float(pf[1]), "amplitude": float(pf[4]), "periode": float(pf[5]), "phase": float(pf[6])})
 		corps.name = "Plateforme_%d" % numero
 		corps.add_to_group("plateforme")
 		if pf.size() > 3 and pf[3]:
@@ -262,6 +277,19 @@ func _construire_collisions(profil: PackedVector2Array, plateformes: Array, lac:
 		var surface := float(lac.get("surface", 0.3)) * k # la surface de l'eau, un peu sous l'herbe (ou la mer, plus bas)
 		var fond: float = float(lac["profondeur"]) * k
 		zone_eau = Rect2(-rx, surface, 2.0 * rx, fond - surface)
+
+
+## 🏛️ Les plateformes mobiles suivent une sinusoïde : la collision 2D et la dalle 3D bougent ensemble
+func _physics_process(delta: float) -> void:
+	if plateformes_mobiles.is_empty():
+		return
+	temps_mobiles += delta
+	for pm in plateformes_mobiles:
+		var y: float = pm["y"] + pm["amplitude"] * sin(TAU * temps_mobiles / pm["periode"] + pm["phase"])
+		(pm["corps"] as Node2D).position.y = -y * k
+		if pm["noeud_3d"] != null:
+			# 🏛️ (la boîte de la dalle est centrée 0,14 unité sous son dessus, voir ile_volante.gd)
+			(pm["noeud_3d"] as Node3D).position.y = y - 0.14
 
 
 func _process(delta: float) -> void:
@@ -305,6 +333,11 @@ func apparaitre_objet(type := "", x := NAN, force := false) -> Node2D:
 	objet.name = "Objet"
 	objet.type = type if type != "" else Objet.type_aleatoire()
 	objet.position = Vector2(randf_range(-0.65 * bord, 0.65 * bord) if is_nan(x) else x, -hauteur_objets * k)
+	if is_nan(x):
+		# 🏛️ Jamais au-dessus d'un vide entre deux îlots : il serait perdu (on le pousse sur l'îlot voisin)
+		for t in trous:
+			if objet.position.x > t.x - 30.0 and objet.position.x < t.y + 30.0:
+				objet.position.x = t.x - 40.0 if objet.position.x < (t.x + t.y) * 0.5 else t.y + 40.0
 	monde.add_child(objet)
 	Partie.reseau.enregistrer(objet, "objet", {"type": objet.type, "x": objet.position.x, "y": objet.position.y}) # 🌐 (rien hors ligne)
 	Sons.jouer("objet_tombe")
@@ -355,6 +388,7 @@ func _creer(id: String, numero: int, pos: Vector2, avec_ia: bool, niveau := 2, m
 	perso.pixels_par_unite = k # 📏 pour la hauteur du spécial haut
 	perso.zone_eau = zone_eau
 	perso.zones_glace = zones_glace
+	perso.trous = trous
 	perso.zone_de_jeu = Rect2(-1100.0 * echelle, -1300.0 * echelle, 2200.0 * echelle, 2100.0 * echelle)
 	if zone_terrain.size() >= 4:
 		# 🕳️ Zone propre au terrain : au-delà, on perd une vie (la sortie de la grotte)

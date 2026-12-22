@@ -272,6 +272,45 @@ const TERRAINS := {
 		"brouillard": Color("e39ac0"),
 		"brouillard_densite": 0.0015,
 	},
+	"ruines_celestes": {
+		# 🏛️ Ruines célestes : un temple de marbre blanc en ruines au-dessus d'une mer de nuages,
+		# à l'heure dorée. Pas de grande île : trois îlots dallés séparés par du vide (3,25
+		# unités, un saut), une grande colonne brisée au milieu qui porte la plateforme haute,
+		# et dans chaque vide une dalle au liseré doré qui monte et descend (l'une monte quand
+		# l'autre descend). On réapparaît au-dessus de la colonne.
+		"theme": {
+			"herbe": Color("efe9dc"),
+			"herbe_sombre": Color("c9bfa8"),
+			"terre": Color("9c8a78"),
+			"terre_sombre": Color("6e5e56"),
+			"roche": Color("544a48"),
+			"rochers": false,
+			"finitions": false,
+			"elargissement": 13.5 / 12.0, # 🏛️ le bord du terrain est à 13,5 unités (bout des îlots)
+			"ilots": [[-13.5, -7.75], [-4.5, 4.5], [7.75, 13.5]],
+			"plateformes_dalles": true,
+			"ruines": true,
+			"mer_nuages": true,
+		},
+		# 🏛️ [x, y, largeur, glissante, amplitude, période (s), phase] : les deux dernières
+		# bougent de haut en bas entre y = 1,2 et y = 4,8 (voir scripts/combat/combat.gd)
+		"plateformes": [[0.0, 5.5, 4.0], [-6.125, 3.0, 2.6, false, 1.8, 7.0, 0.0], [6.125, 3.0, 2.6, false, 1.8, 7.0, PI]],
+		"reapparition": [0.0, 10.0],
+		# 🏛️ Heure dorée : bleu doux en haut, or à l'horizon, soleil bas et chaud venu de
+		# devant-gauche, ombres bleutées par l'ambiance, brume dorée au loin
+		"ciel_haut": Color("2f74d0"),
+		"ciel_horizon": Color("ffd486"),
+		"ciel_sol_horizon": Color("ffe6ba"),
+		"ciel_sol_bas": Color("f0d8b4"),
+		"soleil": Color("ffdca6"),
+		"soleil_energie": 1.3,
+		"soleil_rotation": Vector3(-26.0, -48.0, 0.0),
+		"soleil_taille": 12.0,
+		"ambiance": Color("8fa2c6"),
+		"ambiance_energie": 0.8,
+		"brouillard": Color("f4d8a8"),
+		"brouillard_densite": 0.0012,
+	},
 }
 
 var fait := false
@@ -345,6 +384,10 @@ func _generer(id: String, config: Dictionary) -> void:
 	# 🔧 Zones glissantes [x_min, x_max] sur le plateau, et escaliers (polygones, y vers le haut)
 	arene.set_meta("glace", ile.get("theme")["glace"])
 	arene.set_meta("rampes", ile.call("rampes_2d"))
+	# 🏛️ Vides entre les îlots [x_min, x_max] (seulement pour un terrain en îlots)
+	var trous: Array = ile.call("trous_2d")
+	if not trous.is_empty():
+		arene.set_meta("trous", trous)
 	# 🔧 Repères optionnels : demi-largeur du plateau (île élargie), point de réapparition
 	# [x, y], hauteur d'où tombent les objets, zone de jeu [x, y_bas, largeur, hauteur]
 	arene.set_meta("bord", 12.0 * float(ile.get("theme")["elargissement"]))

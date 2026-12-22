@@ -193,6 +193,7 @@ var mannequin := false
 var riposte_faite := true
 ## ⚔️ Repères du terrain, remplis par la scène de combat
 var bord_terrain := 384.0 ## demi-largeur du plateau, en pixels
+var trous: Array[Vector2] = [] ## 🏛️ vides entre les îlots, Vector2(x gauche, x droit) en pixels (terrain en îlots seulement)
 var zone_eau := Rect2() ## lac, en pixels (vide s'il n'y en a pas)
 var zones_glace: Array[Rect2] = [] ## ❄️ parties verglacées du plateau, en pixels
 ## ❄️ Part de l'accélération qui reste sur la glace : on glisse et on freine mal
