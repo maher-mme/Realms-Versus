@@ -10,6 +10,9 @@ const COULEURS_EQUIPES := {1: Color("e0362e"), 2: Color("3f8cff")}
 ## 🤖 Couleur de chaque niveau de bot (voir aussi TEINTES dans scripts/menus/menu.gd)
 const TEINTES_NIVEAUX := [Color("6cc24a"), Color("b8d13a"), Color("f2c14e"), Color("e0442e"), Color("b23ae0")]
 
+## 👻 Lambeaux d'un spectre de la ruée d'ombre (x vers l'avant ; les pointes sont les indices pairs)
+const TRAINE_SPECTRE: Array[Vector2] = [Vector2(-30.0, 32.0), Vector2(-20.0, 17.0), Vector2(-46.0, 5.0), Vector2(-22.0, -5.0), Vector2(-34.0, -20.0), Vector2(-16.0, -26.0)]
+
 var perso: Node2D
 var temps := 0.0
 var ancre_pos := Vector2.ZERO ## position de l'ancre dans le monde
@@ -58,8 +61,19 @@ func _draw() -> void:
 		_dessiner_aura()
 	if perso.etat == "garde":
 		_dessiner_garde()
-	if perso.etat == "special_cote" and perso.ruee_special_cote and String(perso.effet_ruee) == "feu" and perso.frame < 26:
-		_dessiner_feu_ruee(regard)
+	if perso.etat == "special_cote" and perso.ruee_special_cote and perso.frame < 26:
+		# ⚔️ Ruée du spécial côté : chaque combattant a son effet (effet_ruee dans sa scène)
+		match String(perso.effet_ruee):
+			"feu":
+				_dessiner_feu_ruee(regard)
+			"ombre":
+				_dessiner_ombre_ruee(regard)
+			"magie":
+				_dessiner_magie_ruee(regard)
+			"sable":
+				_dessiner_sable_ruee(regard)
+			"ronces":
+				_dessiner_ronces_ruee(regard)
 	if perso.noyade:
 		_dessiner_mousse()
 	if perso.trou_noir > 0.0:
@@ -110,6 +124,216 @@ func _dessiner_feu_ruee(regard: int) -> void:
 		var phase := fmod(temps * 2.5 + float(i) * 0.37, 1.0)
 		var p := corps + Vector2(-regard * (20.0 + 90.0 * phase) + sin(float(i) * 3.0 + temps * 9.0) * 8.0, -10.0 - 40.0 * phase + float(i % 3) * 14.0)
 		draw_circle(p, (4.0 - 3.0 * phase) * avancee, Color(jaune, 1.0 - phase))
+
+
+## 👻 Ruée d'ombre (Ghost) : deux spectres sombres à liseré rouge qui le suivent, pieux
+## d'ombre qui percent le sol dans son sillage et éclats rouges qui filent vers l'arrière
+func _dessiner_ombre_ruee(regard: int) -> void:
+	var n: int = perso.variante
+	var rouge := Personnage.couleur_variante(Color("ff3b3b"), n)
+	var braise := Personnage.couleur_variante(Color(1.0, 0.68, 0.5), n)
+	var nuit := Color(0.07, 0.02, 0.06)
+	var corps := Vector2(0.0, -50.0)
+	var avancee := minf(float(perso.frame) / 6.0, 1.0) # 👻 les spectres se détachent sur les premières images
+	# 👻 Spectres : du plus lointain au plus proche, de plus en plus nets
+	for k in range(1, -1, -1):
+		var echelle := 1.0 - 0.2 * float(k)
+		var centre := corps + Vector2(-regard * (62.0 + 62.0 * float(k)) * avancee, sin(temps * 14.0 + float(k) * 1.7) * 4.0)
+		var pts := PackedVector2Array()
+		for i in 9: # 👻 tête et dos arrondis, tournés vers l'avant
+			var a := lerpf(-1.9, 1.9, float(i) / 8.0)
+			pts.append(centre + Vector2(regard * cos(a) * 22.0, sin(a) * 34.0) * echelle)
+		for j in TRAINE_SPECTRE.size(): # 👻 lambeaux qui flottent derrière
+			var q: Vector2 = TRAINE_SPECTRE[j]
+			if j % 2 == 0:
+				q.x -= 5.0 + 5.0 * sin(temps * 22.0 + float(j) + float(k) * 2.0)
+			pts.append(centre + Vector2(regard * q.x, q.y) * echelle)
+		draw_colored_polygon(pts, Color(nuit, (0.82 - 0.3 * float(k)) * avancee))
+		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(rouge, (0.9 - 0.35 * float(k)) * avancee), 2.5 - float(k), true)
+		# 👁️ Deux fentes rouges pour les yeux
+		for oeil in [3.0, 13.0]:
+			var o := centre + Vector2(regard * oeil, -9.0) * echelle
+			draw_line(o, o + Vector2(regard * 5.0, 2.0) * echelle, Color(braise, (1.0 - 0.35 * float(k)) * avancee), 3.0)
+	# 🗡️ Pieux d'ombre : ils jaillissent du sol derrière lui, puis rentrent
+	if perso.is_on_floor():
+		for k in 3:
+			var phase := fmod(temps * 2.6 + float(k) / 3.0, 1.0)
+			var hauteur := (44.0 + 12.0 * float(k)) * sin(phase * PI) * avancee
+			if hauteur < 3.0:
+				continue
+			var x := -regard * (16.0 + 125.0 * phase)
+			var pieu := PackedVector2Array([Vector2(x - 10.0, 0.0), Vector2(x + regard * hauteur * 0.4, -hauteur), Vector2(x + 10.0, 0.0)])
+			draw_colored_polygon(pieu, Color(nuit, 0.9))
+			draw_polyline(pieu, Color(rouge, 0.95), 2.0, true)
+	# ✴️ Éclats rouges effilés
+	for i in 5:
+		var phase := fmod(temps * 3.0 + float(i) * 0.23, 1.0)
+		var p := corps + Vector2(-regard * (12.0 + 125.0 * phase), (float(i) - 2.0) * 18.0 + sin(float(i) * 4.1) * 7.0)
+		var longueur := (12.0 * (1.0 - phase) + 3.0) * avancee
+		draw_colored_polygon(PackedVector2Array([p + Vector2(longueur, 0.0), p + Vector2(0.0, -2.5), p + Vector2(-longueur, 0.0), p + Vector2(0.0, 2.5)]), Color(rouge.lerp(braise, 1.0 - phase), 1.0 - phase))
+
+
+## 🔮 Ruée magique (Mère Gertrude) : cercles de runes qu'elle laisse derrière elle et qui
+## s'élargissent, trois orbes qui tournent autour d'elle, étincelles en croix vert pâle
+func _dessiner_magie_ruee(regard: int) -> void:
+	var n: int = perso.variante
+	var vert := Personnage.couleur_variante(Color("c7dca8"), n)
+	var clair := Personnage.couleur_variante(Color("f3fbdc"), n)
+	var violet := Personnage.couleur_variante(Color("b98cf0"), n)
+	var corps := Vector2(0.0, -50.0)
+	var avancee := minf(float(perso.frame) / 6.0, 1.0) # 🔮 la magie s'éveille sur les premières images
+	# 🔮 Cercles de runes vus de biais : ils naissent contre elle et s'ouvrent en reculant
+	for k in 3:
+		var phase := fmod(temps * 2.2 + float(k) / 3.0, 1.0)
+		var alpha := sin(phase * PI) * avancee
+		var centre := corps + Vector2(-regard * (22.0 + 118.0 * phase), 0.0)
+		var rayon := Vector2(7.0 + 8.0 * phase, 26.0 + 30.0 * phase)
+		var cercle := PackedVector2Array()
+		for i in 19:
+			var a := TAU * float(i) / 18.0
+			cercle.append(centre + Vector2(cos(a), sin(a)) * rayon)
+		draw_polyline(cercle, Color(vert.darkened(0.5), 0.55 * alpha), 6.0, true) # 🔮 liseré sombre, pour les fonds clairs
+		draw_polyline(cercle, Color(vert, 0.9 * alpha), 3.0, true)
+		for j in 6: # 🔮 six traits de rune qui tournent sur le cercle
+			var a := TAU * float(j) / 6.0 + temps * 5.0 * (1.0 if k % 2 == 0 else -1.0)
+			var d := Vector2(cos(a), sin(a)) * rayon
+			draw_line(centre + d * 0.62, centre + d * 0.84, Color(clair, alpha), 2.0)
+		# 🔮 Losange de rune au centre
+		var g := 5.0 + 5.0 * phase
+		draw_polyline(PackedVector2Array([centre + Vector2(0.0, -g), centre + Vector2(g * 0.45, 0.0), centre + Vector2(0.0, g), centre + Vector2(-g * 0.45, 0.0), centre + Vector2(0.0, -g)]), Color(violet, 0.9 * alpha), 2.0)
+	# 🟣 Orbes en orbite, chacun avec sa petite queue
+	for k in 3:
+		var a := temps * 9.0 * regard + TAU * float(k) / 3.0
+		for q in range(2, -1, -1):
+			var b := a - regard * 0.28 * float(q)
+			var p := corps + Vector2(cos(b) * 50.0, sin(b) * 34.0 + cos(b) * 8.0) * avancee
+			var r := 6.0 - 1.6 * float(q)
+			if q == 0:
+				draw_circle(p, r + 5.0, Color(vert, 0.3))
+			draw_circle(p, r, Color(violet, 0.95 - 0.3 * float(q)))
+			if q == 0:
+				draw_circle(p + Vector2(-1.5, -1.5), 2.2, Color(1.0, 1.0, 1.0, 0.95))
+	# ✨ Étincelles en croix, comme celles de sa baguette
+	for i in 7:
+		var phase := fmod(temps * 2.6 + float(i) * 0.19, 1.0)
+		var p := corps + Vector2(-regard * (8.0 + 130.0 * phase), (float(i) - 3.0) * 16.0 + sin(float(i) * 2.7 + temps * 6.0) * 6.0)
+		var t := (7.0 * (1.0 - phase) + 2.0) * avancee
+		var teinte := Color(clair if i % 3 != 0 else violet.lightened(0.35), 1.0 - phase * phase)
+		draw_line(p + Vector2(-t, 0.0), p + Vector2(t, 0.0), teinte, 2.0)
+		draw_line(p + Vector2(0.0, -t), p + Vector2(0.0, t), teinte, 2.0)
+
+
+## 🏜️ Ruée de sable (Nadir) : bourrasque qui s'enroule autour de lui, rubans de vent,
+## nuage de poussière soulevé derrière et grains projetés
+func _dessiner_sable_ruee(regard: int) -> void:
+	var n: int = perso.variante
+	var sable := Personnage.couleur_variante(Color("e6c27a"), n)
+	var clair := Personnage.couleur_variante(Color("f2ead8"), n)
+	var ocre := Personnage.couleur_variante(Color("c08a3a"), n)
+	var corps := Vector2(0.0, -50.0)
+	var avancee := minf(float(perso.frame) / 6.0, 1.0) # 🏜️ le vent se lève sur les premières images
+	# 🏜️ Nuage de poussière : des bouffées qui gonflent et pâlissent en restant derrière
+	var bas := -6.0 if perso.is_on_floor() else corps.y + 26.0
+	for i in 6:
+		var phase := fmod(temps * 2.4 + float(i) / 6.0, 1.0)
+		var p := Vector2(-regard * (18.0 + 118.0 * phase), bas - 6.0 - 20.0 * phase - float(i % 2) * 9.0)
+		var r := (8.0 + 15.0 * phase) * avancee
+		draw_circle(p, r, Color(sable, 0.62 * (1.0 - phase)))
+		draw_circle(p + Vector2(regard * r * 0.25, -r * 0.3), r * 0.55, Color(clair, 0.45 * (1.0 - phase)))
+	# 🌬️ Rubans de vent qui ondulent derrière, de plus en plus transparents
+	for k in 3:
+		var ruban := PackedVector2Array()
+		var teintes := PackedColorArray()
+		var y := corps.y + (float(k) - 1.0) * 26.0 - 4.0
+		for i in 9:
+			var t := float(i) / 8.0
+			var x := 26.0 + (88.0 + 18.0 * float(k % 2)) * t * avancee
+			ruban.append(Vector2(-regard * x, y + sin(x * 0.07 - temps * 26.0 + float(k) * 2.1) * (3.0 + 6.0 * t)))
+			teintes.append(Color(clair if k == 1 else sable, 0.9 * (1.0 - t)))
+		draw_polyline_colors(ruban, teintes, 4.5, true)
+	# 🌪️ Bourrasque : deux croissants de sable qui tournent autour du corps, épais en tête
+	# et effilés en queue
+	for k in 2:
+		var dehors := PackedVector2Array()
+		var dedans := PackedVector2Array()
+		for i in 10:
+			var t := float(i) / 9.0
+			var a := temps * 13.0 * regard + PI * float(k) - regard * t * 2.5
+			var r := (56.0 - 10.0 * t) * avancee
+			var demi := 5.5 * (1.0 - t) * avancee
+			var d := Vector2(cos(a) * 1.1, sin(a) * 0.6)
+			dehors.append(corps + Vector2(0.0, 6.0) + d * (r + demi))
+			dedans.append(corps + Vector2(0.0, 6.0) + d * (r - demi))
+		dedans.reverse()
+		draw_colored_polygon(dehors + dedans, Color(clair if k == 0 else sable, 0.78))
+	# 🟡 Grains projetés, qui retombent
+	for i in 9:
+		var phase := fmod(temps * 3.2 + float(i) * 0.37, 1.0)
+		var p := corps + Vector2(-regard * (6.0 + 135.0 * phase), (float(i) - 4.0) * 11.0 + 34.0 * phase * phase + sin(float(i) * 5.3) * 6.0)
+		var c := (3.5 - 1.5 * phase) * avancee
+		draw_rect(Rect2(p - Vector2(c, c) * 0.5, Vector2(c, c)), Color(ocre if i % 2 == 0 else clair, 1.0 - phase * phase))
+
+
+## 🌿 Ruée de ronces (Sylvain) : deux lianes épineuses qui fouettent l'air derrière lui, et
+## des ronces qui jaillissent du sol dans son sillage en se penchant vers l'avant
+func _dessiner_ronces_ruee(regard: int) -> void:
+	var n: int = perso.variante
+	var sombre := Personnage.couleur_variante(Color("2c5425"), n)
+	var feuille := Personnage.couleur_variante(Color("6fae45"), n)
+	var epine := Personnage.couleur_variante(Color("ecd3ad"), n)
+	var corps := Vector2(0.0, -50.0)
+	var avancee := minf(float(perso.frame) / 6.0, 1.0) # 🌿 les ronces poussent sur les premières images
+	# 🌱 Ronces du sol : elles sortent de terre, grandissent, puis se rétractent
+	if perso.is_on_floor():
+		for k in 3:
+			var phase := fmod(temps * 2.3 + float(k) / 3.0, 1.0)
+			var hauteur := (44.0 + 10.0 * float(k)) * sin(phase * PI) * avancee
+			if hauteur < 6.0:
+				continue
+			var pied := Vector2(-regard * (22.0 + 118.0 * phase), 0.0)
+			var tige := PackedVector2Array()
+			for i in 7:
+				var t := float(i) / 6.0
+				tige.append(pied + Vector2(regard * hauteur * (0.55 * t * t + 0.12 * sin(t * 6.0 + float(k))), -hauteur * t))
+			_dessiner_liane(tige, 8.0, sombre, feuille, epine)
+	# 🌿 Lianes qui fouettent derrière le corps
+	for k in 2:
+		var liane := PackedVector2Array()
+		var y := corps.y + (-20.0 if k == 0 else 16.0)
+		for i in 10:
+			var t := float(i) / 9.0
+			var x := 14.0 + (96.0 + 16.0 * float(k)) * t * avancee
+			liane.append(Vector2(-regard * x, y + sin(t * 7.0 - temps * 18.0 + float(k) * 2.4) * (3.0 + 13.0 * t)))
+		_dessiner_liane(liane, 9.0, sombre, feuille, epine)
+	# 🍃 Feuilles arrachées
+	for i in 5:
+		var phase := fmod(temps * 2.8 + float(i) * 0.21, 1.0)
+		var p := corps + Vector2(-regard * (10.0 + 125.0 * phase), (float(i) - 2.0) * 19.0 + sin(temps * 9.0 + float(i) * 2.0) * 6.0)
+		var d := Vector2.from_angle(temps * 7.0 + float(i) * 1.9) * (6.0 - 2.0 * phase) * avancee
+		var cote := d.orthogonal() * 0.45
+		draw_colored_polygon(PackedVector2Array([p - d, p + cote, p + d, p - cote]), Color(feuille, 1.0 - phase * phase))
+
+
+## 🌿 Une liane : tige sombre qui s'affine vers le bout, filet clair par-dessus, épines
+## claires un point sur deux (un côté puis l'autre) et pointe effilée au bout
+func _dessiner_liane(pts: PackedVector2Array, largeur: float, sombre: Color, clair: Color, epine: Color) -> void:
+	var dernier := pts.size() - 1
+	for i in dernier:
+		var t := float(i) / float(dernier)
+		var direction := (pts[i + 1] - pts[i]).normalized()
+		if i % 2 == 1:
+			# 🌵 Épine : petit triangle planté sur la tige
+			var normale := direction.orthogonal() * (1.0 if i % 4 == 1 else -1.0)
+			var taille := lerpf(9.0, 5.0, t)
+			draw_colored_polygon(PackedVector2Array([pts[i] - direction * 3.5, pts[i] + normale * taille + direction * 2.0, pts[i] + direction * 3.5]), epine)
+		draw_line(pts[i], pts[i + 1], sombre, lerpf(largeur, largeur * 0.4, t))
+		draw_circle(pts[i + 1], lerpf(largeur, largeur * 0.4, t) * 0.5, sombre)
+	for i in dernier:
+		var t := float(i) / float(dernier)
+		draw_line(pts[i], pts[i + 1], clair, lerpf(largeur, largeur * 0.4, t) * 0.4)
+	# 🌵 Pointe
+	var bout := (pts[dernier] - pts[dernier - 1]).normalized()
+	draw_colored_polygon(PackedVector2Array([pts[dernier] - bout.orthogonal() * 2.5, pts[dernier] + bout * 9.0, pts[dernier] + bout.orthogonal() * 2.5]), epine)
 
 
 ## 🕳️ Le trou noir de l'aimant d'ombre : disque noir, anneaux violets qui tournent et se resserrent,

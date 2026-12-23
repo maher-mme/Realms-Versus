@@ -240,6 +240,10 @@ func _remplir_attaques() -> void:
 			degats = float(coup.get("degats", 0.0))
 			if etat == "special_cote":
 				texte = "Ruée en avant qui percute l'adversaire" if combattant.ruee_special_cote else "Coup puissant devant soi"
+				# 💨 La ruée avec un effet dessiné (voir effets_personnage.gd) le dit
+				var effets_ruee := {"feu": ", entouré de flammes", "ombre": ", suivi de spectres d'ombre", "magie": ", dans un sillage de runes magiques", "sable": ", dans un tourbillon de sable", "ronces": ", dans un fouet de ronces"}
+				if combattant.ruee_special_cote:
+					texte += String(effets_ruee.get(String(combattant.effet_ruee), ""))
 			elif etat == "special_haut":
 				texte = "Monte en flèche de %d m (une fois par saut) et frappe au-dessus" % int(combattant.hauteur_special_haut)
 			else:
