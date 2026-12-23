@@ -10,7 +10,7 @@ size = Vector2(71, 70)
 collision_mask = 3
 script = ExtResource("1_perso")
 couleur = Color(0.859, 0.702, 0.549, 1)
-ruee_special_cote = false
+effet_ruee = "ronces"
 coups = {
 "attaque": {
 "degats": 8
