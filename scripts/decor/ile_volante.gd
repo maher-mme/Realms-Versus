@@ -113,6 +113,25 @@ const THEME_BASE := {
 	"lierre_sombre": Color("2f6230"),
 	"dorure": Color("e0b04a"),
 	"nuage": Color("fbeedb"),
+	# 🌴 Jungle tropicale : sol sur plusieurs niveaux posé sur l'île, donné par la ligne du
+	# sol [x, y] ou [x, y, true] (le tronçon qui part de ce point est un escalier de pierre),
+	# y = 0 aux deux bouts ; plateformes en planches portées par les branches du grand arbre
+	# {"x", "z", "hauteur"} ; palmiers [x, z, hauteur, penche], plantes à grandes feuilles
+	# [x, z, taille] ; ruisseau et cascade qui tombe du bord gauche de l'île
+	"relief": [],
+	"plateformes_bois": false,
+	"arbre_jungle": {},
+	"palmiers": [],
+	"plantes": [],
+	"cascade": false,
+	"marche": Color("9a9478"),
+	"marche_sombre": Color("7d7a62"),
+	"bois": Color("9a6a3c"),
+	"bois_sombre": Color("6f4a2a"),
+	"palme": Color("3fb44a"),
+	"palme_sombre": Color("23873a"),
+	"eau_vive": Color("2f9fe8"),
+	"fleur": Color("ff4f6e"),
 }
 
 ## 🕳️ Arche de la grotte : la ligne que suit la voûte (unités, y vers le haut), du pied du
@@ -162,6 +181,8 @@ func _ready() -> void:
 		_construire_rochers()
 	if not theme["sol"] and theme["finitions"]:
 		_construire_finitions()
+	if not theme["relief"].is_empty():
+		_construire_relief()
 	_construire_decor()
 
 
@@ -451,6 +472,21 @@ func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante
 			lisere.material_override = or_luisant
 			var eclat := _cone(mi, "Eclat", largeur * 0.3, 1.1, Vector3(0.0, -0.87, -0.1), _materiau_ruines(theme["terre"]))
 			eclat.rotation.x = PI
+	elif theme["plateformes_bois"]:
+		# 🌴 Plancher de bois posé sur une branche : planches inégales, rondin dessous, touffes
+		# de feuilles aux deux bouts
+		mi = _boite(self, nom, Vector3(largeur, 0.16, 2.2), pos + Vector3(0.0, -0.08, 0.0), theme["bois_sombre"])
+		mi.material_override = _materiau_ruines(theme["bois_sombre"])
+		var planches := maxi(3, roundi(largeur / 0.6))
+		var pas := largeur / float(planches)
+		for i in planches:
+			var teinte: Color = (theme["bois"] as Color).lerp(theme["bois_sombre"], rng.randf_range(0.0, 0.35))
+			_pierre(mi, "Planche_%d" % (i + 1), Vector3(pas - 0.05, 0.1, 2.3 + rng.randf_range(-0.12, 0.12)), Vector3(-largeur * 0.5 + pas * (float(i) + 0.5), 0.035, 0.0), teinte)
+		for cote in [-1.0, 1.0]:
+			var feuille := _boule(mi, "Feuilles_%s" % ("G" if cote < 0.0 else "D"), 0.55, Vector3(cote * (largeur * 0.5 + 0.1), -0.12, -0.5), _materiau_ruines(theme["palme_sombre"]))
+			feuille.scale = Vector3(1.0, 0.5, 1.5)
+			var feuille_2 := _boule(mi, "Feuilles_%s_2" % ("G" if cote < 0.0 else "D"), 0.4, Vector3(cote * (largeur * 0.5 - 0.15), -0.2, 0.75), _materiau_ruines(theme["palme"]))
+			feuille_2.scale = Vector3(1.2, 0.5, 1.0)
 	elif theme["plateformes_pierre"]:
 		# 🏰 Dalle épaisse, dessus en pierre claire
 		mi = _boite(self, nom, Vector3(largeur, 0.5, 3.0), pos + Vector3(0.0, -0.25, 0.0), theme["pierre"])
@@ -480,6 +516,9 @@ func _construire_plateforme(nom: String, pos: Vector3, largeur: float, glissante
 ## 🏰 Escaliers du terrain (polygones [x, y] en unités, y vers le haut), pour la collision 2D
 func rampes_2d() -> Array:
 	var resultat := []
+	# 🌴 Relief : la butte posée sur l'île est un polygone plein (pentes et escalier compris)
+	if not theme["relief"].is_empty():
+		resultat.append(relief_2d())
 	# 🏛️ Îlots : tous sauf celui du milieu (lui, c'est le « sol », voir profil_2d)
 	for i in theme["ilots"].size():
 		if i != _ilot_central():
@@ -536,7 +575,8 @@ func _construire_decor() -> void:
 		and theme["rampes"].is_empty() and not theme["grotte"] and theme["cristaux"].is_empty() \
 		and theme["cristaux_flancs"].is_empty() and theme["cristaux_flottants"].is_empty() \
 		and theme["cristal_geant"].is_empty() and not theme["poussiere_cristal"] \
-		and not theme["ruines"] and not theme["mer_nuages"]
+		and not theme["ruines"] and not theme["mer_nuages"] and theme["arbre_jungle"].is_empty() \
+		and theme["palmiers"].is_empty() and theme["plantes"].is_empty() and not theme["cascade"]
 	if vide:
 		return
 	var decor := Node3D.new()
@@ -635,6 +675,19 @@ func _construire_decor() -> void:
 		decor.add_child(_ruines())
 	if theme["mer_nuages"]:
 		decor.add_child(_mer_nuages())
+	# 🌴 Jungle tropicale : grand arbre, palmiers, plantes, ruisseau et cascade
+	if not theme["arbre_jungle"].is_empty():
+		decor.add_child(_arbre_jungle(theme["arbre_jungle"]))
+	numero = 1
+	for p in theme["palmiers"]:
+		decor.add_child(_palmier(Vector3(p[0], _hauteur_relief(p[0]), p[1]), p[2], p[3], numero))
+		numero += 1
+	numero = 1
+	for p in theme["plantes"]:
+		decor.add_child(_plante(Vector3(p[0], _hauteur_relief(p[0]), p[1]), p[2], numero))
+		numero += 1
+	if theme["cascade"]:
+		decor.add_child(_cascade())
 
 
 # 🕳️ --- Grotte ---------------------------------------------------------------------------
@@ -1966,6 +2019,338 @@ func _mer_nuages() -> Node3D:
 		nuage.scale = Vector3(rng.randf_range(1.0, 1.5), 0.5, 1.0)
 		nuage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mer
+
+
+# 🌴 --- Jungle tropicale -----------------------------------------------------------------
+
+## 🌴 Ligne du sol du relief (unités, y vers le haut), pour la collision 2D et les départs
+func relief_2d() -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for p in theme["relief"]:
+		pts.append(Vector2(p[0], p[1]))
+	return pts
+
+
+## 🌴 Hauteur du sol à l'abscisse x : 0 hors du relief, sinon sur la ligne du relief
+func _hauteur_relief(x: float) -> float:
+	var relief: Array = theme["relief"]
+	for i in range(relief.size() - 1):
+		var a: Array = relief[i]
+		var b: Array = relief[i + 1]
+		if x >= float(a[0]) and x <= float(b[0]):
+			return lerpf(float(a[1]), float(b[1]), (x - float(a[0])) / maxf(0.001, float(b[0]) - float(a[0])))
+	return 0.0
+
+
+## 🌴 Demi-profondeur du plateau de l'île à l'abscisse x (l'ellipse du dessus)
+func _demi_profondeur(x: float) -> float:
+	var f: float = theme["elargissement"]
+	return 5.0 * sqrt(maxf(0.0, 1.0 - pow(x / (12.0 * f), 2.0)))
+
+
+## 🌴 La butte posée sur l'île : elle suit la ligne du relief d'un bord à l'autre de l'île
+## (herbe dessus, bande d'herbe sombre puis terre sur les flancs avant et arrière) ; un
+## tronçon marqué « escalier » est fait de marches de pierre, la pente passant au milieu.
+func _construire_relief() -> void:
+	var relief: Array = theme["relief"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var herbe: Color = theme["herbe"]
+	var sombre: Color = theme["herbe_sombre"]
+	var terre: Color = theme["terre"]
+	var groupe := Node3D.new()
+	groupe.name = "Relief"
+	add_child(groupe)
+	var numero_marche := 1
+	for i in range(relief.size() - 1):
+		var a: Array = relief[i]
+		var b: Array = relief[i + 1]
+		var x0 := float(a[0])
+		var x1 := float(b[0])
+		if a.size() > 2 and bool(a[2]):
+			# 🌴 Escalier : des blocs de pierre de plus en plus bas, d'un bord à l'autre de l'île
+			var marches := maxi(3, roundi(absf(float(a[1]) - float(b[1])) / 0.4))
+			var largeur := (x1 - x0) / float(marches)
+			for m in marches:
+				var x := x0 + largeur * (float(m) + 0.5)
+				var h := _hauteur_relief(x)
+				var demi := minf(_demi_profondeur(x - largeur * 0.5), _demi_profondeur(x + largeur * 0.5)) * 0.95
+				_pierre(groupe, "Marche_%d" % numero_marche, Vector3(largeur, h, demi * 2.0), Vector3(x, h * 0.5, 0.0), theme["marche"] if m % 2 == 0 else theme["marche_sombre"])
+				numero_marche += 1
+			continue
+		var tranches := maxi(1, roundi((x1 - x0) / 0.6))
+		for t in tranches:
+			var xa := lerpf(x0, x1, float(t) / float(tranches))
+			var xb := lerpf(x0, x1, float(t + 1) / float(tranches))
+			var ha := _hauteur_relief(xa)
+			var hb := _hauteur_relief(xb)
+			var za := _demi_profondeur(xa) * 0.96
+			var zb := _demi_profondeur(xb) * 0.96
+			# 🌴 Dessus, en quatre bandes d'avant en arrière (chaque facette a sa nuance)
+			for bande in 4:
+				var f0 := -1.0 + 0.5 * float(bande)
+				var f1 := f0 + 0.5
+				_triangle(st, Vector3(xa, ha, za * f0), Vector3(xb, hb, zb * f0), Vector3(xb, hb, zb * f1), herbe, herbe, herbe, false)
+				_triangle(st, Vector3(xa, ha, za * f0), Vector3(xb, hb, zb * f1), Vector3(xa, ha, za * f1), herbe, herbe, herbe, false)
+			# 🌴 Flancs avant et arrière : herbe sombre en haut, terre dessous
+			for cote in [-1.0, 1.0]:
+				var ma := maxf(0.0, ha - 0.4)
+				var mb := maxf(0.0, hb - 0.4)
+				_triangle(st, Vector3(xa, ha, za * cote), Vector3(xb, hb, zb * cote), Vector3(xb, mb, zb * cote), sombre, sombre, sombre, false)
+				_triangle(st, Vector3(xa, ha, za * cote), Vector3(xb, mb, zb * cote), Vector3(xa, ma, za * cote), sombre, sombre, sombre, false)
+				var fond: Color = theme["terre_sombre"]
+				_triangle(st, Vector3(xa, ma, za * cote), Vector3(xb, mb, zb * cote), Vector3(xb, -0.05, zb * cote), terre, terre, fond, false)
+				_triangle(st, Vector3(xa, ma, za * cote), Vector3(xb, -0.05, zb * cote), Vector3(xa, -0.05, za * cote), terre, fond, fond, false)
+	st.generate_normals()
+	var butte := _ajouter_mesh(groupe, "Butte", st.commit(), Vector3.ZERO)
+	# 🌴 Les deux faces se voient (dessus et flancs sont émis sans souci du sens des triangles)
+	var m := _materiau_vertex()
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	butte.material_override = m
+	# 🌴 Le flanc avant n'est pas nu : lianes qui pendent de l'herbe, rochers pris dans la terre
+	var x_debut := float(relief[0][0])
+	var x_fin := float(relief[relief.size() - 1][0])
+	var numero := 1
+	var x := x_debut + 1.6
+	while x < x_fin - 0.5:
+		var h := _hauteur_relief(x)
+		var z := _demi_profondeur(x) * 0.96
+		if h > 0.9 and absf(h - _hauteur_relief(x + 0.3)) < 0.3:
+			_lierre(groupe, "Liane_%d" % numero, Vector3(x, h - 0.1, z + 0.12), minf(h * 0.75, 1.9) * rng.randf_range(0.6, 1.0))
+			if numero % 2 == 0:
+				var rocher := _boule(groupe, "Rocher_%d" % numero, rng.randf_range(0.35, 0.55), Vector3(x + 0.7, h * rng.randf_range(0.25, 0.5), z), _materiau_ruines(theme["roche"]))
+				rocher.scale = Vector3(1.3, 0.8, 0.5)
+			numero += 1
+		x += rng.randf_range(1.1, 1.7)
+
+
+## 🌴 Feuille ou palme : une boule aplatie et allongée, qui part de depart dans la direction
+## donnée (longueur, largeur en unités).
+func _feuille(parent: Node, nom: String, depart: Vector3, direction: Vector3, longueur: float, largeur: float, couleur: Color) -> MeshInstance3D:
+	var d := direction.normalized()
+	var mi := _boule(parent, nom, 0.5, depart + d * longueur * 0.5, _materiau_ruines(couleur))
+	mi.quaternion = Quaternion(Vector3.FORWARD, d) if absf(d.dot(Vector3.FORWARD)) < 0.999 else Quaternion.IDENTITY
+	mi.scale = Vector3(largeur, 0.1, longueur)
+	return mi
+
+
+## 🌴 Palmier : tronc annelé qui se courbe (penche < 0 vers la gauche, > 0 vers la droite),
+## couronne de palmes qui montent puis retombent, quelques noix de coco.
+func _palmier(pos: Vector3, hauteur: float, penche: float, numero: int) -> Node3D:
+	var palmier := Node3D.new()
+	palmier.name = "Palmier_%d" % numero
+	palmier.position = pos
+	var segments := 6
+	var precedent := Vector3.ZERO
+	for i in segments:
+		var t := float(i + 1) / float(segments)
+		var point := Vector3(penche * hauteur * t * t, hauteur * t, 0.0)
+		var rayon := lerpf(0.22, 0.13, t)
+		var troncon := _cylindre(palmier, "Tronc_%d" % (i + 1), rayon, precedent.distance_to(point) + 0.04, (precedent + point) * 0.5, _materiau_ruines(Color("9b7c55") if i % 2 == 0 else Color("7f6344")))
+		troncon.quaternion = Quaternion(Vector3.UP, (point - precedent).normalized())
+		precedent = point
+	var couronne := Node3D.new()
+	couronne.name = "Couronne"
+	couronne.position = precedent
+	palmier.add_child(couronne)
+	var palmes := 8
+	for k in palmes:
+		var angle := TAU * float(k) / float(palmes) + rng.randf_range(-0.2, 0.2)
+		var dehors := Vector3(cos(angle), 0.0, sin(angle))
+		var couleur: Color = theme["palme"] if k % 2 == 0 else theme["palme_sombre"]
+		var l := hauteur * rng.randf_range(0.26, 0.32)
+		var coude := dehors * l * 0.92 + Vector3(0.0, l * 0.38, 0.0)
+		_feuille(couronne, "Palme_%d_a" % (k + 1), Vector3.ZERO, dehors + Vector3(0.0, 0.42, 0.0), l, 0.5, couleur)
+		_feuille(couronne, "Palme_%d_b" % (k + 1), coude * 0.9, dehors + Vector3(0.0, -0.75, 0.0), l * 0.95, 0.42, couleur)
+	for k in 3:
+		_boule(couronne, "Noix_%d" % (k + 1), 0.17, Vector3(cos(k * 2.1) * 0.22, -0.2, sin(k * 2.1) * 0.22), _materiau_ruines(Color("5a3d24")))
+	return palmier
+
+
+## 🌴 Plante à grandes feuilles : une gerbe de feuilles larges qui s'écartent du pied, et
+## parfois une fleur rouge au milieu.
+func _plante(pos: Vector3, taille: float, numero: int) -> Node3D:
+	var plante := Node3D.new()
+	plante.name = "Plante_%d" % numero
+	plante.position = pos
+	var feuilles := 7
+	for k in feuilles:
+		var angle := TAU * float(k) / float(feuilles) + rng.randf_range(-0.25, 0.25)
+		var monte := rng.randf_range(0.5, 1.1)
+		var couleur: Color = theme["palme"] if k % 3 != 0 else theme["palme_sombre"]
+		_feuille(plante, "Feuille_%d" % (k + 1), Vector3(0.0, 0.05, 0.0), Vector3(cos(angle), monte, sin(angle)), taille * rng.randf_range(0.8, 1.1), taille * 0.4, couleur)
+	if numero % 2 == 1:
+		_cylindre(plante, "Tige", 0.04, taille * 0.9, Vector3(0.0, taille * 0.45, 0.0), _materiau_ruines(theme["palme_sombre"]))
+		var fleur := _boule(plante, "Fleur", taille * 0.16, Vector3(0.0, taille * 0.95, 0.0), _materiau_ruines(theme["fleur"]))
+		fleur.scale = Vector3(1.0, 0.8, 1.0)
+	return plante
+
+
+## 🌴 Le grand arbre : tronc épais aux racines évasées, une grosse branche sous chaque
+## plateforme (ce sont elles qui portent les planchers), une couronne de feuillage tout en
+## haut, au-dessus du jeu, et des lianes qui pendent.
+func _arbre_jungle(config: Dictionary) -> Node3D:
+	var arbre := Node3D.new()
+	arbre.name = "Arbre_Jungle"
+	var pied := Vector3(config["x"], _hauteur_relief(config["x"]), config["z"])
+	arbre.position = pied
+	var hauteur: float = config["hauteur"]
+	var ecorce: Color = theme["tronc"]
+	var anneaux := [
+		{"y": hauteur, "rx": 0.6, "rz": 0.6, "couleur": ecorce, "bruit": 0.05, "lisse": false},
+		{"y": hauteur * 0.6, "rx": 0.8, "rz": 0.8, "couleur": ecorce, "bruit": 0.05, "lisse": false},
+		{"y": 2.2, "rx": 0.98, "rz": 0.98, "couleur": ecorce, "bruit": 0.05, "lisse": false},
+		{"y": 0.7, "rx": 1.3, "rz": 1.3, "couleur": ecorce.darkened(0.12), "bruit": 0.07, "lisse": false},
+		{"y": -0.1, "rx": 2.0, "rz": 2.0, "couleur": ecorce.darkened(0.25), "bruit": 0.14, "lisse": false},
+	]
+	_ajouter_mesh(arbre, "Tronc", _corps_de_revolution(anneaux, 12, true, Vector3.ZERO, Vector3(0.0, -0.6, 0.0)), Vector3.ZERO)
+	# 🌴 Une branche par plateforme : elle part du tronc un peu plus bas et arrive sous le plancher
+	var numero := 1
+	for p in plateformes:
+		var bout := Vector3(float(p[0]), float(p[1]) - 0.3, -0.45) - pied
+		var depart := Vector3(0.0, bout.y - 1.3 - absf(bout.x) * 0.12, 0.0)
+		arbre.add_child(_tube("Branche_%d" % numero, depart, bout, 0.5, 0.26, ecorce))
+		# 🌴 Le bout de la branche continue un peu au-delà, avec une touffe de feuilles
+		var au_dela := bout + Vector3(signf(bout.x) * (float(p[2]) * 0.5 + 0.5), 0.5, -0.3)
+		arbre.add_child(_tube("Rameau_%d" % numero, bout, au_dela, 0.24, 0.1, ecorce))
+		_boule_feuillage(arbre, "Touffe_%d" % numero, au_dela + Vector3(0.0, 0.2, -0.4), 0.75, theme["feuillage"], theme["feuillage_sombre"])
+		numero += 1
+	# 🌴 Couronne : grosses boules de feuillage, au-dessus de la plus haute plateforme
+	var boules := [
+		[Vector3(0.0, hauteur + 1.6, 0.0), 3.0], [Vector3(-3.2, hauteur + 0.5, 0.5), 2.4], [Vector3(3.2, hauteur + 0.7, -0.4), 2.5],
+		[Vector3(-1.6, hauteur + 3.0, -1.0), 2.0], [Vector3(1.9, hauteur + 2.8, 0.8), 2.0], [Vector3(-5.2, hauteur + 0.1, -0.6), 1.6], [Vector3(5.3, hauteur + 0.2, 0.2), 1.6],
+	]
+	numero = 1
+	for b in boules:
+		_boule_feuillage(arbre, "Feuillage_%d" % numero, b[0], b[1], theme["feuillage"], theme["feuillage_sombre"])
+		numero += 1
+	# 🌴 Lianes : de fins filins verts qui pendent de la couronne, derrière le jeu
+	numero = 1
+	for l in [[-4.3, 3.2], [-2.3, 2.0], [2.6, 2.6], [4.6, 3.6], [0.8, 1.6]]:
+		var liane := _cylindre(arbre, "Liane_%d" % numero, 0.045, l[1], Vector3(l[0], hauteur - 0.6 - l[1] * 0.5, -0.5), _materiau_ruines(theme["palme_sombre"]))
+		liane.rotation.z = rng.randf_range(-0.05, 0.05)
+		_feuille(arbre, "Liane_Feuille_%d" % numero, liane.position + Vector3(0.0, -l[1] * 0.5, 0.0), Vector3(0.3, -1.0, 0.2), 0.5, 0.3, theme["palme"])
+		numero += 1
+	return arbre
+
+
+## 🌊 Ruban d'eau qui suit une ligne de points (largeur donnée à chaque point), avec les UV
+## du courant : x en travers, y de 0 (amont) à 1 (aval). L'axe « en travers » est z.
+func _ruban_eau(nom: String, points: Array, largeurs: Array, materiau_eau: Material) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var total := 0.0
+	var cumul := [0.0]
+	for i in range(1, points.size()):
+		total += (points[i] as Vector3).distance_to(points[i - 1])
+		cumul.append(total)
+	for i in range(points.size() - 1):
+		var a: Vector3 = points[i]
+		var b: Vector3 = points[i + 1]
+		var la: float = largeurs[i] * 0.5
+		var lb: float = largeurs[i + 1] * 0.5
+		var va: float = cumul[i] / total
+		var vb: float = cumul[i + 1] / total
+		var coins := [[a + Vector3(0.0, 0.0, -la), Vector2(0.0, va)], [a + Vector3(0.0, 0.0, la), Vector2(1.0, va)], [b + Vector3(0.0, 0.0, lb), Vector2(1.0, vb)], [b + Vector3(0.0, 0.0, -lb), Vector2(0.0, vb)]]
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_uv(coins[k][1])
+			st.add_vertex(coins[k][0])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	mi.mesh = st.commit()
+	mi.material_override = materiau_eau
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## 🌊 Le ruisseau et la cascade : une mare au fond du plateau haut, un ruisseau qui descend
+## la pente en se rapprochant du milieu, traverse le bord gauche de l'île et tombe dans le
+## vide en s'effaçant ; écume qui tombe avec elle. (La zone où elle pousse vers le bas est
+## donnée par la clé « courant » du terrain, voir scripts/combat/combat.gd.)
+func _cascade() -> Node3D:
+	var cascade := Node3D.new()
+	cascade.name = "Cascade"
+	var shader: Shader = load("res://shaders/cascade.gdshader")
+	var eau := ShaderMaterial.new()
+	eau.shader = shader
+	eau.set_shader_parameter("eau", theme["eau_vive"])
+	eau.set_shader_parameter("vitesse", 0.9)
+	eau.set_shader_parameter("longueur", 9.0)
+	var chute := ShaderMaterial.new()
+	chute.shader = shader
+	chute.set_shader_parameter("eau", (theme["eau_vive"] as Color).lightened(0.18))
+	chute.set_shader_parameter("vitesse", 3.2)
+	chute.set_shader_parameter("longueur", 7.0)
+	chute.set_shader_parameter("fondu", 0.45)
+	chute.set_shader_parameter("opacite", 0.9)
+	var f: float = theme["elargissement"]
+	var bord := -12.0 * f
+	# 🌊 La mare, au fond de la partie haute
+	var haut := 0.0
+	var x_haut := 0.0
+	for p in theme["relief"]:
+		if float(p[1]) > haut:
+			haut = float(p[1])
+			x_haut = float(p[0])
+	var mare := _cylindre(cascade, "Mare", 1.25, 0.06, Vector3(x_haut + 1.6, haut + 0.02, -2.7), eau)
+	mare.scale = Vector3(1.3, 1.0, 0.8)
+	mare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k in 5:
+		var angle := 0.6 + float(k) * 1.15
+		_boule(cascade, "Galet_%d" % (k + 1), rng.randf_range(0.2, 0.34), Vector3(x_haut + 1.6 + cos(angle) * 1.75, haut + 0.08, -2.7 + sin(angle) * 1.1), _materiau_ruines(theme["marche_sombre"])).scale = Vector3(1.0, 0.6, 1.0)
+	# 🌊 Le ruisseau : de la mare au bord de l'île, posé juste au-dessus du sol
+	var trace := [[x_haut + 1.2, -2.7, 1.0], [x_haut, -2.5, 1.0], [lerpf(x_haut, bord, 0.35), -2.0, 1.1], [lerpf(x_haut, bord, 0.62), -1.2, 1.2], [bord + 1.6, -0.5, 1.5], [bord + 0.5, -0.2, 1.7], [bord - 0.35, -0.2, 1.8]]
+	var points := []
+	var largeurs := []
+	for t in trace:
+		points.append(Vector3(t[0], _hauteur_relief(t[0]) + 0.05, t[1]))
+		largeurs.append(t[2])
+	cascade.add_child(_ruban_eau("Ruisseau", points, largeurs, eau))
+	# 🌊 La chute : elle part du bord, s'arrondit et tombe droit, de plus en plus large
+	var points_chute := []
+	var largeurs_chute := []
+	for i in 9:
+		var t := float(i) / 8.0
+		points_chute.append(Vector3(bord - 0.35 - 1.5 * (1.0 - pow(1.0 - t, 2.0)), 0.05 - 20.0 * t * t - 0.4 * t, -0.2))
+		largeurs_chute.append(lerpf(1.9, 3.2, t))
+	cascade.add_child(_ruban_eau("Chute", points_chute, largeurs_chute, chute))
+	# 🌊 Un second voile un peu en avant donne de l'épaisseur à la chute
+	var voile := _ruban_eau("Voile", points_chute, largeurs_chute, chute)
+	voile.position = Vector3(-0.28, -0.3, 0.15)
+	voile.scale = Vector3(1.0, 1.0, 0.8)
+	cascade.add_child(voile)
+	# 🌊 Écume : des gouttes blanches qui tombent avec la chute
+	var gouttes := GPUParticles3D.new()
+	gouttes.name = "Ecume"
+	gouttes.amount = 60
+	gouttes.lifetime = 2.2
+	gouttes.preprocess = 2.2
+	gouttes.visibility_aabb = AABB(Vector3(-4.0, -26.0, -3.0), Vector3(8.0, 28.0, 6.0))
+	gouttes.position = Vector3(bord - 0.6, 0.1, -0.2)
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	proc.emission_box_extents = Vector3(0.3, 0.1, 0.9)
+	proc.direction = Vector3(-1.0, 0.3, 0.0)
+	proc.spread = 25.0
+	proc.initial_velocity_min = 0.8
+	proc.initial_velocity_max = 1.8
+	proc.gravity = Vector3(0.0, -7.0, 0.0)
+	proc.scale_min = 0.6
+	proc.scale_max = 1.4
+	gouttes.process_material = proc
+	var goutte := QuadMesh.new()
+	goutte.size = Vector2(0.24, 0.24)
+	var blanc := StandardMaterial3D.new()
+	blanc.albedo_color = Color(1.0, 1.0, 1.0, 0.9)
+	blanc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	blanc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	blanc.cull_mode = BaseMaterial3D.CULL_DISABLED
+	blanc.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	goutte.material = blanc
+	gouttes.draw_pass_1 = goutte
+	cascade.add_child(gouttes)
+	return cascade
 
 
 ## 🏝️ Construit un maillage par anneaux empilés, comme sur un tour de potier.

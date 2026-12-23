@@ -311,6 +311,48 @@ const TERRAINS := {
 		"brouillard": Color("f4d8a8"),
 		"brouillard_densite": 0.0012,
 	},
+	"jungle": {
+		# 🌴 Jungle tropicale : île verte sous un ciel bleu très vif. Le sol est sur plusieurs
+		# niveaux : à gauche un bord bas où coule un ruisseau, une longue pente qui monte vers
+		# un plateau haut (2,4 unités), puis un escalier de pierre qui redescend vers la partie
+		# basse de droite. Là pousse le grand arbre, dont trois branches portent des planchers.
+		# Le ruisseau tombe en cascade du bord gauche : dans la chute, on est poussé vers le bas.
+		"theme": {
+			"herbe": Color("4cbb4c"),
+			"herbe_sombre": Color("2f9140"),
+			"terre": Color("8a5a3a"),
+			"terre_sombre": Color("5c3a26"),
+			"roche": Color("767268"),
+			"tronc": Color("6f4c30"),
+			"feuillage": Color("2fa044"),
+			"feuillage_sombre": Color("1e7a38"),
+			"relief": [[-9.5, 0.0], [-4.5, 2.4], [0.5, 2.4, true], [3.5, 0.0]],
+			"plateformes_bois": true,
+			"arbre_jungle": {"x": 7.0, "z": -2.7, "hauteur": 9.6},
+			"palmiers": [[-7.2, -3.3, 4.2, -0.22], [-1.0, -4.2, 4.8, 0.16], [3.6, -4.3, 3.6, -0.2], [11.0, -1.7, 3.4, 0.28]],
+			"plantes": [[-10.6, -1.6, 0.8], [-5.6, -3.9, 1.1], [-3.6, -4.3, 0.9], [1.6, -4.4, 1.0], [5.0, -4.2, 1.1], [9.4, -3.3, 1.2], [11.4, -0.9, 0.7], [-8.6, -2.9, 0.8]],
+			"cascade": true,
+			"feuilles": true,
+			"lierre": Color("3fb44a"),
+			"lierre_sombre": Color("23873a"),
+		},
+		# 🌴 Les trois planchers du grand arbre : bas à gauche du tronc, haut à droite, et le
+		# plus haut qui s'avance au-dessus de l'escalier
+		"plateformes": [[4.4, 3.4, 3.6], [9.3, 5.0, 3.4], [1.6, 6.0, 3.6]],
+		# 🌊 Zone de la cascade [x_min, x_max, y_haut, y_bas, poussée vers le bas en px/s²]
+		"courant": [-14.6, -12.15, 0.3, -22.0, 800.0],
+		# 🌴 Plein midi sous les tropiques : bleu saturé, soleil haut et blanc, ombres franches
+		"ciel_haut": Color("0a5cd6"),
+		"ciel_horizon": Color("8fd8ff"),
+		"ciel_sol_horizon": Color("7fcdf2"),
+		"ciel_sol_bas": Color("1c66bf"),
+		"soleil": Color("fffbe6"),
+		"soleil_energie": 1.4,
+		"soleil_rotation": Vector3(-52.0, -32.0, 0.0),
+		"soleil_taille": 16.0,
+		"brouillard": Color("bfe9ff"),
+		"brouillard_densite": 0.0012,
+	},
 }
 
 var fait := false
@@ -391,7 +433,11 @@ func _generer(id: String, config: Dictionary) -> void:
 	# 🔧 Repères optionnels : demi-largeur du plateau (île élargie), point de réapparition
 	# [x, y], hauteur d'où tombent les objets, zone de jeu [x, y_bas, largeur, hauteur]
 	arene.set_meta("bord", 12.0 * float(ile.get("theme")["elargissement"]))
-	for cle in ["reapparition", "hauteur_objets", "zone_de_jeu"]:
+	# 🌴 Ligne du sol d'un terrain à plusieurs niveaux (pour poser les combattants au départ)
+	var relief: PackedVector2Array = ile.call("relief_2d")
+	if not relief.is_empty():
+		arene.set_meta("relief", relief)
+	for cle in ["reapparition", "hauteur_objets", "zone_de_jeu", "courant"]:
 		if config.has(cle):
 			arene.set_meta(cle, config[cle])
 	root.remove_child(ile)

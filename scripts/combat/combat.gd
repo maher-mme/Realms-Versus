@@ -40,6 +40,12 @@ var hauteur_objets := 20.3
 var trous: Array[Vector2] = []
 var plateformes_mobiles: Array = []
 var temps_mobiles := 0.0
+var combat_lance := false ## 🏁 vrai à partir de « Partez ! » : les plateformes mobiles attendent le signal
+## 🌴 Terrain à plusieurs niveaux : la ligne du sol en pixels (vide ailleurs), et la zone de
+## la cascade avec sa poussée vers le bas en px/s² (zone vide ailleurs)
+var relief := PackedVector2Array()
+var courant := Rect2()
+var force_courant := 0.0
 var prochain_objet := PREMIER_OBJET
 ## 💎 Cristaux d'ultime encore à faire tomber dans ce match (nombre de joueurs × 2)
 var cristaux_restants := 0
@@ -102,6 +108,7 @@ func _ready() -> void:
 		for i in combattants.size():
 			combattants[i].equipe = 1 if i < 2 else 2
 	for c in combattants:
+		c.position.y -= _hauteur_relief(c.position.x) # 🌴 (0 sur un terrain plat)
 		c.regard = 1 if c.position.x <= 0.0 else -1
 		c.point_reapparition = Vector2(c.position.x * 0.85, -350.0 * echelle)
 		if reapparition_terrain.size() >= 2:
@@ -130,6 +137,7 @@ func _ready() -> void:
 	for c in combattants:
 		c.set_physics_process(false)
 	hud.depart.connect(func() -> void:
+		combat_lance = true
 		for c in combattants:
 			if is_instance_valid(c):
 				c.set_physics_process(true)
@@ -190,6 +198,14 @@ func _charger_terrain() -> void:
 		zone_terrain = arene.get_meta("zone_de_jeu", [])
 		reapparition_terrain = arene.get_meta("reapparition", [])
 		hauteur_objets = float(arene.get_meta("hauteur_objets", 20.3))
+		relief = PackedVector2Array()
+		for p in arene.get_meta("relief", PackedVector2Array()):
+			relief.append(Vector2(p.x, -p.y) * PIXELS_PAR_UNITE * echelle)
+		var zone_courant: Array = arene.get_meta("courant", [])
+		if zone_courant.size() >= 5:
+			var u := PIXELS_PAR_UNITE * echelle
+			courant = Rect2(float(zone_courant[0]) * u, -float(zone_courant[2]) * u, (float(zone_courant[1]) - float(zone_courant[0])) * u, (float(zone_courant[2]) - float(zone_courant[3])) * u)
+			force_courant = float(zone_courant[4])
 		trous = []
 		for t in arene.get_meta("trous", []):
 			trous.append(Vector2(float(t[0]), float(t[1])) * PIXELS_PAR_UNITE * echelle)
@@ -281,8 +297,13 @@ func _construire_collisions(profil: PackedVector2Array, plateformes: Array, lac:
 
 ## 🏛️ Les plateformes mobiles suivent une sinusoïde : la collision 2D et la dalle 3D bougent ensemble
 func _physics_process(delta: float) -> void:
-	if plateformes_mobiles.is_empty():
-		return
+	if courant.has_area():
+		# 🌊 Dans la cascade, on est poussé vers le bas (sauf accroché au bord)
+		for c in combattants:
+			if is_instance_valid(c):
+				c.poussee = Vector2(0.0, force_courant) if courant.has_point(c.position) and c.etat != "bord" else Vector2.ZERO
+	if plateformes_mobiles.is_empty() or not combat_lance:
+		return # 🏁 (avant « Partez ! », les combattants sont figés : une dalle les traverserait)
 	temps_mobiles += delta
 	for pm in plateformes_mobiles:
 		var y: float = pm["y"] + pm["amplitude"] * sin(TAU * temps_mobiles / pm["periode"] + pm["phase"])
@@ -320,6 +341,14 @@ func _cristal_en_jeu() -> bool:
 		if o.type == "cristal_ultime":
 			return true
 	return false
+
+
+## 🌴 Hauteur du sol (en pixels au-dessus de y = 0) à l'abscisse x, sur un terrain à relief
+func _hauteur_relief(x: float) -> float:
+	for i in range(relief.size() - 1):
+		if x >= relief[i].x and x <= relief[i + 1].x:
+			return -lerpf(relief[i].y, relief[i + 1].y, (x - relief[i].x) / maxf(1.0, relief[i + 1].x - relief[i].x))
+	return 0.0
 
 
 ## 🎮 Fait descendre un objet du ciel, quelque part au-dessus du plateau

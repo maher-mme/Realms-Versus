@@ -24,6 +24,7 @@ const NOMS_TERRAINS := {
 	"grotte": "Grotte",
 	"ile_cristal": "Île de cristal",
 	"ruines_celestes": "Ruines célestes",
+	"jungle": "Jungle tropicale",
 	"foret_lanternes": "Forêt des lanternes",
 	"toits_cite": "Toits de la cité",
 	"plage_coraux": "Plage des coraux",
@@ -72,6 +73,7 @@ const MOTS_MUSIQUE := {
 	"jardin_cerisiers": ["kyoto", "cerisier", "sakura"],
 	"ile_cristal": ["cristal", "crystal"],
 	"ruines_celestes": ["ruine", "ruin", "temple", "celeste"],
+	"jungle": ["jungle", "tropic"],
 }
 ## 🎵 Terrains sans musique à eux : ils empruntent celle d'un terrain à l'ambiance proche
 const MUSIQUE_EMPRUNTEE := {
@@ -87,6 +89,7 @@ const MUSIQUE_EMPRUNTEE := {
 	"aurore": "neige", # ❄️ nuit polaire
 	"marais": "chateau_noir", # 👻 hanté
 	"ruines_celestes": "arbre_monde", # 🏛️ vieilles pierres et lierre
+	"jungle": "terrain_de_base", # 🌴 plein soleil, entraînant
 }
 
 var joueur1 := "petit_cube"
