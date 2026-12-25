@@ -1,0 +1,233 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/personnage.gd" id="1_perso"]
+[ext_resource type="SpriteFrames" path="res://personnages/alizee/alizee.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="Corps"]
+size = Vector2(110, 143)
+
+[node name="Alizee" type="CharacterBody2D" groups=["joueurs"]]
+collision_mask = 3
+script = ExtResource("1_perso")
+couleur = Color(1.000, 0.416, 0.302, 1)
+projectiles = {
+"neutre": {
+"angle": 35,
+"decalage": [95, -62],
+"degats": 10,
+"duree": 1.4,
+"force": 1.1,
+"frame": 2,
+"gravite": 260,
+"recharge": 0.5,
+"vitesse": [860, -40]
+}
+}
+coups = {
+"attaque": {
+"actif": [2, 4],
+"degats": 7,
+"zone": [10, -100, 125, 90]
+},
+"attaque_bas": {
+"actif": [2, 4],
+"degats": 7,
+"zone": [0, -65, 150, 65]
+},
+"attaque_cote": {
+"actif": [2, 4],
+"degats": 10,
+"force": 1.15,
+"zone": [10, -120, 150, 120]
+},
+"attaque_haut": {
+"actif": [2, 4],
+"degats": 8,
+"zone": [-65, -185, 140, 165]
+},
+"special_bas": {
+"actif": [2, 3],
+"angle": 70,
+"autour": true,
+"degats": 12,
+"force": 1.3,
+"zone": [-115, -90, 230, 95]
+},
+"special_cote": {
+"actif": [1, 3],
+"degats": 10,
+"force": 1.2,
+"zone": [10, -95, 150, 90]
+},
+"special_haut": {
+"actif": [1, 3],
+"degats": 7,
+"force": 1.0,
+"zone": [-60, -195, 120, 175]
+}
+}
+ultime_config = {
+"couleur": "ff6a4d",
+"degats": 7,
+"description": "son navire volant traverse le ciel et lâche une salve de douze boulets de canon sur l'arène",
+"frame": 4,
+"projectiles": [{
+"angle": 60,
+"anim": "projectile_navire",
+"decalage": [-700, -215],
+"decor": false,
+"degats": 6,
+"duree": 3.6,
+"force": 1.0,
+"muet": true,
+"traverse": true,
+"vitesse": [430, 0]
+}, {
+"angle": 65,
+"decalage": [-485, -235],
+"degats": 7,
+"delai": 0.5,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [-399, -235],
+"degats": 7,
+"delai": 0.7,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [-313, -235],
+"degats": 7,
+"delai": 0.9,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [-227, -235],
+"degats": 7,
+"delai": 1.1,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [-141, -235],
+"degats": 7,
+"delai": 1.3,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [-55, -235],
+"degats": 7,
+"delai": 1.5,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [31, -235],
+"degats": 7,
+"delai": 1.7,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [117, -235],
+"degats": 7,
+"delai": 1.9,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [203, -235],
+"degats": 7,
+"delai": 2.1,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [289, -235],
+"degats": 7,
+"delai": 2.3,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [375, -235],
+"degats": 7,
+"delai": 2.5,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}, {
+"angle": 65,
+"decalage": [461, -235],
+"degats": 7,
+"delai": 2.7,
+"duree": 1.6,
+"force": 1.1,
+"gravite": 900,
+"image": 0,
+"muet": true,
+"vitesse": [150, 480]
+}],
+"type": "projectiles"
+}
+nom_propre = "Alizée"
+fiche = "Pirate des nuages · canon, ancre, grappin qui attrape le bord de loin · Ultime : navire volant"
+vitesse_course = 410.0
+poids = 0.95
+hauteur_special_haut = 17.0
+allonge_bord = 110.0
+charge_ultime = 0.8
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.9, 0.9)
+sprite_frames = ExtResource("2_frames")
+animation = &"repos"
+centered = false
+offset = Vector2(-127, -207)
+
+[node name="Forme" type="CollisionShape2D" parent="."]
+position = Vector2(0, -71)
+shape = SubResource("Corps")

@@ -43,6 +43,8 @@ var equipe := 0
 ## l'île fait 24 m de large, les plateformes sont à 4 m) ; utilisable une seule fois
 ## tant qu'on n'a pas retouché le sol, comme le double saut
 @export var hauteur_special_haut := 8.0
+## 🪝 Grappin (Alizée) : pixels ajoutés à la distance et à la profondeur d'où l'on attrape le rebord de l'île
+@export var allonge_bord := 0.0
 @export var vies := 3
 ## ⚔️ Le spécial côté fait foncer le personnage en avant (traits de vitesse sur le dessin)
 @export var ruee_special_cote := true
@@ -632,9 +634,9 @@ func _verifier_bord() -> void:
 		return
 	var cote := 1 if position.x > 0.0 else -1
 	var distance := absf(position.x) - bord_terrain # > 0 : en dehors de l'île
-	if distance < -6.0 or distance > 70.0:
+	if distance < -6.0 or distance > 70.0 + allonge_bord:
 		return
-	if position.y < 10.0 or position.y > 130.0: # les pieds un peu sous le niveau du plateau
+	if position.y < 10.0 or position.y > 130.0 + allonge_bord: # les pieds un peu sous le niveau du plateau
 		return
 	etat = "bord"
 	frame = 0

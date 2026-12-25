@@ -1033,6 +1033,76 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# 🏴‍☠️ Alizée : la pirate des nuages, sabre d'abordage, canon de poing, grappin et ancre. Dessins Recraft
+	# (sources/modeles/alizee/, avec les scripts extraire.py et assembler.py), détourés et rangés en grille par script : une animation par rangée,
+	# 8 colonnes égales, pieds au milieu de chaque colonne ("pieds", comme Nitro).
+	"alizee": {
+		"dossier": "alizee",
+		"nom_scene": "Alizee",
+		"ruee": true,
+		"bandes": {"planche.png": [[0, 191], [192, 387], [388, 579], [580, 793], [794, 967], [968, 1165], [1166, 1343], [1344, 1540], [1541, 1749], [1750, 1945], [1946, 2157], [2158, 2349], [2350, 2422], [2423, 2632], [2633, 2831], [2832, 3049], [3050, 3251], [3252, 3324], [3325, 3555], [3556, 3745], [3746, 3968]]},
+		"pieds": {"planche.png": [180, 376, 568, 782, 956, 1154, 1332, 1529, 1738, 1934, 2146, 2338, 2411, 2621, 2820, 3038, 3240, 3313, 3544, 3734, 3957]},
+		"couleur_corps": "4590b2", # 🔵 la large ceinture bleu ciel
+		"couleur_menu": "ff6a4d", # 🌅 le vermillon de sa veste, couleur d'un lever de soleil
+		"echelle": 0.9,
+		# ⚖️ Vive et un peu légère ; son grappin la remonte très haut et attrape le rebord de loin
+		"proprietes": {"nom_propre": "Alizée", "fiche": "Pirate des nuages · canon, ancre, grappin qui attrape le bord de loin · Ultime : navire volant", "vitesse_course": 410.0, "poids": 0.95, "hauteur_special_haut": 17.0, "allonge_bord": 110.0},
+		"coups": {
+			"attaque": {"degats": 7, "zone": [10, -100, 125, 90], "actif": [2, 4]},
+			"attaque_haut": {"degats": 8, "zone": [-65, -185, 140, 165], "actif": [2, 4]},
+			"attaque_bas": {"degats": 7, "zone": [0, -65, 150, 65], "actif": [2, 4]},
+			"attaque_cote": {"degats": 10, "force": 1.15, "zone": [10, -120, 150, 120], "actif": [2, 4]},
+			"special_bas": {"degats": 12, "force": 1.3, "angle": 70, "zone": [-115, -90, 230, 95], "actif": [2, 3], "autour": true}, # ⚓ l'ancre plantée : l'onde repousse des deux côtés
+			"special_cote": {"degats": 10, "force": 1.2, "zone": [10, -95, 150, 90], "actif": [1, 3]},
+			"special_haut": {"degats": 7, "force": 1.0, "zone": [-60, -195, 120, 175], "actif": [1, 3]},
+		},
+		# 💣 Le boulet de canon : plus lent qu'une flèche, il retombe un peu, mais il cogne fort
+		"projectiles": {"neutre": {"frame": 2, "vitesse": [860, -40], "gravite": 260, "degats": 10, "angle": 35, "force": 1.1, "duree": 1.4, "decalage": [95, -62], "recharge": 0.5}},
+		# ⛵ Son navire volant traverse le ciel au-dessus d'elle et lâche douze boulets, l'un après l'autre
+		# ("anim" : le navire a sa propre animation, pour que les boulets gardent une petite zone de contact)
+		"ultime": {"type": "projectiles", "frame": 4, "couleur": "ff6a4d", "degats": 7,
+			"projectiles": [
+				{"anim": "projectile_navire", "vitesse": [430, 0], "decalage": [-700, -215], "degats": 6, "angle": 60, "force": 1.0, "duree": 3.6, "traverse": true, "decor": false, "muet": true},
+				{"image": 0, "delai": 0.50, "vitesse": [150, 480], "gravite": 900, "decalage": [-485, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6},
+				{"image": 0, "delai": 0.70, "vitesse": [150, 480], "gravite": 900, "decalage": [-399, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 0.90, "vitesse": [150, 480], "gravite": 900, "decalage": [-313, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 1.10, "vitesse": [150, 480], "gravite": 900, "decalage": [-227, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6},
+				{"image": 0, "delai": 1.30, "vitesse": [150, 480], "gravite": 900, "decalage": [-141, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 1.50, "vitesse": [150, 480], "gravite": 900, "decalage": [-55, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 1.70, "vitesse": [150, 480], "gravite": 900, "decalage": [31, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6},
+				{"image": 0, "delai": 1.90, "vitesse": [150, 480], "gravite": 900, "decalage": [117, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 2.10, "vitesse": [150, 480], "gravite": 900, "decalage": [203, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 2.30, "vitesse": [150, 480], "gravite": 900, "decalage": [289, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6},
+				{"image": 0, "delai": 2.50, "vitesse": [150, 480], "gravite": 900, "decalage": [375, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+				{"image": 0, "delai": 2.70, "vitesse": [150, 480], "gravite": 900, "decalage": [461, -235], "degats": 7, "angle": 65, "force": 1.1, "duree": 1.6, "muet": true},
+			],
+			"description": "son navire volant traverse le ciel et lâche une salve de douze boulets de canon sur l'arène"},
+		"planches": {
+			"planche.png": [
+				{"nom": "repos", "fps": 6, "boucle": true, "colonnes": 8},
+				{"nom": "course", "fps": 12, "boucle": true, "colonnes": 8},
+				{"nom": "saut", "fps": 10, "boucle": false, "colonnes": 8},
+				{"nom": "chute", "fps": 8, "boucle": false, "colonnes": 8},
+				{"nom": "atterrissage", "fps": 12, "boucle": false, "colonnes": 8},
+				{"nom": "bord", "fps": 6, "boucle": false, "colonnes": 8},
+				{"nom": "ejection", "fps": 10, "boucle": false, "colonnes": 8},
+				{"nom": "attaque", "fps": 18, "boucle": false, "colonnes": 8},
+				{"nom": "attaque_haut", "fps": 15, "boucle": false, "colonnes": 8},
+				{"nom": "attaque_bas", "fps": 15, "boucle": false, "colonnes": 8},
+				{"nom": "attaque_cote", "fps": 14, "boucle": false, "colonnes": 8},
+				{"nom": "special_neutre", "fps": 12, "boucle": false, "colonnes": 8}, # 💥 le canon de poing
+				{"nom": "projectile_neutre", "fps": 8, "boucle": true, "colonnes": 8},
+				{"nom": "special_bas", "fps": 12, "boucle": false, "colonnes": 8}, # ⚓ l'ancre
+				{"nom": "special_cote", "fps": 12, "boucle": false, "colonnes": 8}, # 🥽 la ruée, lunettes baissées
+				{"nom": "special_haut", "fps": 10, "boucle": false, "colonnes": 8}, # 🪝 le grappin
+				{"nom": "ultime", "fps": 10, "boucle": false, "colonnes": 8},
+				{"nom": "projectile_ultime", "fps": 1, "boucle": false, "colonnes": 8}, # 💣 le boulet lâché par le navire
+				{"nom": "projectile_navire", "fps": 1, "boucle": false, "colonnes": 8}, # ⛵ le navire volant
+				{"nom": "garde", "fps": 5, "boucle": true, "colonnes": 8},
+				{"nom": "victoire", "fps": 6, "boucle": true, "colonnes": 8},
+			],
+		},
+	},
 }
 
 ## 💥 Attaque ultime de chaque personnage du modèle commun (voir Personnage.ultime_config) :
@@ -1043,7 +1113,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8, "frimia": 0.8,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8, "frimia": 0.8, "alizee": 0.8,
 }
 
 const ULTIMES := {
