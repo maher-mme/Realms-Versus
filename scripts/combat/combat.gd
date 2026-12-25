@@ -118,6 +118,12 @@ func _ready() -> void:
 		Partie.reseau.lier_combat(self) # 🌐 l'hôte pilote le 2e à distance, l'invité n'a que des miroirs
 		for i in mini(2, combattants.size()):
 			combattants[i].poser_pseudo(Partie.reseau.pseudo_de(i)) # 🏷️ les pseudos au-dessus des deux joueurs
+	if Partie.survie_actif:
+		# ❤️ Survie : les trois bots font équipe contre toi (ils ne se tapent pas entre eux)
+		for i in range(1, combattants.size()):
+			combattants[i].equipe = 2
+		hud.bot_a_remplacer.connect(_survie_remplacer)
+		_survie_charger_reserve()
 	hud.lier(combattants)
 	_creer_evenement()
 	hud.rejouer.connect(_rejouer)
@@ -314,6 +320,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if Partie.survie_actif and hud.chrono_actif and not hud.fini:
+		Partie.survie_temps += delta # ❤️ le temps tenu : du « Partez ! » à ta chute (la pause fige tout)
+		_survie_suivre_chargement()
 	if Partie.arcade_actif and hud.chrono_actif and not hud.fini:
 		Partie.arcade_temps += delta # 🕹️ le chrono de l'Arcade : du « Partez ! » à la fin (la pause fige tout)
 	if hud.fini or Partie.reseau.invite_en_match():
@@ -444,6 +453,9 @@ func _rejouer() -> void:
 		else:
 			Partie.arcade_etape_suivante()
 		return
+	if Partie.survie_actif:
+		Partie.survie_commencer(Partie.joueur1) # ❤️ Survie : on repart de zéro, autre terrain, autres bots
+		return
 	Partie.choisir_pnjs()
 	Partie.lancer(scene_file_path) # ⏳ écran de chargement, puis la même scène (combat ou tutoriel)
 
@@ -453,6 +465,10 @@ func _retour_menu() -> void:
 		# 🕹️ Fin ou abandon de l'Arcade : tes réglages sont rendus, le menu rouvre le panneau Arcade
 		Partie.arcade_terminer()
 		Partie.arcade_a_rouvrir = true
+	if Partie.survie_actif:
+		# ❤️ Fin ou abandon de la Survie : réglages rendus, le menu rouvre le panneau Survie
+		Partie.survie_terminer()
+		Partie.survie_a_rouvrir = true
 	if Partie.reseau.en_attente_bot:
 		# 🤖 Fin du combat d'attente : retour à l'écran du code, sans fermer le salon
 		Partie.reseau.fin_attente_bot()
@@ -475,3 +491,72 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not hud.fini and not pause.ouvert:
 		pause.ouvrir()
 		Partie.evenement_traite()
+
+
+# ❤️ --- Mode Survie : un bot tombé est remplacé trois secondes plus tard -----------------------
+
+var survie_scenes := {} ## ❤️ id -> scène d'un combattant de la réserve, déjà chargée
+var survie_file: Array[String] = [] ## ❤️ les chemins de la réserve encore à charger
+var survie_en_charge := "" ## ❤️ le chemin en cours de chargement en arrière-plan (un seul à la fois)
+
+
+## ❤️ La réserve des remplaçants se charge pendant le combat, une scène à la fois (dans le
+## navigateur : tout de suite, derrière l'écran de chargement), pour qu'un bot arrive sans à-coup
+func _survie_charger_reserve() -> void:
+	for id in Partie.survie_reserve:
+		var chemin: String = Partie.DOSSIER_PERSONNAGES + id + ".tscn"
+		if not ResourceLoader.exists(chemin):
+			continue
+		if OS.has_feature("web"):
+			survie_scenes[id] = load(chemin)
+		else:
+			survie_file.append(chemin)
+
+
+func _survie_suivre_chargement() -> void:
+	if survie_en_charge == "":
+		if survie_file.is_empty():
+			return
+		survie_en_charge = survie_file.pop_front()
+		ResourceLoader.load_threaded_request(survie_en_charge, "", false)
+		return
+	var etat := ResourceLoader.load_threaded_get_status(survie_en_charge)
+	if etat == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	if etat == ResourceLoader.THREAD_LOAD_LOADED:
+		survie_scenes[survie_en_charge.get_file().get_basename()] = ResourceLoader.load_threaded_get(survie_en_charge)
+	survie_en_charge = ""
+
+
+## ❤️ Trois secondes après la chute d'un bot, un autre prend sa place (dans la liste des
+## combattants et sur sa pancarte) : il tombe du ciel au point de réapparition, protégé un instant.
+## Son combattant vient de la réserve déjà chargée ; si rien n'est prêt, c'est le même qui revient.
+func _survie_remplacer(ancien: Personnage) -> void:
+	await get_tree().create_timer(Partie.SURVIE_DELAI, false).timeout
+	if not is_inside_tree() or hud.fini or not is_instance_valid(ancien):
+		return
+	var place := combattants.find(ancien)
+	if place < 1:
+		return
+	var presents: Array[String] = []
+	for c: Personnage in combattants:
+		if c != ancien:
+			presents.append(c.id_personnage)
+	var possibles: Array[String] = []
+	possibles.assign(survie_scenes.keys())
+	var id: String = Partie.survie_tirer_remplacant(possibles, presents)
+	if id == "":
+		id = ancien.id_personnage # (sa scène est déjà en mémoire ; celles de la réserve aussi, gardées dans survie_scenes)
+	# ❤️ L'ancien quitte la scène pour de bon (il était déjà caché et sans corps)
+	ancien.remove_from_group("joueurs")
+	ancien.set_physics_process(false)
+	ancien.set_process(false)
+	ancien.name = "BotTombe%d" % Partie.survie_elimines
+	var bot := _creer(id, place + 1, ancien.point_reapparition, true, Partie.survie_tirer_niveau())
+	bot.numero_bot = ancien.numero_bot
+	bot.equipe = 2
+	bot.point_reapparition = ancien.point_reapparition
+	bot.regard = 1 if bot.position.x <= combattants[0].position.x else -1
+	bot.invulnerable = 2.0
+	combattants[place] = bot
+	hud.survie_changer_pancarte(ancien, bot)

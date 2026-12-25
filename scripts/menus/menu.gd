@@ -94,7 +94,7 @@ var selection_mode := 0
 var etiquettes_equipes: Array = [] ## 🗂️ sous-titre de chaque pancarte « n joueurs »
 ## 🎯 Sélecteur seul : les réglages de Partie mis de côté (un seul joueur le temps du choix)
 var reglages_avant := {}
-const SOUS_TITRES_SELECTION := {"arcade": "Ton combattant pour l'Arcade", "en_ligne": "Ton combattant pour le match en ligne", "attente": "Ton combattant en attendant ton ami", "bot_public": "Ton combattant contre ton adversaire"}
+const SOUS_TITRES_SELECTION := {"arcade": "Ton combattant pour l'Arcade", "survie": "Ton combattant pour la Survie", "en_ligne": "Ton combattant pour le match en ligne", "attente": "Ton combattant en attendant ton ami", "bot_public": "Ton combattant contre ton adversaire"}
 
 
 func _ready() -> void:
@@ -1421,6 +1421,8 @@ func _terminer_selection() -> void:
 	match mode:
 		"arcade":
 			Partie.arcade_commencer(Partie.joueur1)
+		"survie":
+			Partie.survie_commencer(Partie.joueur1)
 		"bot_public":
 			# 🤖 Partie publique sans personne : le bot prend la place du joueur (sauf si un joueur
 			# est arrivé pendant le choix : alors droit au salon, comme d'habitude)
@@ -1451,6 +1453,8 @@ func _annuler_selection() -> void:
 	_restaurer_reglages()
 	if mode == "arcade":
 		Partie.arcade_a_rouvrir = true
+	elif mode == "survie":
+		Partie.survie_a_rouvrir = true
 	else:
 		Partie.reseau.salon_a_rouvrir = true
 	get_tree().change_scene_to_file(SCENE_MENU_PRINCIPAL)

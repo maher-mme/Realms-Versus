@@ -8,6 +8,7 @@ signal rejouer
 signal retour_menu
 ## 🏁 Émis quand « Partez ! » s'affiche : les combattants peuvent bouger
 signal depart
+signal bot_a_remplacer(bot: Personnage) ## ❤️ Survie : un bot est tombé (combat.gd en fait arriver un autre)
 
 const ACCENT := Color("f2c14e")
 
@@ -32,6 +33,8 @@ var pieces_parrainage := 0 ## 🤝 pièces du premier match en ligne avec un ami
 var texte_rang := "" ## 🏅 progression de rang du joueur 1 après ce match ("" si non compté)
 var defi_semaine := {} ## 📅 {reussi, texte, niveau} si le défi de la semaine vient d'être réussi
 var arcade_bilan := {} ## 🕹️ voir Partie.arcade_resultat ({} hors Arcade)
+var survie_bilan := {} ## ❤️ voir Partie.survie_resultat ({} hors Survie)
+var survie_rappel: Label = null ## ❤️ « Survie · 1:05 · 4 bots éliminés », en haut
 const SCRIPT_BOUTIQUE := preload("res://scripts/menus/boutique.gd") # 🪙 pour la pièce dessinée
 const ECUSSON := preload("res://scripts/menus/ecusson_ligue.gd")
 ## 🤝 Couleur des équipes en 2 contre 2 (voir aussi effets_personnage.gd)
@@ -72,11 +75,15 @@ func lier(liste: Array) -> void:
 		chrono.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(chrono)
 		_afficher_chrono()
-	elif Partie.en_entrainement() or Partie.arcade_actif:
-		# 🎯 Le rappel du mode, en haut (🕹️ Arcade : l'étape en cours)
+	elif Partie.en_entrainement() or Partie.arcade_actif or Partie.survie_actif:
+		# 🎯 Le rappel du mode, en haut (🕹️ Arcade : l'étape en cours ; ❤️ Survie : le chrono et les bots éliminés)
 		var rappel := Label.new()
 		rappel.name = "Entrainement"
 		rappel.text = ("Arcade  ·  " + Partie.arcade_nom_etape()) if Partie.arcade_actif else "Entraînement"
+		if Partie.survie_actif:
+			survie_rappel = rappel
+			rappel.add_theme_font_size_override("font_size", 32)
+			_survie_afficher_rappel()
 		rappel.add_theme_font_size_override("font_size", 28)
 		rappel.add_theme_color_override("font_color", ACCENT)
 		_ombrer(rappel, 2)
@@ -139,7 +146,7 @@ func _pancarte(p: Personnage) -> PanelContainer:
 		texte = Partie.reseau.pseudo_de(persos.find(p)) # 🏷️ en ligne : le pseudo du joueur (avant « Joueur 2 »)
 	elif p.joueur == 2:
 		texte = "Joueur 2 · manette"
-	if p.equipe != 0:
+	if p.equipe != 0 and not Partie.survie_actif: # ❤️ (en Survie, les bots sont ensemble sans le dire)
 		texte += (" · " if texte != "" else "") + "Équipe %d" % p.equipe
 	if texte != "":
 		var bot := Label.new()
@@ -260,6 +267,8 @@ func _process(delta: float) -> void:
 		if temps_restant <= 0.0 and not Partie.reseau.invite_en_match(): # 🌐 (en ligne, l'hôte décide)
 			_fin_du_temps()
 			return
+	if survie_rappel != null:
+		_survie_afficher_rappel()
 	_rafraichir_cartes()
 
 
@@ -301,6 +310,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _sur_elimination(perdant: Personnage) -> void:
 	if fini or Partie.en_entrainement():
+		return
+	if Partie.survie_actif:
+		_survie_elimination(perdant) # ❤️ un bot de moins (un autre arrive), ou ta chute : la fin
 		return
 	var gagnants := persos.filter(func(p: Personnage) -> bool: return p != perdant and not p.est_elimine)
 	if Partie.en_equipes():
@@ -519,6 +531,8 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	# 🔊 Fanfare si le joueur (ou son équipe) gagne, sinon petite descente
 	var premier: Personnage = persos[Partie.indice_local()]
 	var joueur_gagne: bool = gagnant != null and (gagnant == premier or (Partie.en_equipes() and gagnant.equipe == premier.equipe))
+	if not survie_bilan.is_empty():
+		joueur_gagne = bool(survie_bilan["meilleur"]) # ❤️ Survie : la fanfare pour un nouveau record
 	Sons.jouer("victoire" if joueur_gagne else "defaite")
 
 	var voile := ColorRect.new()
@@ -535,6 +549,8 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false))) + int(pieces_parrainage > 0)
 	if not arcade_bilan.is_empty():
 		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
+	if not survie_bilan.is_empty():
+		lignes_en_plus += 1
 	var hauteur_bandeau := 240.0 + float(lignes_en_plus) * 32.0 # 📐 marge : le bandeau penche, ses bords droits remontent
 	var bandeau := ColorRect.new()
 	bandeau.color = Color(couleur, 0.9)
@@ -621,6 +637,11 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		details.text = "%d %% de dégâts encaissés" % int(gagnant.degats)
 	if Partie.en_mode_temps() and gagnant != null and gagnant.equipe != 0:
 		details.text = "%s\nÉquipe %d : le meilleur score" % [" et ".join(persos.filter(func(p: Personnage) -> bool: return p.equipe == gagnant.equipe).map(func(p: Personnage) -> String: return p.nom_affiche())), gagnant.equipe]
+	if not survie_bilan.is_empty():
+		# ❤️ Survie : pas de vainqueur, ton temps en grand et les bots éliminés dessous
+		titre.text = "TU AS TENU"
+		nom.text = Partie.temps_texte(float(survie_bilan["temps"]))
+		details.text = "%s  ·  tombé à %d %%" % [Partie.survie_texte_bots(int(survie_bilan["bots"])), int(premier.degats)]
 	details.add_theme_font_size_override("font_size", 22)
 	details.add_theme_color_override("font_color", Color(0.92, 0.92, 0.95))
 	_ombrer(details, 1)
@@ -668,6 +689,14 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		_ligne_resultat(colonne, texte_arcade, 22, Color("ff9f6b"))
 		if not (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])):
 			_ligne_resultat(colonne, "Suivant : " + Partie.arcade_description_etape(Partie.arcade_etape + 1), 19, Color("ffc9a8"))
+	if not survie_bilan.is_empty():
+		# ❤️ Survie : nouveau record, ou la place de ce temps et le record à battre
+		var texte_record := "Ton record : %s" % Partie.temps_texte(Partie.survie_record)
+		if bool(survie_bilan["meilleur"]):
+			texte_record = "Nouveau record !"
+		elif int(survie_bilan["record"]) > 0:
+			texte_record = "%de meilleur temps  ·  record : %s" % [int(survie_bilan["record"]), Partie.temps_texte(Partie.survie_record)]
+		_ligne_resultat(colonne, texte_record, 24 if bool(survie_bilan["meilleur"]) else 19, ACCENT if bool(survie_bilan["meilleur"]) else Color("ffc9a8"))
 	# 📊 Tableau détaillé de chaque combattant : KO donnés, reçus, chutes, dégâts infligés et
 	# encaissés, plus gros coup ; il apparaît après l'animation du vainqueur
 	var tableau := GridContainer.new()
@@ -707,6 +736,10 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		var suite := "Combat suivant" if en_cours else ("Rejouer l'Arcade" if bool(arcade_bilan["fini"]) else "Recommencer l'Arcade")
 		invite.add_child(_plaque_fin(Partie.aide("Entrée : " + suite.to_lower(), suite), func() -> void: rejouer.emit()))
 		invite.add_child(_plaque_fin(Partie.aide("Échap : abandonner" if en_cours else "Échap : menu", "Abandonner" if en_cours else "Menu"), func() -> void: retour_menu.emit()))
+	elif not survie_bilan.is_empty():
+		# ❤️ Survie : on recommence (autre terrain, autres bots), ou le menu
+		invite.add_child(_plaque_fin(Partie.aide("Entrée : recommencer", "Recommencer"), func() -> void: rejouer.emit()))
+		invite.add_child(_plaque_fin(Partie.aide("Échap : menu", "Menu"), func() -> void: retour_menu.emit()))
 	else:
 		invite.add_child(_plaque_fin(Partie.aide("Entrée : rejouer", "Rejouer"), func() -> void: rejouer.emit()))
 		invite.add_child(_plaque_fin(Partie.aide("Échap : menu", "Menu"), func() -> void: retour_menu.emit()))
@@ -790,3 +823,84 @@ func _ombrer(label: Label, decalage: int) -> void:
 	label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.75))
 	label.add_theme_constant_override("shadow_offset_x", decalage)
 	label.add_theme_constant_override("shadow_offset_y", decalage)
+
+
+# ❤️ --- Mode Survie ---------------------------------------------------------------------------
+
+## ❤️ « Survie · 1:05 · 4 bots éliminés », en haut de l'écran
+func _survie_afficher_rappel() -> void:
+	survie_rappel.text = "Survie  ·  %s  ·  %s" % [Partie.survie_chrono(Partie.survie_temps), Partie.survie_texte_bots(Partie.survie_elimines)]
+
+
+## ❤️ Un combattant est tombé : un bot de moins (combat.gd en fait arriver un autre), ou toi, et c'est fini
+func _survie_elimination(perdant: Personnage) -> void:
+	if perdant != persos[0]:
+		Partie.survie_elimines += 1
+		_survie_soigner(persos[0])
+		bot_a_remplacer.emit(perdant)
+		return
+	fini = true
+	_rafraichir_cartes()
+	_survie_afficher_rappel()
+	var palier_avant: int = Partie.palier()
+	survie_bilan = Partie.survie_resultat()
+	gain_pieces = int(survie_bilan["pieces"])
+	gain_xp = int(survie_bilan["xp"])
+	nouveau_palier = int(survie_bilan["niveau"])
+	pieces_ligue = Partie.Ligues.pieces_promotion(palier_avant, Partie.palier())
+	gain_pieces += pieces_ligue
+	get_tree().paused = true
+	_splash_fin(false)
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree():
+		return # (la scène a changé pendant l'attente)
+	barre.visible = false
+	_ecran_resultats(perdant, null)
+	await get_tree().create_timer(1.3).timeout
+	if not is_inside_tree():
+		return
+	pret = true
+
+
+## 💚 Un bot éliminé : tu perds 75 points de dégâts (jamais sous 0), et un « −75 % » vert
+## s'envole de ta pancarte
+func _survie_soigner(moi: Personnage) -> void:
+	var soin := minf(moi.degats, Partie.SURVIE_SOIN)
+	if soin < 1.0 or moi.est_elimine:
+		return
+	moi.degats -= soin
+	Sons.jouer("gling")
+	var etiquette := Label.new()
+	etiquette.name = "SoinSurvie"
+	etiquette.text = "−%d %%" % int(round(soin))
+	etiquette.add_theme_font_size_override("font_size", 40)
+	etiquette.add_theme_color_override("font_color", Color("7dff9a"))
+	etiquette.add_theme_color_override("font_outline_color", Color(0.04, 0.16, 0.08))
+	etiquette.add_theme_constant_override("outline_size", 10)
+	etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(etiquette)
+	for carte in cartes:
+		if carte["perso"] == moi:
+			var cadre: Control = carte["carte"]
+			var boite := cadre.get_global_rect()
+			etiquette.position = Vector2(boite.end.x - 150.0 * facteur - 40.0, boite.position.y - 46.0)
+	var tween := create_tween()
+	tween.tween_property(etiquette, "position:y", etiquette.position.y - 70.0, 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(etiquette, "modulate:a", 0.0, 0.4).set_delay(0.7)
+	tween.tween_callback(etiquette.queue_free)
+
+
+## ❤️ La pancarte du bot tombé laisse sa place, au même endroit, à celle de son remplaçant
+func survie_changer_pancarte(ancien: Personnage, nouveau: Personnage) -> void:
+	nouveau.elimine.connect(_sur_elimination)
+	for k in cartes.size():
+		if cartes[k]["perso"] != ancien:
+			continue
+		var vieille: Control = cartes[k]["carte"]
+		var rang := vieille.get_index()
+		cartes.remove_at(k)
+		barre.add_child(_pancarte(nouveau))
+		barre.move_child(cartes[cartes.size() - 1]["carte"], rang)
+		barre.remove_child(vieille)
+		vieille.queue_free()
+		return

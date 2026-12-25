@@ -415,6 +415,9 @@ func _prendre_reglages(reglages: ConfigFile) -> void:
 	arcade_finies = maxi(int(reglages.get_value("arcade", "finies", 0)), 0)
 	var json_records: Variant = JSON.parse_string(String(reglages.get_value("arcade", "records", "[]")))
 	arcade_records = json_records if json_records is Array else []
+	survie_record = maxf(float(reglages.get_value("survie", "record", 0.0)), 0.0)
+	var json_survie: Variant = JSON.parse_string(String(reglages.get_value("survie", "records", "[]")))
+	survie_records = json_survie if json_survie is Array else []
 	var json_semaine: Variant = JSON.parse_string(String(reglages.get_value("defis", "semaine", "{}")))
 	defi_semaine = json_semaine if json_semaine is Dictionary else {}
 	var json_ligue: Variant = JSON.parse_string(String(reglages.get_value("progression", "ligue_semaine", "{}")))
@@ -623,6 +626,8 @@ func _sauver_reglages() -> void:
 	reglages.set_value("progression", "ligue_semaine", JSON.stringify(ligue_semaine))
 	reglages.set_value("arcade", "finies", arcade_finies)
 	reglages.set_value("arcade", "records", JSON.stringify(arcade_records))
+	reglages.set_value("survie", "record", survie_record)
+	reglages.set_value("survie", "records", JSON.stringify(survie_records))
 	reglages.set_value("defis", "semaine", JSON.stringify(defi_semaine))
 	reglages.set_value("defis", "date", defis_date)
 	reglages.set_value("defis", "matchs", matchs_du_jour)
@@ -655,6 +660,8 @@ func _sauver_reglages() -> void:
 		for b in 3:
 			reglages.set_value("partie", "niveau_bot_%d" % (b + 1), arcade_reglages["niveaux_bots"][b])
 			reglages.set_value("partie", "choix_bot_%d" % (b + 1), arcade_reglages["choix_bots"][b])
+	if survie_actif:
+		survie_ecrire_reglages(reglages) # ❤️ (pareil pendant une Survie, voir la section Survie)
 	# 🛟 Le numéro en dernier : un fichier coupé en route ne l'a pas, et c'est son double qui est repris
 	if reglages.has_section("fichier"):
 		reglages.erase_section("fichier")
@@ -1620,7 +1627,7 @@ func lancer(chemin: String) -> void:
 
 
 ## 🎯 Le menu local ne sert que de sélecteur de combattant (un seul jeton, le tien, et sa couleur) :
-## "" (non), "arcade" (l'Arcade démarre ensuite), "en_ligne" (le choix part dans le salon),
+## "" (non), "arcade" (l'Arcade démarre ensuite), "survie" (la Survie démarre ensuite), "en_ligne" (le choix part dans le salon),
 ## "attente" (le choix part dans le salon, puis le combat d'attente contre un bot démarre)
 var selection_seule := ""
 
@@ -1921,3 +1928,165 @@ func _normaliser(texte: String) -> String:
 	for paire in [["à", "a"], ["â", "a"], ["ä", "a"], ["é", "e"], ["è", "e"], ["ê", "e"], ["ë", "e"], ["î", "i"], ["ï", "i"], ["ô", "o"], ["ö", "o"], ["ù", "u"], ["û", "u"], ["ü", "u"], ["ç", "c"], [" ", "_"], ["-", "_"], ["'", "_"]]:
 		t = t.replace(paire[0], paire[1])
 	return t
+
+
+# ❤️ --- Mode Survie --------------------------------------------------------------------------
+# Un seul combat, sur un terrain au hasard : toi contre trois bots en même temps. Une seule vie
+# pour toi, une seule pour chaque bot. Quand un bot tombe, un autre arrive trois secondes plus
+# tard : il y en a toujours trois, et ça ne s'arrête que quand tu tombes. Chaque bot éliminé
+# te retire 75 points de dégâts. Le score est le temps
+# tenu (les bots éliminés sont comptés à côté) ; les cinq meilleurs temps sont gardés. Tes
+# réglages (mode, vies, bots…) sont mis de côté pendant la Survie et rendus à la fin.
+# Le remplacement des bots est dans scripts/combat/combat.gd (_survie_remplacer).
+
+const SURVIE_BOTS := 3 ## ❤️ bots sur le terrain en même temps
+const SURVIE_DELAI := 3.0 ## ❤️ secondes entre la chute d'un bot et l'arrivée du suivant
+const SURVIE_SOIN := 75.0 ## 💚 points de dégâts que tu perds à chaque bot éliminé (jamais sous 0)
+const SURVIE_NIVEAU := 1 ## ❤️ les bots sont « Facile »…
+const SURVIE_NIVEAU_FORT := 2 ## ❤️ … et parfois « Normal »
+const SURVIE_CHANCE_FORT := 1.0 / 6.0 ## ❤️ un bot sur six
+const SURVIE_RESERVE := 6 ## ❤️ combattants tirés d'avance pour les remplaçants (chargés pendant le combat)
+const SURVIE_SECONDES_PAR_PIECE := 10.0 ## 🪙 une pièce par tranche de 10 s tenues
+const SURVIE_PIECES_BOT := 2 ## 🪙 par bot éliminé
+const SURVIE_GAIN_MAX := 40 ## 🪙 plafond d'une Survie (pièces, et autant de points de ligue)
+const SURVIE_RECORDS_MAX := 5
+var survie_actif := false
+var survie_temps := 0.0 ## ❤️ secondes tenues dans la Survie en cours (sans la pause ni le « Prêt ? »)
+var survie_elimines := 0 ## ❤️ bots éliminés dans la Survie en cours
+var survie_reserve: Array[String] = [] ## ❤️ les combattants des remplaçants
+var survie_hasard := RandomNumberGenerator.new()
+var survie_reglages := {} ## ❤️ tes réglages d'avant la Survie, rendus à la fin
+var survie_record := 0.0 ## ❤️ ton meilleur temps, en secondes (enregistré)
+var survie_records: Array = [] ## ❤️ {perso, temps, bots, date} : les meilleurs temps (enregistrés)
+var survie_a_rouvrir := false ## ❤️ le menu principal rouvre le panneau Survie (fin ou abandon)
+
+
+## ❤️ Prépare une Survie avec ce combattant et lance le combat
+func survie_commencer(perso: String) -> void:
+	survie_preparer(perso, randi())
+	lancer(SCENE_COMBAT)
+
+
+## ❤️ Met tes réglages de côté, règle le match type Survie et tire le terrain, les trois premiers
+## bots et la réserve (sans rien lancer) ; la graine rend les tirages rejouables par les tests
+func survie_preparer(perso: String, graine: int) -> void:
+	if not survie_actif:
+		survie_reglages = {"vies": vies, "mode_jeu": mode_jeu, "nombre_joueurs": nombre_joueurs, "joueur2_actif": joueur2_actif,
+			"equipes": equipes, "joueur1": joueur1, "terrain": terrain, "niveaux_bots": niveaux_bots.duplicate(), "choix_bots": choix_bots.duplicate()}
+	survie_actif = true
+	survie_temps = 0.0
+	survie_elimines = 0
+	survie_hasard.seed = graine
+	joueur1 = perso if est_debloque(perso) else GRATUITS[0]
+	joueur2_actif = false
+	equipes = false
+	mode_jeu = 0
+	vies = 1
+	nombre_joueurs = 1 + SURVIE_BOTS
+	en_ligne = false
+	var terrains := terrains_disponibles()
+	terrain = terrains[survie_hasard.randi_range(0, terrains.size() - 1)] if not terrains.is_empty() else terrain_jouable("terrain_de_base")
+	# ❤️ Trois bots tous différents, puis la réserve (différente aussi, tant qu'il y a assez de combattants)
+	var sac := personnages_disponibles()
+	sac.erase(joueur1)
+	var tires: Array[String] = []
+	while tires.size() < SURVIE_BOTS + SURVIE_RESERVE and not sac.is_empty():
+		tires.append(sac.pop_at(survie_hasard.randi_range(0, sac.size() - 1)))
+	while tires.size() < SURVIE_BOTS:
+		tires.append(joueur1) # (presque aucun combattant dans le jeu : contre soi-même)
+	pnjs.assign(tires.slice(0, SURVIE_BOTS))
+	survie_reserve.assign(tires.slice(SURVIE_BOTS))
+	for b in SURVIE_BOTS:
+		niveaux_bots[b] = survie_tirer_niveau()
+		choix_bots[b] = pnjs[b]
+
+
+## ❤️ Le niveau d'un bot : Facile, et une fois sur six Normal
+func survie_tirer_niveau() -> int:
+	return SURVIE_NIVEAU_FORT if survie_hasard.randf() < SURVIE_CHANCE_FORT else SURVIE_NIVEAU
+
+
+## ❤️ Le combattant d'un remplaçant : pris parmi « possibles » (ceux déjà chargés), en évitant ceux
+## qui sont sur le terrain ; "" s'il n'y en a aucun
+func survie_tirer_remplacant(possibles: Array[String], presents: Array[String]) -> String:
+	var sac: Array[String] = []
+	for id in possibles:
+		if not presents.has(id):
+			sac.append(id)
+	if sac.is_empty():
+		return ""
+	return sac[survie_hasard.randi_range(0, sac.size() - 1)]
+
+
+## 🪙 Ce que rapporte une Survie : une pièce par 10 s tenues, deux par bot éliminé, 40 au plus
+func survie_gain(temps: float, bots: int) -> int:
+	return mini(floori(maxf(temps, 0.0) / SURVIE_SECONDES_PAR_PIECE) + maxi(bots, 0) * SURVIE_PIECES_BOT, SURVIE_GAIN_MAX)
+
+
+## ❤️ Tu es tombé : pièces et points de ligue donnés, temps noté. Renvoie {pieces, xp, niveau
+## (nouveau palier de ligue ou 0), temps, bots, record (place 1 à 5 ou 0), meilleur (nouveau record)}
+func survie_resultat() -> Dictionary:
+	var r := {"pieces": 0, "xp": 0, "niveau": 0, "temps": survie_temps, "bots": survie_elimines, "record": 0, "meilleur": false}
+	if not survie_actif:
+		return r
+	r["pieces"] = survie_gain(survie_temps, survie_elimines)
+	r["xp"] = r["pieces"]
+	r["meilleur"] = survie_temps > survie_record + 0.05
+	r["record"] = survie_noter_record(joueur1, survie_temps, survie_elimines)
+	gagner_pieces(int(r["pieces"]))
+	r["niveau"] = gagner_xp(int(r["xp"]))
+	return r
+
+
+## ❤️ Garde ce temps s'il est parmi les cinq meilleurs ; renvoie sa place (1 = le meilleur), ou 0
+func survie_noter_record(perso: String, temps: float, bots: int) -> int:
+	var entree := {"perso": perso, "temps": snappedf(temps, 0.1), "bots": bots, "date": Time.get_date_string_from_system()}
+	survie_record = maxf(survie_record, float(entree["temps"]))
+	# ❤️ Rangé du plus long au plus court ; à temps égal, le plus ancien reste devant
+	var place := 1
+	for r: Dictionary in survie_records:
+		if float(r.get("temps", 0.0)) >= float(entree["temps"]):
+			place += 1
+	survie_records.insert(place - 1, entree)
+	if survie_records.size() > SURVIE_RECORDS_MAX:
+		survie_records.resize(SURVIE_RECORDS_MAX)
+	_sauver_reglages()
+	return place if place <= SURVIE_RECORDS_MAX else 0
+
+
+## ❤️ Fin de la Survie (tombé ou abandon) : tes réglages d'avant sont rendus. Un abandon ne note rien.
+func survie_terminer() -> void:
+	if not survie_actif:
+		return
+	survie_actif = false
+	for cle in ["vies", "mode_jeu", "nombre_joueurs", "joueur2_actif", "equipes", "joueur1", "terrain"]:
+		set(cle, survie_reglages[cle])
+	niveaux_bots.assign(survie_reglages["niveaux_bots"])
+	choix_bots.assign(survie_reglages["choix_bots"])
+	survie_reglages = {}
+	survie_reserve = []
+	_sauver_reglages()
+
+
+## ❤️ Pendant une Survie, ce sont TES réglages d'avant qui sont gardés sur le disque (comme en Arcade)
+func survie_ecrire_reglages(reglages: ConfigFile) -> void:
+	reglages.set_value("jeu", "vies", survie_reglages["vies"])
+	reglages.set_value("jeu", "mode_jeu", survie_reglages["mode_jeu"])
+	reglages.set_value("partie", "nombre_joueurs", survie_reglages["nombre_joueurs"])
+	reglages.set_value("partie", "joueur2_actif", survie_reglages["joueur2_actif"])
+	reglages.set_value("partie", "equipes", survie_reglages["equipes"])
+	reglages.set_value("partie", "joueur1", survie_reglages["joueur1"])
+	for b in 3:
+		reglages.set_value("partie", "niveau_bot_%d" % (b + 1), survie_reglages["niveaux_bots"][b])
+		reglages.set_value("partie", "choix_bot_%d" % (b + 1), survie_reglages["choix_bots"][b])
+
+
+## ⏱️ Le chrono de la Survie : « 0:48 », « 2:05 »
+func survie_chrono(secondes: float) -> String:
+	var total := floori(maxf(secondes, 0.0))
+	return "%d:%02d" % [floori(total / 60.0), total % 60]
+
+
+## ❤️ « 1 bot éliminé », « 7 bots éliminés »
+func survie_texte_bots(n: int) -> String:
+	return "%d bot%s éliminé%s" % [n, "s" if n > 1 else "", "s" if n > 1 else ""]

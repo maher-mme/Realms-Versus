@@ -19,7 +19,8 @@ const DELAI_ENVOI := 3.0 ## s après le dernier enregistrement local
 const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos", "tutoriel_fait", "defis_date", "matchs_du_jour", "defis", "pseudo", "pseudo_reserve",
 	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine", # 🏅 progression et Arcade (depuis la 1.13)
 	"ligue_semaine", # 🏆 classement de la semaine (depuis la 1.37)
-	"parrain", "parrain_recompense", "filleuls"] # 🤝 parrainage (depuis la 1.42)
+	"parrain", "parrain_recompense", "filleuls", # 🤝 parrainage (depuis la 1.42)
+	"survie_record", "survie_records"] # ❤️ mode Survie (depuis la 1.46)
 ## 🗓️ Ces champs changent tout seuls chaque jour : ils sont envoyés, mais ne rendent pas notre partie « plus récente »
 const CHAMPS_DU_JOUR := ["defis_date", "matchs_du_jour", "defis", "defi_semaine", "ligue_semaine"]
 const DELAI_REESSAI := 30.0 ## s avant un nouvel essai quand la base ne répond pas
@@ -324,9 +325,14 @@ func _depaqueter(p: Dictionary) -> void:
 				Partie.debloques = liste
 			"pieces", "victoires", "defaites", "matchs_du_jour", "xp", "etoiles", "arcade_finies":
 				Partie.set(champ, int(valeur))
+			"survie_record":
+				Partie.survie_record = maxf(float(valeur), 0.0)
 			"arcade_records":
 				if valeur is Array:
 					Partie.arcade_records = valeur
+			"survie_records":
+				if valeur is Array:
+					Partie.survie_records = valeur
 			"defi_semaine":
 				if valeur is Dictionary:
 					Partie.defi_semaine = valeur

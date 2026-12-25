@@ -1,7 +1,8 @@
 extends Node
 ## 🏠 Menu principal : quatre gros boutons (Jouer, Boutique, Stats, Paramètres) et, tout en
 ## bas, un petit Tutoriel pour le refaire et « Inviter un ami » (scripts/menus/panneau_inviter.gd). « Jouer » ouvre un sous-menu à sa place : Jouer en
-## local, Arcade, Jouer en ligne. « Signaler un problème » et « Du même créateur » (l'image de
+## local, Jouer en ligne, Défis ; « Jouer en local » ouvre un second niveau : Combat libre, Arcade,
+## Survie (scripts/menus/survie.gd). Échap remonte d'un niveau à la fois. « Signaler un problème » et « Du même créateur » (l'image de
 ## Cuberra Isles, qui ouvre sa page) vivent dans les Paramètres (voir scripts/menus/parametres.gd).
 ## En haut à gauche, la carte « Quoi de neuf » (scripts/menus/nouveautes.gd) fait tourner les nouveautés
 ## de la version et ouvre leur panneau.
@@ -15,7 +16,8 @@ const ACCENT := Color("f2c14e")
 const LIEN_AUTRE_JEU := "https://maher-mme.github.io/cuberra-isles/"
 const IMAGE_AUTRE_JEU := "res://interface/cuberra_isles.png"
 ## 🏠 [texte, action, emplacement] dans l'ordre de navigation : liste (le menu), bas (les petits
-## boutons du bas, côte à côte) ou sous (le sous-menu « Jouer », qui remplace la liste)
+## boutons du bas, côte à côte), sous (le sous-menu « Jouer », qui remplace la liste) ou local
+## (le second niveau, « Jouer en local », qui remplace le sous-menu)
 const ENTREES := [
 	["Jouer", "jouer", "liste"],
 	["Boutique", "boutique", "liste"],
@@ -26,12 +28,18 @@ const ENTREES := [
 	["Nouveautés", "nouveautes", "carte"],
 	["Ligues", "ligues", "carte"],
 	["Jouer en local", "local", "sous"],
-	["Arcade", "arcade", "sous"],
 	["Jouer en ligne", "en_ligne", "sous"],
+	["Défis", "defis", "sous"],
+	["Combat libre", "combat_libre", "local"],
+	["Arcade", "arcade", "local"],
+	["Survie", "survie", "local"],
 ]
+## 🏠 Les niveaux de sous-menu : [petit titre, niveau du dessus ("" = la liste), action du bouton qui l'ouvre]
+const NIVEAUX_SOUS := {"sous": ["Comment veux-tu jouer ?", "", "jouer"], "local": ["En local : quel mode ?", "sous", "local"]}
 const SCRIPT_BOUTIQUE := preload("res://scripts/menus/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/menus/arcade.gd")
+const SCRIPT_SURVIE := preload("res://scripts/menus/survie.gd")
 const SCRIPT_STATS := preload("res://scripts/menus/panneau_stats.gd")
 const SCRIPT_LIGUES := preload("res://scripts/menus/panneau_ligues.gd")
 const SCRIPT_INVITER := preload("res://scripts/menus/panneau_inviter.gd")
@@ -39,7 +47,7 @@ const ECUSSON := preload("res://scripts/menus/ecusson_ligue.gd")
 const SCRIPT_NOUVEAUTES := preload("res://scripts/menus/nouveautes.gd")
 ## 🏠 Taille de police et largeur des boutons selon l'emplacement
 const LARGEUR_CARTE_LIGUE := 250.0
-const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "sous": [30, 380.0]}
+const TAILLES := {"liste": [34, 380.0], "bas": [22, 220.0], "sous": [30, 380.0], "local": [30, 380.0]}
 
 @onready var titre: Label = $UI/Titre
 @onready var liste: VBoxContainer = $UI/Liste
@@ -61,12 +69,16 @@ var carte_nouveautes: PanelContainer = null ## 📰 la carte en haut à gauche
 var panneau_nouveautes: PanelContainer = null ## 📰 voir scripts/menus/nouveautes.gd
 var nouveautes_ouvertes := false
 var sous_menu_ouvert := false
+var niveau_sous := "sous" ## 🏠 le niveau affiché quand un sous-menu est ouvert : "sous" (Jouer) ou "local" (Jouer en local)
+var sous_menus := {} ## 🏠 niveau -> sa colonne de boutons (VBoxContainer)
+var message_bientot: Label = null ## 🎯 « Défis : bientôt ! », qui s'efface tout seul
 var ornement: Control = null ## 🎨 trait orné sous le titre, qui flotte avec lui
 var ornement_y := 0.0
 var version: Label = null ## 🎨 petite ligne en bas à gauche
 var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/menus/boutique.gd
 var panneau_en_ligne: PanelContainer = null ## 🌐 voir en_ligne/en_ligne.gd
 var panneau_arcade: PanelContainer = null ## 🕹️ voir scripts/menus/arcade.gd
+var panneau_survie: PanelContainer = null ## ❤️ voir scripts/menus/survie.gd
 var panneau_ligues: PanelContainer = null ## 🏆 voir scripts/menus/panneau_ligues.gd
 var panneau_inviter: PanelContainer = null ## 🤝 voir scripts/menus/panneau_inviter.gd
 var carte_ligue: PanelContainer = null ## 🏆 la carte en haut à droite : écusson, ligue, points
@@ -93,22 +105,24 @@ func _ready() -> void:
 	rangee_bas.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee_bas.add_theme_constant_override("separation", 18)
 	bas.add_child(rangee_bas)
-	var parents := {"liste": liste, "bas": rangee_bas, "sous": sous_menu}
+	var parents := {"liste": liste, "bas": rangee_bas}
+	parents.merge(sous_menus)
 	for i in ENTREES.size():
 		if ENTREES[i][2] == "carte":
 			boutons.append(_carte_nouveautes(i) if ENTREES[i][1] == "nouveautes" else _carte_ligue(i))
 		else:
 			boutons.append(_bouton(ENTREES[i][0], i, parents[ENTREES[i][2]], ENTREES[i][2]))
-	# 🏠 L'aide du sous-menu, après ses boutons
-	var aide := Label.new()
-	aide.name = "Aide"
-	aide.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
-	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	aide.add_theme_font_size_override("font_size", 16)
-	aide.add_theme_color_override("font_color", Color(0.93, 0.91, 0.97))
-	aide.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
-	aide.add_theme_constant_override("outline_size", 6)
-	sous_menu.add_child(aide)
+	# 🏠 L'aide de chaque sous-menu, après ses boutons
+	for colonne: VBoxContainer in sous_menus.values():
+		var aide := Label.new()
+		aide.name = "Aide"
+		aide.text = Partie.aide("Échap : retour", Partie.AIDE_RETOUR_TACTILE)
+		aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		aide.add_theme_font_size_override("font_size", 16)
+		aide.add_theme_color_override("font_color", Color(0.93, 0.91, 0.97))
+		aide.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
+		aide.add_theme_constant_override("outline_size", 6)
+		colonne.add_child(aide)
 	_selectionner(0)
 	panneau_stats.visible = false
 	panneau_parametres.visible = false
@@ -121,6 +135,7 @@ func _ready() -> void:
 	_construire_boutique()
 	_construire_en_ligne()
 	_construire_arcade()
+	_construire_survie()
 	_construire_ligues()
 	_construire_inviter()
 	_construire_stats()
@@ -141,7 +156,13 @@ func _ready() -> void:
 	elif Partie.arcade_a_rouvrir:
 		# 🕹️ Retour d'une Arcade (finie, perdue ou abandonnée) : le panneau Arcade et ses records
 		Partie.arcade_a_rouvrir = false
+		_aller_au_niveau("local", "arcade") # 🏠 (Échap fermera le panneau, puis remontera niveau par niveau)
 		_ouvrir_arcade.call_deferred()
+	elif Partie.survie_a_rouvrir:
+		# ❤️ Retour d'une Survie (finie ou abandonnée) : le panneau Survie et ses records
+		Partie.survie_a_rouvrir = false
+		_aller_au_niveau("local", "survie")
+		_ouvrir_survie.call_deferred()
 
 
 ## ⏳ Le sélecteur s'ouvre dès que les combattants préchargés sont prêts ; en attendant, une ligne
@@ -213,6 +234,28 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 			c.draw_line(centre + Vector2(0.0, r * 0.3), centre + Vector2(r * 0.25, -r * 0.4), couleur, t * 0.11, true)
 			c.draw_circle(centre + Vector2(r * 0.32, -r * 0.6), r * 0.36, couleur)
 			c.draw_circle(centre + Vector2(-r * 0.55, r * 0.62), r * 0.15, fond)
+		"combat_libre":
+			# 🥊 Gant de boxe : le poing arrondi, le pouce sur le côté, puis la manchette
+			c.draw_circle(centre + Vector2(-r * 0.42, -r * 0.42), r * 0.5, couleur)
+			c.draw_circle(centre + Vector2(r * 0.12, -r * 0.42), r * 0.5, couleur)
+			c.draw_rect(Rect2(centre.x - r * 0.92, centre.y - r * 0.42, r * 1.54, r * 0.72), couleur)
+			c.draw_circle(centre + Vector2(r * 0.72, r * 0.0), r * 0.32, couleur)
+			c.draw_rect(Rect2(centre.x - r * 0.8, centre.y + r * 0.5, r * 1.3, r * 0.48), couleur)
+		"survie":
+			# ❤️ Une seule vie : un cœur, traversé par un battement
+			c.draw_circle(centre + Vector2(-r * 0.46, -r * 0.32), r * 0.52, couleur)
+			c.draw_circle(centre + Vector2(r * 0.46, -r * 0.32), r * 0.52, couleur)
+			c.draw_colored_polygon(PackedVector2Array([centre + Vector2(-r * 0.95, -r * 0.1), centre + Vector2(r * 0.95, -r * 0.1), centre + Vector2(0.0, r * 1.02)]), couleur)
+			c.draw_polyline(PackedVector2Array([centre + Vector2(-r * 1.0, r * 0.0), centre + Vector2(-r * 0.38, r * 0.0), centre + Vector2(-r * 0.14, -r * 0.44), centre + Vector2(r * 0.14, r * 0.42), centre + Vector2(r * 0.36, r * 0.0), centre + Vector2(r * 1.0, r * 0.0)]), fond, t * 0.075, true)
+		"defis":
+			# 🎯 Cible : trois anneaux, et la flèche plantée au centre
+			c.draw_circle(centre, r, couleur)
+			c.draw_circle(centre, r * 0.74, fond)
+			c.draw_circle(centre, r * 0.5, couleur)
+			c.draw_circle(centre, r * 0.22, fond)
+			c.draw_line(centre, centre + Vector2(r * 0.95, -r * 0.95), fond, t * 0.16, true)
+			c.draw_line(centre, centre + Vector2(r * 0.95, -r * 0.95), couleur, t * 0.08, true)
+			c.draw_circle(centre + Vector2(r * 0.95, -r * 0.95), t * 0.08, couleur)
 		"en_ligne":
 			# 🌐 Globe : cercle, méridien, équateur
 			c.draw_arc(centre, r, 0.0, TAU, 32, couleur, t * 0.09, true)
@@ -254,48 +297,79 @@ func _dessiner_icone(c: CanvasItem, genre: String, t: float, couleur: Color, fon
 			c.draw_line(plus + Vector2(0.0, -r * 0.36), plus + Vector2(0.0, r * 0.36), couleur, t * 0.11)
 
 
-## 🏠 Le sous-menu « Jouer » : même place que la liste, un petit titre au-dessus de ses boutons
+## 🏠 Les sous-menus (« Jouer », puis « Jouer en local ») : même place que la liste, un petit
+## titre au-dessus de leurs boutons
 func _construire_sous_menu() -> void:
-	sous_menu = VBoxContainer.new()
-	sous_menu.name = "SousMenu"
-	sous_menu.visible = false
-	sous_menu.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	sous_menu.offset_top = liste.offset_top
-	sous_menu.offset_bottom = liste.offset_top
-	sous_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	sous_menu.add_theme_constant_override("separation", 18)
-	$UI.add_child(sous_menu)
-	var entete := Label.new()
-	entete.name = "Entete"
-	entete.text = "Comment veux-tu jouer ?"
-	entete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	entete.add_theme_font_size_override("font_size", 22)
-	entete.add_theme_color_override("font_color", ACCENT)
-	entete.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
-	entete.add_theme_constant_override("outline_size", 8)
-	sous_menu.add_child(entete)
+	for niveau: String in NIVEAUX_SOUS:
+		var colonne := VBoxContainer.new()
+		colonne.name = "SousMenu" if niveau == "sous" else "SousMenuLocal"
+		colonne.visible = false
+		colonne.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		colonne.offset_top = liste.offset_top
+		colonne.offset_bottom = liste.offset_top
+		colonne.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		colonne.add_theme_constant_override("separation", 18)
+		$UI.add_child(colonne)
+		var entete := Label.new()
+		entete.name = "Entete"
+		entete.text = String(NIVEAUX_SOUS[niveau][0])
+		entete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		entete.add_theme_font_size_override("font_size", 22)
+		entete.add_theme_color_override("font_color", ACCENT)
+		entete.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
+		entete.add_theme_constant_override("outline_size", 8)
+		colonne.add_child(entete)
+		sous_menus[niveau] = colonne
+	sous_menu = sous_menus["sous"]
 
 
-func _ouvrir_sous_menu() -> void:
+## 🏠 Ouvre un niveau de sous-menu ("sous" : Jouer, "local" : Jouer en local), sur son premier bouton
+func _ouvrir_sous_menu(niveau := "sous") -> void:
 	sous_menu_ouvert = true
+	niveau_sous = niveau
+	_effacer_bientot()
 	_montrer_menu(true)
-	_selectionner(_premier("sous"))
+	_selectionner(_premier(niveau))
 
 
+## 🏠 Échap : on remonte d'un seul niveau, sur le bouton par lequel on était entré
 func _fermer_sous_menu() -> void:
-	sous_menu_ouvert = false
+	var dessus := String(NIVEAUX_SOUS[niveau_sous][1])
+	var bouton_ouvreur := String(NIVEAUX_SOUS[niveau_sous][2])
+	sous_menu_ouvert = dessus != ""
+	niveau_sous = dessus if dessus != "" else "sous"
+	_effacer_bientot()
 	_montrer_menu(true)
-	_selectionner(_premier("liste"))
+	_selectionner(_indice_de(bouton_ouvreur))
 
 
-## 🏠 Les boutons entre lesquels on navigue en ce moment : ceux du sous-menu, ou la liste et
-## le petit bouton du bas
+## 🏠 Place le menu sur ce niveau et ce bouton, sans rien afficher de plus (retour d'une Arcade
+## ou d'une Survie : le panneau se rouvre par-dessus, et Échap remonte ensuite niveau par niveau)
+func _aller_au_niveau(niveau: String, action: String) -> void:
+	sous_menu_ouvert = true
+	niveau_sous = niveau
+	selection = _indice_de(action) # (posé d'abord : pas de bruit de curseur à l'arrivée)
+	_selectionner(selection)
+	_montrer_menu(false) # 🖱️ (tout de suite : la souris posée sur un bouton de la liste ne doit pas le choisir)
+
+
+## 🏠 Les boutons entre lesquels on navigue en ce moment : ceux du sous-menu ouvert, ou la liste,
+## les cartes et les petits boutons du bas
 func _indices_actifs() -> Array[int]:
 	var actifs: Array[int] = []
 	for k in ENTREES.size():
-		if (ENTREES[k][2] == "sous") == sous_menu_ouvert:
+		var emplacement := String(ENTREES[k][2])
+		if (emplacement == niveau_sous) if sous_menu_ouvert else not NIVEAUX_SOUS.has(emplacement):
 			actifs.append(k)
 	return actifs
+
+
+## 🏠 L'indice du bouton qui fait cette action (0 si aucun)
+func _indice_de(action: String) -> int:
+	for k in ENTREES.size():
+		if ENTREES[k][1] == action:
+			return k
+	return 0
 
 
 func _premier(emplacement: String) -> int:
@@ -342,7 +416,9 @@ func _disposer() -> void:
 			var facteur_ligue := clampf((gauche_titre - 44.0) / LARGEUR_CARTE_LIGUE, 0.5, 1.0)
 			carte_ligue.pivot_offset = Vector2(LARGEUR_CARTE_LIGUE, 0.0)
 			carte_ligue.scale = Vector2(facteur_ligue, facteur_ligue)
-	for colonne: VBoxContainer in [liste, sous_menu]:
+	var colonnes: Array = [liste]
+	colonnes.append_array(sous_menus.values())
+	for colonne: VBoxContainer in colonnes:
 		colonne.offset_top = bas_titre + 42.0
 		colonne.offset_bottom = colonne.offset_top
 		var place := hauteur - colonne.offset_top - 110.0 # 📐 (110 : le bouton Tutoriel et sa marge)
@@ -450,7 +526,10 @@ func _montrer_menu(visible_menu: bool) -> void:
 	if carte_nouveautes != null:
 		carte_nouveautes.visible = visible_menu and not sous_menu_ouvert
 	liste.visible = visible_menu and not sous_menu_ouvert
-	sous_menu.visible = visible_menu and sous_menu_ouvert
+	for niveau: String in sous_menus:
+		(sous_menus[niveau] as Control).visible = visible_menu and sous_menu_ouvert and niveau == niveau_sous
+	if message_bientot != null:
+		message_bientot.visible = visible_menu and sous_menu_ouvert
 	bas.visible = visible_menu and not sous_menu_ouvert
 	if mascotte != null:
 		mascotte.visible = visible_menu
@@ -582,6 +661,74 @@ func _fermer_arcade() -> void:
 	panneau_arcade.visible = false
 	_montrer_menu(true)
 	_rafraichir_pieces()
+
+
+## ❤️ Panneau Survie (scripts/menus/survie.gd)
+func _construire_survie() -> void:
+	panneau_survie = SCRIPT_SURVIE.new()
+	panneau_survie.name = "Survie"
+	panneau_survie.visible = false
+	panneau_survie.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	panneau_survie.set_anchors_preset(Control.PRESET_CENTER)
+	panneau_survie.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panneau_survie.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(panneau_survie)
+	panneau_survie.ferme.connect(_fermer_survie)
+
+
+func _ouvrir_survie() -> void:
+	_montrer_menu(false)
+	panneau_survie.ouvrir()
+
+
+func _fermer_survie() -> void:
+	panneau_survie.visible = false
+	_montrer_menu(true)
+	_rafraichir_pieces()
+
+
+## 🎯 Défis par combattant : le point d'accroche du futur panneau. Tant que DEFIS_PRETS est faux,
+## le bouton dit seulement « Bientôt » ; le panneau s'ouvrira ici (_montrer_menu(false), puis ouvrir()).
+const DEFIS_PRETS := false
+
+
+func _ouvrir_defis() -> void:
+	if not DEFIS_PRETS:
+		_dire_bientot("Les défis arrivent bientôt !")
+
+
+## 🎯 Une ligne sous le sous-menu, qui s'efface toute seule
+func _dire_bientot(texte: String) -> void:
+	if message_bientot == null:
+		message_bientot = Label.new()
+		message_bientot.name = "Bientot"
+		message_bientot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		message_bientot.add_theme_font_size_override("font_size", 22)
+		message_bientot.add_theme_color_override("font_color", Color.WHITE)
+		message_bientot.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.16))
+		message_bientot.add_theme_constant_override("outline_size", 8)
+		message_bientot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		message_bientot.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		message_bientot.offset_top = -96.0
+		message_bientot.offset_bottom = -64.0
+		message_bientot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		$UI.add_child(message_bientot)
+	message_bientot.text = texte
+	message_bientot.modulate.a = 1.0
+	if message_bientot.has_meta("tween"):
+		(message_bientot.get_meta("tween") as Tween).kill()
+	var tween := create_tween()
+	tween.tween_property(message_bientot, "modulate:a", 0.0, 0.5).set_delay(1.8)
+	message_bientot.set_meta("tween", tween)
+
+
+## 🎯 Le message ne suit pas dans un autre niveau du menu
+func _effacer_bientot() -> void:
+	if message_bientot == null:
+		return
+	if message_bientot.has_meta("tween"):
+		(message_bientot.get_meta("tween") as Tween).kill()
+	message_bientot.modulate.a = 0.0
 
 
 ## 🏆 La carte de ta ligue, sous les pièces : elle se choisit et se valide comme un bouton du menu
@@ -902,7 +1049,10 @@ func _bouton(texte: String, index: int, parent: Node, emplacement: String) -> Pa
 			_selectionner(index)
 			_valider()
 	)
-	bouton.mouse_entered.connect(func() -> void: _selectionner(index)) # 🏠 survol = sélection
+	bouton.mouse_entered.connect(func() -> void:
+		if _indices_actifs().has(index): # 🖱️ (jamais un bouton d'un autre niveau du menu)
+			_selectionner(index) # 🏠 survol = sélection
+	)
 	parent.add_child(bouton)
 	return bouton
 
@@ -948,11 +1098,11 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_survie != null and panneau_survie.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible):
+	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_survie != null and panneau_survie.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible):
 		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne, arcade) qui écoute
 	if autre_jeu_ouvert:
 		if Partie.action_pressee(event, "ui_cancel"):
@@ -981,11 +1131,17 @@ func _valider() -> void:
 	Sons.jouer("valider")
 	match ENTREES[selection][1]:
 		"jouer":
-			_ouvrir_sous_menu()
+			_ouvrir_sous_menu("sous")
 		"local":
+			_ouvrir_sous_menu("local")
+		"combat_libre":
 			_ouvrir_selection_locale()
 		"arcade":
 			_ouvrir_arcade()
+		"survie":
+			_ouvrir_survie()
+		"defis":
+			_ouvrir_defis()
 		"stats":
 			_montrer_menu(false)
 			ecran_stats.ouvrir()
