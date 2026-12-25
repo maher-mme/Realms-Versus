@@ -173,6 +173,11 @@ var coup_final := false ## l'attaque en cours est le troisième coup
 var bouclier_coups := 0
 ## 🍄 Échelle normale du sprite (la potion de géant l'agrandit, puis la rend)
 var echelle_base := Vector2.ONE
+## 🥊 Écrasement passager du sprite (coup donné, coup reçu), multiplié à son échelle
+var ecrasement := Vector2.ONE
+var _tween_ecrasement: Tween = null
+## 👻 La pose précédente, pour laisser une image fantôme quand l'animation d'un coup avance
+var _pose_prec := {}
 ## 🧲 Vers qui l'aimant m'attire (effet « attire »)
 var attire_vers: Node2D = null
 ## 🎬 Vitesse du temps de fond (1, ou 0,3 pendant le ralenti du coup de grâce) : l'arrêt sur
@@ -232,6 +237,7 @@ func _ready() -> void:
 	collision_mask = 3
 	floor_snap_length = 10.0 # 🏰 reste collé aux pentes (escaliers) en descendant
 	sprite.animation_finished.connect(_fin_animation)
+	sprite.frame_changed.connect(_sur_image_changee)
 	sprite.play("repos")
 	echelle_base = sprite.scale
 	if not sprite.has_meta("offset_droite"):
@@ -1127,7 +1133,7 @@ func appliquer_effet(nom: String, duree: float) -> void:
 			Sons.jouer("ancre")
 		"geant":
 			# 🍄 Plus grand (sprite et zone du corps), coups × 1,4, dur à éjecter, un peu plus lent
-			sprite.scale = echelle_base * 1.35
+			sprite.scale = echelle_base * 1.35 * ecrasement
 			forme.scale = Vector2(1.35, 1.35)
 			Sons.jouer_ou("geant", "potion")
 	if NOMS_EFFETS.has(nom):
@@ -1549,6 +1555,7 @@ func subir_coup(valeur: float, direction: int, angle: float, force: float, attaq
 	etat = "ejecte"
 	frame = 0
 	_jouer_ejection(direction)
+	_ecraser(Vector2(0.9, 1.08) if valeur >= 9.0 else Vector2(0.94, 1.05)) # 🥊 le corps encaisse
 	# 💥 Sensations : le chiffre des dégâts, un arrêt sur image et une secousse de caméra
 	_chiffre_degats(valeur)
 	if _coup_de_grace_probable(vitesse, direction, rad, attaquant):
@@ -1641,6 +1648,52 @@ func _arret_image(valeur: float) -> void:
 	get_tree().create_timer(duree, true, false, true).timeout.connect(func() -> void: Engine.time_scale = Personnage.vitesse_temps)
 
 
+## 🥊 Écrase un instant le sprite (v = facteur sur x et y), puis le ramène en douceur à sa taille
+func _ecraser(v: Vector2, duree := 0.16) -> void:
+	if not Partie.effets_coups:
+		return
+	if _tween_ecrasement != null:
+		_tween_ecrasement.kill()
+	_poser_ecrasement(v)
+	_tween_ecrasement = create_tween()
+	_tween_ecrasement.tween_method(_poser_ecrasement, v, Vector2.ONE, duree).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _poser_ecrasement(v: Vector2) -> void:
+	ecrasement = v
+	sprite.scale = echelle_base * (1.35 if a_effet("geant") else 1.0) * v
+
+
+## 👻 Quand l'animation d'un coup passe à l'image suivante, l'image d'avant reste une fraction de
+## seconde et s'efface : le mouvement paraît continu au lieu de sauter d'une pose à l'autre
+func _sur_image_changee() -> void:
+	var anim := String(sprite.animation)
+	var avant := _pose_prec
+	_pose_prec = {"anim": anim, "image": sprite.frame, "xf": sprite.global_transform, "flip": sprite.flip_h, "offset": sprite.offset}
+	if not Partie.effets_coups or avant.is_empty() or String(avant["anim"]) != anim:
+		return
+	if not (anim.begins_with("attaque") or anim.begins_with("special") or anim.begins_with("ultime")):
+		return
+	var tex := sprite.sprite_frames.get_frame_texture(anim, int(avant["image"]))
+	if tex == null:
+		return
+	var fantome := Sprite2D.new()
+	fantome.texture = tex
+	fantome.centered = sprite.centered
+	fantome.offset = avant["offset"]
+	fantome.flip_h = avant["flip"]
+	fantome.top_level = true
+	fantome.show_behind_parent = true
+	fantome.texture_filter = sprite.texture_filter
+	fantome.material = sprite.material
+	add_child(fantome)
+	fantome.global_transform = avant["xf"]
+	fantome.modulate = Color(sprite.modulate.r, sprite.modulate.g, sprite.modulate.b, 0.5 * sprite.modulate.a)
+	var tween := fantome.create_tween() # (lié au fantôme : meurt avec lui)
+	tween.tween_property(fantome, "modulate:a", 0.0, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(fantome.queue_free)
+
+
 ## 📳 Secousse de la caméra de combat (voir camera_combat.gd)
 func _secouer(force: float) -> void:
 	if Partie.reseau.hote_en_match():
@@ -1680,8 +1733,10 @@ func changer_etat(nom: String) -> bool:
 	# 🔊 Le souffle du coup qui part (le choc, lui, est joué par celui qui le reçoit)
 	if nom.begins_with("attaque"):
 		Sons.jouer("swing")
+		_ecraser(Vector2(1.07, 0.95)) # 🥊 le corps s'élance dans le coup
 	elif nom.begins_with("special"):
 		Sons.jouer("special")
+		_ecraser(Vector2(1.06, 0.96))
 	return true
 
 
