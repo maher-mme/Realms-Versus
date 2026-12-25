@@ -1,0 +1,881 @@
+{
+	"animations": {
+		"attaque": {
+			"boucle": false,
+			"cellule_hauteur": 198,
+			"cellule_largeur": 193,
+			"fichier": "res://personnages/tison/frames/attaque.png",
+			"fps": 15,
+			"frames": [
+				{
+					"ancre_x": 62,
+					"ancre_y": 180,
+					"hauteur": 180,
+					"largeur": 152,
+					"planche_x": 98,
+					"planche_y": 1439
+				},
+				{
+					"ancre_x": 94,
+					"ancre_y": 166,
+					"hauteur": 166,
+					"largeur": 156,
+					"planche_x": 386,
+					"planche_y": 1453
+				},
+				{
+					"ancre_x": 61,
+					"ancre_y": 154,
+					"hauteur": 154,
+					"largeur": 189,
+					"planche_x": 739,
+					"planche_y": 1465
+				},
+				{
+					"ancre_x": 36,
+					"ancre_y": 155,
+					"hauteur": 155,
+					"largeur": 170,
+					"planche_x": 1084,
+					"planche_y": 1464
+				},
+				{
+					"ancre_x": 73,
+					"ancre_y": 194,
+					"hauteur": 194,
+					"largeur": 154,
+					"planche_x": 1367,
+					"planche_y": 1425
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 1696,
+					"planche_y": 1443
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_bas": {
+			"boucle": false,
+			"cellule_hauteur": 178,
+			"cellule_largeur": 212,
+			"fichier": "res://personnages/tison/frames/attaque_bas.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 64,
+					"ancre_y": 174,
+					"hauteur": 174,
+					"largeur": 159,
+					"planche_x": 96,
+					"planche_y": 1864
+				},
+				{
+					"ancre_x": 103,
+					"ancre_y": 138,
+					"hauteur": 138,
+					"largeur": 164,
+					"planche_x": 377,
+					"planche_y": 1900
+				},
+				{
+					"ancre_x": 42,
+					"ancre_y": 149,
+					"hauteur": 149,
+					"largeur": 168,
+					"planche_x": 758,
+					"planche_y": 1889
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 150,
+					"hauteur": 150,
+					"largeur": 208,
+					"planche_x": 1054,
+					"planche_y": 1888
+				},
+				{
+					"ancre_x": 56,
+					"ancre_y": 146,
+					"hauteur": 146,
+					"largeur": 190,
+					"planche_x": 1384,
+					"planche_y": 1892
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 168,
+					"hauteur": 168,
+					"largeur": 145,
+					"planche_x": 1677,
+					"planche_y": 1870
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_cote": {
+			"boucle": false,
+			"cellule_hauteur": 190,
+			"cellule_largeur": 210,
+			"fichier": "res://personnages/tison/frames/attaque_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 44,
+					"ancre_y": 162,
+					"hauteur": 162,
+					"largeur": 170,
+					"planche_x": 116,
+					"planche_y": 2086
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 182,
+					"hauteur": 182,
+					"largeur": 140,
+					"planche_x": 402,
+					"planche_y": 2066
+				},
+				{
+					"ancre_x": 44,
+					"ancre_y": 186,
+					"hauteur": 186,
+					"largeur": 166,
+					"planche_x": 756,
+					"planche_y": 2062
+				},
+				{
+					"ancre_x": 29,
+					"ancre_y": 151,
+					"hauteur": 151,
+					"largeur": 168,
+					"planche_x": 1091,
+					"planche_y": 2097
+				},
+				{
+					"ancre_x": 77,
+					"ancre_y": 150,
+					"hauteur": 150,
+					"largeur": 206,
+					"planche_x": 1363,
+					"planche_y": 2098
+				},
+				{
+					"ancre_x": 91,
+					"ancre_y": 180,
+					"hauteur": 180,
+					"largeur": 184,
+					"planche_x": 1669,
+					"planche_y": 2068
+				}
+			],
+			"planche": "planche.png"
+		},
+		"attaque_haut": {
+			"boucle": false,
+			"cellule_hauteur": 201,
+			"cellule_largeur": 190,
+			"fichier": "res://personnages/tison/frames/attaque_haut.png",
+			"fps": 14,
+			"frames": [
+				{
+					"ancre_x": 44,
+					"ancre_y": 161,
+					"hauteur": 161,
+					"largeur": 152,
+					"planche_x": 116,
+					"planche_y": 1679
+				},
+				{
+					"ancre_x": 93,
+					"ancre_y": 149,
+					"hauteur": 149,
+					"largeur": 156,
+					"planche_x": 387,
+					"planche_y": 1691
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 160,
+					"hauteur": 160,
+					"largeur": 148,
+					"planche_x": 757,
+					"planche_y": 1680
+				},
+				{
+					"ancre_x": 57,
+					"ancre_y": 185,
+					"hauteur": 185,
+					"largeur": 183,
+					"planche_x": 1063,
+					"planche_y": 1655
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 197,
+					"hauteur": 197,
+					"largeur": 186,
+					"planche_x": 1362,
+					"planche_y": 1643
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 158,
+					"planche_x": 1696,
+					"planche_y": 1664
+				}
+			],
+			"planche": "planche.png"
+		},
+		"atterrissage": {
+			"boucle": false,
+			"cellule_hauteur": 164,
+			"cellule_largeur": 142,
+			"fichier": "res://personnages/tison/frames/atterrissage.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 82,
+					"ancre_y": 160,
+					"hauteur": 160,
+					"largeur": 138,
+					"planche_x": 78,
+					"planche_y": 832
+				}
+			],
+			"planche": "planche.png"
+		},
+		"bord": {
+			"boucle": false,
+			"cellule_hauteur": 197,
+			"cellule_largeur": 142,
+			"fichier": "res://personnages/tison/frames/bord.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 94,
+					"ancre_y": 190,
+					"hauteur": 190,
+					"largeur": 138,
+					"planche_x": 66,
+					"planche_y": 1019
+				},
+				{
+					"ancre_x": 113,
+					"ancre_y": 193,
+					"hauteur": 193,
+					"largeur": 137,
+					"planche_x": 367,
+					"planche_y": 1016
+				}
+			],
+			"planche": "planche.png"
+		},
+		"chute": {
+			"boucle": false,
+			"cellule_hauteur": 194,
+			"cellule_largeur": 162,
+			"fichier": "res://personnages/tison/frames/chute.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 72,
+					"ancre_y": 190,
+					"hauteur": 190,
+					"largeur": 158,
+					"planche_x": 88,
+					"planche_y": 618
+				},
+				{
+					"ancre_x": 62,
+					"ancre_y": 189,
+					"hauteur": 189,
+					"largeur": 150,
+					"planche_x": 418,
+					"planche_y": 619
+				}
+			],
+			"planche": "planche.png"
+		},
+		"course": {
+			"boucle": true,
+			"cellule_hauteur": 182,
+			"cellule_largeur": 164,
+			"fichier": "res://personnages/tison/frames/course.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 63,
+					"ancre_y": 175,
+					"hauteur": 175,
+					"largeur": 160,
+					"planche_x": 97,
+					"planche_y": 215
+				},
+				{
+					"ancre_x": 67,
+					"ancre_y": 173,
+					"hauteur": 173,
+					"largeur": 160,
+					"planche_x": 413,
+					"planche_y": 217
+				},
+				{
+					"ancre_x": 63,
+					"ancre_y": 174,
+					"hauteur": 174,
+					"largeur": 160,
+					"planche_x": 737,
+					"planche_y": 216
+				},
+				{
+					"ancre_x": 67,
+					"ancre_y": 178,
+					"hauteur": 178,
+					"largeur": 154,
+					"planche_x": 1053,
+					"planche_y": 212
+				},
+				{
+					"ancre_x": 72,
+					"ancre_y": 169,
+					"hauteur": 169,
+					"largeur": 160,
+					"planche_x": 1368,
+					"planche_y": 221
+				},
+				{
+					"ancre_x": 76,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 148,
+					"planche_x": 1684,
+					"planche_y": 214
+				}
+			],
+			"planche": "planche.png"
+		},
+		"ejection": {
+			"boucle": false,
+			"cellule_hauteur": 172,
+			"cellule_largeur": 174,
+			"fichier": "res://personnages/tison/frames/ejection.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 104,
+					"ancre_y": 168,
+					"hauteur": 168,
+					"largeur": 170,
+					"planche_x": 56,
+					"planche_y": 1233
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 130,
+					"hauteur": 130,
+					"largeur": 148,
+					"planche_x": 416,
+					"planche_y": 1271
+				}
+			],
+			"planche": "planche.png"
+		},
+		"garde": {
+			"boucle": true,
+			"cellule_hauteur": 180,
+			"cellule_largeur": 122,
+			"fichier": "res://personnages/tison/frames/garde.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 33,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 118,
+					"planche_x": 127,
+					"planche_y": 3557
+				}
+			],
+			"planche": "planche.png"
+		},
+		"projectile_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 183,
+			"cellule_largeur": 133,
+			"fichier": "res://personnages/tison/frames/projectile_neutre.png",
+			"fps": 7,
+			"frames": [
+				{
+					"ancre_x": 64,
+					"ancre_y": 76,
+					"hauteur": 76,
+					"largeur": 129,
+					"planche_x": 96,
+					"planche_y": 2582
+				},
+				{
+					"ancre_x": 62,
+					"ancre_y": 129,
+					"hauteur": 129,
+					"largeur": 124,
+					"planche_x": 418,
+					"planche_y": 2529
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 179,
+					"hauteur": 179,
+					"largeur": 128,
+					"planche_x": 736,
+					"planche_y": 2479
+				},
+				{
+					"ancre_x": 62,
+					"ancre_y": 170,
+					"hauteur": 170,
+					"largeur": 124,
+					"planche_x": 1058,
+					"planche_y": 2488
+				}
+			],
+			"planche": "planche.png"
+		},
+		"repos": {
+			"boucle": true,
+			"cellule_hauteur": 180,
+			"cellule_largeur": 164,
+			"fichier": "res://personnages/tison/frames/repos.png",
+			"fps": 6,
+			"frames": [
+				{
+					"ancre_x": 65,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 95,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 65,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 415,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 736,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 1056,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 65,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 1375,
+					"planche_y": 12
+				},
+				{
+					"ancre_x": 65,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 1695,
+					"planche_y": 12
+				}
+			],
+			"planche": "planche.png"
+		},
+		"saut": {
+			"boucle": false,
+			"cellule_hauteur": 184,
+			"cellule_largeur": 162,
+			"fichier": "res://personnages/tison/frames/saut.png",
+			"fps": 8,
+			"frames": [
+				{
+					"ancre_x": 85,
+					"ancre_y": 162,
+					"hauteur": 162,
+					"largeur": 140,
+					"planche_x": 75,
+					"planche_y": 432
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 180,
+					"hauteur": 180,
+					"largeur": 158,
+					"planche_x": 396,
+					"planche_y": 414
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_bas": {
+			"boucle": false,
+			"cellule_hauteur": 184,
+			"cellule_largeur": 201,
+			"fichier": "res://personnages/tison/frames/special_bas.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 30,
+					"ancre_y": 162,
+					"hauteur": 162,
+					"largeur": 126,
+					"planche_x": 130,
+					"planche_y": 2700
+				},
+				{
+					"ancre_x": 72,
+					"ancre_y": 164,
+					"hauteur": 164,
+					"largeur": 152,
+					"planche_x": 408,
+					"planche_y": 2698
+				},
+				{
+					"ancre_x": 75,
+					"ancre_y": 168,
+					"hauteur": 168,
+					"largeur": 171,
+					"planche_x": 725,
+					"planche_y": 2694
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 168,
+					"hauteur": 168,
+					"largeur": 182,
+					"planche_x": 1036,
+					"planche_y": 2694
+				},
+				{
+					"ancre_x": 92,
+					"ancre_y": 180,
+					"hauteur": 180,
+					"largeur": 197,
+					"planche_x": 1348,
+					"planche_y": 2682
+				},
+				{
+					"ancre_x": 83,
+					"ancre_y": 178,
+					"hauteur": 178,
+					"largeur": 180,
+					"planche_x": 1677,
+					"planche_y": 2684
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_cote": {
+			"boucle": false,
+			"cellule_hauteur": 149,
+			"cellule_largeur": 221,
+			"fichier": "res://personnages/tison/frames/special_cote.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 55,
+					"ancre_y": 138,
+					"hauteur": 138,
+					"largeur": 164,
+					"planche_x": 105,
+					"planche_y": 2893
+				},
+				{
+					"ancre_x": 52,
+					"ancre_y": 139,
+					"hauteur": 139,
+					"largeur": 187,
+					"planche_x": 428,
+					"planche_y": 2892
+				},
+				{
+					"ancre_x": 61,
+					"ancre_y": 140,
+					"hauteur": 140,
+					"largeur": 194,
+					"planche_x": 739,
+					"planche_y": 2891
+				},
+				{
+					"ancre_x": 57,
+					"ancre_y": 143,
+					"hauteur": 143,
+					"largeur": 186,
+					"planche_x": 1063,
+					"planche_y": 2888
+				},
+				{
+					"ancre_x": 88,
+					"ancre_y": 143,
+					"hauteur": 143,
+					"largeur": 217,
+					"planche_x": 1352,
+					"planche_y": 2888
+				},
+				{
+					"ancre_x": 59,
+					"ancre_y": 145,
+					"hauteur": 145,
+					"largeur": 174,
+					"planche_x": 1701,
+					"planche_y": 2886
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_haut": {
+			"boucle": false,
+			"cellule_hauteur": 276,
+			"cellule_largeur": 174,
+			"fichier": "res://personnages/tison/frames/special_haut.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 23,
+					"ancre_y": 144,
+					"hauteur": 144,
+					"largeur": 170,
+					"planche_x": 137,
+					"planche_y": 3183
+				},
+				{
+					"ancre_x": 26,
+					"ancre_y": 155,
+					"hauteur": 155,
+					"largeur": 160,
+					"planche_x": 454,
+					"planche_y": 3172
+				},
+				{
+					"ancre_x": 97,
+					"ancre_y": 248,
+					"hauteur": 248,
+					"largeur": 168,
+					"planche_x": 703,
+					"planche_y": 3079
+				},
+				{
+					"ancre_x": 100,
+					"ancre_y": 270,
+					"hauteur": 270,
+					"largeur": 160,
+					"planche_x": 1020,
+					"planche_y": 3057
+				},
+				{
+					"ancre_x": 94,
+					"ancre_y": 272,
+					"hauteur": 272,
+					"largeur": 152,
+					"planche_x": 1346,
+					"planche_y": 3055
+				},
+				{
+					"ancre_x": 88,
+					"ancre_y": 264,
+					"hauteur": 264,
+					"largeur": 140,
+					"planche_x": 1672,
+					"planche_y": 3063
+				}
+			],
+			"planche": "planche.png"
+		},
+		"special_neutre": {
+			"boucle": false,
+			"cellule_hauteur": 187,
+			"cellule_largeur": 190,
+			"fichier": "res://personnages/tison/frames/special_neutre.png",
+			"fps": 12,
+			"frames": [
+				{
+					"ancre_x": 56,
+					"ancre_y": 171,
+					"hauteur": 171,
+					"largeur": 146,
+					"planche_x": 104,
+					"planche_y": 2284
+				},
+				{
+					"ancre_x": 78,
+					"ancre_y": 183,
+					"hauteur": 183,
+					"largeur": 153,
+					"planche_x": 402,
+					"planche_y": 2272
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 165,
+					"hauteur": 165,
+					"largeur": 174,
+					"planche_x": 761,
+					"planche_y": 2290
+				},
+				{
+					"ancre_x": 25,
+					"ancre_y": 146,
+					"hauteur": 146,
+					"largeur": 178,
+					"planche_x": 1095,
+					"planche_y": 2309
+				},
+				{
+					"ancre_x": 32,
+					"ancre_y": 136,
+					"hauteur": 136,
+					"largeur": 186,
+					"planche_x": 1408,
+					"planche_y": 2319
+				},
+				{
+					"ancre_x": 91,
+					"ancre_y": 174,
+					"hauteur": 174,
+					"largeur": 184,
+					"planche_x": 1669,
+					"planche_y": 2281
+				}
+			],
+			"planche": "planche.png"
+		},
+		"ultime": {
+			"boucle": false,
+			"cellule_hauteur": 186,
+			"cellule_largeur": 201,
+			"fichier": "res://personnages/tison/frames/ultime.png",
+			"fps": 10,
+			"frames": [
+				{
+					"ancre_x": 64,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 96,
+					"planche_y": 3357
+				},
+				{
+					"ancre_x": 88,
+					"ancre_y": 158,
+					"hauteur": 158,
+					"largeur": 176,
+					"planche_x": 392,
+					"planche_y": 3375
+				},
+				{
+					"ancre_x": 64,
+					"ancre_y": 182,
+					"hauteur": 182,
+					"largeur": 156,
+					"planche_x": 736,
+					"planche_y": 3351
+				},
+				{
+					"ancre_x": 80,
+					"ancre_y": 180,
+					"hauteur": 180,
+					"largeur": 138,
+					"planche_x": 1040,
+					"planche_y": 3353
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 159,
+					"hauteur": 159,
+					"largeur": 186,
+					"planche_x": 1374,
+					"planche_y": 3374
+				},
+				{
+					"ancre_x": 75,
+					"ancre_y": 168,
+					"hauteur": 168,
+					"largeur": 197,
+					"planche_x": 1685,
+					"planche_y": 3365
+				},
+				{
+					"ancre_x": 84,
+					"ancre_y": 182,
+					"hauteur": 182,
+					"largeur": 168,
+					"planche_x": 1996,
+					"planche_y": 3351
+				},
+				{
+					"ancre_x": 79,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 158,
+					"planche_x": 2321,
+					"planche_y": 3357
+				}
+			],
+			"planche": "planche.png"
+		},
+		"victoire": {
+			"boucle": true,
+			"cellule_hauteur": 182,
+			"cellule_largeur": 164,
+			"fichier": "res://personnages/tison/frames/victoire.png",
+			"fps": 5,
+			"frames": [
+				{
+					"ancre_x": 59,
+					"ancre_y": 178,
+					"hauteur": 178,
+					"largeur": 152,
+					"planche_x": 101,
+					"planche_y": 3757
+				},
+				{
+					"ancre_x": 51,
+					"ancre_y": 162,
+					"hauteur": 162,
+					"largeur": 139,
+					"planche_x": 429,
+					"planche_y": 3773
+				},
+				{
+					"ancre_x": 66,
+					"ancre_y": 176,
+					"hauteur": 176,
+					"largeur": 160,
+					"planche_x": 734,
+					"planche_y": 3759
+				}
+			],
+			"planche": "planche.png"
+		}
+	},
+	"canevas": {
+		"ancre_x": 113,
+		"ancre_y": 272,
+		"hauteur": 272,
+		"largeur": 267
+	},
+	"marge_cellule": 2
+}

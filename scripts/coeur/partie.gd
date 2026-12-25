@@ -171,11 +171,11 @@ var mode_mannequin := 0
 var duree_match := 1 ## ⏱️ indice dans DUREES
 const DUREES := [120, 180, 300]
 ## 🛒 Boutique : les combattants offerts au départ (un de chaque style), le prix des autres en
-## pièces par paliers (60, 100, 150, 220, 300 : 2 800 pièces en tout, soit ~280 victoires, pour
+## pièces par paliers (60, 100, 150, 220, 300 : 3 020 pièces en tout, soit ~300 victoires, pour
 ## ne pas tout avoir trop vite), et ce que rapporte un match (10 pièces une partie gagnée en
 ## local, 5 une partie perdue ; en ligne 20 et 10)
 const GRATUITS := ["petit_cube", "sylvain", "neree", "grondar"]
-const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "griffe": 150, "gaiko": 220, "nitro": 220, "flora": 150, "lyra": 150, "frimia": 150, "alizee": 150, "roi_demon": 300}
+const PRIX := {"astra": 60, "mere_gertrude": 60, "obstinate": 100, "nadir": 100, "demon_du_feu": 100, "zahir": 150, "selene": 150, "cernal": 150, "vaillance": 220, "ghost": 220, "griffe": 150, "gaiko": 220, "nitro": 220, "flora": 150, "lyra": 150, "frimia": 150, "alizee": 150, "tison": 220, "roi_demon": 300}
 const PRIX_DEFAUT := 150 ## 🛒 un combattant ajouté plus tard sans prix dans PRIX
 const PIECES_VICTOIRE := 10
 const PIECES_DEFAITE := 5

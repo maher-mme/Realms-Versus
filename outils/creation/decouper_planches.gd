@@ -1103,6 +1103,71 @@ const PERSONNAGES := {
 			],
 		},
 	},
+	# 🔨 Tison : le forgeron de lave, énorme marteau de forge aux fissures de lave. Dessins Recraft
+	# (sources/modeles/tison/, avec les scripts extraire.py et assembler.py), détourés et rangés en grille par
+	# script : une animation par rangée, 8 colonnes égales, pieds au milieu de chaque colonne ("pieds").
+	"tison": {
+		"dossier": "tison",
+		"nom_scene": "Tison",
+		"ruee": true,
+		"bandes": {"planche.png": [[0, 199], [200, 401], [402, 605], [606, 819], [820, 1003], [1004, 1220], [1221, 1412], [1413, 1630], [1631, 1851], [1852, 2049], [2050, 2259], [2260, 2466], [2467, 2669], [2670, 2873], [2874, 3042], [3043, 3338], [3339, 3544], [3545, 3744], [3745, 3946]]},
+		"pieds": {"planche.png": [188, 390, 594, 808, 992, 1209, 1401, 1619, 1840, 2038, 2248, 2455, 2658, 2862, 3031, 3327, 3533, 3733, 3935]},
+		"couleur_corps": "203d3f", # le pantalon bleu canard
+		"couleur_menu": "ffae33", # 🌋 le jaune orangé de la lave en fusion
+		"echelle": 1.0,
+		# ⚖️ Très lourd et lent, saute mal ; chaque coup de marteau cogne fort
+		"proprietes": {"fiche": "Forgeron de lave, lourd et lent · marteau, geysers de feu · Ultime : rangée de geysers géants", "vitesse_course": 320.0, "poids": 1.3, "gravite": 2400.0, "vitesse_saut": 800.0, "hauteur_special_haut": 10.0},
+		"coups": {
+			"attaque": {"degats": 10, "force": 1.15, "zone": [10, -110, 150, 95], "actif": [2, 4]},
+			"attaque_haut": {"degats": 11, "zone": [-60, -205, 170, 195], "actif": [2, 4]},
+			"attaque_bas": {"degats": 9, "zone": [0, -70, 175, 70], "actif": [2, 4]},
+			"attaque_cote": {"degats": 13, "force": 1.3, "zone": [10, -150, 160, 150], "actif": [2, 4]},
+			"special_bas": {"degats": 15, "force": 1.35, "angle": 80, "zone": [-125, -175, 250, 180], "actif": [3, 4], "autour": true}, # 🌋 deux geysers jaillissent à ses côtés
+			"special_cote": {"degats": 13, "force": 1.4, "zone": [10, -100, 150, 95], "actif": [2, 4]}, # 🔥 la charge, marteau rougi en avant
+			"special_haut": {"degats": 10, "force": 1.1, "zone": [-70, -215, 150, 205], "actif": [2, 5]}, # 🌋 un geyser le soulève
+		},
+		# 🌋 Le marteau frappe le sol : un geyser de lave jaillit devant lui et court sur le sol en grandissant
+		"projectiles": {"neutre": {"frame": 3, "vitesse": [430, 0], "gravite": 0, "degats": 12, "angle": 80, "force": 1.2, "duree": 0.6, "decalage": [120, 0], "decor": false, "recharge": 0.6}},
+		# 🌋 Le sol se fend : dix geysers géants jaillissent de proche en proche, cinq de chaque côté
+		# ("anim" : ce sont les mêmes dessins que le geyser du spécial, agrandis)
+		"ultime": {"type": "projectiles", "frame": 4, "couleur": "ffae33", "degats": 11,
+			"projectiles": [
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.00, "vitesse": [1, 0], "decalage": [130, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.00, "vitesse": [-1, 0], "decalage": [-130, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false, "muet": true},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.14, "vitesse": [1, 0], "decalage": [260, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.14, "vitesse": [-1, 0], "decalage": [-260, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false, "muet": true},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.28, "vitesse": [1, 0], "decalage": [390, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.28, "vitesse": [-1, 0], "decalage": [-390, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false, "muet": true},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.42, "vitesse": [1, 0], "decalage": [520, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.42, "vitesse": [-1, 0], "decalage": [-520, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false, "muet": true},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.56, "vitesse": [1, 0], "decalage": [650, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false},
+				{"anim": "projectile_neutre", "echelle": 1.5, "delai": 0.56, "vitesse": [-1, 0], "decalage": [-650, 0], "degats": 11, "angle": 80, "force": 1.5, "duree": 0.6, "traverse": true, "decor": false, "muet": true},
+			],
+			"description": "son marteau fend le sol : dix geysers de lave géants jaillissent de proche en proche, cinq de chaque côté"},
+		"planches": {
+			"planche.png": [
+				{"nom": "repos", "fps": 6, "boucle": true, "colonnes": 8},
+				{"nom": "course", "fps": 9, "boucle": true, "colonnes": 8},
+				{"nom": "saut", "fps": 8, "boucle": false, "colonnes": 8},
+				{"nom": "chute", "fps": 8, "boucle": false, "colonnes": 8},
+				{"nom": "atterrissage", "fps": 12, "boucle": false, "colonnes": 8},
+				{"nom": "bord", "fps": 6, "boucle": false, "colonnes": 8},
+				{"nom": "ejection", "fps": 10, "boucle": false, "colonnes": 8},
+				{"nom": "attaque", "fps": 15, "boucle": false, "colonnes": 8},
+				{"nom": "attaque_haut", "fps": 14, "boucle": false, "colonnes": 8},
+				{"nom": "attaque_bas", "fps": 14, "boucle": false, "colonnes": 8},
+				{"nom": "attaque_cote", "fps": 12, "boucle": false, "colonnes": 8}, # 🔨 le grand coup par-dessus la tête
+				{"nom": "special_neutre", "fps": 12, "boucle": false, "colonnes": 8}, # 🔨 la frappe de forge
+				{"nom": "projectile_neutre", "fps": 7, "boucle": false, "colonnes": 8}, # 🌋 le geyser : flaque, jet, colonne, retombée
+				{"nom": "special_bas", "fps": 12, "boucle": false, "colonnes": 8}, # 🥾 le coup de botte et ses deux geysers
+				{"nom": "special_cote", "fps": 12, "boucle": false, "colonnes": 8},
+				{"nom": "special_haut", "fps": 10, "boucle": false, "colonnes": 8},
+				{"nom": "ultime", "fps": 10, "boucle": false, "colonnes": 8},
+				{"nom": "garde", "fps": 5, "boucle": true, "colonnes": 8},
+				{"nom": "victoire", "fps": 5, "boucle": true, "colonnes": 8},
+			],
+		},
+	},
 }
 
 ## 💥 Attaque ultime de chaque personnage du modèle commun (voir Personnage.ultime_config) :
@@ -1113,7 +1178,7 @@ const PERSONNAGES := {
 ## placer, plus la jauge monte lentement (1 = vitesse normale)
 const CHARGES_ULTIME := {
 	"petit_cube": 1.3, "sylvain": 1.0, "mere_gertrude": 1.2, "nadir": 1.05, "demon_du_feu": 1.0, # 🏆 réglé d'après le tournoi de bots du 10 nov.
-	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8, "frimia": 0.8, "alizee": 0.8,
+	"roi_demon": 0.75, "obstinate": 0.85, "astra": 0.85, "zahir": 0.9, "selene": 1.0, "vaillance": 0.9, "cernal": 1.0, "neree": 0.95, "grondar": 0.85, "ghost": 0.85, "griffe": 0.9, "gaiko": 0.65, "nitro": 0.7, "flora": 0.8, "lyra": 0.8, "frimia": 0.8, "alizee": 0.8, "tison": 0.8,
 }
 
 const ULTIMES := {
