@@ -66,6 +66,8 @@ var etat := "tombe"
 var tenu_par: Node2D = null
 var lanceur: Node2D = null ## qui l'a lancé ou posé : jamais touché par son propre objet
 var temps := 0.0
+var main_posee := false ## ✋ l'objet a déjà rejoint la main une fois (ensuite il la suit en douceur)
+static var mains_cache := {} ## ✋ point de la main trouvé sur chaque image de combattant (clé : texture)
 var miroir := false ## 🌐 invité : copie affichée, écrite par les états reçus (pas de physique)
 var duree_vie := DUREE_AU_SOL
 var forme: CollisionShape2D
@@ -123,7 +125,12 @@ func _physics_process(delta: float) -> void:
 	match etat:
 		"tenu":
 			# 🧪 Dans la main du personnage, du côté où il regarde
-			position = Vector2(30.0 * tenu_par.get("regard"), -40.0)
+			var cible := point_main(tenu_par)
+			if main_posee:
+				position = position.lerp(cible, 1.0 - exp(-28.0 * delta))
+			else:
+				position = cible
+				main_posee = true
 			if type == "cristal_ultime":
 				_charger_cristal(delta)
 		"tombe", "pose":
@@ -190,6 +197,7 @@ func _charger_cristal(delta: float) -> void:
 func ramasser(perso: Node2D) -> void:
 	tenu_par = perso
 	etat = "tenu"
+	main_posee = false
 	var monde := get_parent()
 	monde.remove_child(self)
 	perso.add_child(self)
@@ -404,7 +412,7 @@ func _boomerang(delta: float) -> void:
 			retour = true
 			touches.clear() # 🪃 au retour, il peut retoucher les mêmes
 	elif is_instance_valid(lanceur) and not lanceur.get("est_elimine"):
-		var vers: Vector2 = lanceur.global_position + Vector2(0.0, -40.0) - global_position
+		var vers: Vector2 = lanceur.global_position + point_main(lanceur) - global_position # ✋ il revient vers la main
 		if vers.length() < 36.0:
 			_rattraper()
 			return
@@ -1115,3 +1123,92 @@ func _dessiner_eclat() -> void:
 				var a := TAU * i / 6.0 + 0.4
 				var c := Vector2(0.0, -14.0) + Vector2(cos(a), sin(a)) * (8.0 + ecart)
 				draw_colored_polygon(PackedVector2Array([c + Vector2(0.0, -5.0), c + Vector2(4.0, 3.0), c + Vector2(-4.0, 3.0)]), Color(0.8, 0.95, 1.0, alpha))
+
+
+## ✋ Où est la main du combattant, sur l'image qu'il montre en ce moment (repère du
+## combattant, pieds à l'origine). La main est la pointe la plus en avant de la bande des
+## bras, hors lames fines ; si elle tombe à un endroit peu plausible (tête, bout d'arme,
+## effet), on garde un point devant le ventre, à l'échelle de sa taille.
+static func point_main(perso: Node2D) -> Vector2:
+	var regard := float(perso.get("regard")) if perso.get("regard") != null else 1.0
+	var taille := Vector2(56.0, 66.0)
+	var centre_y := -33.0
+	var forme_perso = perso.get_node_or_null("Forme")
+	if forme_perso is CollisionShape2D and forme_perso.shape is RectangleShape2D:
+		taille = forme_perso.shape.size * forme_perso.scale
+		centre_y = forme_perso.position.y
+	var defaut := Vector2(regard * taille.x * 0.42, centre_y + taille.y * 0.08)
+	var sprite = perso.get_node_or_null("Sprite")
+	if not (sprite is AnimatedSprite2D) or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(sprite.animation):
+		return defaut
+	if String(sprite.animation).ends_with("_gauche"):
+		return defaut # 🧊 (dessin déjà tourné à gauche, cubes : le point devant le ventre suffit)
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if texture == null:
+		return defaut
+	var cle := texture.get_instance_id()
+	if not mains_cache.has(cle):
+		mains_cache[cle] = _chercher_main(texture)
+	var trouve = mains_cache[cle]
+	if trouve == null:
+		return defaut
+	# ✋ Du dessin (regard à droite) au repère du combattant, puis miroir s'il regarde à gauche
+	var offset_droite: Vector2 = sprite.get_meta("offset_droite", sprite.offset)
+	var point: Vector2 = sprite.transform * (offset_droite + Vector2(trouve))
+	if regard < 0.0:
+		point.x = -point.x
+	# ✋ Plausible : devant l'axe du corps, sans partir loin (bout d'arme, effet)
+	if point.x * regard < 0.0 or point.x * regard > taille.x * 0.5 + 70.0:
+		return defaut
+	return point + Vector2(0.0, 12.0) # ✋ l'objet est dessiné au-dessus de son origine : son milieu tombe dans la main
+
+
+## ✋ Cherche la main sur une image (regard à droite) : renvoie un Vector2i dans le cadre
+## de l'image (marges comprises), ou null
+static func _chercher_main(texture: Texture2D):
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return null
+	if image.is_compressed():
+		if image.decompress() != OK:
+			return null
+	var marge := Vector2.ZERO
+	if texture is AtlasTexture:
+		marge = texture.margin.position
+	var l := image.get_width()
+	var h := image.get_height()
+	var haut := -1
+	var bas := -1
+	for y in range(0, h, 2):
+		for x in range(0, l, 3):
+			if image.get_pixel(x, y).a > 0.78:
+				if haut < 0:
+					haut = y
+				bas = y
+				break
+	if haut < 0:
+		return null
+	var hauteur := float(bas - haut)
+	var meilleur := Vector2i(-1, -1)
+	# ✋ Bande des mains : sous la tête (qui dépasse souvent en avant), au-dessus des genoux
+	for y in range(int(haut + 0.5 * hauteur), int(haut + 0.8 * hauteur)):
+		var x := l - 1
+		while x >= 0 and image.get_pixel(x, y).a <= 0.78:
+			x -= 1
+		if x < 0:
+			continue
+		# ✋ assez épais (pas une lame ou une ficelle)
+		if x < 3 or image.get_pixel(x - 3, y).a <= 0.78:
+			continue
+		if x > meilleur.x + 1:
+			meilleur = Vector2i(x, y)
+	if meilleur.x < 0:
+		# ✋ Rien d'épais : le devant du dessin aux deux tiers de sa hauteur
+		var y_secours := int(haut + 0.62 * hauteur)
+		var x_secours := l - 1
+		while x_secours >= 0 and image.get_pixel(x_secours, y_secours).a <= 0.78:
+			x_secours -= 1
+		if x_secours < 0:
+			return null
+		meilleur = Vector2i(x_secours - 4, y_secours)
+	return Vector2i(meilleur.x - 5 + int(marge.x), meilleur.y + int(marge.y))
