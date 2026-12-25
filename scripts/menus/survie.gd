@@ -55,7 +55,7 @@ func _ready() -> void:
 	echelle.add_theme_color_override("font_color", ORANGE)
 	colonne.add_child(echelle)
 	var gains := Label.new()
-	gains.text = "+1 pièce toutes les %d secondes tenues, +%d par bot éliminé (%d au plus), et autant de points de ligue." % [int(Partie.SURVIE_SECONDES_PAR_PIECE), Partie.SURVIE_PIECES_BOT, Partie.SURVIE_GAIN_MAX]
+	gains.text = "+%d pièces par bot éliminé (%d au plus), et autant de points de ligue." % [Partie.SURVIE_PIECES_BOT, Partie.SURVIE_GAIN_MAX]
 	gains.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gains.add_theme_font_size_override("font_size", 14)
 	gains.add_theme_color_override("font_color", GRIS)

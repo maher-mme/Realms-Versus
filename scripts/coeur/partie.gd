@@ -1946,8 +1946,7 @@ const SURVIE_NIVEAU := 1 ## ❤️ les bots sont « Facile »…
 const SURVIE_NIVEAU_FORT := 2 ## ❤️ … et parfois « Normal »
 const SURVIE_CHANCE_FORT := 1.0 / 6.0 ## ❤️ un bot sur six
 const SURVIE_RESERVE := 6 ## ❤️ combattants tirés d'avance pour les remplaçants (chargés pendant le combat)
-const SURVIE_SECONDES_PAR_PIECE := 10.0 ## 🪙 une pièce par tranche de 10 s tenues
-const SURVIE_PIECES_BOT := 2 ## 🪙 par bot éliminé
+const SURVIE_PIECES_BOT := 2 ## 🪙 par bot éliminé (le temps tenu ne rapporte rien : seulement le record)
 const SURVIE_GAIN_MAX := 40 ## 🪙 plafond d'une Survie (pièces, et autant de points de ligue)
 const SURVIE_RECORDS_MAX := 5
 var survie_actif := false
@@ -2018,9 +2017,9 @@ func survie_tirer_remplacant(possibles: Array[String], presents: Array[String]) 
 	return sac[survie_hasard.randi_range(0, sac.size() - 1)]
 
 
-## 🪙 Ce que rapporte une Survie : une pièce par 10 s tenues, deux par bot éliminé, 40 au plus
-func survie_gain(temps: float, bots: int) -> int:
-	return mini(floori(maxf(temps, 0.0) / SURVIE_SECONDES_PAR_PIECE) + maxi(bots, 0) * SURVIE_PIECES_BOT, SURVIE_GAIN_MAX)
+## 🪙 Ce que rapporte une Survie : deux pièces par bot éliminé, 40 au plus (le temps tenu ne rapporte rien)
+func survie_gain(_temps: float, bots: int) -> int:
+	return mini(maxi(bots, 0) * SURVIE_PIECES_BOT, SURVIE_GAIN_MAX)
 
 
 ## ❤️ Tu es tombé : pièces et points de ligue donnés, temps noté. Renvoie {pieces, xp, niveau
