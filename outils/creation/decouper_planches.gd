@@ -1079,7 +1079,7 @@ const PERSONNAGES := {
 			"description": "son navire volant traverse le ciel et lâche une salve de douze boulets de canon sur l'arène"},
 		"planches": {
 			"planche.png": [
-				{"nom": "repos", "fps": 6, "boucle": true, "colonnes": 8},
+				{"colonnes": 8, "parties": [{"nom": "repos", "fps": 6, "boucle": true, "indices": [0, 1, 2, 4, 5]}]}, # 🧍 sans la 4e image (cape et tresse qui s'envolent d'un coup)
 				{"nom": "course", "fps": 12, "boucle": true, "colonnes": 8},
 				{"nom": "saut", "fps": 10, "boucle": false, "colonnes": 8},
 				{"nom": "chute", "fps": 8, "boucle": false, "colonnes": 8},

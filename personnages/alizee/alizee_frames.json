@@ -485,7 +485,7 @@
 		"repos": {
 			"boucle": true,
 			"cellule_hauteur": 172,
-			"cellule_largeur": 165,
+			"cellule_largeur": 148,
 			"fichier": "res://personnages/alizee/frames/repos.png",
 			"fps": 6,
 			"frames": [
@@ -511,14 +511,6 @@
 					"hauteur": 168,
 					"largeur": 141,
 					"planche_x": 687,
-					"planche_y": 12
-				},
-				{
-					"ancre_x": 82,
-					"ancre_y": 168,
-					"hauteur": 168,
-					"largeur": 161,
-					"planche_x": 968,
 					"planche_y": 12
 				},
 				{

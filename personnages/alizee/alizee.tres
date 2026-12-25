@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=102 format=3]
+[gd_resource type="SpriteFrames" load_steps=101 format=3]
 
 [ext_resource type="Texture2D" path="res://personnages/alizee/frames/repos.png" id="1_repos"]
 [ext_resource type="Texture2D" path="res://personnages/alizee/frames/course.png" id="2_course"]
@@ -30,31 +30,25 @@ filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_repos_1"]
 atlas = ExtResource("1_repos")
-region = Rect2(167, 2, 144, 166)
+region = Rect2(150, 2, 144, 166)
 margin = Rect2(62, 41, 93, 41)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_repos_2"]
 atlas = ExtResource("1_repos")
-region = Rect2(332, 2, 141, 168)
+region = Rect2(298, 2, 141, 168)
 margin = Rect2(64, 39, 96, 39)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_repos_3"]
 atlas = ExtResource("1_repos")
-region = Rect2(497, 2, 161, 168)
-margin = Rect2(45, 39, 76, 39)
+region = Rect2(446, 2, 141, 168)
+margin = Rect2(64, 39, 96, 39)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_repos_4"]
 atlas = ExtResource("1_repos")
-region = Rect2(662, 2, 141, 168)
-margin = Rect2(64, 39, 96, 39)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_repos_5"]
-atlas = ExtResource("1_repos")
-region = Rect2(827, 2, 144, 166)
+region = Rect2(594, 2, 144, 166)
 margin = Rect2(62, 41, 93, 41)
 filter_clip = true
 
@@ -519,9 +513,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_repos_4")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_repos_5")
 }],
 "loop": true,
 "name": &"repos",
