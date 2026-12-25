@@ -19,7 +19,34 @@ const PLATEFORMES := [[-7.0, 4.0, 7.0], [7.0, 4.0, 7.0]]
 ## 🔧 Les terrains : nom affiché (voir aussi scripts/coeur/partie.gd), thème de l'île, couleurs du ciel.
 const TERRAINS := {
 	"terrain_de_base": {
-		"theme": {},
+		# 🌿 Prairie : le plateau garde sa forme nue au premier plan, mais le fond se garnit :
+		# deux arbres ronds, buissons à baies, clôture, souche et champignons, panneau, rochers,
+		# fleurs des champs, lianes sous le rebord, pollen ; arbres sur les îles lointaines, oiseaux
+		"theme": {
+			"details": {
+				"graine": 3,
+				"herbes": {"nombre": 46, "couleurs": [Color("7fd257"), Color("58a83e")]},
+				"fleurs": {"nombre": 22, "couleurs": [Color("fff6e0"), Color("ffd95e"), Color("f3a6c8")]},
+				"cailloux": {"nombre": 10},
+				"arbres": [[-10.4, -1.8, 1.75], [1.2, -4.4, 3.1]],
+				"feuillage": Color("3f9a4a"),
+				"feuillage_sombre": Color("2b7038"),
+				"buissons": [[-5.0, -4.0, 0.8], [6.2, -3.8, 0.9], [10.9, -1.3, 0.55]],
+				"buisson_couleur": Color("3f8f3f"),
+				"buisson_baies": Color("e0524a"),
+				"rochers": [[4.0, -4.3, 0.5], [9.4, -2.6, 0.42]],
+				"souches": [[-2.6, -4.2, 0.36, 0.4]],
+				"champignons": [[-1.9, -3.9, 0.3], [8.7, -3.0, 0.26]],
+				"panneaux": [[7.9, -3.3, 0.0]],
+				"clotures": [[-8.6, -6.0, -3.0]],
+				"lianes": {"nombre": 9, "couleur": Color("3f8f3f"), "fleur": Color("fff0c2")},
+				"particules": {"couleur": Color(1.0, 1.0, 0.85, 0.55), "nombre": 16, "taille": 0.08},
+			},
+		},
+		"lointain": {
+			"iles_garnies": {"couleur": Color("3f9a4a"), "forme": "boule"},
+			"oiseaux": {"nombre": 7, "couleur": Color("3b4a66"), "taille": 1.5},
+		},
 		"ciel_haut": Color("3b78d4"),
 		"ciel_horizon": Color("bcd9f2"),
 		"soleil": Color.WHITE,
@@ -40,6 +67,34 @@ const TERRAINS := {
 			"tortues": [[-8.5, -3.4], [7.0, -3.8]],
 			"fleurs": [[-10.5, -3.0], [-6.0, -4.3], [-2.5, -3.6], [1.0, -4.4], [4.0, -3.3], [8.5, -4.5], [10.8, -3.2], [-9.0, -4.6], [6.0, -3.1]],
 			"anguilles": 3,
+			# 🌿 Rive de nuit : roseaux au fond du lac, nénuphars (certains fleuris, qui luisent),
+			# champignons turquoise qui luisent, fougères, rochers, lianes, spores ; pas de lumière
+			# en plus (les anguilles éclairent déjà)
+			"details": {
+				"graine": 5,
+				"herbes": {"nombre": 36, "couleurs": [Color("4a9146"), Color("2c5a2a")]},
+				"cailloux": {"nombre": 10},
+				"roseaux": [[-3.6, -1.95, 5], [-1.2, -2.65, 6], [2.2, -2.45, 5], [4.2, -1.6, 4]],
+				"nenuphars": [[-2.4, -1.2, 0.42, true], [-0.6, -1.7, 0.36, false], [1.3, -1.4, 0.45, true], [2.9, -0.9, 0.34, false], [0.4, -0.9, 0.3, false], [-3.6, -0.7, 0.3, false]],
+				"nenuphar": Color("4a9a5a"),
+				"nenuphar_fleur": Color("e070b8"),
+				"nenuphar_lueur": true,
+				"champignons": [[-10.2, -2.0, 0.3], [-5.6, -3.9, 0.34], [3.9, -4.2, 0.3], [10.4, -2.2, 0.32], [9.3, -2.9, 0.26]],
+				"champignon_chapeau": Color("5fe0d0"),
+				"champignon_pied": Color("9fb6c8"),
+				"champignon_lueur": true,
+				"lueur_energie": 1.7,
+				"rochers": [[-4.8, -3.4, 0.45], [10.0, -1.2, 0.4], [-11.0, -0.9, 0.35]],
+				"rocher_couleur": Color("5a6478"),
+				"fougeres": [[5.9, -2.9, 0.7], [-7.4, -2.3, 0.7], [-11.0, -1.7, 0.55]],
+				"fougere_couleur": Color("2f6a3a"),
+				"lianes": {"nombre": 16, "couleur": Color("2c5a2a"), "fleur": Color("7fb8ff")},
+				"particules": {"couleur": Color(0.5, 1.0, 0.9, 0.6), "nombre": 14, "taille": 0.07, "vitesse": 0.2, "direction": Vector3(0.0, 1.0, 0.0), "ecart": 80.0, "additif": true},
+			},
+		},
+		"lointain": {
+			"etoiles": {"nombre": 110},
+			"iles_garnies": {"couleur": Color("2c5a2a"), "forme": "cone"},
 		},
 		# 🔧 Nuit : ciel sombre, lune basse et froide, le lac n'est éclairé que par les anguilles
 		"ciel_haut": Color("05081a"),
@@ -71,6 +126,34 @@ const TERRAINS := {
 			"rochers": false,
 			"feuilles": true,
 			"renard": true,
+			# 🍂 Sous-bois d'automne : fougères pourpres, souche et tronc couché de bouleau blanc,
+			# champignons crème, fleurs pâles, deux lanternes de pierre allumées (petites lumières
+			# chaudes sans ombre), lianes ; rien sur le passage du renard (z = -2,6)
+			"details": {
+				"graine": 9,
+				"herbes": {"nombre": 40, "couleurs": [Color("e0483c"), Color("a82a25")]},
+				"fleurs": {"nombre": 16, "couleurs": [Color("fff3e0"), Color("ffd27a")], "tige": Color("7a1f1c")},
+				"cailloux": {"nombre": 8},
+				"fougeres": [[-7.0, -3.9, 0.8], [9.0, -3.4, 0.7], [-0.9, -4.5, 0.75], [3.4, -4.4, 0.7]],
+				"fougere_couleur": Color("8a1f24"),
+				"souches": [[-5.9, -3.5, 0.3, 0.45]],
+				"troncs": [[5.0, -3.5, 0.2, 2.2, 0.24]],
+				"ecorce": Color("ece7df"),
+				"bois": Color("e8c9a0"),
+				"champignons": [[-5.3, -3.3, 0.28], [6.3, -3.2, 0.3], [-10.3, -1.7, 0.24]],
+				"champignon_chapeau": Color("f6e2bd"),
+				"rochers": [[-7.9, -3.2, 0.45]],
+				"lanternes": [[-2.6, -3.9, 1.5], [11.0, -1.0, 1.2]],
+				"lanterne_corps": Color("8f8684"),
+				"lanterne_lueur": Color("ffc46b"),
+				"lanterne_lumiere": {"energie": 1.5, "portee": 6.0},
+				"lueur_battement": 0.1,
+				"lianes": {"nombre": 9, "couleur": Color("9b2622"), "fleur": Color("ffe2b0")},
+			},
+		},
+		"lointain": {
+			"iles_garnies": {"couleur": Color("d8342e"), "forme": "boule", "tronc": Color("f2efe9")},
+			"oiseaux": {"nombre": 9, "couleur": Color("2a1a2e"), "hauteur": 15.0, "taille": 1.4},
 		},
 		# 🔧 Coucher de soleil : ciel orangé vers le violet, gros soleil bas derrière l'île, lumière rasante
 		"ciel_haut": Color("3a2a6e"),
@@ -102,6 +185,33 @@ const TERRAINS := {
 			"porte_lueur": Color("ffb347"),
 			"rochers": false,
 			"lucioles": true,
+			# 🍄 Sous-bois de nuit : champignons bleus qui luisent au pied des arbres, fougères,
+			# rocher moussu, souche, deux lanternes de pierre de part et d'autre de l'entrée du
+			# grand arbre (elles luisent sans éclairer : la porte a déjà sa lumière), lianes
+			"details": {
+				"graine": 12,
+				"herbes": {"nombre": 30, "couleurs": [Color("3a6a40"), Color("22422a")]},
+				"champignons": [[-8.0, -2.2, 0.34], [-4.4, -3.6, 0.3], [-0.6, -3.4, 0.36], [7.0, -2.0, 0.3], [11.0, -1.2, 0.26], [1.6, -1.9, 0.26]],
+				"champignon_chapeau": Color("6fd6ff"),
+				"champignon_pied": Color("8fa3b8"),
+				"champignon_lueur": true,
+				"lueur_energie": 1.8,
+				"fougeres": [[-7.8, -3.4, 0.8], [-3.9, -2.4, 0.7], [0.2, -3.9, 0.7], [9.4, -1.6, 0.6]],
+				"fougere_couleur": Color("2a5a3a"),
+				"rochers": [[-5.4, -2.4, 0.5]],
+				"rocher_coiffe": Color("3a6a40"),
+				"souches": [[-10.6, -1.4, 0.34, 0.4]],
+				"ecorce": Color("3b2f2a"),
+				"bois": Color("8a7458"),
+				"lanternes": [[2.3, -1.7, 1.1, false], [6.2, -1.7, 1.1, false]],
+				"lanterne_corps": Color("4e5560"),
+				"lanterne_lueur": Color("ffb347"),
+				"lianes": {"nombre": 9, "couleur": Color("22422a"), "fleur": Color("6fd6ff")},
+			},
+		},
+		"lointain": {
+			"etoiles": {"nombre": 90},
+			"iles_garnies": {"couleur": Color("143328"), "forme": "cone"},
 		},
 		"ciel_haut": Color("060a18"),
 		"ciel_horizon": Color("16233f"),
@@ -130,6 +240,25 @@ const TERRAINS := {
 			"buissons": [[-4.5, -3.8, 0.7], [9.0, -2.9, 0.6], [-11.0, -2.3, 0.5], [2.5, -4.4, 0.6]],
 			"cactus": [[-8.5, -3.4, 1.7], [6.0, -4.0, 2.1], [11.0, -2.0, 1.2]],
 			"canyons": true,
+			# 🦴 Piste du désert : squelette blanchi à demi ensablé, arbre mort, jarres de terre
+			# cuite, panneau, rochers, touffes sèches, petites fleurs, sable qui vole ; des
+			# vautours tournent au-dessus des canyons
+			"details": {
+				"graine": 21,
+				"herbes": {"nombre": 26, "couleurs": [Color("c9b46a"), Color("a89550")], "hauteur": [0.18, 0.36]},
+				"fleurs": {"nombre": 8, "couleurs": [Color("e86a8a"), Color("ffd95e")], "tige": Color("9a8d4f")},
+				"cailloux": {"nombre": 14},
+				"rochers": [[-6.4, -3.9, 0.6], [7.8, -3.4, 0.5]],
+				"os": [[-1.6, -3.6, 0.2, 0.9]],
+				"arbres_morts": [[3.9, -4.2, 2.4]],
+				"pots": [[-10.3, -1.5, 0.27], [-9.7, -1.9, 0.2]],
+				"panneaux": [[9.5, -1.6, 0.0]],
+				"planche": Color("b08a5a"),
+				"particules": {"couleur": Color(1.0, 0.9, 0.7, 0.5), "nombre": 22, "taille": 0.07, "vitesse": 1.2, "direction": Vector3(1.0, 0.05, 0.0), "ecart": 12.0, "hauteur": 1.6, "epaisseur": 1.6},
+			},
+		},
+		"lointain": {
+			"oiseaux": {"nombre": 4, "couleur": Color("3a2a22"), "cercle": true, "x": 18.0, "hauteur": 15.0, "z": -34.0, "taille": 1.5},
 		},
 		"ciel_haut": Color("4f98d4"),
 		"ciel_horizon": Color("f6d7a0"),
@@ -155,6 +284,33 @@ const TERRAINS := {
 			"sapins": [[-10.0, -3.0, 3.2], [-6.5, -4.2, 4.0], [-1.5, -4.5, 3.4], [3.5, -4.3, 4.4], [8.5, -3.6, 3.0], [11.0, -2.4, 2.4]],
 			"flocons": true,
 			"glace": [[-5.0, 5.0]],
+			# ⛄ Halte d'hiver : bonhomme de neige, deux lanternes de bois allumées (lumière chaude
+			# sur la neige, sans ombre), clôture et souche coiffées de neige, rochers enneigés,
+			# glaçons sous le rebord ; une chaîne de montagnes très loin derrière
+			"details": {
+				"graine": 30,
+				"herbes": {"nombre": 20, "couleurs": [Color("dbe8f5"), Color("b9cfe4")], "hauteur": [0.16, 0.32]},
+				"cailloux": {"nombre": 8},
+				"rochers": [[-8.2, -3.2, 0.55], [6.0, -3.9, 0.5]],
+				"rocher_coiffe": Color("f4f7fb"),
+				"bonhommes": [[7.0, -2.3, 1.2]],
+				"clotures": [[8.6, 10.6, -1.5]],
+				"souches": [[-9.3, -1.5, 0.3, 0.35]],
+				"coiffe": Color("f4f7fb"),
+				"planche": Color("7a5a40"),
+				"lanternes": [[-6.9, -2.4, 1.7], [5.4, -3.3, 1.6]],
+				"lanterne_corps": Color("5a4636"),
+				"lanterne_toit": Color("4a3a30"),
+				"lanterne_coiffe": Color("f4f7fb"),
+				"lanterne_lueur": Color("ffb85c"),
+				"lanterne_lumiere": {"energie": 1.2, "portee": 5.5},
+				"lueur_battement": 0.1,
+				"glacons": 9,
+			},
+		},
+		"lointain": {
+			"montagnes": {"roche": Color("6f7f9a"), "neige": Color("f4f7fb"), "pied": Color("8c9bb0"), "nombre": 13, "hauteur": [11.0, 26.0], "z": -140.0},
+			"iles_garnies": {"couleur": Color("2f5d3a"), "forme": "cone"},
 		},
 		"plateformes": [[-8.0, 4.0, 6.0, true], [8.0, 4.0, 6.0, true], [-3.5, 7.5, 5.0, true], [3.5, 7.5, 5.0, true]],
 		"ciel_haut": Color("9db7d8"),
@@ -418,6 +574,9 @@ func _generer(id: String, config: Dictionary) -> void:
 		lointain.set_meta("ciel", config["ciel_horizon"])
 		lointain.set_meta("graine", id.hash() % 1000)
 		lointain.set_meta("nuages", config.get("nuages", true))
+		# 🌄 Extras facultatifs du lointain (montagnes, étoiles, oiseaux, arbres sur les îles)
+		if config.has("lointain"):
+			lointain.set_meta("extras", config["lointain"])
 		arene.add_child(lointain)
 	arene.set_meta("echelle", ECHELLE)
 	arene.set_meta("profil", ile.call("profil_2d"))

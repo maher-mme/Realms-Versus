@@ -12,6 +12,7 @@ const GRAINE := 42
 const SCRIPT_RENARD := preload("res://scripts/decor/renard.gd")
 const SCRIPT_TORTUE := preload("res://scripts/decor/tortue.gd")
 const SCRIPT_ANGUILLE := preload("res://scripts/decor/anguille.gd")
+const SCRIPT_DETAILS := preload("res://scripts/decor/details_ile.gd")
 
 ## 🏝️ Thème par défaut (terrain de base). Un thème ne redéfinit que ce qu'il change.
 const THEME_BASE := {
@@ -132,6 +133,10 @@ const THEME_BASE := {
 	"palme_sombre": Color("23873a"),
 	"eau_vive": Color("2f9fe8"),
 	"fleur": Color("ff4f6e"),
+	# 🌿 Petits détails fusionnés en un seul maillage (herbes, fleurs, cailloux, rochers,
+	# souches, champignons, lanternes...) : voir scripts/decor/details_ile.gd pour les clés.
+	# Vide = aucun détail, le terrain ne change pas
+	"details": {},
 }
 
 ## 🕳️ Arche de la grotte : la ligne que suit la voûte (unités, y vers le haut), du pied du
@@ -184,6 +189,10 @@ func _ready() -> void:
 	if not theme["relief"].is_empty():
 		_construire_relief()
 	_construire_decor()
+	# 🌿 Les petits détails viennent tout à la fin, avec leur propre tirage au sort : ils ne
+	# changent rien à ce qui précède
+	if not (theme["details"] as Dictionary).is_empty():
+		SCRIPT_DETAILS.new().construire(self, theme, materiau)
 
 
 ## 🌄 Finitions d'une île : touffes d'herbe au bord du plateau, cailloux, et racines qui
