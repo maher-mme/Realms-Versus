@@ -552,6 +552,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 	if not survie_bilan.is_empty():
 		lignes_en_plus += 1
 	var hauteur_bandeau := 240.0 + float(lignes_en_plus) * 32.0 # 📐 marge : le bandeau penche, ses bords droits remontent
+	hauteur_bandeau += float(maxi(persos.size() - 2, 0)) * 70.0 # 📐 (le bandeau grandit des deux côtés et penche : il en faut large) une ligne de tableau de plus par combattant au-delà de deux (Survie, matchs à 3 ou 4)
 	var bandeau := ColorRect.new()
 	bandeau.color = Color(couleur, 0.9)
 	bandeau.size = Vector2(ecran.x * 1.6, hauteur_bandeau)
