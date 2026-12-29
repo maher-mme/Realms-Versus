@@ -18,6 +18,7 @@ var combat: Node = null
 var fini := false
 var cristal_vu_tick := -1 ## 💎 invité : tic où le miroir du cristal est apparu
 var tick_fin := -1 ## 🏁 invité : tic où les vérifications finales ont été faites
+var bulle_vue := false ## 😄 l'émoji de l'autre joueur a été vu au moins une fois (la bulle ne vit que 2 s : un contrôle à un tic fixe la rate si les deux instances se décalent)
 
 
 func _physics_process(_delta: float) -> bool:
@@ -98,6 +99,10 @@ func _sur_connecte() -> void:
 
 func _sur_deconnecte(raison: String) -> void:
 	if role == "hote" and phase == "match" and not fini:
+		# ⚔️ Vérifié au départ de l'invité : il frappe jusqu'à sa fin, quel que soit le décalage entre les deux instances
+		if combat != null and is_instance_valid(combat):
+			var p0: Node = combat.combattants[0]
+			_verifier("hôte : l'invité a frappé, dégâts de l'hôte = %.0f" % p0.degats, p0.degats > 0.0)
 		_verifier("hôte : départ de l'invité détecté (« %s »)" % raison, true)
 		_finir.call_deferred()
 
@@ -107,6 +112,8 @@ func _match_hote() -> void:
 		return # (la scène a été libérée : fin du match)
 	var p0: Node = combat.combattants[0]
 	var p1: Node = combat.combattants[1]
+	if tick_phase <= 200 and _a_une_bulle(p1):
+		bulle_vue = true
 	if tick_phase == 200:
 		_verifier("hôte : le 2e combattant est piloté à distance", p1.distant and not p0.distant)
 		_verifier("hôte : des touches reçues de l'invité (%d paquets)" % reseau.entrees_total, reseau.entrees_total > 60)
@@ -118,7 +125,7 @@ func _match_hote() -> void:
 		p1.regard = -1
 		combat.apparaitre_objet("cristal_ultime", 260.0, true)
 		# 😄 L'émoji de l'invité (envoyé à son tic 150) est arrivé au-dessus de son combattant ; on répond
-		_verifier("hôte : l'émoji de l'invité s'affiche", _a_une_bulle(p1))
+		_verifier("hôte : l'émoji de l'invité s'affiche", bulle_vue)
 		reseau.envoyer_emote(2)
 		_verifier("hôte : son propre émoji s'affiche", _a_une_bulle(p0))
 		_verifier("hôte : le cristal est enregistré pour l'invité (%d)" % reseau.rids.size(), reseau.rids.size() >= 1)
@@ -135,9 +142,6 @@ func _match_hote() -> void:
 		if is_instance_valid(p0.objet_tenu):
 			p0.objet_tenu.queue_free()
 			p0.objet_tenu = null
-	if tick_phase == 380:
-		# ⏱️ (tôt : l'invité, en fenêtre, a 20 à 40 ticks d'avance sur l'hôte headless et part à 420)
-		_verifier("hôte : l'invité a frappé, dégâts de l'hôte = %.0f" % p0.degats, p0.degats > 0.0)
 	if tick_phase > 60 * 40:
 		_verifier("hôte : l'invité n'est jamais parti", false)
 		_finir()
@@ -153,11 +157,12 @@ func _match_invite() -> void:
 		reseau.envoyer_emote(1)
 		_verifier("invité : son émoji s'affiche chez lui", _a_une_bulle(combat.combattants[1]))
 		_verifier("invité : pas de deuxième émoji tout de suite", not reseau.emote_possible())
-	if tick_phase == 300:
-		_verifier("invité : l'émoji de l'hôte est arrivé", _a_une_bulle(p0))
-	if tick_phase == 260 or tick_phase == 300 or tick_phase == 340:
+	if tick_phase > 150 and _a_une_bulle(p0):
+		bulle_vue = true
+	# 👊 Frappe toutes les 40 tics jusqu'à la fin : l'hôte ne place les combattants face à face qu'à SON tic 200
+	if tick_fin < 0 and tick_phase >= 260 and tick_phase % 40 == 20:
 		Input.action_press("p1_attaque")
-	if tick_phase == 263 or tick_phase == 303 or tick_phase == 343:
+	if tick_phase >= 263 and tick_phase % 40 == 23:
 		Input.action_release("p1_attaque")
 	# 💎 Le cristal suit le rythme de l'hôte, pas le nôtre (l'hôte headless charge plus lentement) :
 	# on attend de voir son miroir, puis de le voir partir, et c'est ça qui déclenche la fin
@@ -175,6 +180,7 @@ func _match_invite() -> void:
 			_verifier("invité : le miroir du cristal n'est jamais %s" % ("parti" if cristal_vu_tick >= 0 else "apparu"), false)
 			tick_fin = tick_phase
 		if tick_fin >= 0:
+			_verifier("invité : l'émoji de l'hôte est arrivé", bulle_vue)
 			_verifier("invité : états reçus de l'hôte (%d)" % reseau.etats_recus, reseau.etats_recus > 100)
 			_verifier("invité : l'hôte a pris des dégâts (%.0f)" % p0.degats, p0.degats > 0.0)
 			_verifier("invité : position reçue de l'hôte (%s)" % p0.position, absf(p0.position.x + 60.0) < 250.0)
