@@ -40,6 +40,7 @@ const SCRIPT_BOUTIQUE := preload("res://scripts/menus/boutique.gd")
 const SCRIPT_EN_LIGNE := preload("res://en_ligne/en_ligne.gd")
 const SCRIPT_ARCADE := preload("res://scripts/menus/arcade.gd")
 const SCRIPT_SURVIE := preload("res://scripts/menus/survie.gd")
+const SCRIPT_DEFIS_PERSO := preload("res://scripts/menus/defis_perso.gd")
 const SCRIPT_STATS := preload("res://scripts/menus/panneau_stats.gd")
 const SCRIPT_LIGUES := preload("res://scripts/menus/panneau_ligues.gd")
 const SCRIPT_INVITER := preload("res://scripts/menus/panneau_inviter.gd")
@@ -79,6 +80,7 @@ var panneau_boutique: PanelContainer = null ## 🛒 voir scripts/menus/boutique.
 var panneau_en_ligne: PanelContainer = null ## 🌐 voir en_ligne/en_ligne.gd
 var panneau_arcade: PanelContainer = null ## 🕹️ voir scripts/menus/arcade.gd
 var panneau_survie: PanelContainer = null ## ❤️ voir scripts/menus/survie.gd
+var panneau_defis: PanelContainer = null ## 🎖️ voir scripts/menus/defis_perso.gd
 var panneau_ligues: PanelContainer = null ## 🏆 voir scripts/menus/panneau_ligues.gd
 var panneau_inviter: PanelContainer = null ## 🤝 voir scripts/menus/panneau_inviter.gd
 var carte_ligue: PanelContainer = null ## 🏆 la carte en haut à droite : écusson, ligue, points
@@ -136,6 +138,7 @@ func _ready() -> void:
 	_construire_en_ligne()
 	_construire_arcade()
 	_construire_survie()
+	_construire_defis()
 	_construire_ligues()
 	_construire_inviter()
 	_construire_stats()
@@ -687,14 +690,34 @@ func _fermer_survie() -> void:
 	_rafraichir_pieces()
 
 
-## 🎯 Défis par combattant : le point d'accroche du futur panneau. Tant que DEFIS_PRETS est faux,
-## le bouton dit seulement « Bientôt » ; le panneau s'ouvrira ici (_montrer_menu(false), puis ouvrir()).
-const DEFIS_PRETS := false
+## 🎖️ Défis par combattant (scripts/menus/defis_perso.gd). Si DEFIS_PRETS repasse à faux, le bouton
+## dit seulement « Bientôt ».
+const DEFIS_PRETS := true
+
+
+func _construire_defis() -> void:
+	panneau_defis = SCRIPT_DEFIS_PERSO.new()
+	panneau_defis.name = "Defis"
+	panneau_defis.visible = false
+	panneau_defis.add_theme_stylebox_override("panel", panneau_stats.get_theme_stylebox("panel"))
+	panneau_defis.set_anchors_preset(Control.PRESET_CENTER)
+	panneau_defis.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panneau_defis.grow_vertical = Control.GROW_DIRECTION_BOTH
+	$UI.add_child(panneau_defis)
+	panneau_defis.ferme.connect(_fermer_defis)
 
 
 func _ouvrir_defis() -> void:
 	if not DEFIS_PRETS:
 		_dire_bientot("Les défis arrivent bientôt !")
+		return
+	_montrer_menu(false)
+	panneau_defis.ouvrir()
+
+
+func _fermer_defis() -> void:
+	panneau_defis.visible = false
+	_montrer_menu(true)
 
 
 ## 🎯 Une ligne sous le sous-menu, qui s'efface toute seule
@@ -1098,11 +1121,11 @@ func _selectionner(index: int) -> void:
 ## 📱 Quelque chose peut se fermer (un panneau, les stats, l'autre jeu) : sinon le bouton Retour
 ## des commandes tactiles n'a rien à faire sur le menu principal, et il est caché
 func retour_possible() -> bool:
-	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_survie != null and panneau_survie.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
+	return panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_survie != null and panneau_survie.visible) or (panneau_defis != null and panneau_defis.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible) or autre_jeu_ouvert or sous_menu_ouvert or nouveautes_ouvertes
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_survie != null and panneau_survie.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible):
+	if panneau_parametres.visible or (panneau_boutique != null and panneau_boutique.visible) or (panneau_en_ligne != null and panneau_en_ligne.visible) or (panneau_arcade != null and panneau_arcade.visible) or (panneau_survie != null and panneau_survie.visible) or (panneau_defis != null and panneau_defis.visible) or (panneau_ligues != null and panneau_ligues.visible) or (panneau_inviter != null and panneau_inviter.visible) or (ecran_stats != null and ecran_stats.visible):
 		return # ⚙️ c'est le panneau ouvert (paramètres, boutique, en ligne, arcade) qui écoute
 	if autre_jeu_ouvert:
 		if Partie.action_pressee(event, "ui_cancel"):

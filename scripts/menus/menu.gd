@@ -19,6 +19,7 @@ extends Node
 
 const SCENE_COMBAT := "res://scenes/combat.tscn"
 const SCENE_MENU_PRINCIPAL := "res://scenes/menu_principal.tscn"
+const SCRIPT_DEFIS_PERSO := preload("res://scripts/menus/defis_perso.gd") ## 🎖️ pour la médaille dorée des tuiles
 const DOSSIER_APERCUS := "res://interface/terrains/"
 const ACCENT := Color("f2c14e")
 const FOND_CARTE := Color(0.07, 0.05, 0.13, 0.86)
@@ -442,6 +443,16 @@ func _tuile_combattant(id: String) -> PanelContainer:
 			badge.add_theme_constant_override("outline_size", 5)
 			badge.position = Vector2(4.0, 2.0)
 			apercu.add_child(badge)
+		if Partie.defis_perso_complets(id):
+			# 🎖️ Ses trois défis sont faits : la médaille dorée, en haut à droite du portrait
+			var medaille := Control.new()
+			var cote := 26.0 if facteur_tuile >= 1.0 else 20.0
+			medaille.name = "MedailleDefis"
+			medaille.size = Vector2(cote, cote)
+			medaille.position = Vector2(136.0 * facteur_tuile - cote - 2.0, 1.0)
+			medaille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			medaille.draw.connect(func() -> void: SCRIPT_DEFIS_PERSO.dessiner_medaille(medaille, Vector2(cote, cote) * 0.5, cote * 0.5, 2, true))
+			apercu.add_child(medaille)
 
 	var bandeau := PanelContainer.new()
 	var style_bandeau := StyleBoxFlat.new()

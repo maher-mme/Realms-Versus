@@ -20,7 +20,8 @@ const CHAMPS := ["pieces", "debloques", "victoires", "defaites", "stats_persos",
 	"xp", "etoiles", "arcade_finies", "arcade_records", "defi_semaine", # 🏅 progression et Arcade (depuis la 1.13)
 	"ligue_semaine", # 🏆 classement de la semaine (depuis la 1.37)
 	"parrain", "parrain_recompense", "filleuls", # 🤝 parrainage (depuis la 1.42)
-	"survie_record", "survie_records"] # ❤️ mode Survie (depuis la 1.46)
+	"survie_record", "survie_records", # ❤️ mode Survie (depuis la 1.46)
+	"defis_perso"] # 🎖️ défis par combattant
 ## 🗓️ Ces champs changent tout seuls chaque jour : ils sont envoyés, mais ne rendent pas notre partie « plus récente »
 const CHAMPS_DU_JOUR := ["defis_date", "matchs_du_jour", "defis", "defi_semaine", "ligue_semaine"]
 const DELAI_REESSAI := 30.0 ## s avant un nouvel essai quand la base ne répond pas
@@ -353,6 +354,9 @@ func _depaqueter(p: Dictionary) -> void:
 			"defis":
 				if valeur is Array:
 					Partie.defis = valeur
+			"defis_perso":
+				if valeur is Dictionary: # 🎖️ réunis : un défi fait sur un appareil reste fait (jamais payé deux fois ici)
+					Partie.defis_perso = Partie.DefisPerso.reunir(Partie.defis_perso, valeur)
 			_:
 				Partie.set(champ, String(valeur))
 

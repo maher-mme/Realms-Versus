@@ -25,6 +25,7 @@ var chrono_actif := false
 var prolongation := false ## ⚡ mort subite en cours (mode temps, égalité à la fin du chrono)
 var gain_pieces := 0 ## 🪙 pièces gagnées par le joueur 1 à ce match (boutique)
 var defis_reussis: Array[String] = [] ## 🗓️ défis du jour réussis à ce match (textes)
+var defis_perso_reussis: Array[Dictionary] = [] ## 🎖️ défis du combattant réussis à ce match (voir Partie.verifier_defis_perso)
 var gain_xp := 0 ## 🏆 points de ligue gagnés à ce match
 var nouveau_palier := 0 ## 🏆 division ou ligue atteinte à ce match (0 sinon)
 var pieces_ligue := 0 ## 🪙 pièces données par une nouvelle ligue
@@ -453,6 +454,10 @@ func _terminer(gagnant: Personnage, perdant: Personnage) -> void:
 			# 🗓️ Les défis du jour (5 pièces chacun), vérifiés sur ce match
 			defis_reussis = Partie.verifier_defis(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
 			gain_pieces += defis_reussis.size() * Partie.PIECES_DEFI
+			# 🎖️ Les défis de ce combattant (bronze, argent, or), vérifiés sur ce match
+			defis_perso_reussis = Partie.verifier_defis_perso(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, premier.degats_infliges)
+			for d in defis_perso_reussis:
+				gain_pieces += int(d["pieces"])
 			# 📅 Le défi de la semaine (80 pièces, 300 points et une étoile quand il est réussi)
 			defi_semaine = Partie.verifier_defi_semaine(premier.id_personnage, victoire, premier.ko_donnes, premier.ko_recus, bool(arcade_bilan.get("fini", false)))
 			if bool(defi_semaine.get("reussi", false)):
@@ -546,7 +551,7 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		couleur = COULEURS_EQUIPES.get(gagnant.equipe, couleur)
 	# 📊 Lignes en plus sous le nom (pièces, défis, points, ligue, rang, semaine, Arcade) : le
 	# bandeau s'épaissit pour qu'elles restent dessus au lieu de déborder sur le décor
-	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false))) + int(pieces_parrainage > 0)
+	var lignes_en_plus := int(gain_pieces > 0) + defis_reussis.size() + defis_perso_reussis.size() + int(gain_xp > 0) + int(nouveau_palier > 0) + int(not nouveau_rang.is_empty()) + int(texte_rang != "") + int(bool(defi_semaine.get("reussi", false))) + int(pieces_parrainage > 0)
 	if not arcade_bilan.is_empty():
 		lignes_en_plus += 1 if (bool(arcade_bilan["fini"]) or bool(arcade_bilan["perdu"])) else 2
 	if not survie_bilan.is_empty():
@@ -659,6 +664,12 @@ func _ecran_resultats(gagnant: Personnage, perdant: Personnage) -> void:
 		ligne_defi.alignment = BoxContainer.ALIGNMENT_BEGIN
 		_ombrer(ligne_defi.get_meta("etiquette"), 1)
 		colonne.add_child(ligne_defi)
+	for d in defis_perso_reussis:
+		# 🎖️ Un défi du combattant réussi pendant ce match (sa médaille, son titre, ses pièces)
+		var ligne_perso: HBoxContainer = SCRIPT_BOUTIQUE.ligne_pieces("Défi %s réussi : %s  (+%d)" % [String(Partie.DefisPerso.MEDAILLES[int(d["medaille"])]).to_lower(), String(d["titre"]), int(d["pieces"])], 19, Partie.DefisPerso.COULEURS[int(d["medaille"])])
+		ligne_perso.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_ombrer(ligne_perso.get_meta("etiquette"), 1)
+		colonne.add_child(ligne_perso)
 	if gain_xp > 0:
 		# 🏆 Les points du match, et où on en est dans la division
 		_ligne_resultat(colonne, "+%d points  ·  Ligue %s  (%s)" % [gain_xp, Partie.nom_ligue(), Partie.texte_points()], 19, Color("9fd0ff"))
@@ -846,6 +857,10 @@ func _survie_elimination(perdant: Personnage) -> void:
 	var palier_avant: int = Partie.palier()
 	survie_bilan = Partie.survie_resultat()
 	gain_pieces = int(survie_bilan["pieces"])
+	# 🎖️ Les KO et les dégâts de la Survie comptent pour les défis du combattant (pas de victoire ici)
+	defis_perso_reussis = Partie.verifier_defis_perso(persos[0].id_personnage, false, persos[0].ko_donnes, persos[0].ko_recus, persos[0].degats_infliges, true)
+	for d in defis_perso_reussis:
+		gain_pieces += int(d["pieces"])
 	gain_xp = int(survie_bilan["xp"])
 	nouveau_palier = int(survie_bilan["niveau"])
 	pieces_ligue = Partie.Ligues.pieces_promotion(palier_avant, Partie.palier())

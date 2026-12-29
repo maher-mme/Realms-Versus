@@ -143,6 +143,7 @@ var classement: Node = null ## 🏆 classement de la semaine (en_ligne/classemen
 const SCRIPT_SAUVEGARDE := preload("res://scripts/coeur/sauvegarde_en_ligne.gd")
 const SCRIPT_CLASSEMENT := preload("res://en_ligne/classement.gd")
 const Ligues := preload("res://scripts/coeur/ligues.gd")
+const DefisPerso := preload("res://scripts/coeur/defis_perso.gd") ## 🎖️ défis par combattant (données et règles)
 var commandes_tactiles: CanvasLayer = null ## 📱 voir scripts/coeur/commandes_tactiles.gd
 const SCRIPT_TACTILE := preload("res://scripts/coeur/commandes_tactiles.gd")
 const SCRIPT_MISE_A_JOUR := preload("res://scripts/coeur/mise_a_jour.gd")
@@ -426,6 +427,8 @@ func _prendre_reglages(reglages: ConfigFile) -> void:
 	matchs_du_jour = int(reglages.get_value("defis", "matchs", 0))
 	var json_defis: Variant = JSON.parse_string(String(reglages.get_value("defis", "json", "[]")))
 	defis = json_defis if json_defis is Array else []
+	var json_defis_perso: Variant = JSON.parse_string(String(reglages.get_value("defis", "perso", "{}")))
+	defis_perso = json_defis_perso if json_defis_perso is Dictionary else {}
 	adresse_en_ligne = String(reglages.get_value("reseau", "adresse", ""))
 	pseudo = String(reglages.get_value("reseau", "pseudo", "")).substr(0, 12)
 	pseudo_reserve = bool(reglages.get_value("reseau", "pseudo_reserve", false))
@@ -632,6 +635,7 @@ func _sauver_reglages() -> void:
 	reglages.set_value("defis", "date", defis_date)
 	reglages.set_value("defis", "matchs", matchs_du_jour)
 	reglages.set_value("defis", "json", JSON.stringify(defis))
+	reglages.set_value("defis", "perso", JSON.stringify(defis_perso))
 	reglages.set_value("reseau", "adresse", adresse_en_ligne)
 	reglages.set_value("reseau", "pseudo", pseudo)
 	reglages.set_value("reseau", "pseudo_reserve", pseudo_reserve)
@@ -1153,6 +1157,30 @@ func verifier_defi_semaine(id_perso: String, victoire: bool, ko_donnes: int, ko_
 		return {"reussi": true, "texte": String(d["texte"]), "niveau": n}
 	_sauver_reglages()
 	return {"reussi": false}
+
+
+# 🎖️ --- Défis par combattant ---------------------------------------------------------------
+# Trois défis par combattant (bronze, argent, or), listés dans scripts/coeur/defis_perso.gd. Ils
+# ne se renouvellent pas : une fois faits, ils le restent, et les trois donnent le badge doré de
+# la tuile du combattant. Rien à voir avec les défis du jour ni avec celui de la semaine.
+
+var defis_perso := {} ## 🎖️ id du combattant → {"p": [progrès ×3], "f": [fait ×3]}
+
+
+## 🎖️ À la fin d'un vrai match (ou d'une Survie : seuls les KO et les dégâts comptent alors) :
+## fait avancer les défis de ce combattant, donne les pièces de ceux qui viennent d'être réussis
+## et les renvoie pour l'écran de résultats ([{titre, texte, pieces, medaille}, …])
+func verifier_defis_perso(id_perso: String, victoire: bool, ko_donnes: int, ko_recus: int, degats: float, survie := false) -> Array[Dictionary]:
+	var reussis := DefisPerso.verifier(defis_perso, id_perso, victoire, ko_donnes, ko_recus, degats, bot_expert_present(), survie)
+	for d in reussis:
+		pieces += int(d["pieces"])
+	_sauver_reglages()
+	return reussis
+
+
+## 🏅 Les trois défis de ce combattant sont faits (badge doré sur sa tuile)
+func defis_perso_complets(id: String) -> bool:
+	return DefisPerso.complet(defis_perso, id)
 
 
 # 🕹️ --- Mode Arcade -------------------------------------------------------------------------
