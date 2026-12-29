@@ -4,7 +4,7 @@
 [ext_resource type="SpriteFrames" path="res://personnages/nitro/nitro.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="Corps"]
-size = Vector2(73, 138)
+size = Vector2(73, 143)
 
 [node name="Nitro" type="CharacterBody2D" groups=["joueurs"]]
 collision_mask = 3
@@ -97,5 +97,5 @@ centered = false
 offset = Vector2(-138, -337)
 
 [node name="Forme" type="CollisionShape2D" parent="."]
-position = Vector2(0, -69)
+position = Vector2(0, -71)
 shape = SubResource("Corps")

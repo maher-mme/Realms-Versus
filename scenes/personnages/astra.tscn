@@ -4,7 +4,7 @@
 [ext_resource type="SpriteFrames" path="res://personnages/astra/astra.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="Corps"]
-size = Vector2(58, 138)
+size = Vector2(61, 138)
 
 [node name="Astra" type="CharacterBody2D" groups=["joueurs"]]
 collision_mask = 3
@@ -51,7 +51,7 @@ scale = Vector2(1.35, 1.35)
 sprite_frames = ExtResource("2_frames")
 animation = &"repos"
 centered = false
-offset = Vector2(-94, -133)
+offset = Vector2(-93, -133)
 
 [node name="Forme" type="CollisionShape2D" parent="."]
 position = Vector2(0, -69)

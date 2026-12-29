@@ -2,13 +2,13 @@
 	"animations": {
 		"attaque": {
 			"boucle": false,
-			"cellule_hauteur": 95,
+			"cellule_hauteur": 96,
 			"cellule_largeur": 83,
 			"fichier": "res://personnages/astra/frames/attaque.png",
 			"fps": 14,
 			"frames": [
 				{
-					"ancre_x": 44,
+					"ancre_x": 43,
 					"ancre_y": 88,
 					"hauteur": 88,
 					"largeur": 73,
@@ -16,7 +16,7 @@
 					"planche_y": 540
 				},
 				{
-					"ancre_x": 45,
+					"ancre_x": 44,
 					"ancre_y": 87,
 					"hauteur": 87,
 					"largeur": 77,
@@ -24,7 +24,7 @@
 					"planche_y": 542
 				},
 				{
-					"ancre_x": 45,
+					"ancre_x": 44,
 					"ancre_y": 85,
 					"hauteur": 85,
 					"largeur": 79,
@@ -32,15 +32,15 @@
 					"planche_y": 545
 				},
 				{
-					"ancre_x": 42,
-					"ancre_y": 86,
-					"hauteur": 86,
+					"ancre_x": 40,
+					"ancre_y": 88,
+					"hauteur": 88,
 					"largeur": 69,
 					"planche_x": 408,
-					"planche_y": 544
+					"planche_y": 542
 				},
 				{
-					"ancre_x": 37,
+					"ancre_x": 36,
 					"ancre_y": 90,
 					"hauteur": 90,
 					"largeur": 66,
@@ -48,12 +48,12 @@
 					"planche_y": 545
 				},
 				{
-					"ancre_x": 35,
-					"ancre_y": 91,
-					"hauteur": 91,
+					"ancre_x": 34,
+					"ancre_y": 92,
+					"hauteur": 92,
 					"largeur": 66,
 					"planche_x": 649,
-					"planche_y": 544
+					"planche_y": 543
 				}
 			],
 			"planche": "planche.png"
@@ -66,7 +66,7 @@
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 62,
+					"ancre_x": 61,
 					"ancre_y": 66,
 					"hauteur": 66,
 					"largeur": 102,
@@ -74,7 +74,7 @@
 					"planche_y": 844
 				},
 				{
-					"ancre_x": 54,
+					"ancre_x": 52,
 					"ancre_y": 67,
 					"hauteur": 67,
 					"largeur": 105,
@@ -82,7 +82,7 @@
 					"planche_y": 843
 				},
 				{
-					"ancre_x": 74,
+					"ancre_x": 73,
 					"ancre_y": 61,
 					"hauteur": 61,
 					"largeur": 134,
@@ -100,23 +100,23 @@
 			"fps": 12,
 			"frames": [
 				{
-					"ancre_x": 39,
-					"ancre_y": 101,
+					"ancre_x": 37,
+					"ancre_y": 98,
 					"hauteur": 101,
 					"largeur": 66,
 					"planche_x": 35,
 					"planche_y": 644
 				},
 				{
-					"ancre_x": 32,
-					"ancre_y": 95,
-					"hauteur": 97,
+					"ancre_x": 31,
+					"ancre_y": 96,
+					"hauteur": 98,
 					"largeur": 64,
 					"planche_x": 169,
-					"planche_y": 646
+					"planche_y": 645
 				},
 				{
-					"ancre_x": 30,
+					"ancre_x": 29,
 					"ancre_y": 93,
 					"hauteur": 95,
 					"largeur": 65,
@@ -124,20 +124,20 @@
 					"planche_y": 645
 				},
 				{
-					"ancre_x": 29,
-					"ancre_y": 89,
-					"hauteur": 92,
+					"ancre_x": 28,
+					"ancre_y": 90,
+					"hauteur": 93,
 					"largeur": 68,
 					"planche_x": 425,
-					"planche_y": 646
+					"planche_y": 645
 				},
 				{
-					"ancre_x": 33,
-					"ancre_y": 90,
-					"hauteur": 90,
+					"ancre_x": 32,
+					"ancre_y": 92,
+					"hauteur": 92,
 					"largeur": 63,
 					"planche_x": 546,
-					"planche_y": 651
+					"planche_y": 649
 				}
 			],
 			"planche": "planche.png"
@@ -150,7 +150,7 @@
 			"fps": 12,
 			"frames": [
 				{
-					"ancre_x": 28,
+					"ancre_x": 27,
 					"ancre_y": 87,
 					"hauteur": 94,
 					"largeur": 58,
@@ -158,7 +158,7 @@
 					"planche_y": 434
 				},
 				{
-					"ancre_x": 28,
+					"ancre_x": 27,
 					"ancre_y": 87,
 					"hauteur": 91,
 					"largeur": 60,
@@ -169,12 +169,12 @@
 					"ancre_x": 26,
 					"ancre_y": 97,
 					"hauteur": 103,
-					"largeur": 55,
+					"largeur": 54,
 					"planche_x": 518,
 					"planche_y": 425
 				},
 				{
-					"ancre_x": 30,
+					"ancre_x": 29,
 					"ancre_y": 95,
 					"hauteur": 101,
 					"largeur": 59,
@@ -186,160 +186,160 @@
 		},
 		"atterrissage": {
 			"boucle": false,
-			"cellule_hauteur": 65,
+			"cellule_hauteur": 66,
 			"cellule_largeur": 87,
 			"fichier": "res://personnages/astra/frames/atterrissage.png",
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 47,
-					"ancre_y": 61,
-					"hauteur": 61,
+					"ancre_x": 46,
+					"ancre_y": 62,
+					"hauteur": 62,
 					"largeur": 83,
 					"planche_x": 740,
-					"planche_y": 182
+					"planche_y": 181
 				}
 			],
 			"planche": "planche.png"
 		},
 		"bord": {
 			"boucle": false,
-			"cellule_hauteur": 112,
+			"cellule_hauteur": 113,
 			"cellule_largeur": 66,
 			"fichier": "res://personnages/astra/frames/bord.png",
 			"fps": 6,
 			"frames": [
 				{
-					"ancre_x": 27,
+					"ancre_x": 26,
 					"ancre_y": 96,
 					"hauteur": 104,
-					"largeur": 57,
+					"largeur": 58,
 					"planche_x": 317,
 					"planche_y": 258
 				},
 				{
 					"ancre_x": 32,
-					"ancre_y": 96,
-					"hauteur": 108,
+					"ancre_y": 97,
+					"hauteur": 109,
 					"largeur": 62,
 					"planche_x": 435,
-					"planche_y": 261
-				},
-				{
-					"ancre_x": 31,
-					"ancre_y": 92,
-					"hauteur": 99,
-					"largeur": 60,
-					"planche_x": 552,
-					"planche_y": 264
+					"planche_y": 260
 				},
 				{
 					"ancre_x": 30,
-					"ancre_y": 82,
-					"hauteur": 88,
-					"largeur": 55,
-					"planche_x": 670,
-					"planche_y": 293
+					"ancre_y": 93,
+					"hauteur": 100,
+					"largeur": 60,
+					"planche_x": 552,
+					"planche_y": 263
 				},
 				{
-					"ancre_x": 28,
-					"ancre_y": 67,
-					"hauteur": 67,
+					"ancre_x": 29,
+					"ancre_y": 83,
+					"hauteur": 89,
 					"largeur": 55,
+					"planche_x": 670,
+					"planche_y": 292
+				},
+				{
+					"ancre_x": 26,
+					"ancre_y": 68,
+					"hauteur": 68,
+					"largeur": 54,
 					"planche_x": 794,
-					"planche_y": 318
+					"planche_y": 317
 				}
 			],
 			"planche": "planche.png"
 		},
 		"chute": {
 			"boucle": false,
-			"cellule_hauteur": 86,
-			"cellule_largeur": 89,
+			"cellule_hauteur": 88,
+			"cellule_largeur": 90,
 			"fichier": "res://personnages/astra/frames/chute.png",
 			"fps": 8,
 			"frames": [
 				{
 					"ancre_x": 51,
-					"ancre_y": 74,
-					"hauteur": 76,
-					"largeur": 85,
+					"ancre_y": 77,
+					"hauteur": 79,
+					"largeur": 86,
 					"planche_x": 398,
-					"planche_y": 151
+					"planche_y": 148
 				},
 				{
-					"ancre_x": 51,
-					"ancre_y": 77,
-					"hauteur": 82,
-					"largeur": 83,
+					"ancre_x": 50,
+					"ancre_y": 79,
+					"hauteur": 84,
+					"largeur": 84,
 					"planche_x": 511,
-					"planche_y": 157
+					"planche_y": 155
 				},
 				{
 					"ancre_x": 38,
-					"ancre_y": 79,
-					"hauteur": 79,
+					"ancre_y": 80,
+					"hauteur": 80,
 					"largeur": 75,
 					"planche_x": 629,
-					"planche_y": 154
+					"planche_y": 153
 				}
 			],
 			"planche": "planche.png"
 		},
 		"course": {
 			"boucle": true,
-			"cellule_hauteur": 106,
+			"cellule_hauteur": 109,
 			"cellule_largeur": 87,
 			"fichier": "res://personnages/astra/frames/course.png",
 			"fps": 6,
 			"frames": [
 				{
-					"ancre_x": 47,
-					"ancre_y": 96,
-					"hauteur": 102,
+					"ancre_x": 46,
+					"ancre_y": 98,
+					"hauteur": 105,
 					"largeur": 83,
 					"planche_x": 390,
-					"planche_y": 14
-				},
-				{
-					"ancre_x": 45,
-					"ancre_y": 95,
-					"hauteur": 99,
-					"largeur": 77,
-					"planche_x": 497,
-					"planche_y": 13
-				},
-				{
-					"ancre_x": 40,
-					"ancre_y": 95,
-					"hauteur": 102,
-					"largeur": 72,
-					"planche_x": 587,
-					"planche_y": 14
-				},
-				{
-					"ancre_x": 35,
-					"ancre_y": 94,
-					"hauteur": 99,
-					"largeur": 67,
-					"planche_x": 670,
-					"planche_y": 14
+					"planche_y": 11
 				},
 				{
 					"ancre_x": 44,
-					"ancre_y": 90,
-					"hauteur": 96,
+					"ancre_y": 97,
+					"hauteur": 101,
 					"largeur": 77,
-					"planche_x": 754,
-					"planche_y": 18
+					"planche_x": 497,
+					"planche_y": 11
+				},
+				{
+					"ancre_x": 39,
+					"ancre_y": 98,
+					"hauteur": 105,
+					"largeur": 73,
+					"planche_x": 587,
+					"planche_y": 11
 				},
 				{
 					"ancre_x": 34,
-					"ancre_y": 85,
-					"hauteur": 93,
-					"largeur": 73,
+					"ancre_y": 95,
+					"hauteur": 100,
+					"largeur": 66,
+					"planche_x": 670,
+					"planche_y": 13
+				},
+				{
+					"ancre_x": 43,
+					"ancre_y": 92,
+					"hauteur": 98,
+					"largeur": 77,
+					"planche_x": 754,
+					"planche_y": 16
+				},
+				{
+					"ancre_x": 34,
+					"ancre_y": 86,
+					"hauteur": 94,
+					"largeur": 72,
 					"planche_x": 847,
-					"planche_y": 25
+					"planche_y": 24
 				}
 			],
 			"planche": "planche.png"
@@ -352,7 +352,7 @@
 			"fps": 5,
 			"frames": [
 				{
-					"ancre_x": 43,
+					"ancre_x": 42,
 					"ancre_y": 78,
 					"hauteur": 78,
 					"largeur": 79,
@@ -360,12 +360,12 @@
 					"planche_y": 392
 				},
 				{
-					"ancre_x": 34,
-					"ancre_y": 76,
-					"hauteur": 76,
-					"largeur": 59,
+					"ancre_x": 33,
+					"ancre_y": 77,
+					"hauteur": 77,
+					"largeur": 60,
 					"planche_x": 155,
-					"planche_y": 394
+					"planche_y": 393
 				}
 			],
 			"planche": "planche.png"
@@ -399,49 +399,49 @@
 		"repos": {
 			"boucle": true,
 			"cellule_hauteur": 112,
-			"cellule_largeur": 56,
+			"cellule_largeur": 58,
 			"fichier": "res://personnages/astra/frames/repos.png",
 			"fps": 4,
 			"frames": [
 				{
-					"ancre_x": 22,
+					"ancre_x": 24,
 					"ancre_y": 108,
 					"hauteur": 108,
-					"largeur": 51,
-					"planche_x": 35,
+					"largeur": 54,
+					"planche_x": 32,
 					"planche_y": 10
 				},
 				{
-					"ancre_x": 22,
+					"ancre_x": 23,
+					"ancre_y": 106,
+					"hauteur": 108,
+					"largeur": 53,
+					"planche_x": 117,
+					"planche_y": 10
+				},
+				{
+					"ancre_x": 23,
 					"ancre_y": 107,
-					"hauteur": 107,
-					"largeur": 52,
-					"planche_x": 118,
-					"planche_y": 11
+					"hauteur": 108,
+					"largeur": 53,
+					"planche_x": 196,
+					"planche_y": 10
 				},
 				{
-					"ancre_x": 22,
-					"ancre_y": 105,
-					"hauteur": 106,
-					"largeur": 51,
-					"planche_x": 198,
-					"planche_y": 12
-				},
-				{
-					"ancre_x": 22,
-					"ancre_y": 105,
-					"hauteur": 106,
-					"largeur": 51,
-					"planche_x": 277,
-					"planche_y": 12
+					"ancre_x": 23,
+					"ancre_y": 106,
+					"hauteur": 108,
+					"largeur": 53,
+					"planche_x": 275,
+					"planche_y": 10
 				}
 			],
 			"planche": "planche.png"
 		},
 		"saut": {
 			"boucle": false,
-			"cellule_hauteur": 95,
-			"cellule_largeur": 84,
+			"cellule_hauteur": 96,
+			"cellule_largeur": 85,
 			"fichier": "res://personnages/astra/frames/saut.png",
 			"fps": 10,
 			"frames": [
@@ -449,33 +449,33 @@
 					"ancre_x": 43,
 					"ancre_y": 88,
 					"hauteur": 91,
-					"largeur": 80,
+					"largeur": 81,
 					"planche_x": 19,
 					"planche_y": 141
 				},
 				{
 					"ancre_x": 41,
-					"ancre_y": 85,
-					"hauteur": 91,
+					"ancre_y": 86,
+					"hauteur": 92,
 					"largeur": 77,
 					"planche_x": 113,
-					"planche_y": 144
+					"planche_y": 143
 				},
 				{
 					"ancre_x": 45,
-					"ancre_y": 82,
-					"hauteur": 86,
+					"ancre_y": 83,
+					"hauteur": 87,
 					"largeur": 80,
 					"planche_x": 202,
-					"planche_y": 151
+					"planche_y": 150
 				},
 				{
-					"ancre_x": 41,
-					"ancre_y": 81,
-					"hauteur": 85,
+					"ancre_x": 40,
+					"ancre_y": 82,
+					"hauteur": 86,
 					"largeur": 73,
 					"planche_x": 300,
-					"planche_y": 147
+					"planche_y": 146
 				}
 			],
 			"planche": "planche.png"
@@ -488,7 +488,7 @@
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 48,
+					"ancre_x": 47,
 					"ancre_y": 76,
 					"hauteur": 76,
 					"largeur": 94,
@@ -496,7 +496,7 @@
 					"planche_y": 1007
 				},
 				{
-					"ancre_x": 42,
+					"ancre_x": 40,
 					"ancre_y": 71,
 					"hauteur": 71,
 					"largeur": 89,
@@ -504,33 +504,33 @@
 					"planche_y": 1012
 				},
 				{
-					"ancre_x": 54,
-					"ancre_y": 67,
-					"hauteur": 67,
+					"ancre_x": 52,
+					"ancre_y": 69,
+					"hauteur": 69,
 					"largeur": 118,
 					"planche_x": 261,
-					"planche_y": 1016
+					"planche_y": 1014
 				},
 				{
-					"ancre_x": 59,
-					"ancre_y": 66,
-					"hauteur": 66,
+					"ancre_x": 58,
+					"ancre_y": 68,
+					"hauteur": 68,
 					"largeur": 102,
 					"planche_x": 416,
-					"planche_y": 1018
+					"planche_y": 1016
 				}
 			],
 			"planche": "planche.png"
 		},
 		"special_cote": {
 			"boucle": false,
-			"cellule_hauteur": 67,
+			"cellule_hauteur": 69,
 			"cellule_largeur": 106,
 			"fichier": "res://personnages/astra/frames/special_cote.png",
 			"fps": 14,
 			"frames": [
 				{
-					"ancre_x": 59,
+					"ancre_x": 58,
 					"ancre_y": 63,
 					"hauteur": 63,
 					"largeur": 86,
@@ -539,30 +539,30 @@
 				},
 				{
 					"ancre_x": 69,
-					"ancre_y": 62,
-					"hauteur": 62,
+					"ancre_y": 63,
+					"hauteur": 63,
 					"largeur": 96,
 					"planche_x": 144,
-					"planche_y": 1095
+					"planche_y": 1094
 				},
 				{
 					"ancre_x": 59,
-					"ancre_y": 59,
-					"hauteur": 59,
+					"ancre_y": 60,
+					"hauteur": 60,
 					"largeur": 86,
 					"planche_x": 277,
-					"planche_y": 1099
+					"planche_y": 1098
 				},
 				{
-					"ancre_x": 59,
-					"ancre_y": 62,
-					"hauteur": 62,
+					"ancre_x": 58,
+					"ancre_y": 64,
+					"hauteur": 64,
 					"largeur": 86,
 					"planche_x": 401,
-					"planche_y": 1096
+					"planche_y": 1094
 				},
 				{
-					"ancre_x": 74,
+					"ancre_x": 73,
 					"ancre_y": 60,
 					"hauteur": 60,
 					"largeur": 102,
@@ -573,25 +573,25 @@
 					"ancre_x": 68,
 					"ancre_y": 55,
 					"hauteur": 55,
-					"largeur": 98,
+					"largeur": 97,
 					"planche_x": 649,
 					"planche_y": 1103
 				},
 				{
-					"ancre_x": 57,
-					"ancre_y": 59,
-					"hauteur": 59,
-					"largeur": 87,
+					"ancre_x": 58,
+					"ancre_y": 64,
+					"hauteur": 64,
+					"largeur": 88,
 					"planche_x": 784,
-					"planche_y": 1098
+					"planche_y": 1093
 				},
 				{
 					"ancre_x": 59,
-					"ancre_y": 63,
-					"hauteur": 63,
+					"ancre_y": 65,
+					"hauteur": 65,
 					"largeur": 88,
 					"planche_x": 911,
-					"planche_y": 1096
+					"planche_y": 1094
 				}
 			],
 			"planche": "planche.png"
@@ -604,8 +604,8 @@
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 48,
-					"ancre_y": 75,
+					"ancre_x": 47,
+					"ancre_y": 74,
 					"hauteur": 80,
 					"largeur": 97,
 					"planche_x": 25,
@@ -620,7 +620,7 @@
 					"planche_y": 1166
 				},
 				{
-					"ancre_x": 48,
+					"ancre_x": 47,
 					"ancre_y": 73,
 					"hauteur": 80,
 					"largeur": 98,
@@ -632,21 +632,21 @@
 		},
 		"special_neutre": {
 			"boucle": false,
-			"cellule_hauteur": 72,
+			"cellule_hauteur": 73,
 			"cellule_largeur": 163,
 			"fichier": "res://personnages/astra/frames/special_neutre.png",
 			"fps": 12,
 			"frames": [
 				{
-					"ancre_x": 67,
-					"ancre_y": 65,
-					"hauteur": 65,
+					"ancre_x": 66,
+					"ancre_y": 67,
+					"hauteur": 67,
 					"largeur": 112,
 					"planche_x": 29,
-					"planche_y": 923
+					"planche_y": 921
 				},
 				{
-					"ancre_x": 57,
+					"ancre_x": 56,
 					"ancre_y": 68,
 					"hauteur": 68,
 					"largeur": 87,
@@ -655,19 +655,19 @@
 				},
 				{
 					"ancre_x": 73,
-					"ancre_y": 66,
-					"hauteur": 66,
-					"largeur": 97,
+					"ancre_y": 69,
+					"hauteur": 69,
+					"largeur": 98,
 					"planche_x": 382,
-					"planche_y": 924
+					"planche_y": 921
 				},
 				{
-					"ancre_x": 94,
-					"ancre_y": 65,
-					"hauteur": 65,
+					"ancre_x": 93,
+					"ancre_y": 66,
+					"hauteur": 66,
 					"largeur": 159,
 					"planche_x": 527,
-					"planche_y": 922
+					"planche_y": 921
 				}
 			],
 			"planche": "planche.png"
@@ -680,7 +680,7 @@
 			"fps": 5,
 			"frames": [
 				{
-					"ancre_x": 57,
+					"ancre_x": 56,
 					"ancre_y": 94,
 					"hauteur": 94,
 					"largeur": 116,
@@ -688,7 +688,7 @@
 					"planche_y": 1253
 				},
 				{
-					"ancre_x": 59,
+					"ancre_x": 58,
 					"ancre_y": 98,
 					"hauteur": 98,
 					"largeur": 119,
@@ -696,7 +696,7 @@
 					"planche_y": 1249
 				},
 				{
-					"ancre_x": 57,
+					"ancre_x": 56,
 					"ancre_y": 96,
 					"hauteur": 96,
 					"largeur": 123,
@@ -704,7 +704,7 @@
 					"planche_y": 1251
 				},
 				{
-					"ancre_x": 67,
+					"ancre_x": 66,
 					"ancre_y": 104,
 					"hauteur": 114,
 					"largeur": 574,
@@ -722,35 +722,35 @@
 			"fps": 6,
 			"frames": [
 				{
-					"ancre_x": 29,
-					"ancre_y": 133,
+					"ancre_x": 28,
+					"ancre_y": 127,
 					"hauteur": 133,
 					"largeur": 66,
 					"planche_x": 39,
 					"planche_y": 1372
 				},
 				{
-					"ancre_x": 29,
-					"ancre_y": 131,
-					"hauteur": 131,
+					"ancre_x": 28,
+					"ancre_y": 127,
+					"hauteur": 133,
 					"largeur": 66,
 					"planche_x": 172,
-					"planche_y": 1374
+					"planche_y": 1372
 				},
 				{
-					"ancre_x": 38,
-					"ancre_y": 125,
-					"hauteur": 131,
+					"ancre_x": 37,
+					"ancre_y": 133,
+					"hauteur": 133,
 					"largeur": 73,
 					"planche_x": 297,
-					"planche_y": 1374
+					"planche_y": 1372
 				}
 			],
 			"planche": "planche.png"
 		}
 	},
 	"canevas": {
-		"ancre_x": 94,
+		"ancre_x": 93,
 		"ancre_y": 133,
 		"hauteur": 145,
 		"largeur": 601

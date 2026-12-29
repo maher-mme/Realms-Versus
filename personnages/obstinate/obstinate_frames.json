@@ -103,7 +103,7 @@
 					"ancre_x": 27,
 					"ancre_y": 66,
 					"hauteur": 66,
-					"largeur": 73,
+					"largeur": 72,
 					"planche_x": 80,
 					"planche_y": 898
 				},
@@ -129,7 +129,7 @@
 		"attaque_haut": {
 			"boucle": false,
 			"cellule_hauteur": 105,
-			"cellule_largeur": 93,
+			"cellule_largeur": 92,
 			"fichier": "res://personnages/obstinate/frames/attaque_haut.png",
 			"fps": 12,
 			"frames": [
@@ -145,7 +145,7 @@
 					"ancre_x": 34,
 					"ancre_y": 93,
 					"hauteur": 100,
-					"largeur": 89,
+					"largeur": 88,
 					"planche_x": 211,
 					"planche_y": 660
 				},
@@ -169,7 +169,7 @@
 					"ancre_x": 31,
 					"ancre_y": 99,
 					"hauteur": 101,
-					"largeur": 68,
+					"largeur": 67,
 					"planche_x": 598,
 					"planche_y": 660
 				},
@@ -187,7 +187,7 @@
 		"atterrissage": {
 			"boucle": false,
 			"cellule_hauteur": 99,
-			"cellule_largeur": 63,
+			"cellule_largeur": 61,
 			"fichier": "res://personnages/obstinate/frames/atterrissage.png",
 			"fps": 10,
 			"frames": [
@@ -195,7 +195,7 @@
 					"ancre_x": 21,
 					"ancre_y": 93,
 					"hauteur": 95,
-					"largeur": 59,
+					"largeur": 57,
 					"planche_x": 191,
 					"planche_y": 403
 				}
@@ -205,7 +205,7 @@
 		"bord": {
 			"boucle": false,
 			"cellule_hauteur": 123,
-			"cellule_largeur": 55,
+			"cellule_largeur": 53,
 			"fichier": "res://personnages/obstinate/frames/bord.png",
 			"fps": 6,
 			"frames": [
@@ -213,7 +213,7 @@
 					"ancre_x": 25,
 					"ancre_y": 104,
 					"hauteur": 119,
-					"largeur": 51,
+					"largeur": 49,
 					"planche_x": 432,
 					"planche_y": 403
 				},
@@ -221,7 +221,7 @@
 					"ancre_x": 25,
 					"ancre_y": 85,
 					"hauteur": 91,
-					"largeur": 46,
+					"largeur": 41,
 					"planche_x": 540,
 					"planche_y": 431
 				},
@@ -229,7 +229,7 @@
 					"ancre_x": 28,
 					"ancre_y": 106,
 					"hauteur": 117,
-					"largeur": 47,
+					"largeur": 45,
 					"planche_x": 641,
 					"planche_y": 405
 				},
@@ -237,7 +237,7 @@
 					"ancre_x": 20,
 					"ancre_y": 85,
 					"hauteur": 102,
-					"largeur": 45,
+					"largeur": 43,
 					"planche_x": 751,
 					"planche_y": 402
 				},
@@ -263,7 +263,7 @@
 					"ancre_x": 25,
 					"ancre_y": 98,
 					"hauteur": 108,
-					"largeur": 73,
+					"largeur": 71,
 					"planche_x": 540,
 					"planche_y": 255
 				},
@@ -271,7 +271,7 @@
 					"ancre_x": 25,
 					"ancre_y": 92,
 					"hauteur": 101,
-					"largeur": 73,
+					"largeur": 72,
 					"planche_x": 657,
 					"planche_y": 262
 				},
@@ -289,7 +289,7 @@
 		"course": {
 			"boucle": true,
 			"cellule_hauteur": 106,
-			"cellule_largeur": 87,
+			"cellule_largeur": 85,
 			"fichier": "res://personnages/obstinate/frames/course.png",
 			"fps": 8,
 			"frames": [
@@ -297,7 +297,7 @@
 					"ancre_x": 37,
 					"ancre_y": 87,
 					"hauteur": 97,
-					"largeur": 72,
+					"largeur": 70,
 					"planche_x": 80,
 					"planche_y": 129
 				},
@@ -305,7 +305,7 @@
 					"ancre_x": 27,
 					"ancre_y": 92,
 					"hauteur": 102,
-					"largeur": 72,
+					"largeur": 71,
 					"planche_x": 183,
 					"planche_y": 129
 				},
@@ -313,7 +313,7 @@
 					"ancre_x": 31,
 					"ancre_y": 91,
 					"hauteur": 99,
-					"largeur": 83,
+					"largeur": 81,
 					"planche_x": 281,
 					"planche_y": 129
 				},
@@ -321,7 +321,7 @@
 					"ancre_x": 28,
 					"ancre_y": 91,
 					"hauteur": 98,
-					"largeur": 80,
+					"largeur": 79,
 					"planche_x": 383,
 					"planche_y": 129
 				},
@@ -329,7 +329,7 @@
 					"ancre_x": 44,
 					"ancre_y": 96,
 					"hauteur": 102,
-					"largeur": 75,
+					"largeur": 74,
 					"planche_x": 486,
 					"planche_y": 129
 				},
@@ -337,7 +337,7 @@
 					"ancre_x": 39,
 					"ancre_y": 94,
 					"hauteur": 101,
-					"largeur": 69,
+					"largeur": 68,
 					"planche_x": 588,
 					"planche_y": 129
 				},
@@ -345,7 +345,7 @@
 					"ancre_x": 41,
 					"ancre_y": 87,
 					"hauteur": 93,
-					"largeur": 70,
+					"largeur": 67,
 					"planche_x": 687,
 					"planche_y": 129
 				},
@@ -431,7 +431,7 @@
 		"saut": {
 			"boucle": false,
 			"cellule_hauteur": 115,
-			"cellule_largeur": 84,
+			"cellule_largeur": 82,
 			"fichier": "res://personnages/obstinate/frames/saut.png",
 			"fps": 10,
 			"frames": [
@@ -439,7 +439,7 @@
 					"ancre_x": 25,
 					"ancre_y": 100,
 					"hauteur": 106,
-					"largeur": 66,
+					"largeur": 64,
 					"planche_x": 80,
 					"planche_y": 257
 				},
@@ -447,7 +447,7 @@
 					"ancre_x": 28,
 					"ancre_y": 91,
 					"hauteur": 111,
-					"largeur": 80,
+					"largeur": 78,
 					"planche_x": 186,
 					"planche_y": 252
 				},
@@ -455,7 +455,7 @@
 					"ancre_x": 31,
 					"ancre_y": 93,
 					"hauteur": 100,
-					"largeur": 70,
+					"largeur": 69,
 					"planche_x": 309,
 					"planche_y": 252
 				},
@@ -478,7 +478,7 @@
 			"fps": 10,
 			"frames": [
 				{
-					"ancre_x": 43,
+					"ancre_x": 42,
 					"ancre_y": 67,
 					"hauteur": 67,
 					"largeur": 91,
@@ -486,7 +486,7 @@
 					"planche_y": 1096
 				},
 				{
-					"ancre_x": 60,
+					"ancre_x": 59,
 					"ancre_y": 67,
 					"hauteur": 67,
 					"largeur": 121,
@@ -494,7 +494,7 @@
 					"planche_y": 1096
 				},
 				{
-					"ancre_x": 55,
+					"ancre_x": 54,
 					"ancre_y": 67,
 					"hauteur": 67,
 					"largeur": 114,
@@ -502,7 +502,7 @@
 					"planche_y": 1096
 				},
 				{
-					"ancre_x": 52,
+					"ancre_x": 51,
 					"ancre_y": 67,
 					"hauteur": 67,
 					"largeur": 121,
@@ -544,8 +544,8 @@
 					"planche_y": 1182
 				},
 				{
-					"ancre_x": 65,
-					"ancre_y": 57,
+					"ancre_x": 63,
+					"ancre_y": 72,
 					"hauteur": 72,
 					"largeur": 142,
 					"planche_x": 445,
@@ -654,7 +654,7 @@
 					"planche_y": 1344
 				},
 				{
-					"ancre_x": 57,
+					"ancre_x": 56,
 					"ancre_y": 97,
 					"hauteur": 99,
 					"largeur": 138,
