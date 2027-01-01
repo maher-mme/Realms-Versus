@@ -18,6 +18,14 @@ const DUREE_CARTE := 6.0 ## 📰 secondes avant que la carte passe à la nouveau
 const MAX_PANNEAU := 10 ## 📰 nouveautés affichées dans le panneau : les dix plus récentes
 
 const LISTE := [
+	{"version": "1.46", "titre": "Seul contre trois, une seule vie", "texte": "Nouveau mode Survie (Jouer, Jouer en local, Survie) : toi contre trois bots, une seule vie pour tout le monde. Un bot éliminé t'enlève 75 % de dégâts, et son remplaçant arrive trois secondes plus tard. Ton score, c'est le temps tenu : tes 5 meilleurs records sont gardés, et chaque bot éliminé rapporte 2 pièces (40 au plus).", "dessin": "survie"},
+	{"version": "1.46", "titre": "À l'abordage, par les nuages !", "texte": "Alizée, la pirate des nuages, est la 22e combattante (150 pièces) : un grappin qui attrape le bord de l'île de loin, un canon, une ancre, et un ultime où son navire-ballon traverse l'arène.", "dessin": "navire_ballon"},
+	{"version": "1.46", "titre": "Dix geysers, un seul marteau", "texte": "Tison, le forgeron de lave, est le 23e combattant (220 pièces) : un marteau qui cogne lourd, un geyser de lave qui jaillit du sol, et un ultime qui en fait surgir dix, géants, d'un bout à l'autre du terrain.", "dessin": "forge_lave"},
+	{"version": "1.46", "titre": "Bronze, argent, or : rafle tout", "texte": "Chaque combattant a maintenant ses trois défis, de plus en plus durs : une médaille de bronze (+5 pièces), d'argent (+10) et d'or (+15). Retrouve-les dans le panneau Défis du menu Jouer ; quand les trois sont faits, une médaille dorée brille sur la tuile du combattant.", "dessin": "medailles"},
+	{"version": "1.46", "titre": "« Jouer » fait le tri", "texte": "Le menu Jouer est rangé en trois entrées : Jouer en local, qui ouvre Combat libre, Arcade et Survie, puis Jouer en ligne, et Défis.", "dessin": "menu_jouer"},
+	{"version": "1.46", "titre": "Ça grimpe dans la jungle", "texte": "Nouveau terrain : la Jungle tropicale. Un sol sur plusieurs niveaux, avec une longue pente et un escalier de pierre, un grand arbre dont les branches portent trois planchers, des palmiers, et une cascade qui tombe du bord de l'île : gare au courant.", "dessin": "jungle"},
+	{"version": "1.46", "titre": "Des coups qui ont de l'élan", "texte": "Les coups sont plus fluides : la pose d'avant reste un instant en fantôme qui s'efface, le corps s'élance quand il frappe et s'écrase quand il est touché. Et un objet ramassé va vraiment dans la main du combattant, qu'il suit pendant la course, le saut et l'attaque.", "dessin": "elan"},
+	{"version": "1.46", "titre": "Six terrains se font beaux", "texte": "Terrain de base, Île rougeante, Île inondée, Désert, Neige et Arbre Monde ont des décors plus détaillés : arbres, buissons, lanternes, champignons lumineux, oiseaux, étoiles, montagnes. Leur forme jouable ne change pas.", "dessin": "decors"},
 	{"version": "1.45", "titre": "Attention à la marche", "texte": "Nouveau terrain 3D : les Ruines célestes. Trois îlots de marbre séparés par des vides, une colonne brisée au milieu, et deux dalles dorées qui montent et descendent. Les bots savent sauter les vides : ne compte pas sur eux pour tomber tout seuls.", "dessin": "ruines_celestes"},
 	{"version": "1.45", "titre": "Personne ? Un bot prend la place", "texte": "En partie publique, si aucun adversaire n'arrive en 5 minutes, une fenêtre te propose de jouer tout de suite contre un bot, qui porte un vrai pseudo de joueur. Tu préfères attendre ? Refuse : la fenêtre se ferme et la recherche continue.", "dessin": "bot_public"},
 	{"version": "1.44", "titre": "Ça brille, et ça cogne", "texte": "Nouveau terrain 3D : l'Île de cristal. Une île d'ardoise sous un crépuscule rose, des grappes de cristaux violets et turquoise qui brillent, un cristal géant qui flotte au-dessus, et trois plateformes en triangle.", "dessin": "ile_cristal"},
@@ -297,6 +305,443 @@ static func dessiner_illustration(c: CanvasItem, genre: String, r: Rect2) -> voi
 	var centre := r.get_center()
 	var u: float = minf(r.size.x, r.size.y) * 0.5 # 🎨 unité : la moitié du petit côté
 	match genre:
+		"survie":
+			# ❤️ Le mode Survie : toi, au milieu de l'île, ton unique cœur au-dessus de la tête, un bot de chaque côté, un troisième qui tombe dans le vide, et son remplaçant qui attend déjà en pointillé pendant que le chrono tourne
+			var police_sv := ThemeDB.fallback_font
+			var trait_sv: float = maxf(1.0, u * 0.035)
+			var corps_sv: int = maxi(9, int(u * 0.3))
+			var sol_sv := centre + Vector2(-0.1, 0.52) * u
+			# 🤖 un bot, posé sur « pied », penché de « angle », plus ou moins effacé
+			var robot_sv := func(pied: Vector2, angle: float, alpha: float) -> void:
+				c.draw_set_transform(pied, angle, Vector2.ONE)
+				var boite_sv := Rect2(Vector2(-0.2, -0.4) * u, Vector2(0.4, 0.4) * u)
+				c.draw_line(Vector2(0.0, -0.4) * u, Vector2(0.0, -0.5) * u, Color(ENCRE, alpha), maxf(1.0, u * 0.04))
+				c.draw_circle(Vector2(0.0, -0.52) * u, u * 0.05, Color(Color("e5484d"), alpha))
+				c.draw_rect(boite_sv, Color(Color("9aa3b5"), alpha))
+				c.draw_rect(boite_sv, Color(ENCRE, alpha), false, trait_sv)
+				c.draw_rect(Rect2(Vector2(-0.16, -0.32) * u, Vector2(0.32, 0.13) * u), Color(ENCRE, alpha))
+				for x_sv: float in [-0.11, 0.03]:
+					c.draw_rect(Rect2(Vector2(x_sv, -0.29) * u, Vector2(0.07, 0.07) * u), Color(Color("4fe0d8"), alpha))
+				c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# 🏝️ l'île : son dessous de terre en pointe, son herbe
+			c.draw_colored_polygon(PackedVector2Array([sol_sv + Vector2(-1.1, 0.04) * u, sol_sv + Vector2(1.1, 0.04) * u, sol_sv + Vector2(0.62, 0.3) * u, sol_sv + Vector2(-0.1, 0.38) * u, sol_sv + Vector2(-0.75, 0.26) * u]), Color("7a5236"))
+			c.draw_rect(Rect2(sol_sv + Vector2(-1.16, 0.0) * u, Vector2(2.32, 0.1) * u), Color("5fb33f"))
+			c.draw_rect(Rect2(sol_sv + Vector2(-1.16, 0.0) * u, Vector2(2.32, 0.04) * u), Color("8fd45a"))
+			# 🤖 les deux bots qui t'encerclent
+			robot_sv.call(sol_sv + Vector2(-0.82, 0.0) * u, 0.0, 1.0)
+			robot_sv.call(sol_sv + Vector2(0.78, 0.0) * u, 0.0, 1.0)
+			# 🟦 toi, au milieu
+			var joueur_sv := Rect2(sol_sv + Vector2(-0.24, -0.48) * u, Vector2(0.48, 0.48) * u)
+			c.draw_rect(joueur_sv, Color("5b8cff"))
+			c.draw_rect(joueur_sv, ENCRE, false, trait_sv)
+			for x_sv: float in [0.12, 0.3]:
+				c.draw_rect(Rect2(joueur_sv.position + Vector2(x_sv, 0.1) * u, Vector2(0.07, 0.15) * u), Color.WHITE)
+			# ❤️ ton unique vie : un seul cœur, bien gros
+			var coeur_sv := sol_sv + Vector2(0.0, -0.84) * u
+			c.draw_circle(coeur_sv + Vector2(-0.085, 0.0) * u, u * 0.115, Color("e5484d"))
+			c.draw_circle(coeur_sv + Vector2(0.085, 0.0) * u, u * 0.115, Color("e5484d"))
+			c.draw_colored_polygon(PackedVector2Array([coeur_sv + Vector2(-0.19, 0.045) * u, coeur_sv + Vector2(0.19, 0.045) * u, coeur_sv + Vector2(0.0, 0.26) * u]), Color("e5484d"))
+			c.draw_circle(coeur_sv + Vector2(-0.1, -0.04) * u, u * 0.035, Color(1.0, 1.0, 1.0, 0.85))
+			# 💥 le bot éliminé, qui bascule dans le vide, ses traits de chute au-dessus de lui
+			var chute_sv := sol_sv + Vector2(1.36, 0.2) * u
+			for k in 3:
+				c.draw_line(chute_sv + Vector2(-0.3 + k * 0.14, -0.62) * u, chute_sv + Vector2(-0.24 + k * 0.14, -0.4 - k * 0.04) * u, Color(1.0, 1.0, 1.0, 0.6), maxf(1.0, u * 0.03))
+			robot_sv.call(chute_sv, 0.9, 1.0)
+			# ⏳ son remplaçant, déjà là-haut dans sa case en pointillé : « 3 s »
+			var case_sv := Rect2(sol_sv + Vector2(1.2, -1.34) * u, Vector2(0.5, 0.6) * u)
+			var coins_sv: Array[Vector2] = [case_sv.position, Vector2(case_sv.end.x, case_sv.position.y), case_sv.end, Vector2(case_sv.position.x, case_sv.end.y)]
+			for k in 4:
+				c.draw_dashed_line(coins_sv[k], coins_sv[(k + 1) % 4], Color(1.0, 1.0, 1.0, 0.55), maxf(1.0, u * 0.03), u * 0.08)
+			robot_sv.call(Vector2(case_sv.get_center().x, case_sv.end.y - u * 0.04), 0.0, 0.45)
+			c.draw_string(police_sv, case_sv.position + Vector2(-0.82, 0.42) * u, "3 s", HORIZONTAL_ALIGNMENT_RIGHT, u * 0.7, corps_sv, ACCENT)
+			# ⏱️ le chrono, en haut à gauche : le temps tenu, c'est le score
+			var chrono_sv := centre + Vector2(-1.46, -0.62) * u
+			c.draw_rect(Rect2(chrono_sv + Vector2(-0.04, -0.27) * u, Vector2(0.08, 0.08) * u), Color.WHITE)
+			c.draw_circle(chrono_sv, u * 0.19, Color.WHITE)
+			c.draw_circle(chrono_sv, u * 0.14, Color(0.09, 0.07, 0.18))
+			c.draw_line(chrono_sv, chrono_sv + Vector2(0.0, -0.1) * u, ACCENT, maxf(1.0, u * 0.035))
+			c.draw_line(chrono_sv, chrono_sv + Vector2(0.07, 0.03) * u, ACCENT, maxf(1.0, u * 0.035))
+			c.draw_string(police_sv, chrono_sv + Vector2(0.26, 0.11) * u, "1:27", HORIZONTAL_ALIGNMENT_LEFT, -1.0, corps_sv, Color("ffe9a8"))
+		"navire_ballon":
+			# 🏴‍☠️ Alizée, la pirate des nuages : son navire-ballon au-dessus d'une mer de nuages, le canon qui tonne à la poupe, l'ancre qui pend sous la coque, et le grappin lancé de la proue, accroché de loin au bord d'une île
+			var trait_nb: float = maxf(1.0, u * 0.03)
+			var bois_nb := Color("8a5a3a")
+			var creme_nb := Color("f4ead8")
+			var navire_nb := centre + Vector2(-0.3, 0.0) * u
+			# ☁️ la mer de nuages, tout en bas : une nappe arrondie et ses bosses
+			var nappe_nb := StyleBoxFlat.new()
+			nappe_nb.bg_color = Color("4a4580")
+			nappe_nb.corner_radius_bottom_left = 10
+			nappe_nb.corner_radius_bottom_right = 10
+			nappe_nb.draw(c.get_canvas_item(), Rect2(r.position.x, r.end.y - u * 0.2, r.size.x, u * 0.2))
+			var bosses_nb: int = int(r.size.x / (u * 0.42))
+			for k in bosses_nb:
+				c.draw_circle(Vector2(r.position.x + (k + 0.5) * r.size.x / bosses_nb, r.end.y - u * 0.2), u * (0.19 if k % 2 == 0 else 0.13), Color("4a4580"))
+			# 🏝️ le bord de l'île, à droite : la terre, l'herbe
+			var bord_nb := centre + Vector2(1.3, -0.4) * u
+			c.draw_colored_polygon(PackedVector2Array([bord_nb, bord_nb + Vector2(0.44, 0.0) * u, bord_nb + Vector2(0.44, 0.62) * u, bord_nb + Vector2(0.24, 0.42) * u, bord_nb + Vector2(0.08, 0.2) * u]), Color("7a5236"))
+			c.draw_rect(Rect2(bord_nb + Vector2(-0.03, -0.04) * u, Vector2(0.47, 0.1) * u), Color("5fb33f"))
+			# 🪢 le grappin : sa corde qui part de la proue, ses deux griffes plantées dans le bord
+			var corde_nb := PackedVector2Array()
+			for k in 9:
+				var t_nb: float = k / 8.0
+				corde_nb.append((navire_nb + Vector2(0.86, 0.2) * u).lerp(bord_nb + Vector2(-0.02, -0.06) * u, t_nb) + Vector2(0.0, sin(t_nb * PI) * 0.16) * u)
+			c.draw_polyline(corde_nb, Color("ffe9a8"), maxf(1.0, u * 0.035), true)
+			for a_nb: float in [-0.5, 0.75]:
+				c.draw_line(bord_nb + Vector2(-0.04, -0.07) * u, bord_nb + Vector2(-0.04, -0.07) * u + Vector2(cos(a_nb), sin(a_nb)) * u * 0.15, Color("c9d3e0"), maxf(1.5, u * 0.05))
+			# 🎈 le ballon : ses fuseaux crème et rouges, son contour
+			var ballon_nb := navire_nb + Vector2(0.0, -0.5) * u
+			var ovale_nb := func(demi: float) -> PackedVector2Array:
+				var points_nb := PackedVector2Array()
+				for k in 24:
+					points_nb.append(ballon_nb + Vector2(cos(k * TAU / 24.0) * demi, sin(k * TAU / 24.0) * 0.38) * u)
+				return points_nb
+			var tour_nb: PackedVector2Array = ovale_nb.call(0.64)
+			c.draw_colored_polygon(tour_nb, creme_nb)
+			c.draw_colored_polygon(ovale_nb.call(0.43), Color("e5484d"))
+			c.draw_colored_polygon(ovale_nb.call(0.17), creme_nb)
+			tour_nb.append(tour_nb[0])
+			c.draw_polyline(tour_nb, ENCRE, trait_nb, true)
+			# 🪢 les cordages, du ballon à la coque
+			for x_nb: float in [-0.5, -0.2, 0.2, 0.5]:
+				c.draw_line(ballon_nb + Vector2(x_nb, 0.38 - absf(x_nb) * 0.28) * u, navire_nb + Vector2(x_nb * 0.9, 0.24) * u, Color("ffe9a8"), maxf(1.0, u * 0.02))
+			# 💣 le canon, à la poupe : son fût, sa fumée, son boulet qui file
+			c.draw_rect(Rect2(navire_nb + Vector2(-0.98, 0.25) * u, Vector2(0.36, 0.13) * u), Color("6a6f86"))
+			c.draw_rect(Rect2(navire_nb + Vector2(-0.98, 0.25) * u, Vector2(0.36, 0.13) * u), ENCRE, false, trait_nb)
+			c.draw_circle(navire_nb + Vector2(-1.06, 0.3) * u, u * 0.1, Color(1.0, 1.0, 1.0, 0.75))
+			c.draw_circle(navire_nb + Vector2(-1.13, 0.2) * u, u * 0.07, Color(1.0, 1.0, 1.0, 0.5))
+			c.draw_circle(navire_nb + Vector2(-1.32, 0.34) * u, u * 0.085, Color("6a6f86"))
+			c.draw_circle(navire_nb + Vector2(-1.34, 0.32) * u, u * 0.03, Color(1.0, 1.0, 1.0, 0.7))
+			# ⛵ la coque : ses planches, son liseré doré, ses deux hublots
+			var coque_nb := PackedVector2Array([navire_nb + Vector2(-0.72, 0.24) * u, navire_nb + Vector2(0.62, 0.24) * u, navire_nb + Vector2(0.9, 0.17) * u, navire_nb + Vector2(0.56, 0.54) * u, navire_nb + Vector2(-0.5, 0.54) * u])
+			c.draw_colored_polygon(coque_nb, bois_nb)
+			c.draw_line(navire_nb + Vector2(-0.6, 0.41) * u, navire_nb + Vector2(0.67, 0.41) * u, bois_nb.darkened(0.3), maxf(1.0, u * 0.025))
+			coque_nb.append(coque_nb[0])
+			c.draw_polyline(coque_nb, ENCRE, trait_nb, true)
+			c.draw_line(navire_nb + Vector2(-0.72, 0.24) * u, navire_nb + Vector2(0.62, 0.24) * u, ACCENT, maxf(1.5, u * 0.05))
+			for x_nb: float in [-0.25, 0.2]:
+				c.draw_circle(navire_nb + Vector2(x_nb, 0.4) * u, u * 0.055, Color("4fe0d8"))
+			# ⚓ l'ancre, au bout de sa chaîne : l'anneau, la tige, la barre et les deux pattes
+			var ancre_nb := navire_nb + Vector2(-0.2, 0.74) * u
+			c.draw_dashed_line(navire_nb + Vector2(-0.2, 0.54) * u, ancre_nb + Vector2(0.0, -0.1) * u, Color("c9d3e0"), maxf(1.0, u * 0.03), u * 0.05)
+			c.draw_circle(ancre_nb + Vector2(0.0, -0.07) * u, u * 0.045, Color("c9d3e0"), false, maxf(1.0, u * 0.03))
+			c.draw_line(ancre_nb + Vector2(0.0, -0.03) * u, ancre_nb + Vector2(0.0, 0.2) * u, Color("c9d3e0"), maxf(1.5, u * 0.045))
+			c.draw_line(ancre_nb + Vector2(-0.09, 0.02) * u, ancre_nb + Vector2(0.09, 0.02) * u, Color("c9d3e0"), maxf(1.5, u * 0.045))
+			c.draw_arc(ancre_nb + Vector2(0.0, 0.07) * u, u * 0.13, 0.15, PI - 0.15, 10, Color("c9d3e0"), maxf(1.5, u * 0.045))
+		"forge_lave":
+			# 🔨 Tison, le forgeron de lave : le marteau s'abat au milieu du terrain, le sol se fend, et dix geysers de lave jaillissent en rang, de plus en plus hauts vers les bords
+			var trait_fl: float = maxf(1.0, u * 0.035)
+			var sol_fl := centre + Vector2(0.0, 0.6) * u
+			# 🔥 la lueur de la forge, de plus en plus rouge vers le sol
+			for k in 8:
+				var haut_fl: float = lerpf(centre.y - u * 0.5, sol_fl.y, k / 8.0)
+				c.draw_rect(Rect2(r.position.x, haut_fl, r.size.x, sol_fl.y - haut_fl), Color(1.0, 0.3, 0.1, 0.05))
+			# 🌋 les dix geysers : la colonne orange, son cœur jaune, la gerbe au sommet et deux gouttes
+			for k in 10:
+				var ecart_fl: float = absf(k - 4.5) / 4.5
+				var jet_fl: float = 0.34 + 0.62 * ecart_fl + (0.14 if k % 2 == 0 else 0.0)
+				var pied_fl := sol_fl + Vector2((k - 4.5) * 0.355, 0.0) * u
+				var tete_fl := pied_fl + Vector2(0.0, -jet_fl) * u
+				c.draw_colored_polygon(PackedVector2Array([pied_fl + Vector2(-0.12, 0.0) * u, tete_fl + Vector2(-0.07, 0.0) * u, tete_fl + Vector2(0.07, 0.0) * u, pied_fl + Vector2(0.12, 0.0) * u]), Color("ff7a1a"))
+				c.draw_colored_polygon(PackedVector2Array([pied_fl + Vector2(-0.05, 0.0) * u, tete_fl + Vector2(-0.03, 0.0) * u, tete_fl + Vector2(0.03, 0.0) * u, pied_fl + Vector2(0.05, 0.0) * u]), Color("ffd34d"))
+				c.draw_circle(tete_fl, u * 0.11, Color("ff7a1a"))
+				c.draw_circle(tete_fl + Vector2(0.0, -0.01) * u, u * 0.06, Color("ffd34d"))
+				c.draw_circle(tete_fl + Vector2(-0.14, 0.1) * u, u * 0.035, Color("ff7a1a"))
+				c.draw_circle(tete_fl + Vector2(0.13, 0.17) * u, u * 0.03, Color("ffd34d"))
+			# 🪨 le sol de basalte, sa croûte incandescente, et les fissures qui partent du coup
+			var basalte_fl := StyleBoxFlat.new()
+			basalte_fl.bg_color = Color("2a1a2e")
+			basalte_fl.corner_radius_bottom_left = 10
+			basalte_fl.corner_radius_bottom_right = 10
+			basalte_fl.draw(c.get_canvas_item(), Rect2(r.position.x, sol_fl.y, r.size.x, r.end.y - sol_fl.y))
+			c.draw_rect(Rect2(r.position.x, sol_fl.y, r.size.x, u * 0.045), Color("ff8a2a"))
+			for sens_fl: float in [-1.0, 1.0]:
+				c.draw_polyline(PackedVector2Array([sol_fl + Vector2(sens_fl * 0.1, 0.05) * u, sol_fl + Vector2(sens_fl * 0.35, 0.16) * u, sol_fl + Vector2(sens_fl * 0.55, 0.1) * u, sol_fl + Vector2(sens_fl * 0.85, 0.24) * u, sol_fl + Vector2(sens_fl * 1.2, 0.17) * u]), Color("ffd34d"), maxf(1.0, u * 0.035), true)
+			# 🔨 le marteau, penché, qui vient de frapper : le manche, la tête d'acier, sa face rougie
+			c.draw_set_transform(sol_fl + Vector2(0.0, -0.07) * u, 0.2, Vector2.ONE)
+			var manche_fl := Rect2(Vector2(-0.055, -1.18) * u, Vector2(0.11, 0.8) * u)
+			c.draw_rect(manche_fl, Color("8a5a3a"))
+			c.draw_rect(manche_fl, ENCRE, false, trait_fl)
+			var tete_marteau_fl := Rect2(Vector2(-0.38, -0.44) * u, Vector2(0.76, 0.44) * u)
+			c.draw_rect(tete_marteau_fl, Color("aab2c8"))
+			c.draw_rect(Rect2(tete_marteau_fl.position, Vector2(0.76, 0.1) * u), Color("dfe5f2"))
+			c.draw_rect(Rect2(Vector2(-0.38, -0.11) * u, Vector2(0.76, 0.11) * u), Color("ff8a2a"))
+			c.draw_rect(tete_marteau_fl, ENCRE, false, trait_fl)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			# ✨ les étincelles du coup
+			for k in 6:
+				var a_fl: float = PI + 0.25 + k * (PI - 0.5) / 5.0
+				var loin_fl: float = 0.56 if k % 2 == 0 else 0.7
+				c.draw_line(sol_fl + Vector2(cos(a_fl) * 0.46, sin(a_fl) * 0.3 - 0.02) * u, sol_fl + Vector2(cos(a_fl) * loin_fl, sin(a_fl) * loin_fl * 0.62 - 0.02) * u, Color("ffe9a8"), maxf(1.0, u * 0.035))
+		"medailles":
+			# 🏅 Les défis par combattant : les trois médailles pendues à leur ruban, bronze, argent, or, de plus en plus grosses, leur prime dessous, et la tuile du combattant qui a tout fait, sa médaille dorée dans le coin
+			var police_md := ThemeDB.fallback_font
+			var trait_md: float = maxf(1.0, u * 0.03)
+			var corps_md: int = maxi(9, int(u * 0.3))
+			var metaux_md: Array[Color] = [Color("d08a4a"), Color("c9d3e0"), ACCENT]
+			var primes_md: Array[String] = ["+5", "+10", "+15"]
+			# ⭐ une étoile à cinq branches
+			var etoile_md := func(o: Vector2, rayon: float, couleur: Color) -> void:
+				var branches_md := PackedVector2Array()
+				for k in 10:
+					branches_md.append(o + Vector2.UP.rotated(k * TAU / 10.0) * rayon * (1.0 if k % 2 == 0 else 0.45))
+				c.draw_colored_polygon(branches_md, couleur)
+			for k in 3:
+				var rayon_md: float = u * (0.2 + k * 0.045)
+				var medaille_md := centre + Vector2(-1.36 + k * 0.6, 0.04 + k * 0.03) * u
+				# 🎀 le ruban, en deux pans
+				c.draw_colored_polygon(PackedVector2Array([Vector2(medaille_md.x - u * 0.19, centre.y - u * 0.86), Vector2(medaille_md.x - u * 0.03, centre.y - u * 0.86), medaille_md + Vector2(0.08, -0.1) * u, medaille_md + Vector2(-0.08, -0.1) * u]), Color("5b8cff"))
+				c.draw_colored_polygon(PackedVector2Array([Vector2(medaille_md.x + u * 0.03, centre.y - u * 0.86), Vector2(medaille_md.x + u * 0.19, centre.y - u * 0.86), medaille_md + Vector2(0.08, -0.1) * u, medaille_md + Vector2(-0.08, -0.1) * u]), Color("3d63c9"))
+				# 🏅 le disque, son liseré, son étoile
+				c.draw_circle(medaille_md, rayon_md, metaux_md[k])
+				c.draw_circle(medaille_md, rayon_md * 0.76, metaux_md[k].darkened(0.22))
+				etoile_md.call(medaille_md, rayon_md * 0.58, metaux_md[k].lightened(0.45))
+				c.draw_circle(medaille_md, rayon_md, ENCRE, false, trait_md)
+				c.draw_string(police_md, Vector2(medaille_md.x - u * 0.4, centre.y + u * 0.8), primes_md[k], HORIZONTAL_ALIGNMENT_CENTER, u * 0.8, corps_md, Color("ffe9a8"))
+			# 🟪 la tuile du combattant : son cadre doré, son petit sol, lui
+			var tuile_md := Rect2(centre + Vector2(0.56, -0.5) * u, Vector2(0.9, 0.9) * u)
+			var cadre_md := StyleBoxFlat.new()
+			cadre_md.bg_color = Color(0.2, 0.16, 0.32)
+			cadre_md.border_color = ACCENT
+			cadre_md.set_border_width_all(int(maxf(1.0, u * 0.045)))
+			cadre_md.set_corner_radius_all(int(u * 0.12))
+			cadre_md.draw(c.get_canvas_item(), tuile_md)
+			c.draw_rect(Rect2(tuile_md.position + Vector2(0.14, 0.68) * u, Vector2(0.62, 0.07) * u), Color("5fb33f"))
+			var heros_md := Rect2(tuile_md.position + Vector2(0.25, 0.28) * u, Vector2(0.4, 0.4) * u)
+			c.draw_rect(heros_md, Color("5b8cff"))
+			c.draw_rect(heros_md, ENCRE, false, trait_md)
+			for x_md: float in [0.1, 0.24]:
+				c.draw_rect(Rect2(heros_md.position + Vector2(x_md, 0.09) * u, Vector2(0.06, 0.13) * u), Color.WHITE)
+			# 🥇 la médaille dorée dans le coin de la tuile, et ses éclats
+			var coin_md := Vector2(tuile_md.end.x - u * 0.04, tuile_md.position.y + u * 0.04)
+			for k in 8:
+				var a_md: float = k * TAU / 8.0
+				c.draw_line(coin_md + Vector2(cos(a_md), sin(a_md)) * u * 0.25, coin_md + Vector2(cos(a_md), sin(a_md)) * u * 0.34, Color("ffe9a8"), maxf(1.0, u * 0.03))
+			c.draw_circle(coin_md, u * 0.2, ACCENT)
+			etoile_md.call(coin_md, u * 0.13, Color("fff6d6"))
+			c.draw_circle(coin_md, u * 0.2, ENCRE, false, trait_md)
+		"menu_jouer":
+			# 🗂️ Le menu Jouer réorganisé : le bouton doré à gauche, ses trois entrées (en local, en ligne, Défis), et la première qui s'ouvre sur ses trois modes : Combat libre, Arcade, Survie
+			var trait_mj: float = maxf(1.0, u * 0.03)
+			var fil_mj := Color(1.0, 1.0, 1.0, 0.5)
+			var teintes_mj: Array[Color] = [Color("5b8cff"), Color("4fe0d8"), ACCENT]
+			# ▶️ le bouton « Jouer »
+			var bouton_mj := StyleBoxFlat.new()
+			bouton_mj.bg_color = ACCENT
+			bouton_mj.set_corner_radius_all(int(u * 0.14))
+			var jouer_mj := Rect2(centre + Vector2(-1.66, -0.28) * u, Vector2(0.62, 0.56) * u)
+			bouton_mj.draw(c.get_canvas_item(), jouer_mj)
+			c.draw_colored_polygon(PackedVector2Array([jouer_mj.get_center() + Vector2(-0.11, -0.16) * u, jouer_mj.get_center() + Vector2(0.17, 0.0) * u, jouer_mj.get_center() + Vector2(-0.11, 0.16) * u]), ENCRE)
+			# 🗂️ les trois entrées, reliées au bouton
+			for k in 3:
+				var entree_mj := Rect2(centre + Vector2(-0.62, -0.88 + k * 0.63) * u, Vector2(0.6, 0.5) * u)
+				var milieu_mj := entree_mj.get_center()
+				c.draw_polyline(PackedVector2Array([Vector2(jouer_mj.end.x, centre.y), Vector2(jouer_mj.end.x + u * 0.2, centre.y), Vector2(jouer_mj.end.x + u * 0.2, milieu_mj.y), Vector2(entree_mj.position.x, milieu_mj.y)]), fil_mj, trait_mj, true)
+				var cadre_mj := StyleBoxFlat.new()
+				cadre_mj.bg_color = Color(0.2, 0.16, 0.32)
+				cadre_mj.border_color = teintes_mj[k]
+				cadre_mj.set_border_width_all(int(maxf(1.0, u * 0.04)))
+				cadre_mj.set_corner_radius_all(int(u * 0.1))
+				cadre_mj.draw(c.get_canvas_item(), entree_mj)
+				if k == 0:
+					# 🛋️ en local : deux combattants côte à côte
+					c.draw_rect(Rect2(milieu_mj + Vector2(-0.19, -0.1) * u, Vector2(0.17, 0.2) * u), Color("5b8cff"))
+					c.draw_rect(Rect2(milieu_mj + Vector2(0.02, -0.1) * u, Vector2(0.17, 0.2) * u), Color("e5484d"))
+				elif k == 1:
+					# 🌐 en ligne : un globe, son équateur, son méridien
+					c.draw_circle(milieu_mj, u * 0.15, teintes_mj[1], false, trait_mj)
+					c.draw_line(milieu_mj + Vector2(-0.15, 0.0) * u, milieu_mj + Vector2(0.15, 0.0) * u, teintes_mj[1], trait_mj)
+					c.draw_line(milieu_mj + Vector2(0.0, -0.15) * u, milieu_mj + Vector2(0.0, 0.15) * u, teintes_mj[1], trait_mj)
+				else:
+					# 🏅 Défis : une médaille au bout de son ruban
+					c.draw_colored_polygon(PackedVector2Array([milieu_mj + Vector2(-0.11, -0.19) * u, milieu_mj + Vector2(0.11, -0.19) * u, milieu_mj + Vector2(0.0, 0.0) * u]), Color("5b8cff"))
+					c.draw_circle(milieu_mj + Vector2(0.0, 0.05) * u, u * 0.11, ACCENT)
+			# 🎮 « Jouer en local » s'ouvre sur ses trois modes : une pastille chacun, son pictogramme et son nom en barres
+			var depart_mj := centre + Vector2(-0.02, -0.63) * u
+			for k in 3:
+				var mode_mj := Rect2(centre + Vector2(0.52, -0.9 + k * 0.4) * u, Vector2(1.1, 0.3) * u)
+				var hauteur_mj: float = mode_mj.get_center().y
+				c.draw_polyline(PackedVector2Array([depart_mj, depart_mj + Vector2(0.28, 0.0) * u, Vector2(depart_mj.x + u * 0.28, hauteur_mj), Vector2(mode_mj.position.x, hauteur_mj)]), fil_mj, trait_mj, true)
+				var pastille_mj := StyleBoxFlat.new()
+				pastille_mj.bg_color = Color(0.2, 0.16, 0.32)
+				pastille_mj.border_color = Color("e5484d") if k == 2 else teintes_mj[0]
+				pastille_mj.set_border_width_all(int(maxf(1.0, u * 0.035)))
+				pastille_mj.set_corner_radius_all(int(u * 0.15))
+				pastille_mj.draw(c.get_canvas_item(), mode_mj)
+				var picto_mj := Vector2(mode_mj.position.x + u * 0.22, hauteur_mj)
+				if k == 0:
+					# ⚔️ Combat libre : deux lames croisées
+					c.draw_line(picto_mj + Vector2(-0.08, -0.08) * u, picto_mj + Vector2(0.08, 0.08) * u, Color.WHITE, maxf(1.0, u * 0.04))
+					c.draw_line(picto_mj + Vector2(0.08, -0.08) * u, picto_mj + Vector2(-0.08, 0.08) * u, Color.WHITE, maxf(1.0, u * 0.04))
+				elif k == 1:
+					# 🪜 Arcade : trois marches à gravir
+					for m in 3:
+						c.draw_rect(Rect2(picto_mj + Vector2(-0.1 + m * 0.07, 0.08 - (m + 1) * 0.055) * u, Vector2(0.065, (m + 1) * 0.055) * u), ACCENT)
+				else:
+					# ❤️ Survie : un cœur
+					c.draw_circle(picto_mj + Vector2(-0.04, -0.03) * u, u * 0.055, Color("e5484d"))
+					c.draw_circle(picto_mj + Vector2(0.04, -0.03) * u, u * 0.055, Color("e5484d"))
+					c.draw_colored_polygon(PackedVector2Array([picto_mj + Vector2(-0.09, -0.005) * u, picto_mj + Vector2(0.09, -0.005) * u, picto_mj + Vector2(0.0, 0.11) * u]), Color("e5484d"))
+				c.draw_rect(Rect2(Vector2(mode_mj.position.x + u * 0.42, hauteur_mj - u * 0.04), Vector2(0.34 + (k % 2) * 0.14, 0.08) * u), Color(1.0, 1.0, 1.0, 0.85))
+		"jungle":
+			# 🌴 La Jungle tropicale : plein midi, l'île et son sol à plusieurs niveaux (la longue pente, le plateau, l'escalier de pierre), le grand arbre dont les branches portent trois planchers, des palmiers, et la cascade qui tombe du bord gauche
+			var trait_jg: float = maxf(1.0, u * 0.03)
+			var herbe_jg := Color("4cbb4c")
+			var tronc_jg := Color("6f4c30")
+			var sol_jg := centre + Vector2(0.0, 0.46) * u
+			# ☀️ le ciel bleu vif des tropiques, plus clair vers l'horizon, et le soleil
+			var ciel_jg := StyleBoxFlat.new()
+			ciel_jg.bg_color = Color("0a5cd6")
+			ciel_jg.set_corner_radius_all(10)
+			ciel_jg.draw(c.get_canvas_item(), r)
+			var marge_jg: float = minf(10.0, r.size.y * 0.12)
+			for k in 8:
+				var haut_jg: float = lerpf(r.position.y + marge_jg, r.end.y - marge_jg, k / 8.0)
+				c.draw_rect(Rect2(r.position.x, haut_jg, r.size.x, r.end.y - marge_jg - haut_jg), Color(0.6, 0.9, 1.0, 0.07))
+			c.draw_circle(centre + Vector2(-0.55, -0.66) * u, u * 0.2, Color(1.0, 1.0, 1.0, 0.35))
+			c.draw_circle(centre + Vector2(-0.55, -0.66) * u, u * 0.13, Color("fffbe0"))
+			# 🌴 un palmier, planté en « pied » : son tronc courbe, ses cinq palmes
+			var palmier_jg := func(pied: Vector2, hauteur: float, penche: float) -> void:
+				var cime_jg := pied + Vector2(penche, -hauteur) * u
+				c.draw_polyline(PackedVector2Array([pied, pied + Vector2(penche * 0.2, -hauteur * 0.5) * u, cime_jg]), tronc_jg, maxf(1.5, u * 0.06), true)
+				for a_jg: float in [-2.8, -2.2, -1.57, -0.94, -0.34]:
+					var bout_jg := cime_jg + Vector2(cos(a_jg) * 0.3, sin(a_jg) * 0.2 + 0.1) * u
+					c.draw_colored_polygon(PackedVector2Array([cime_jg + Vector2(0.0, 0.03) * u, cime_jg + Vector2(cos(a_jg) * 0.14, sin(a_jg) * 0.2 - 0.03) * u, bout_jg]), Color("2fa044"))
+			palmier_jg.call(sol_jg + Vector2(-0.3, -0.42) * u, 0.4, 0.1)
+			# 🌊 la cascade, qui tombe du bord gauche jusqu'en bas, et son écume
+			var chute_jg := Rect2(sol_jg + Vector2(-1.6, -0.02) * u, Vector2(0.16, 0.0))
+			chute_jg.size.y = r.end.y - marge_jg - chute_jg.position.y
+			c.draw_rect(chute_jg, Color("8fdcff"))
+			c.draw_rect(Rect2(chute_jg.position + Vector2(0.05, 0.0) * u, Vector2(u * 0.04, chute_jg.size.y)), Color.WHITE)
+			for k in 3:
+				c.draw_circle(Vector2(chute_jg.position.x + u * (0.0 + k * 0.08), chute_jg.end.y), u * 0.07, Color.WHITE)
+			# 🏝️ l'île : sa terre, taillée en pointe dessous, et sa ligne de sol à plusieurs niveaux
+			var ligne_jg := PackedVector2Array([sol_jg + Vector2(-1.5, 0.0) * u, sol_jg + Vector2(-1.17, 0.0) * u, sol_jg + Vector2(-0.55, -0.44) * u, sol_jg + Vector2(0.06, -0.44) * u, sol_jg + Vector2(0.43, 0.0) * u, sol_jg + Vector2(1.6, 0.0) * u])
+			var terre_jg := ligne_jg.duplicate()
+			terre_jg.append_array(PackedVector2Array([sol_jg + Vector2(1.2, 0.26) * u, sol_jg + Vector2(0.2, 0.42) * u, sol_jg + Vector2(-0.9, 0.3) * u]))
+			c.draw_colored_polygon(terre_jg, Color("8a5a3a"))
+			c.draw_colored_polygon(PackedVector2Array([sol_jg + Vector2(-1.5, 0.0) * u, sol_jg + Vector2(0.2, 0.0) * u, sol_jg + Vector2(0.2, 0.42) * u, sol_jg + Vector2(-0.9, 0.3) * u]), Color("5c3a26"))
+			c.draw_colored_polygon(PackedVector2Array([ligne_jg[1], ligne_jg[2], ligne_jg[3], ligne_jg[4]]), Color("2f9140"))
+			# 🪨 l'escalier de pierre, qui redescend du plateau
+			for k in 4:
+				var marche_jg := Rect2(sol_jg + Vector2(0.06 + k * 0.0925, -0.44 + k * 0.11) * u, Vector2(0.0925, 0.44 - k * 0.11) * u)
+				c.draw_rect(marche_jg, Color("9a9478"))
+				c.draw_rect(Rect2(marche_jg.position, Vector2(0.0925, 0.035) * u), Color("c4bea0"))
+			# 🌿 l'herbe : la pente, le plateau, puis le bas de droite ; et le ruisseau du bord gauche
+			c.draw_polyline(PackedVector2Array([ligne_jg[1], ligne_jg[2], ligne_jg[3]]), herbe_jg, maxf(2.0, u * 0.08), true)
+			c.draw_line(ligne_jg[4], ligne_jg[5], herbe_jg, maxf(2.0, u * 0.08))
+			c.draw_line(sol_jg + Vector2(-1.6, 0.0) * u, ligne_jg[1], Color("8fdcff"), maxf(2.0, u * 0.08))
+			# 🌳 le grand arbre : son tronc, ses trois branches, sa ramure
+			var arbre_jg := sol_jg + Vector2(0.9, 0.0) * u
+			c.draw_colored_polygon(PackedVector2Array([arbre_jg + Vector2(-0.13, 0.0) * u, arbre_jg + Vector2(-0.07, -1.1) * u, arbre_jg + Vector2(0.07, -1.1) * u, arbre_jg + Vector2(0.13, 0.0) * u]), tronc_jg)
+			for feuille_jg: Vector2 in [Vector2(-0.4, -1.0), Vector2(0.38, -1.02), Vector2(0.0, -1.14), Vector2(-0.75, -1.06), Vector2(0.58, -0.86)]:
+				c.draw_circle(arbre_jg + feuille_jg * u, u * 0.26, Color("1e7a38"))
+			for feuille_jg: Vector2 in [Vector2(-0.2, -1.1), Vector2(0.22, -1.12), Vector2(-0.6, -1.08)]:
+				c.draw_circle(arbre_jg + feuille_jg * u, u * 0.17, Color("2fa044"))
+			# 🪵 les trois planchers, chacun au bout de sa branche
+			for plancher_jg: Vector2 in [Vector2(-0.36, -0.6), Vector2(0.4, -0.86), Vector2(-0.72, -1.02)]:
+				c.draw_line(arbre_jg + Vector2(0.0, plancher_jg.y + 0.16) * u, arbre_jg + Vector2(plancher_jg.x * 0.8, plancher_jg.y + 0.04) * u, tronc_jg, maxf(1.5, u * 0.06))
+				var planches_jg := Rect2(arbre_jg + Vector2(plancher_jg.x - 0.22, plancher_jg.y) * u, Vector2(0.44, 0.07) * u)
+				c.draw_rect(planches_jg, Color("d9a765"))
+				c.draw_rect(planches_jg, ENCRE, false, trait_jg)
+			# 🌴 les palmiers du premier plan
+			palmier_jg.call(sol_jg + Vector2(-0.98, -0.14) * u, 0.5, -0.12)
+			palmier_jg.call(sol_jg + Vector2(1.38, 0.0) * u, 0.42, 0.05)
+		"elan":
+			# 💨 Des coups qui ont de l'élan : les poses d'avant restent en fantômes qui s'effacent, la batte suit la main de pose en pose, le corps s'étire en frappant, et l'adversaire s'écrase à l'impact
+			var trait_el: float = maxf(1.0, u * 0.035)
+			var sol_el := centre + Vector2(0.0, 0.6) * u
+			c.draw_rect(Rect2(sol_el + Vector2(-1.66, 0.0) * u, Vector2(3.32, 0.08) * u), Color(0.5, 0.45, 0.78))
+			c.draw_rect(Rect2(sol_el + Vector2(-1.66, 0.0) * u, Vector2(3.32, 0.03) * u), Color(0.5, 0.45, 0.78).lightened(0.3))
+			# 👻 les trois poses d'avant, de plus en plus nettes : le corps, et la batte dans la main, qui se lève
+			for k in 3:
+				var alpha_el: float = 0.28 + k * 0.17
+				var pied_el := sol_el + Vector2(-1.4 + k * 0.42, 0.0) * u
+				c.draw_rect(Rect2(pied_el + Vector2(-0.2, -0.42) * u, Vector2(0.4, 0.42) * u), Color(Color("5b8cff"), alpha_el))
+				var main_el := pied_el + Vector2(0.2, -0.24) * u
+				var a_el: float = -2.5 + k * 0.5
+				c.draw_line(main_el, main_el + Vector2(cos(a_el), sin(a_el)) * u * 0.46, Color(ACCENT, alpha_el), maxf(2.0, u * 0.08))
+				c.draw_circle(main_el, u * 0.06, Color(1.0, 1.0, 1.0, alpha_el))
+			# 🌀 l'arc du coup, de derrière la tête jusqu'à l'adversaire
+			var frappeur_el := sol_el + Vector2(-0.02, 0.0) * u
+			c.draw_arc(frappeur_el + Vector2(0.34, -0.3) * u, u * 0.62, -2.3, 0.1, 16, Color(1.0, 1.0, 1.0, 0.45), maxf(1.5, u * 0.07))
+			# 🟦 le corps qui s'élance : étiré vers l'avant, plus bas, penché
+			var elance_el := PackedVector2Array([frappeur_el + Vector2(-0.34, 0.0) * u, frappeur_el + Vector2(0.2, 0.0) * u, frappeur_el + Vector2(0.48, -0.36) * u, frappeur_el + Vector2(-0.06, -0.36) * u])
+			c.draw_colored_polygon(elance_el, Color("5b8cff"))
+			elance_el.append(elance_el[0])
+			c.draw_polyline(elance_el, ENCRE, trait_el, true)
+			for x_el: float in [0.2, 0.32]:
+				c.draw_rect(Rect2(frappeur_el + Vector2(x_el, -0.29) * u, Vector2(0.06, 0.13) * u), Color.WHITE)
+			# 🏏 la batte, dans la main, au bout du coup
+			var poing_el := frappeur_el + Vector2(0.46, -0.16) * u
+			c.draw_line(poing_el, poing_el + Vector2(0.4, -0.08) * u, ENCRE, maxf(3.0, u * 0.13))
+			c.draw_line(poing_el, poing_el + Vector2(0.4, -0.08) * u, ACCENT, maxf(2.0, u * 0.08))
+			c.draw_circle(poing_el, u * 0.07, Color.WHITE)
+			# 🟥 l'adversaire, écrasé par le coup : tout mince, tout haut, les yeux en croix
+			var touche_el := Rect2(sol_el + Vector2(1.16, -0.66) * u, Vector2(0.25, 0.66) * u)
+			c.draw_rect(touche_el, Color("ff7a5c"))
+			c.draw_rect(touche_el, ENCRE, false, trait_el)
+			for y_el: float in [0.14, 0.3]:
+				c.draw_line(touche_el.position + Vector2(0.06, y_el) * u, touche_el.position + Vector2(0.17, y_el + 0.08) * u, ENCRE, trait_el)
+				c.draw_line(touche_el.position + Vector2(0.17, y_el) * u, touche_el.position + Vector2(0.06, y_el + 0.08) * u, ENCRE, trait_el)
+			for k in 3:
+				c.draw_line(sol_el + Vector2(1.47, -0.56 + k * 0.2) * u, sol_el + Vector2(1.66, -0.56 + k * 0.2) * u, Color(1.0, 1.0, 1.0, 0.7), maxf(1.0, u * 0.035))
+			# 💥 l'éclat de l'impact, entre la batte et lui
+			var eclat_el := PackedVector2Array()
+			for k in 16:
+				eclat_el.append(sol_el + Vector2(0.98, -0.34) * u + Vector2.UP.rotated(k * TAU / 16.0) * u * (0.27 if k % 2 == 0 else 0.12))
+			c.draw_colored_polygon(eclat_el, Color("ffd34d"))
+			c.draw_circle(sol_el + Vector2(0.98, -0.34) * u, u * 0.09, Color.WHITE)
+		"decors":
+			# 🏮 Des décors plus détaillés : une île à la nuit tombée, des montagnes au fond, un arbre, un buisson à baies, une lanterne allumée, trois champignons lumineux, et des oiseaux qui passent
+			var trait_dc: float = maxf(1.0, u * 0.03)
+			var sol_dc := centre + Vector2(0.0, 0.52) * u
+			# ⛰️ les montagnes, au fond
+			c.draw_colored_polygon(PackedVector2Array([sol_dc + Vector2(-1.5, 0.0) * u, sol_dc + Vector2(-0.7, -0.8) * u, sol_dc + Vector2(0.0, 0.0) * u]), Color(0.17, 0.14, 0.32))
+			c.draw_colored_polygon(PackedVector2Array([sol_dc + Vector2(-0.4, 0.0) * u, sol_dc + Vector2(0.55, -1.05) * u, sol_dc + Vector2(1.5, 0.0) * u]), Color(0.21, 0.17, 0.38))
+			c.draw_colored_polygon(PackedVector2Array([sol_dc + Vector2(0.37, -0.85) * u, sol_dc + Vector2(0.55, -1.05) * u, sol_dc + Vector2(0.73, -0.85) * u, sol_dc + Vector2(0.55, -0.78) * u]), Color(0.86, 0.86, 0.95))
+			# 🐦 trois oiseaux, les ailes en accent
+			for oiseau_dc: Vector2 in [Vector2(-1.3, -1.18), Vector2(-0.98, -1.32), Vector2(1.25, -1.24)]:
+				c.draw_polyline(PackedVector2Array([sol_dc + (oiseau_dc + Vector2(-0.12, -0.03)) * u, sol_dc + (oiseau_dc + Vector2(-0.05, -0.08)) * u, sol_dc + oiseau_dc * u, sol_dc + (oiseau_dc + Vector2(0.05, -0.08)) * u, sol_dc + (oiseau_dc + Vector2(0.12, -0.03)) * u]), Color.WHITE, maxf(1.0, u * 0.035), true)
+			# 🏝️ l'île : sa terre en pointe, son herbe
+			c.draw_colored_polygon(PackedVector2Array([sol_dc + Vector2(-1.55, 0.04) * u, sol_dc + Vector2(1.55, 0.04) * u, sol_dc + Vector2(0.9, 0.3) * u, sol_dc + Vector2(-0.1, 0.4) * u, sol_dc + Vector2(-1.0, 0.28) * u]), Color("7a5236"))
+			c.draw_rect(Rect2(sol_dc + Vector2(-1.6, 0.0) * u, Vector2(3.2, 0.1) * u), Color("5fb33f"))
+			c.draw_rect(Rect2(sol_dc + Vector2(-1.6, 0.0) * u, Vector2(3.2, 0.04) * u), Color("8fd45a"))
+			# 🌳 l'arbre : son tronc, ses trois boules de feuilles
+			c.draw_rect(Rect2(sol_dc + Vector2(-1.25, -0.5) * u, Vector2(0.12, 0.5) * u), Color("6f4c30"))
+			for feuille_dc: Vector2 in [Vector2(-1.36, -0.62), Vector2(-1.02, -0.62), Vector2(-1.19, -0.84)]:
+				c.draw_circle(sol_dc + feuille_dc * u, u * 0.24, Color("2f9140"))
+			c.draw_circle(sol_dc + Vector2(-1.25, -0.88) * u, u * 0.12, Color("4cbb4c"))
+			# 🌿 le buisson et ses baies rouges
+			for feuille_dc: Vector2 in [Vector2(-0.66, -0.1), Vector2(-0.46, -0.16), Vector2(-0.27, -0.09)]:
+				c.draw_circle(sol_dc + feuille_dc * u, u * 0.15, Color("3aa64a"))
+			for baie_dc: Vector2 in [Vector2(-0.62, -0.15), Vector2(-0.42, -0.22), Vector2(-0.3, -0.1)]:
+				c.draw_circle(sol_dc + baie_dc * u, u * 0.035, Color("e5484d"))
+			# 🏮 la lanterne : son halo, son poteau, sa potence, sa cage et sa flamme
+			var lanterne_dc := sol_dc + Vector2(0.3, -0.52) * u
+			c.draw_circle(lanterne_dc, u * 0.36, Color(1.0, 0.82, 0.4, 0.14))
+			c.draw_circle(lanterne_dc, u * 0.23, Color(1.0, 0.82, 0.4, 0.2))
+			c.draw_line(sol_dc + Vector2(0.08, 0.0) * u, sol_dc + Vector2(0.08, -0.76) * u, ENCRE.lightened(0.35), maxf(1.5, u * 0.05))
+			c.draw_line(sol_dc + Vector2(0.06, -0.76) * u, sol_dc + Vector2(0.3, -0.76) * u, ENCRE.lightened(0.35), maxf(1.5, u * 0.05))
+			c.draw_line(sol_dc + Vector2(0.3, -0.76) * u, lanterne_dc + Vector2(0.0, -0.12) * u, ENCRE.lightened(0.35), maxf(1.0, u * 0.025))
+			var cage_dc := Rect2(lanterne_dc + Vector2(-0.09, -0.12) * u, Vector2(0.18, 0.24) * u)
+			c.draw_rect(cage_dc, Color("ffd34d"))
+			c.draw_rect(Rect2(cage_dc.position + Vector2(0.05, 0.07) * u, Vector2(0.08, 0.12) * u), Color("fff6d6"))
+			c.draw_rect(cage_dc, Color("e5484d"), false, maxf(1.0, u * 0.035))
+			# 🍄 les trois champignons lumineux : le halo, le pied, le chapeau turquoise
+			for k in 3:
+				var taille_dc: float = [0.15, 0.21, 0.12][k]
+				var champi_dc := sol_dc + Vector2(0.86 + k * 0.26, 0.0) * u
+				var chapeau_dc := champi_dc + Vector2(0.0, -taille_dc * 1.1) * u
+				c.draw_circle(chapeau_dc, u * taille_dc * 1.5, Color(0.31, 0.88, 0.85, 0.16))
+				c.draw_rect(Rect2(champi_dc + Vector2(-taille_dc * 0.2, -taille_dc * 1.1) * u, Vector2(taille_dc * 0.4, taille_dc * 1.1) * u), Color("f4ead8"))
+				var dome_dc := PackedVector2Array()
+				for m in 9:
+					dome_dc.append(chapeau_dc + Vector2(cos(PI + m * PI / 8.0), sin(PI + m * PI / 8.0) * 0.8) * u * taille_dc * 0.75)
+				c.draw_colored_polygon(dome_dc, Color("4fe0d8"))
+				dome_dc.append(dome_dc[0])
+				c.draw_polyline(dome_dc, ENCRE, trait_dc, true)
+				c.draw_circle(chapeau_dc + Vector2(-0.2, -0.3) * u * taille_dc, u * taille_dc * 0.13, Color.WHITE)
 		"ruines_celestes":
 			# 🏛️ Les Ruines célestes : une aube pâle au-dessus d'une mer de nuages, trois îlots de marbre séparés par des vides, la colonne brisée au milieu, les deux dalles dorées qui montent et descendent dans les vides, et un bot qui saute par-dessus
 			var trait_rc: float = maxf(1.0, u * 0.03)
